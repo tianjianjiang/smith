@@ -71,10 +71,15 @@ Claude Code with `--project-from-cwd` activates projects automatically from work
 
 ### Worktrees and Serena's Root
 
-Hook details: `references/HOOKS.md`.
+Keep Serena's root at the primary checkout, never at a worktree: a
+worktree is temporary. Hook details: `references/HOOKS.md`.
 
-- **Session started in a worktree**: Serena roots there;
-  `link-worktree-memories` links its `.serena/memories` to the primary's.
+- **Session started in a worktree**: with `--project-from-cwd`, Serena
+  roots there, which breaks this rule. Run `/smith-checkpoint` in it first
+  (it relocates the worktree's memories to the primary, or says why it
+  cannot), then ask the user to start a new session from the primary
+  checkout and resume with the Reload block's `/smith-recon` line, then
+  `EnterWorktree path=«worktree»`.
 - **`EnterWorktree` mid-session**: Serena stays rooted at the primary. Prefix
   Serena paths and globs: `.claude/worktrees/«name»/src/app.ts`.
   `worktree-path-guard` blocks one lacking it; an unreachable worktree

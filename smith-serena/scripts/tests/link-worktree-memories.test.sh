@@ -46,6 +46,7 @@ echo "local" > "$wt/.serena/memories/local_note.md"
 out=$(run_in "$wt")
 [[ ! -L "$wt/.serena/memories" && -f "$wt/.serena/memories/local_note.md" ]] || fail "non-empty folder was modified"
 echo "$out" | grep -q "NOT linked" || fail "no warning for non-empty folder"
+echo "$out" | grep -q "new session from the primary checkout" || fail "warning does not send the user to the primary checkout"
 pass "non-empty worktree folder is left alone with a warning"
 
 wt="$repo/.claude/worktrees/missing"
