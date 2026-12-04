@@ -50,3 +50,6 @@ smith-skills/scripts/tests/behaviour-eval.test.sh	grep -qxF "docker rm -f skille
 smith-skills/scripts/tests/behaviour-eval.test.sh	log_has "docker rm -f unrelated-new-box"	mention	an assertion on the fake docker's log
 smith-skills/scripts/tests/behaviour-eval.test.sh	removal_line=$(first_line '^docker rm -f skilled-leftover')	mention	a lookup in the fake docker's log
 smith-skills/scripts/tests/behaviour-eval.test.sh	log_has '^docker rm' && fail "a container that existed before the run	mention	an assertion on the fake docker's log
+smith-axiom-identifier/scripts/verify-anchors.sh	trap 'rm -rf "$WORK"' EXIT	rebuildable	the check's own mktemp folder of derived scan files, which every run rebuilds
+smith-axiom-identifier/scripts/tests/verify-anchors.test.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort sha256sum shasum perl rm mv; do	mention	a list of programs linked into a PATH without gpg; rm is linked so the check can clean its own temp folder
+smith-axiom-identifier/scripts/tests/verify-anchors.test.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort rm mv; do	mention	a list of programs linked into a PATH with a failing SHA-256 tool; rm is linked so the check can clean its own temp folder

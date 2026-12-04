@@ -15,6 +15,8 @@ it measures. `/smith-review` judges review quality, a different question.
 This command gates rules, it does not state them: each check names its
 owning skill, and the owner's wording wins over this file's.
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## Live state
 
 - Branch: !`git branch --show-current`
@@ -212,10 +214,11 @@ receipt probe prints the verdict; take it verbatim:
   probe did not run: `FAIL:probe-unavailable`, since a missing signal is
   never a passing one.
 
-**anchor-signatures.** Owner `@smith-axiom-identifier/SKILL.md`. The
-Anchor signatures probe runs `scripts/anchor-signatures.sh`, which runs
-`verify-anchors.sh --signatures` from the repository root and prints the
-verdict; take it verbatim:
+**anchor-signatures.** Owner
+`@smith-axiom-identifier/SKILL.md#running-the-check-v0.1.0-sha256-7b7b6035cbf143590e811261e5b6cfbfd03e8049727ca60a3ef712cdc11e6d06`.
+The Anchor signatures probe runs `scripts/anchor-signatures.sh`, which
+runs `verify-anchors.sh --signatures` from the repository root and prints
+the verdict; take it verbatim:
 
 - `PASS` — `verify-anchors.sh` exited 0.
 - `FAIL:«first problem line»` — it exited 1 (an anchor, pointer or

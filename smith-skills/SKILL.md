@@ -8,6 +8,8 @@ description: Authoring guide for agent skills. Use when creating or editing a SK
 **Scope:** Writing AGENTS.md, SKILL.md, and steering files
 **Based on:** [agentskills.io](https://agentskills.io) standards
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## Progressive Disclosure Philosophy
 
 Skills and rules follow 3-tier loading to minimize token usage:
@@ -109,8 +111,14 @@ the body to drift from it.
 - **Always-load skills** (core): No backticks - @smith-principles/SKILL.md
 - **Dynamic skills**: With backticks - `@smith-python/SKILL.md`
 - **Self-reference**: Bold without @ - **smith-skills**
+- **Pointer** to an anchor, even of an always-load skill: with backticks,
+  as smith-axiom-identifier requires, so no agent reads it as a file import
 
 This distinguishes core skills (always in context) from contextual skills (loaded on demand).
+
+- A pointer to another skill cites an anchor of a `smith-axiom-*` skill,
+  as the pointer rule says:
+  `@smith-axiom-identifier/SKILL.md#pointer-v0.1.0-sha256-fbc4b863255e0989eaa910c036969c2b2823f6636a6e81cb7beb3c8572dc5206`
 
 ## Skill Loading Mechanics
 

@@ -317,6 +317,7 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-standards" description="Universal coding standards">@smith-standards/SKILL.md</skill>
 <skill name="smith-guidance" description="AI agent behavior patterns">@smith-guidance/SKILL.md</skill>
 <skill name="smith-ctx" description="Context management, proactive recommendations">@smith-ctx/SKILL.md</skill>
+<skill name="smith-axiom-identifier" description="Reference format, locators, hash-verified anchors and pointers, and their check">@smith-axiom-identifier/SKILL.md</skill>
 
 <!-- Context (platform-specific) -->
 <skill name="smith-ctx-kiro" description="Kiro-specific rules">`@smith-ctx-kiro/SKILL.md`</skill>
@@ -480,6 +481,8 @@ documentation and router-trigger design.
 **smith-standards**: Universal coding standards. Always active. Use when writing code, logs, documentation, commit or pull-request text, or any other output.
 
 **smith-guidance**: Core agent steering. Always active. Use for every task, especially before an external write, a disagreement with the user, or a decision request.
+
+**smith-axiom-identifier**: Reference format, anchors and pointers for smith skills, which say how a text names a file, line, section or page so a reader can open and verify it. Always active. Use when citing a source or finding, writing a locator, anchor or pointer, pointing one skill at another, or following a pointer.
 
 ### Development Workflows
 

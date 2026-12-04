@@ -145,7 +145,7 @@ exit 0
 2. Full-text search: `Assisted-by: Claude` (without colon after)
 
 **Update template**:
-```markdown
+````markdown
 ## Correct Attribution Format
 
 ALWAYS use the script - NEVER hand-type:
@@ -158,13 +158,13 @@ Format: `Assisted-by: Claude:claude-sonnet-4-5` (or actual session model)
 ❌ WRONG: "Posted by Claude Code on behalf of @username"
 ❌ WRONG: `Assisted-by: Claude` (missing :model-id)
 ✅ CORRECT: Output from attribution.sh script
-```
+````
 
 ### FR4 Implementation: Verification Checkpoint in smith-gh-pr
 
 **Location**: `smith-gh-pr/SKILL.md`, new section after "PR Review Comments"
 
-```markdown
+````markdown
 ## Pre-Draft Verification
 
 Before drafting any PR review comment:
@@ -182,7 +182,7 @@ Before drafting any PR review comment:
 3. **Append to comment body**:
    - Blank line before attribution
    - Attribution as last line of comment body
-```
+````
 
 ## Design Decisions
 
