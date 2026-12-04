@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants
@@ -33,6 +33,8 @@ owning skill, and the owner's wording wins over this file's.
 - Review receipt (written by `/smith-review` step 6; see review-converged
   below):
   !`node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-review/scripts/review-receipt.mjs" check 2>&1 || true`
+- Anchor signatures (see anchor-signatures below):
+  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/anchor-signatures.sh" 2>&1 || true`
 
 ## Checks
 
@@ -68,6 +70,7 @@ and never a substitute for evidence you could still go and find.
   Posting Review Findings.
 - **subagent-contract** — machine when the ledger probe answers. See below.
 - **review-converged** — machine. See below.
+- **anchor-signatures** — machine. See below.
 
 **branch-first.** Owner @smith-git CRITICAL, enforced by
 `smith-git/scripts/hooks/branch-guard.mjs`. Protected: `main`,
@@ -209,6 +212,21 @@ receipt probe prints the verdict; take it verbatim:
   probe did not run: `FAIL:probe-unavailable`, since a missing signal is
   never a passing one.
 
+**anchor-signatures.** Owner `@smith-axiom-identifier/SKILL.md`. The
+Anchor signatures probe runs `scripts/anchor-signatures.sh`, which runs
+`verify-anchors.sh --signatures` from the repository root and prints the
+verdict; take it verbatim:
+
+- `PASS` — `verify-anchors.sh` exited 0.
+- `FAIL:«first problem line»` — it exited 1 (an anchor, pointer or
+  signature problem), 2 (it cannot verify: no `gh`, `gpg` or network, or
+  a shallow clone) or failed otherwise; a check that cannot verify never
+  passes.
+- `N/A:no-check-script` — the repository has no
+  `smith-axiom-identifier/scripts/verify-anchors.sh`.
+- No `anchor-signatures` line means the probe did not run:
+  `FAIL:probe-unavailable`.
+
 ## Verdict
 
 Report every check as `«name» «PASS|FAIL|SKIP|N/A»` in the order listed
@@ -219,7 +237,7 @@ append their reason as `:«reason»`. Put the verdict on the next line:
 branch-first PASS · secret-scan PASS · pr-ownership SKIP:no-pr ·
 external-write N/A:no-writes · verify-before-assert PASS ·
 suggestions N/A:no-findings · subagent-contract N/A:no-spawns ·
-review-converged PASS
+review-converged PASS · anchor-signatures PASS
 GO
 ```
 
