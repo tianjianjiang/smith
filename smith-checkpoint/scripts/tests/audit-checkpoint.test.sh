@@ -22,7 +22,7 @@ SHA=$(git -C "$REPO" rev-parse --short HEAD)
 PLANS="$WORK/plans"
 mkdir -p "$PLANS"
 PLAN="$PLANS/plan.md"
-{ echo "# Auth plan"; echo; echo "- [x] done"; echo "- [ ] rate limiting"; lines /dev/stdout 300; } > "$PLAN"
+{ echo "# Auth plan"; echo; echo "- [x] done"; echo "- [ ] rate limiting"; awk 'BEGIN { for (i = 1; i <= 300; i++) print "line " i }'; } > "$PLAN"
 DONE_PLAN="$PLANS/done.md"
 printf '# Done plan\n\n- [x] all done\n' > "$DONE_PLAN"
 

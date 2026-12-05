@@ -379,7 +379,7 @@ cmp -s "$SHIM/serena.content" "$SHIM/bm.content" || fail "body path: fresh check
 reset_logs
 BIG_BODY="$SHIM/big-body.md"
 printf '## Completed\n' > "$BIG_BODY"
-yes '- [x] padding line to exceed the compression budget' | head -100 >> "$BIG_BODY"
+awk 'BEGIN { for (i = 1; i <= 100; i++) print "- [x] padding line to exceed the compression budget" }' >> "$BIG_BODY"
 run_script test_label_bigbody "body=$BIG_BODY" >/dev/null 2>"$SHIM/stderr" || fail "big-body path: script exited non-zero: $(cat "$SHIM/stderr")"
 grep -qi 'guideline ~1600' "$SHIM/stderr" || fail "a body over the compression budget must warn: $(cat "$SHIM/stderr")"
 
