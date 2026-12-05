@@ -4,7 +4,7 @@
 
 ## Overview
 
-Smith is a collection of **51 skills** for AI-assisted development, following the [agentskills.io specification](https://agentskills.io)[[29]](#ref-29) and [AGENTS.md standard](https://agents.md)[[28]](#ref-28).
+Smith is a collection of **52 skills** for AI-assisted development, following the [agentskills.io specification](https://agentskills.io)[[29]](#ref-29) and [AGENTS.md standard](https://agents.md)[[28]](#ref-28).
 
 **Features**:
 - **Progressive disclosure**: Metadata at startup, full content on activation
@@ -113,7 +113,7 @@ smith/
 
 | Category | Skills |
 |----------|--------|
-| **Core** | `smith-principles`, `smith-standards`, `smith-guidance` |
+| **Core** | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-axiom-identifier` |
 | **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
 | **Context** | `smith-ctx`, `smith-ctx-claude`, `smith-ctx-kiro`, `smith-ctx-cursor`, `smith-serena` |
 | **Reasoning** | `smith-analysis`, `smith-clarity`, `smith-design`, `smith-validation`, `smith-postmortem`, `smith-dialectic` |
