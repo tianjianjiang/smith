@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run every test
+        run: sh smith-ctx-claude/scripts/tests/run.sh --all
+      - name: Check anchors offline
+        if: github.event_name == 'pull_request'
+        run: sh smith-axiom-identifier/scripts/verify-anchors.sh
+      - name: Check anchors and their signatures
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh smith-axiom-identifier/scripts/verify-anchors.sh --signatures
