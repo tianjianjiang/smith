@@ -1168,6 +1168,15 @@ if kill -0 "$runner_pid" 2>/dev/null; then
 fi
 wait "$runner_pid"
 echo $? > "$TMPD/last.rc"
+waited=0
+while kill -0 "$(cat "$CONTROL/rm-started")" 2>/dev/null && [ "$waited" -lt 50 ]; do
+  sleep 0.1
+  waited=$((waited + 1))
+done
+if kill -0 "$(cat "$CONTROL/rm-started")" 2>/dev/null; then
+  stop_hanging_removal
+  fail "cleanup-step-hangs: the hanging removal outlived the runner"
+fi
 [ "$(last_status)" != 0 ] || fail "cleanup-step-hangs: a cleanup step stopped by a second signal must not exit 0"
 assert_cleanup_done "$OUT" "a cleanup step stopped by a second SIGTERM"
 grep -qx 'files-read: yes' "$OUT/leak-scan.txt" || fail "cleanup-step-hangs: the leak scan must still run after the stopped step"

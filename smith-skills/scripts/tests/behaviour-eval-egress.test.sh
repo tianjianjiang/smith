@@ -124,6 +124,7 @@ chain_rule_has() {
 
 installed_any_rule() { grep -Eq -- 'iptables.* -[AIN] ' "$FAKE_LOG"; }
 removed_anything() { grep -Eq -- 'iptables.* -[DXF] ' "$FAKE_LOG"; }
+chain_removed() { grep -Eq -- "iptables.* (-X|--delete-chain) $CHAIN" "$FAKE_LOG"; }
 
 reset_world
 run_egress up
@@ -188,6 +189,7 @@ run_egress up
 grep -q "already exists" "$TMPD/out" || fail "an up refused for an existing chain must say so, got: $(cat "$TMPD/out")"
 installed_any_rule && fail "an up refused for an existing chain must install no rule"
 [ -f "$FAKE_STATE/chain" ] || fail "an up refused for an existing chain must leave that chain in place"
+chain_removed && fail "an up refused for an existing chain must not ask to remove that chain"
 
 reset_world
 FAKE_NO_RESOLVER=1
@@ -209,6 +211,7 @@ export FAKE_APPEND_STATUS
 run_egress up
 [ "$rc" = 4 ] || fail "up must exit 4 when a rule fails after the chain was created, even when the failing command exits 3, got status $rc"
 [ -f "$FAKE_STATE/chain" ] || fail "the fake must leave the half-built chain, which the caller has to take down"
+chain_removed && fail "an up that fails after the chain was created must leave the removal to the caller, not log a chain removal"
 
 reset_world
 run_egress probe
