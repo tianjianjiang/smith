@@ -88,7 +88,8 @@ const timeout = configuredTimeout ?? DEFAULT_TIMEOUT;
   0) after verification: fix locally;
   show the commit message and commit on a yes; push only inside a ship the
   user invoked or on their instruction
-- CodeRabbit finding is Info/Nitpick: in a bot thread no human joined, inside
+- CodeRabbit finding labelled Optional, Nit or FYI (`@smith-review` step
+  0) after verification: in a bot thread no human joined, inside
   a ship or review the user invoked, reply "fixed in «SHA»" or a one-line
   decline, then resolve; any other reply is payload and needs a yes
 - After pushing a fix: re-run review immediately
@@ -252,14 +253,14 @@ URL patterns map to API endpoints:
 
 Squash only; the rule lives in `smith-gh-pr/SKILL.md` Merge Strategies.
 
-## /ultrareview — Cloud Deep-Review
+## /code-review ultra — Cloud Deep-Review
 
-`/ultrareview` (research preview, v2.1.86+) runs a multi-agent reviewer fleet in a remote Claude Code on the web sandbox. Every finding is independently reproduced and verified before it's reported. Takes 5–10 min; runs in background so the terminal stays free.
+`/code-review ultra` runs a multi-agent reviewer fleet in a remote Claude Code on the web sandbox (research preview, v2.1.86+). When ultrareview is available to the account, `/ultrareview` is an alias of it. Every finding is independently reproduced and verified before it's reported. Takes 5–10 min; runs in background so the terminal stays free.
 
 **Invocation:**
 
-- `/ultrareview` — review diff between current branch and default branch (includes uncommitted/staged)
-- `/ultrareview «PR»` — review a GitHub PR (PR mode; clones from GitHub directly, requires `github.com` remote)
+- `/code-review ultra` — review diff between current branch and default branch (includes uncommitted/staged)
+- `/code-review ultra «PR»` — review a GitHub PR (PR mode; clones from GitHub directly, requires `github.com` remote)
 - `claude ultrareview «PR»` (or `«base»`) — non-interactive variant; prints findings to stdout; flags `--json`, `--timeout «minutes»`
 
 **Requires:** authenticated with claude.ai (run `/login`), not available on Bedrock/Vertex/Foundry or for Zero Data Retention organizations.
@@ -268,7 +269,7 @@ Squash only; the rule lives in `smith-gh-pr/SKILL.md` Merge Strategies.
 
 **Track:** `/tasks` shows running reviews. Stopping a review archives the cloud session and doesn't return partial findings; a stopped/failed run still consumes a free run.
 
-**When to recommend over a local `/code-review` run** (`/review` is its alias since v2.1.223): before merging a substantial change where pre-merge confidence matters; not for quick iterative feedback. Source: https://code.claude.com/docs/en/ultrareview
+**When to recommend over a local `/code-review` run** (`/review` is its alias since v2.1.223): before merging a substantial change where pre-merge confidence matters; not for quick iterative feedback. Source: https://code.claude.com/docs/en/ultrareview (retrieved 2026-12-06)
 
 ## Automated PR Review Monitoring
 
@@ -295,11 +296,15 @@ above for decide-vs-ask criteria and convergence rules):
    review the user invoked, a reply in the bot's own thread limited to
    "fixed in «SHA»" or a one-line decline is mechanics (`@smith-guidance`
    Safety Rules); any other reply is payload and needs a yes.
-4. A finding whose fix works around or contradicts the change's stated
+4. A finding in code the branch diff does not change that the change does
+   not cause: do not fix it in the change; report it as pre-existing and
+   record a follow-up citing its `path:line` (`@smith-review` "Review
+   scope")
+5. A finding whose fix works around or contradicts the change's stated
    goal, or that needs the user's judgment: draft the reply, show it,
    wait for the user's reply,
    and post it only on a yes (`@smith-ctx-claude` External Writes)
-5. Re-check after CI passes
+6. Re-check after CI passes
 
 **Proactive self-review**: review to convergence before the first push
 (`smith-gh-pr/SKILL.md` Pre-PR checklist step 0).

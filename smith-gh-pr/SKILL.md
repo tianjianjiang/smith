@@ -197,9 +197,9 @@ Squash only: every PR squash-merges (`gh pr merge --squash`; a native stack
 uses `gh stack merge --squash`).
 
 
-## /ultrareview — Cloud Deep-Review
+## /code-review ultra — Cloud Deep-Review
 
-User-invoked, billed multi-agent cloud review of a branch or PR; the agent
+User-invoked, billed multi-agent cloud review of a branch or PR (`/ultrareview` is an alias); the agent
 never starts one. Invocation, requirements, billing and when to recommend it
 in `references/REVIEW-WORKFLOW.md`.
 
