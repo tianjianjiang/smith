@@ -60,3 +60,67 @@ follow-up citing its `path:line`.
 - Given step 5 and step 4 at `origin/main`
 - When the change is compared with `origin/main`
 - Then the lines of both steps are identical
+
+## §review-pr-agents-named
+
+**EARS**: Where the receipt line gives `pr-review-toolkit:review-pr` as run,
+`smith-review/scripts/review-receipt.mjs write` shall require the form
+`ran:«agent,…»` and shall refuse plain `ran` and an empty list.
+
+**GWT**:
+- Given a receipt line whose `pr-review-toolkit:review-pr` entry is `ran` or `ran:`
+- When the line is written with `review-receipt.mjs write`
+- Then the write is refused with "must name the agents that ran"
+
+## §review-pr-agents-valid
+
+**EARS**: If the agent list holds an unknown name, an empty name, a repeated
+name, or lacks `code-reviewer`, then the validator shall refuse the line and
+name the problem.
+
+**GWT**:
+- Given an agent list `code-reviewer,nonsense-agent`, `comment-analyzer`, `,code-reviewer` or `code-reviewer,code-reviewer`
+- When the line is written
+- Then the refusal names "unknown agent", "must include code-reviewer", "empty agent name" or "names an agent twice" respectively
+
+## §review-pr-agents-accepted
+
+**EARS**: Where the agent list names known toolkit agents including
+`code-reviewer`, or the entry is `NA:«reason»`, the validator shall accept the
+line, and `review-converged` shall pass over it.
+
+**GWT**:
+- Given a clean tree and a receipt line with `ran:code-reviewer,comment-analyzer`, or with `NA:unavailable`
+- When the line is written and `smith-preflight/scripts/verify-review-receipt.sh` runs
+- Then the receipt is written and the check prints `review-converged PASS`
+
+## §other-tools-plain
+
+**EARS**: If an entry other than `pr-review-toolkit:review-pr` carries an agent
+list, then the validator shall refuse the line.
+
+**GWT**:
+- Given the line `/code-review ran:code-reviewer`
+- When the line is written
+- Then the refusal names "/code-review takes plain \"ran\""
+
+## §stored-plain-ran
+
+**EARS**: While a stored receipt holds plain `ran` for
+`pr-review-toolkit:review-pr`, `review-converged` shall report the receipt as
+incomplete.
+
+**GWT**:
+- Given a stored receipt for the current change whose review-pr entry is plain `ran`
+- When `review-receipt.mjs check` runs
+- Then it prints `review-converged FAIL:receipt incomplete`
+
+## §skill-names-agents
+
+**EARS**: `smith-review/SKILL.md` shall give the receipt entry as
+`[ran:«agents»/NA]` and shall say that one agent is not the tool.
+
+**GWT**:
+- Given the "Plugin-pass receipt" paragraphs of `smith-review/SKILL.md`
+- When a reader looks for how `pr-review-toolkit:review-pr` is marked
+- Then the paragraph gives `ran:«agent,…»`, lists which agent each kind of change calls for, and says `code-simplifier` of the receipt is the separate plugin

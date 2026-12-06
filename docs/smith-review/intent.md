@@ -36,3 +36,38 @@ Three sentences of `smith-review/SKILL.md` leave a reader free to reach a result
 - Step 4 "apply high-confidence fixes": already absent. Step 4 of `smith-review/SKILL.md` reads "apply fixes for verified findings labelled Critical or Required (step 0)", and step 0 already sends a fix that contradicts the stated goal to the user. `git grep -n -i "tests come first" -- .` finds nothing in the repository, so no repository text conflicts with step 4; no exception for test edits is built.
 - Whether `/code-review` skips `scripts/tests/` and whether a higher effort shows the diff it read: behaviour of an external tool, listed under Open questions, not built.
 - A test that matches the wording of `SKILL.md` by pattern.
+
+## 2026-12-07 — Receipt names the review-pr agents
+
+### Problem
+
+The plugin-pass receipt that `/smith-preflight` reads records `pr-review-toolkit:review-pr ran` as one word. The validator (`smith-review/scripts/lib/review-receipt.mjs`, entry pattern `^(\S+)\s+(ran|NA:\S.*)$`) accepts that line whatever was started. A receipt can therefore name the tool as run when only one of its agents ran, or when reviewers were started by hand and the tool was never used. The receipts of PRs #390 to #398 say `pr-review-toolkit:review-pr ran` although five reviewers were spawned by hand. The gap is present at `origin/main`: `smith-review/SKILL.md` gives the entry as `[ran/NA]`, and the test fixtures of `smith-review` and `smith-preflight` write the plain form.
+
+### Proposed outcome
+
+- The entry for `pr-review-toolkit:review-pr` names the agents that ran, for example `ran:code-reviewer,comment-analyzer`, or carries `NA:«reason»`; plain `ran` is refused.
+- Every other tool keeps `ran` or `NA:«reason»`.
+- The change continues the open pull request #329 and does not open a second one.
+
+### Affected users and systems
+
+- Anyone who writes a review receipt, and the agents that read `smith-review/SKILL.md`.
+- `smith-review/scripts/review-receipt.mjs` (writes and checks) and `smith-preflight/scripts/verify-review-receipt.sh` (reads), whose fixture test also changes.
+- A receipt already stored with plain `ran` reads as incomplete, so a branch reviewed before this lands needs its receipt recorded again before `/smith-preflight` gives GO.
+
+### Constraints
+
+- Least change: the form of #329, no new tool entry and no per-agent entries.
+- Past receipts are not rewritten.
+- Only `smith-review`, the fixture of the `smith-preflight` receipt test, and these documents change.
+
+### Open questions
+
+- The wording the already-merged receipts of PRs #390 to #398 should have used for five reviewers spawned by hand. The form above names toolkit agents only, so it has no entry for hand-started reviewers; the owner has not ruled on the wording. Those receipts stay as they are.
+- Whether the form of #329 is the one the owner wants. No ruling names it; see the ADR `2026-12-07-review-pr-agents`, status `proposed`.
+
+### Out of scope
+
+- Rewriting the receipts of PRs #390 to #398.
+- A tool listed twice in one receipt (the last entry wins) and the bare `catch` in `receiptState`: older than this change.
+- Whether the other tool entries should name what ran: not asked.
