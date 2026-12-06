@@ -1,0 +1,69 @@
+# Intent: smith-ctx wording of reset, scan and handoff
+
+## Problem
+
+`smith-ctx/SKILL.md` is always loaded and holds the rules of context
+management. Six of its lines are worded as a role of the agent, name the
+tool of one harness, or point the reader elsewhere:
+
+- "Agent RECOMMENDS - user executes the platform's context reset command"
+  gives the agent a role.
+- "Metadata scan" names a tool ("Glob/Grep") of one harness.
+- "Always preserve" and "Always discard" are labels without a subject, and
+  "Verbose tool outputs" is vaguer than the text it describes.
+- The suggestion template points the reader to a platform skill.
+
+## Proposed outcome
+
+- A rule that only the user executes a context reset, and that a reply
+  suggesting one lists what the handoff keeps.
+- The "Metadata scan" step, the two handoff lists and the suggestion
+  template worded as rules about the text, files and replies, with no
+  role for the agent and no tool of one harness.
+
+## Affected users and systems
+
+- Every agent session, because `smith-ctx` is always loaded.
+
+## Constraints
+
+- The wording has no anthropomorphism.
+- Only the six lines named in `plan.md` change; the rest of the file
+  belongs to other changes.
+- The change adds no test and no script.
+
+## Open questions
+
+- Whether the owner confirms the adopted wording. The drafts were adopted
+  under a standing "as suggested" answer; no later confirmation of the
+  final wording is recorded. Confirm the wording of `smith-ctx/SKILL.md`
+  as merged.
+
+## Out of scope
+
+- The unified threshold pair (Warning 50%, Critical 60%, for every
+  harness) and the removal of the Kiro and Cursor lines of "Platform
+  Reference" and "Related". They are separate changes that also touch
+  `AGENTS.md`, `smith-ctx-kiro/SKILL.md` and `smith-ctx-cursor/SKILL.md`,
+  which still state 70% and 80% (Kiro) and 60-70% (Cursor) at
+  `origin/main`; `AGENTS.md` still sends the reader to the platform skill
+  for thresholds. Stating one pair here alone would be false for those
+  skills.
+- The move of the unattended-run reporting rule (the line "End each turn
+  with `result:`, `needs input:` or `failed:`" of
+  `smith-guidance/references/IN-BAND-PROGRESS.md`) to
+  `smith-ctx-claude/SKILL.md`. It is a move across two skills, and that
+  rule is one of three of the same file that move together, with the
+  removal of the file, which another change owns. Moving the one line
+  alone either leaves a duplicate or changes the numbering of the other
+  rules. Evidence at `origin/main`: the file still holds the rule at
+  lines 12 and 13, and `smith-ctx-claude/SKILL.md` has no section on
+  unattended runs; `smith-guidance/SKILL.md` and
+  `smith-subagents/SKILL.md` cite the file.
+- A test of the wording. It checks only document text and waits for the
+  verification tool of the test-tooling plan
+  (`docs/test-tooling/layout/plan.md`); the Proof commands of `plan.md`
+  stand in until then.
+- Lines that still say "Recommend" or name Kiro: the "Agent role" line,
+  the closing checklist and the sentence of "Serena MCP Preference" that
+  names Kiro. Other changes own them.
