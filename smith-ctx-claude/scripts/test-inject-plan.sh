@@ -89,7 +89,7 @@ export _SMITH_PPID=$$
 
 PASS=0
 FAIL=0
-TOTAL=218
+TOTAL=220
 
 # Two keys, deliberately different -- mirroring lib-context.sh.
 # .plan-state-* files are keyed by CWD alone (plan_state_key), so every session
@@ -2641,7 +2641,9 @@ mkdir -p "$CWD_71" "$CWD_71_FOREIGN"
 # fixture, not the code, would be carrying the false claim.
 git -C "$CWD_71_FOREIGN" init -q 2>/dev/null
 git -C "$CWD_71" init -q 2>/dev/null
-set_aside "$PLANS_DIR"/.pending-memory-restore-*
+# Plans are set aside too: two listed plans make the hook ask on a bare resume, which
+# is a different question from the offer of a flag this test asserts against.
+set_aside "$PLANS_DIR"/.pending-memory-restore-* "$PLANS_DIR"/*.md
 MR_FLAG_71="$PLANS_DIR/.pending-memory-restore-20260815T000071-71071"
 printf '%s\n%s\n%s\n%s\n' "sess_71" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$CWD_71_FOREIGN" "checkpoint-71" > "$MR_FLAG_71"
 OUTPUT=$(echo '{"cwd":"'"$CWD_71"'"}' | bash "$TEST_DIR/on-session-clear.sh")
@@ -6316,6 +6318,35 @@ if assert_file_exists "216" "$PLANS_DIR/.plan-state-${STATE_KEY_216}" && [[ -z "
     echo "  PASS"; PASS=$((PASS + 1))
 else
     echo "  FAIL (stderr: $(cat "$TEST_DIR/err-216.txt"))"; FAIL=$((FAIL + 1))
+fi
+
+# --- Tests 219-220: a bare resume with several plans and no flag asks which ---
+echo "Test 219: on-session-clear: two plans, no flag -> rule to ask which on a bare resume, headless fallback"
+CWD_219="$TEST_DIR/worktree-219"
+mkdir -p "$CWD_219"
+set_aside "$PLANS_DIR"/*.md "$PLANS_DIR"/.plan-state-* "$PLANS_DIR"/.pending-reload-* "$PLANS_DIR"/.pending-memory-restore-*
+printf '%s\n' '# Plan A' '' '- [ ] Task A' > "$PLANS_DIR/plan-219-a.md"
+printf '%s\n' '# Plan B' '' '- [ ] Task B' > "$PLANS_DIR/plan-219-b.md"
+OUTPUT=$(echo '{"cwd":"'"$CWD_219"'"}' | bash "$TEST_DIR/on-session-clear.sh")
+if assert_contains "219" "$OUTPUT" "plan-219-a.md" && \
+   assert_contains "219" "$OUTPUT" "plan-219-b.md" && \
+   assert_contains "219" "$OUTPUT" "only asks to resume" && \
+   assert_contains "219" "$OUTPUT" "AskUserQuestion" && \
+   assert_contains "219" "$OUTPUT" "resume none" && \
+   assert_contains "219" "$OUTPUT" "Signal: fresh-start"; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 220: on-session-clear: one plan, no flag -> no bare-resume rule"
+set_aside "$PLANS_DIR"/plan-219-b.md
+OUTPUT=$(echo '{"cwd":"'"$CWD_219"'"}' | bash "$TEST_DIR/on-session-clear.sh")
+if assert_contains "220" "$OUTPUT" "plan-219-a.md" && \
+   assert_not_contains "220" "$OUTPUT" "AskUserQuestion"; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
 fi
 
 # --- Summary ---

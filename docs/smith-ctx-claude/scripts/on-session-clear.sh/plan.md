@@ -57,7 +57,8 @@ Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
 - `smith-ctx-claude/scripts/on-session-clear.sh`: the "Recent plans"
   block of the no-plan path.
 - `smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220; the
-  `TOTAL` count.
+  `TOTAL` count; Test 71 sets the plans aside, since two listed plans now
+  make the hook ask.
 - These documents.
 
 ### Order of work

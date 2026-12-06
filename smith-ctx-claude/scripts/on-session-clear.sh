@@ -1373,6 +1373,12 @@ if [[ -z "$PLAN_FILE" ]]; then
         STATE_OUTPUT+="\n\nRecent plans (for reference if user asks):"
         STATE_OUTPUT+="${AVAILABLE_PLANS}"
     fi
+    # No flag restored a plan, so a first message that only asks to resume has several
+    # candidates and nothing to choose between them. The hook cannot read that message,
+    # so the rule goes to the agent.
+    if [[ "$PLAN_COUNT" -ge 2 ]]; then
+        STATE_OUTPUT+="\n\nIf the user's first message only asks to resume, use AskUserQuestion to ask which plan to resume (offer the plans above) and do not pick one. If unable to ask (headless/non-interactive), list the plans and resume none."
+    fi
 
   
   
