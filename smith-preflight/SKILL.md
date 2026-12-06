@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants
@@ -34,7 +34,7 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
   !`node -e 'const configDir=process.env.CLAUDE_CONFIG_DIR||process.env.HOME+"/.claude";import(configDir+"/skills/smith-ctx-claude/scripts/spawn-ledger-report.mjs").catch(()=>{process.exitCode=1})' 2>/dev/null || echo "subagent-contract PROBE-UNAVAILABLE — this profile has no guard installed at its skills path"`
 - Review receipt (written by `/smith-review` step 6; see review-converged
   below):
-  !`node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-review/scripts/review-receipt.mjs" check 2>&1 || true`
+  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-review-receipt.sh" 2>&1 || true`
 - Anchor signatures (see anchor-signatures below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/anchor-signatures.sh" 2>&1 || true`
 
@@ -207,7 +207,7 @@ receipt probe prints the verdict; take it verbatim:
   uncommitted changes, or no change to name. Report `FAIL` with the
   printed reason; the fix is `/smith-review` to convergence, not a
   hand-written receipt.
-- For a stacked branch, run the probe's command with `--base «parent»`
+- For a stacked branch, run the probe's script with `--base «parent»`
   and report that line instead.
 - The receipt proves a converged review was recorded for this diff, not
   that the tools ran; it turns a skipped review into a `NO-GO`.
