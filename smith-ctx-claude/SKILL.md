@@ -104,8 +104,9 @@ Stop hook `enforce-clear.sh` blocks at 60% context. Uses real token counts from 
 1. Mark completed tasks in plan (if plan active)
 2. Commit uncommitted work only if the user has authorized commits, showing the commit message for an explicit yes first (`@smith-guidance` External writes); otherwise list uncommitted files in the Reload block
 3. Write the session's durable facts to a body file (format: `@smith-checkpoint`)
-4. Invoke /smith-checkpoint with the label, plan path and `body=«path»` from
-   the hook's invoke directive
+4. Invoke /smith-checkpoint with `body=«path»`, and the label and plan path
+   chosen by the rules of `@smith-checkpoint`; the stop block reason gives
+   neither the label nor the plan path
 5. smith-checkpoint outputs Reload block with actual memory names
 
 **Acting on the hook's messages.** Every notice of the hook starts with a
