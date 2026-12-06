@@ -341,6 +341,16 @@ expect_no_dispatch "no pending reload file" "$OUT" "$STATUS"
 pass "without a pending reload file nothing is dispatched"
 
 reset_state
+printf '%s\n' '{"type":"system","subtype":"stop_hook_summary","hookErrors":["another hook blocked this stop"],"toolUseID":"batch-other-hook"}' >> "$TMP/transcript.jsonl"
+write_pending_reload
+write_restore_flag "$LABEL" "$PHYSICAL_KEY"
+OUT=$(PATH="$TMP/bin:$PATH" run_continuing_stop acceptEdits)
+STATUS=$?
+expect_no_dispatch "high context, latest stop blocked by another hook only" "$OUT" "$STATUS"
+[ -f "$RESTORE_FLAG" ] || fail "a stop that this hook did not block should leave the flag"
+pass "at or above the threshold no successor starts when the latest stop was blocked by another hook only"
+
+reset_state
 write_pending_reload
 write_restore_flag "" "$PHYSICAL_KEY"
 OUT=$(PATH="$TMP/bin:$PATH" run_continuing_stop acceptEdits)
