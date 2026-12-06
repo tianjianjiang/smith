@@ -71,3 +71,94 @@ name it keep a target.
 - Given `smith-guidance/SKILL.md`
 - When Proof command 2 searches for the heading
 - Then it prints one line
+
+## 2026-12-07: decided wording of seven rules
+
+Each scenario is carried out by the Proof command of `plan.md` with the
+same number.
+
+### §reads-sections
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a proposed change, and
+every claim it makes about a file, rests on the text of the sections it
+cites, as read, not as recalled or skimmed, and shall not contain "never
+assume their contents".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 1 searches for the sentence and for the old clause
+- Then it prints the sentence once and nothing for the old clause
+
+### §style-and-posture
+
+**EARS**: `smith-guidance/SKILL.md` shall tell the reader to follow the
+existing style of what is edited, and shall not contain "still point out
+problems you notice".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 2 searches for the line and for the old clause
+- Then it prints the line once and nothing for the old clause
+
+### §cites-evidence
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a recommendation that
+depends on current practice cites the latest evidence found and the
+strongest, a primary source ranking above a secondary one, each cited with
+what it shows when they are two sources, and otherwise states that no source
+was checked.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 3 searches for the opening of the sentence and for
+  "When you can browse"
+- Then it prints one line and nothing for the old text
+
+### §report-contents
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a report gives its
+result with the method and coverage behind it, and with any deviation from
+the recorded protocol, and shall keep the rules on recorded decisions and on
+the check that ran.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 4 searches for the sentence and for the two kept rules
+- Then it prints the sentence once and one line for each kept rule
+
+### §change-ownership
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a proposed change to
+something others use or own names what depends on it and the owner and
+purpose of a shared or production resource, each with the evidence URL of
+the search that found it, that the reply asks the user when the search
+finds no owner or purpose, and that access does not make a resource
+changeable.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 5 searches for the sentence and for "Reaching it never
+  makes it yours"
+- Then it prints the sentence once and nothing for the old text
+
+### §draft-in-reply
+
+**EARS**: `smith-guidance/SKILL.md` shall say "Show the drafted rule in the
+same reply" and shall not say "Draft it and show it the same turn".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 6 searches for both
+- Then it prints one line for the first and nothing for the second
+
+### §flags-unexpected
+
+**EARS**: `smith-guidance/SKILL.md` shall state that empty results and
+results that contradict a stated pass condition, a control check, or an
+earlier measurement of the same quantity are flagged, and shall not contain
+"unexpected results".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 7 searches for both
+- Then it prints one line for the first and nothing for the second
