@@ -47,3 +47,66 @@ wins until `smith-standards` migrates.
 - The "Transition" statement in `smith-axiom-identifier/SKILL.md`, which
   ends after both skills migrate; it belongs to that skill's subject.
 - Heading-text and positional references in other skills.
+
+## 2026-12-07: erase two rules and reword three
+
+### Problem
+
+`smith-standards/SKILL.md` is always loaded. Five of its lines are not as
+the owner decided:
+
+- "Keep blank lines between code blocks minimal" cannot be checked by a
+  reader or a script and was approved for erasure.
+- "Code must be self-documenting through clear naming, structure, and
+  extraction of well-named functions" repeats the ban on inline comments
+  and is adopted for erasure.
+- "When code seems to need an inline comment, ask the user..." names a
+  feeling of the agent ("seems") and gives the user the question before
+  naming and extraction have been tried.
+- "Use descriptive names following language conventions" does not say what
+  a name states.
+- "Before calling any output done, scan it for short forms and codes, and
+  check each against the rules above rather than from memory" names no
+  rule of the section and refers to the agent's memory.
+
+- The advisory reminder of `smith-standards/scripts/inline-comment-lint.mjs`
+  still tells the reader that code must be self-documenting, which
+  contradicts the erased line.
+
+### Proposed outcome
+
+- The first two lines are gone, and the reminder of the script matches the
+  new inline-comment rule.
+- The three others read as the adopted drafts: an inline comment is
+  replaced by naming or extraction first, and the reply asks the user only
+  when neither works; names follow the naming conventions of their
+  language and state what the named thing holds or does; before an output
+  is shown, every short form and code in it is checked against the named
+  rules of the section.
+
+### Affected users and systems
+
+- Every agent session, because `smith-standards` is always loaded.
+
+### Constraints
+
+- Only the five lines above and the reminder of the script change; the rest of the file belongs to other
+  changes.
+- The wording has no anthropomorphism.
+
+### Open questions
+
+- Confirm the adopted wording. The three rewrites and the erasure of the
+  self-documenting line rest on the owner's standing "as suggested"
+  answer, not on a ruling per line.
+
+### Out of scope
+
+- The ban on inline comments itself and the single home of "Use
+  language-appropriate formatters before commits": both already read as
+  decided at `origin/main` (`smith-standards/SKILL.md`, "Inline Comments"
+  and "File Format").
+- The second half of the comment rule, "after two blocked regenerations the
+  reply asks the user": it depends on a linter for generated code, and no
+  record gives that tool a name or a folder.
+- The short-form unit: its own change.
