@@ -194,7 +194,9 @@ function removeMemoryFile(memory) {
   for (const folder of memory.createdFolders) {
     try {
       rmdirSync(folder);
-    } catch {}
+    } catch (error) {
+      if (error.code !== "ENOTEMPTY") throw error;
+    }
   }
 }
 

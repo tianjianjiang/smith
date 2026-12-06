@@ -5,6 +5,8 @@ const NOT_FOLLOWED_BY_A_NAME_CHARACTER = "(?![\\w.-])";
 const NOT_PRECEDED_BY_A_PATH_CHARACTER = "(?<![\\w./])";
 const HOME_VARIABLE = "\"?(?:\\$HOME|\\$\\{HOME(?::?-[^}]*)?\\})\"?";
 const MAY_CHANGE_CLAUDE_CONFIG_DIR = /(?<![\w.-])(?:env|unset)(?![\w./-])|(?<!\$\{)\bCLAUDE_CONFIG_DIR\b/;
+const PRINTED_TEXT = /(?<![\w.-])(?:echo|printf)(?![\w./-])[^;&|\n]*/g;
+const RUNS_A_COMMAND = /\$\(|`|[<>]\(/;
 const UNUSED_CONFIG_FOLDER_DEFAULT = /\$\{CLAUDE_CONFIG_DIR:?-[^}]*\}/g;
 
 function escapeRegExp(text) {
@@ -50,8 +52,12 @@ export function evalDenyRules(rules, folders) {
   return [...new Set(rules.flatMap((rule) => [rule, evalPermissionRule(rule, folders)]))];
 }
 
+function withoutPrintedText(text) {
+  return text.replace(PRINTED_TEXT, (span) => (RUNS_A_COMMAND.test(span) ? span : ""));
+}
+
 export function namesAnInstalledCopy(text, home) {
   const installedCopy = new RegExp(`${homePrefixes(home)}/(\\.claude|\\.smith)${NOT_FOLLOWED_BY_A_NAME_CHARACTER}`);
-  const readText = MAY_CHANGE_CLAUDE_CONFIG_DIR.test(text) ? text : text.replace(UNUSED_CONFIG_FOLDER_DEFAULT, "${CLAUDE_CONFIG_DIR}");
+  const readText = MAY_CHANGE_CLAUDE_CONFIG_DIR.test(withoutPrintedText(text)) ? text : text.replace(UNUSED_CONFIG_FOLDER_DEFAULT, "${CLAUDE_CONFIG_DIR}");
   return installedCopy.test(readText);
 }

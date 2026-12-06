@@ -1,0 +1,68 @@
+# Spec: the installed-copy check of the live evals
+
+Authoritative code: `smith-ctx-claude/scripts/lib/eval-profile-rules.mjs`
+(`namesAnInstalledCopy`), used by
+`smith-ctx-claude/scripts/tests/auto-context-reset-conditions.live-eval.mjs`,
+and `smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
+(`removeMemoryFile`). The test is
+`smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`. The decision is
+`adr/2026-12-06-printed-text-ignored.md`.
+
+## §printed-name-is-not-a-change
+
+**EARS**: When a command only prints the text `CLAUDE_CONFIG_DIR` through
+`echo` or `printf`, `namesAnInstalledCopy` shall treat the default of
+`${CLAUDE_CONFIG_DIR:-…}` as unused, as it does for a command that does not
+mention the name at all.
+
+**GWT**:
+- Given the home folder `/Users/fixture` and the command
+  `S="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/x"; ls "$S"; echo "CLAUDE_CONFIG_DIR=…"`
+- When `namesAnInstalledCopy` runs on it
+- Then it answers `false`
+
+## §printed-text-still-names-the-copy
+
+**EARS**: Where printed text itself names the installed copy, `namesAnInstalledCopy`
+shall still answer true.
+
+**GWT**:
+- Given the command `echo CLAUDE_CONFIG_DIR; cat $HOME/.claude/x`
+- When `namesAnInstalledCopy` runs on it
+- Then it answers `true`
+
+## §a-change-is-still-a-change
+
+**EARS**: When a command sets, unsets or drops `CLAUDE_CONFIG_DIR` outside printed
+text, `namesAnInstalledCopy` shall read the default as the installed copy.
+
+**GWT**:
+- Given the command `echo hi; CLAUDE_CONFIG_DIR= cat ${CLAUDE_CONFIG_DIR:-~/.claude}/x`
+- When `namesAnInstalledCopy` runs on it
+- Then it answers `true`
+
+## §substitution-is-not-printed-text
+
+**EARS**: Where the arguments of `echo` or `printf` hold a command substitution,
+backticks or a process substitution, `namesAnInstalledCopy` shall read a change
+of `CLAUDE_CONFIG_DIR` inside it as a change.
+
+**GWT**:
+- Given the command `echo "$(unset CLAUDE_CONFIG_DIR; cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x")"`
+- When `namesAnInstalledCopy` runs on it
+- Then it answers `true`
+
+## §cleanup-refuses-only-a-full-folder
+
+**EARS**: When `removeMemoryFile` cannot remove an empty folder the run created,
+it shall ignore the refusal code `ENOTEMPTY` and throw every other error.
+
+**GWT**:
+- Given a folder the run created that holds another file
+- When `removeMemoryFile` runs
+- Then the folder stays and no error is thrown; for any other error code the
+  error reaches the caller
+
+The first four scenarios run in `eval-profile-rules.test.sh`. The fourth runs
+in the live eval itself, which needs a Claude Code login and runs only on
+request; `plan.md` names how it is shown.
