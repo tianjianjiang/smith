@@ -39,6 +39,9 @@
 
 ## Files that change
 
+Stack three: the tests and the one script named in its steps, with
+`smith-preflight/SKILL.md`; step 4 adds the merged test; steps 5 and 6 add their files when they unblock.
+
 Stack one, in `smith-ctx-claude/scripts/tests/`: `run-all.sh`,
 `run-affected.sh`, `check-test-deps.sh`, `test-deps.mjs`, `test-deps.json`,
 `run-all.test.sh` and `run-affected.test.sh`; and the documents that name
@@ -127,23 +130,45 @@ thread review what the stack taught and re-plan stack three.
 
 ### Stack three: every test mirrors a subject
 
-Provisional.
+Each unit is its own pull request, one reason to change each, in a native
+`gh stack` where the units are ready, before stack four makes the runner
+fail on a test without a subject. Each unit keeps the suite green.
 
-1. Give every test a subject it mirrors, before the move makes the runner
-   fail on a test without one. Tests named apart from their
-   subject are renamed: `checkpoint-label.test.sh` after `lib-context.sh`
-   and `pr-body-template.test.sh` after `check-pr-body.sh`. Tests that share
-   a subject are merged: `enforce-clear-dispatch.test.sh` into
-   `enforce-clear.test.sh`, and `smith-style`'s `attribution-core.test.sh`
-   with `smith-ctx-claude`'s `attribution.test.sh`, both of which run
-   `smith-style/scripts/attribution.sh`. `media-and-reading.test.sh` and
-   `review-scope-alignment.test.sh` run no code and only compare document
-   wording with approved text, so they are not tests: their approved text
-   becomes data that a new `verify-` tool checks, its name and folder to be
-   approved. `preflight-probe.test.sh`
-   tests the live-state command written into `smith-preflight/SKILL.md`, so
-   that command moves into a script under `smith-preflight/scripts/` that
-   `SKILL.md` calls, and the test mirrors that script.
+1. Rename the test that is named apart from its subject:
+   `smith-gh-pr/scripts/tests/pr-body-template.test.sh` becomes
+   `check-pr-body.test.sh`, after `check-pr-body.sh`, with
+   `smith-gh-pr/scripts/tests/run-all.sh`.
+2. Merge the tests that share the subject
+   `smith-style/scripts/attribution.sh`: `smith-ctx-claude/scripts/tests/attribution.test.sh`
+   and `smith-style/scripts/tests/attribution-core.test.sh` become one file,
+   `smith-style/scripts/tests/attribution.test.sh`, in two sections, each in
+   its own subshell because the two keep different settings.
+3. Extract the probe. The live-state command of `smith-preflight/SKILL.md`
+   that prints the review receipt verdict moves into
+   `smith-preflight/scripts/verify-review-receipt.sh`, which the skill calls
+   like `anchor-signatures.sh`; `smith-review/scripts/tests/preflight-probe.test.sh`
+   moves to `smith-preflight/scripts/tests/verify-review-receipt.test.sh`
+   and `smith-review/scripts/tests/run-all.sh` drops it. The skill's
+   sentence about the stacked branch names the script. The probe's
+   verdicts stay the same, which the moved test shows by running the old
+   command and the script on a present, a missing and a stale receipt.
+4. Merge `smith-ctx-claude/scripts/tests/checkpoint-label.test.sh`, which
+   runs `lib-context.sh`, into `smith-ctx-claude/scripts/tests/lib-context.test.sh`,
+   which already tests the same subject, as a second section in its own
+   subshell.
+5. Merge `enforce-clear-dispatch.test.sh` into `enforce-clear.test.sh`, the
+   two tests of `smith-ctx-claude/scripts/enforce-clear.sh`, together with
+   the two documents that name the merged test,
+   `smith-ctx-claude/references/auto-context-reset/plan.md` and
+   `smith-ctx-claude/scripts/tests/records/README.md`. Waits for the change
+   in flight to `enforce-clear.sh` and its tests.
+6. `media-and-reading.test.sh` and `review-scope-alignment.test.sh`, which
+   run no code of the repository, become data that a new `verify-` tool
+   checks. Waits for the owner to approve the tool's name and folder; the
+   open question in `intent.md` gives the proposal.
+
+Other tests that have no subject of their name are not part of this stack;
+`intent.md` lists them, and stack four's runner names each one it rejects.
 
 ### Stack four: repository-root tooling and tests
 
@@ -273,3 +298,29 @@ GitHub issue. A step is closed only on the owner's OK.
   existing tests fail.
 - Every step: §suite-stays-green.
 - Path changes: §references-resolve.
+
+## Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## Proof of stack three
+
+- `sh smith-ctx-claude/scripts/tests/run.sh smith-gh-pr/scripts/tests/check-pr-body.test.sh smith-ctx-claude/scripts/tests/lib-context.test.sh smith-style/scripts/tests/attribution.test.sh smith-preflight/scripts/tests/verify-review-receipt.test.sh`
+  prints `ALL PASS`; the same files under
+  `sh smith-ctx-claude/scripts/tests/verify-self-containedness.sh` print
+  `EVERY TEST PASSES WITH ITS DEPENDENCIES ALONE`.
+- `smith-preflight/scripts/tests/verify-review-receipt.test.sh` prints
+  `PASS: verify-review-receipt`: the script and the old command give the
+  same verdict line for a present, a missing and a stale receipt.
+- A search of tracked files, leaving out `docs/test-tooling/`, for
+  `pr-body-template`, `attribution-core`, `checkpoint-label.test` and
+  `preflight-probe`, with the
+  control term `check-pr-body` known to hit, finds the control term and
+  none of the others.

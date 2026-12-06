@@ -150,3 +150,49 @@ seam, a place where behaviour can be altered without an edit at that place.
 - When its diff is listed
 - Then it edits no test file, renames no tooling file, command or
   variable, and adds no seam, and the suite passes
+
+## §test-has-subject
+
+**EARS**: Every test that stack three touches shall carry the name of the
+file it tests, and a test file shall hold the tests of one subject only.
+
+**GWT**:
+- Given the default branch after steps 1 to 4 of stack three
+- When `check-pr-body.sh`, `smith-style/scripts/attribution.sh`,
+  `lib-context.sh` and `verify-review-receipt.sh` are each looked up in the tests folder of
+  their owner
+- Then each has one `«name».test.sh` there, and no file named
+  `pr-body-template.test.sh`, `attribution-core.test.sh`,
+  `checkpoint-label.test.sh` or `preflight-probe.test.sh` exists
+
+## §merged-tests-keep-cases
+
+**EARS**: When tests that share a subject are merged, the merged test shall
+run every case of both and pass.
+
+**GWT**:
+- Given the merged `smith-style/scripts/tests/attribution.test.sh` or
+  `smith-ctx-claude/scripts/tests/lib-context.test.sh`
+- When it runs
+- Then it ends with `PASS: attribution` or `PASS: lib-context`, and a
+  failing case in either section makes it exit 1
+
+## §probe-is-script
+
+**EARS**: Where a `SKILL.md` runs a live-state command that decides a check,
+the command shall be a script of the skill, the skill shall call that
+script, and the script shall print the verdict that the command printed.
+
+**GWT**:
+- Given `smith-preflight/SKILL.md` and a fixture repository with a present,
+  a missing and a stale review receipt
+- When the line of the skill that calls `verify-review-receipt.sh` runs, with
+  the profile folder set and with it unset, and the former command runs
+  beside it
+- Then both print the same `review-converged` line for each receipt: `PASS`
+  for the present one, `FAIL` for the missing and the stale one
+
+**GWT**:
+- Given `smith-preflight/SKILL.md`
+- When the lines that name `verify-review-receipt.sh` are counted
+- Then there is one, in the form of a live-state probe

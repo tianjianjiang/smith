@@ -72,4 +72,33 @@ sit in the same folder as the tests and have no runner of their own.
 
 ## Open questions
 
-None.
+Added 2026-12-06, for stack three:
+
+- Where do these documents belong? `docs/test-tooling/` mirrors no folder of
+  the repository until stack four creates `tools/test/`.
+- The name and folder of the `verify-` tool that replaces
+  `media-and-reading.test.sh` and `review-scope-alignment.test.sh` (step 6)
+  are for the owner to approve. Proposal: `smith-gh-pr/scripts/verify-wording.sh`
+  with the data file `smith-gh-pr/scripts/approved-wording.txt`. The verb is
+  `verify` by `spec.md` §names-say-what, and the folder is the one whose
+  documents the approved text describes and that already holds
+  `verify-stack-scope.sh`; the data file's name follows
+  `smith-style/scripts/attribution-model-sources.txt`. Until the owner
+  approves, both tests stay as they are.
+
+## Out of scope
+
+Added 2026-12-06, for stack three:
+
+- Tests whose name matches no file beside their subject and that stack three
+  does not name, among them `enforce-clear-state.test.sh`,
+  `enforce-clear-state-dispatch.test.sh`, `json-inputs.test.sh`,
+  `json-string.test.sh`, `set-aside.test.sh`, `move-aside.test.sh`,
+  `move-to-temp.test.sh`, `transcript-turns.test.sh`,
+  `git-command-tokenizer.test.sh`, `run.test.sh`, `run-affected.test.sh`,
+  `erasing-calls.test.sh`, `post-merge-pull-reminder.test.sh`,
+  `branch-guard.test.sh`, `branch-name-guard.test.sh`,
+  `atomic-hierarchical-names.test.sh`, `write-checkpoint-state.test.sh` and
+  `basic-memory-citations.test.sh`. Some test a helper in a `lib/` folder
+  or a tool under another name; stack four's runner names each one it
+  rejects.
