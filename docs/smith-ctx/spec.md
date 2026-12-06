@@ -54,3 +54,64 @@ harness, so the template needs no pointer to a platform skill.
   action" check of Proof command 5 reads "Platform Reference"
 - Then the template is those two lines under `**Suggestion format:**`, and
   "Platform Reference" still holds the line with `/clear`
+
+## 2026-12-07: erased rules
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+Each scenario is carried out by the Proof command of `plan.md` with the
+same number.
+
+### §agent-role-erased
+
+**EARS**: `smith-ctx/SKILL.md` shall not contain the "Agent role" line.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 1 searches for "Agent role"
+- Then it prints nothing
+
+### §rules-bullets-erased
+
+**EARS**: `smith-ctx/SKILL.md` shall not contain the two "Rules" bullets on
+filtering and targeted reads, and shall keep the bullet on reusing context.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 2 searches for the two removed bullets and for the kept
+  bullet
+- Then it prints nothing for the removed bullets and one line for the kept one
+
+### §serena-section-erased
+
+**EARS**: `smith-ctx/SKILL.md` shall not contain a "Serena MCP Preference"
+section, with its "Context savings" line, and `smith-serena/SKILL.md` shall still state the tool preference
+order.
+
+**GWT**:
+- Given the two skill files
+- When Proof command 3 searches for the heading and for the order
+- Then the heading is absent from `smith-ctx` and the order is present in
+  `smith-serena`
+
+### §reference-and-ralph-erased
+
+**EARS**: `smith-ctx/SKILL.md` shall not contain the "Reference format"
+line, the "Ralph Loop Context Management" section or the link to
+`smith-ctx-claude/SKILL.md`.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 4 searches for the three texts
+- Then it prints nothing
+
+### §in-band-item-erased
+
+**EARS**: The numbered list of `smith-guidance/references/IN-BAND-PROGRESS.md`
+shall have three items, numbered 1 to 3, and none shall tell the reader to
+restate findings instead of pointing at tool output.
+
+**GWT**:
+- Given `smith-guidance/references/IN-BAND-PROGRESS.md`
+- When Proof command 5 prints the numbered lines
+- Then three items are printed, numbered 1, 2 and 3, and the search for
+  "never point at tool output" prints nothing

@@ -67,3 +67,51 @@ tool of one harness, or point the reader elsewhere:
 - Lines that still say "Recommend" or name Kiro: the "Agent role" line,
   the closing checklist and the sentence of "Serena MCP Preference" that
   names Kiro. Other changes own them.
+
+## 2026-12-07: erase rules that other skills or the text itself cover
+
+### Problem
+
+`smith-ctx/SKILL.md` and `smith-guidance/references/IN-BAND-PROGRESS.md`
+still hold rules that the owner approved for erasure, or that are adopted
+for erasure because another skill states them:
+
+- the "Agent role" line, which gives the agent a role;
+- two "Rules" bullets on filtering and targeted reads, and the "Context
+  savings" figure;
+- the "Serena MCP Preference" section, whose tool order and savings claim
+  are already stated in `smith-serena/SKILL.md`;
+- the "Reference format" line, which `smith-axiom-identifier/SKILL.md`
+  already covers;
+- the "Ralph Loop Context Management" section, which points to
+  `smith-ralph/SKILL.md`;
+- the link to `smith-ctx-claude/SKILL.md` in "Related";
+- the second item of the in-band progress list.
+
+### Proposed outcome
+
+Each of these lines or sections is gone, and no remaining line refers to
+one of them.
+
+### Affected users and systems
+
+- Every agent session, because `smith-ctx` is always loaded.
+- Readers of `smith-guidance/references/IN-BAND-PROGRESS.md`.
+
+### Constraints
+
+- Only the lines named above change.
+- The other rules of both files stay as they read.
+
+### Open questions
+
+- Confirm the adopted wording: the erasure of the Serena section, the
+  Ralph section and the "Reference format" line rests on the owner's
+  standing "as suggested" answer, not on a ruling per line.
+
+### Out of scope
+
+- The link lines to `smith-ctx-cursor` and `smith-ctx-kiro`: already
+  removed by commit 37233b9e.
+- Moving the unattended-run rules out of `IN-BAND-PROGRESS.md`: another
+  change owns it.
