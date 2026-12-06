@@ -31,19 +31,19 @@ for probed_skill in smith-preflight smith-review; do
     || fail "could not copy $probed_skill into the HOME fixture"
 done
 REPO="$TMPD/repo"
-git init -q --bare -b main "$TMPD/remote.git"
-git init -q -b main "$REPO"
-git -C "$REPO" remote add origin "$TMPD/remote.git"
+git init -q --bare -b main "$TMPD/remote.git" || fail "could not create the bare remote"
+git init -q -b main "$REPO" || fail "could not create the fixture repository"
+git -C "$REPO" remote add origin "$TMPD/remote.git" || fail "could not add the origin remote"
 repo_git() { git -C "$REPO" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@"; }
 commit_file() {
   printf '%b' "$2" > "$REPO/$1"
-  repo_git add "$1"
-  repo_git commit -q -m "$3"
+  repo_git add "$1" || fail "could not stage $1"
+  repo_git commit -q -m "$3" || fail "could not commit $1"
 }
 commit_file base.txt 'base\n' base
-repo_git push -q -u origin main
-repo_git remote set-head origin main
-git -C "$REPO" switch -q -c feature
+repo_git push -q -u origin main || fail "could not push main"
+repo_git remote set-head origin main || fail "could not set the remote head"
+git -C "$REPO" switch -q -c feature || fail "could not switch to feature"
 commit_file feature.txt 'change\n' feature
 
 check_probe_output() {
