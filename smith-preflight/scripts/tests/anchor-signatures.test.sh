@@ -77,5 +77,19 @@ case "$out" in
   *) fail "outside a git checkout: exit $status: $out" ;;
 esac
 
+PREFLIGHT="$HERE/../../SKILL.md"
+PROBE_MARK='smith-preflight/scripts/anchor-signatures.sh'
+GRANT="Bash(sh *$PROBE_MARK*)"
+if [ ! -r "$PREFLIGHT" ]; then
+  fail "cannot read smith-preflight/SKILL.md"
+else
+  [ "$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" = 1 ] \
+    && pass "SKILL.md runs the probe from exactly one live-state line" \
+    || fail "SKILL.md does not run $PROBE_MARK from exactly one live-state line"
+  grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
+    && pass "allowed-tools grants the probe" \
+    || fail "the allowed-tools line of smith-preflight/SKILL.md does not grant $GRANT, so the probe aborts the invocation"
+fi
+
 [ "$FAILURES" = 0 ] || exit 1
 echo "anchor-signatures: all tests pass"
