@@ -7,7 +7,7 @@ zero-width character, a bidirectional control, a Unicode tag character, a
 variation selector, a non-ASCII space or a control character. Such a
 character can hide an instruction, change what a line appears to say, or
 make two lines that look equal differ. Nothing in the repository checks for
-them. One is already there on purpose: `smith-style/scripts/tests/attribution.test.sh`
+them. One is already there on purpose: `tests/smith-style/scripts/attribution.sh`
 holds a literal U+200B at line 192, inside a case that shows a zero-width
 character cannot hide an `Assisted-by` line. A literal invisible character
 in a test is itself unreadable and cannot be told from an accident.
@@ -22,7 +22,7 @@ in a test is itself unreadable and cannot be told from an accident.
 ## Affected users and systems
 
 - Maintainers and agents who edit tracked files and run the tests.
-- `smith-style/scripts/tests/attribution.test.sh` (one line rewritten).
+- `tests/smith-style/scripts/attribution.sh` (one line rewritten).
 
 ## Constraints
 
@@ -36,7 +36,7 @@ in a test is itself unreadable and cannot be told from an accident.
 - Whether `/smith-preflight` should also run this test as a named check.
   `smith-preflight/SKILL.md` lists its checks and none runs a test file;
   `.github/workflows/ci.yml` already runs every `*.test.sh`, so the test
-  runs in CI and in `smith-ctx-claude/scripts/tests/run.sh --all` once it
+  runs in CI and in `tools/test/run.sh --all` once it
   is in a tests folder. Adding a preflight check is left out until the
   owner asks for it.
 

@@ -4,7 +4,7 @@
 
 Three sentences of `smith-review/SKILL.md` leave a reader free to reach a result the skill does not intend.
 
-- The `/code-review` evidence rule (in the paragraph that starts "Mark `coderabbit` `ran`") names "test and fixture paths such as `*.test.*`". That is wider than the paths `/code-review` skips at low effort, so a diff made only of files under a `tests/` folder with no `.test.` in the name, such as `smith-review/scripts/tests/run-all.sh`, may be marked `NA:test-only` although the tool reviewed it.
+- The `/code-review` evidence rule (in the paragraph that starts "Mark `coderabbit` `ran`") names "test and fixture paths such as `*.test.*`". That is wider than the paths `/code-review` skips at low effort, so a diff made only of files under a `tests/` folder with no `.test.` in the name, such as `tests/smith-review/scripts/review-receipt.sh`, may be marked `NA:test-only` although the tool reviewed it.
 - The "Review scope" paragraph says a finding in code the branch does not change is reported as pre-existing and not fixed. Step 0 says a Critical finding is fixed whatever the definition of done says. A Critical finding in unchanged code that the change itself causes (for example, a caller in an untouched file that the change breaks) falls under both, and the first reading defers it.
 - Two further sentences were reported as conflicting with other records (the stop rule of step 5, the wording of step 4). Both reports are checked below.
 

@@ -48,8 +48,7 @@ branch.
 6. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
-7. `smith-ctx-claude/scripts/tests/run.sh --all` and the `smith-skills`
-   run-all script end with no failure.
+7. `tools/test/run.sh --all` ends with no failure.
 
 ## Definition of done
 

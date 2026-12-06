@@ -1,6 +1,6 @@
 # Spec: verify-anchors test write errors
 
-Authoritative code: `smith-axiom-identifier/scripts/tests/verify-anchors.test.sh`.
+Authoritative code: `tests/smith-axiom-identifier/scripts/verify-anchors.sh`.
 
 ## §verdicts-unchanged
 
@@ -9,5 +9,5 @@ fail verdicts as before.
 
 **GWT**:
 - Given the redirect on all seven pipes
-- When `sh smith-axiom-identifier/scripts/tests/verify-anchors.test.sh` runs
+- When `sh tests/smith-axiom-identifier/scripts/verify-anchors.sh` runs
 - Then it prints `verify-anchors: all tests pass` and exits 0

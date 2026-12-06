@@ -1,6 +1,6 @@
 # Spec: hung removal is gone after the runner exits (behaviour-eval.test.sh)
 
-Test: `smith-skills/scripts/tests/behaviour-eval.test.sh`, case
+Test: `tests/smith-skills/scripts/behaviour-eval.sh`, case
 `cleanup-step-hangs`.
 
 ## BE-1 Hung removal stopped

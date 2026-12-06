@@ -24,15 +24,15 @@
 - `git grep -n "__tests__/" -- smith-review/SKILL.md` prints the one line of the evidence sentence, which also holds `test/`, `spec/`, `fixtures/`, `testdata/`, `*_test.*` and `*.test.*`.
 - `git grep -n "the change causes" -- smith-review/SKILL.md` prints the "Review scope" lines.
 - `git diff origin/main -- smith-review/SKILL.md` touches neither step 4 nor step 5.
-- `sh smith-review/scripts/tests/run-all.sh` ends with all tests passing.
+- `sh tools/test/run.sh --all` ends with all tests passing.
 
 ## Receipt names the review-pr agents (2026-12-07)
 
 ### Files that change
 
 - `smith-review/scripts/lib/review-receipt.mjs`: the agent-list rule.
-- `smith-review/scripts/tests/review-receipt.test.sh`: refusal and acceptance cases for `spec.md` `§review-pr-agents-named` to `§stored-plain-ran`.
-- `smith-preflight/scripts/tests/verify-review-receipt.test.sh`: the fixture receipt takes the new form.
+- `tests/smith-review/scripts/review-receipt.sh`: refusal and acceptance cases for `spec.md` `§review-pr-agents-named` to `§stored-plain-ran`.
+- `tests/smith-preflight/scripts/verify-review-receipt.sh`: the fixture receipt takes the new form.
 - `smith-review/SKILL.md`: the receipt paragraphs, step 2 and step 6 (`§skill-names-agents`).
 - `docs/smith-review/`: these documents and the two ADRs of 2026-12-07.
 
@@ -49,9 +49,9 @@
 
 ### Proof
 
-- `sh smith-review/scripts/tests/run-all.sh` ends with `ALL PASS`.
-- `sh smith-preflight/scripts/tests/verify-review-receipt.test.sh` prints `PASS: verify-review-receipt`.
-- Run against the validator of `origin/main`, the refusal cases of `smith-review/scripts/tests/review-receipt.test.sh` fail (it writes plain `ran`); on the branch they pass.
+- `sh tools/test/run.sh --all` ends with `ALL PASS`.
+- `sh tests/smith-preflight/scripts/verify-review-receipt.sh` prints `PASS: verify-review-receipt`.
+- Run against the validator of `origin/main`, the refusal cases of `tests/smith-review/scripts/review-receipt.sh` fail (it writes plain `ran`); on the branch they pass.
 
 ## Definition of done
 

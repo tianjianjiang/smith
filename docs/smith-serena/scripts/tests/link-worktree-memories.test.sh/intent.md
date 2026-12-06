@@ -2,7 +2,7 @@
 
 ## Problem
 
-`smith-serena/scripts/tests/link-worktree-memories.test.sh` builds its
+`tests/smith-serena/scripts/link-worktree-memories.sh` builds its
 fixtures in a temporary folder and in git worktrees, and three of those steps
 do not stop the test when they fail:
 
@@ -21,8 +21,8 @@ and git's own error stays visible.
 
 ## Affected users and systems
 
-Whoever runs `smith-serena/scripts/tests/link-worktree-memories.test.sh`, and
-`smith-serena/scripts/tests/run-all.sh` that calls it.
+Whoever runs `tests/smith-serena/scripts/link-worktree-memories.sh`, and
+`tools/test/run.sh` that runs it.
 
 ## Constraints
 
@@ -39,5 +39,5 @@ None.
   either; the item named only the fixture root and `new_worktree`.
 - The spaced-path fixture (`.claude/worktrees/with space`) calls
   `git worktree add` directly, with `2>/dev/null` and no check.
-- `smith-serena/scripts/tests/uv-tool-health-check.test.sh` makes its root
+- `tests/smith-serena/scripts/uv-tool-health-check.sh` makes its root
   with an unchecked `TMP=$(mktemp -d)`; it is another test file.

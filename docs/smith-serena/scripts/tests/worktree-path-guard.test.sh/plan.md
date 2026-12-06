@@ -4,7 +4,7 @@ Source: `intent.md` and `spec.md` in this folder.
 
 ## Files that change
 
-- `smith-serena/scripts/tests/worktree-path-guard.test.sh`
+- `tests/smith-serena/scripts/worktree-path-guard.sh`
 - this folder
 
 ## Order of work
@@ -25,9 +25,9 @@ Source: `intent.md` and `spec.md` in this folder.
   `origin/main` the same stub gives `FAIL: fixture commit in /repo-a`: the
   fixtures are built at the top of the filesystem.
 - `mv` stub exits 1: `FAIL: fixture: worktree directory could not be moved away`.
-- `bash smith-serena/scripts/tests/worktree-path-guard.test.sh`: no `FAIL`
+- `bash tests/smith-serena/scripts/worktree-path-guard.sh`: no `FAIL`
   line; it takes several minutes.
-- `bash smith-serena/scripts/tests/run-all.sh`: ends without a failure.
+- `sh tools/test/run.sh --all`: ends without a failure.
 
 ## Definition of done
 

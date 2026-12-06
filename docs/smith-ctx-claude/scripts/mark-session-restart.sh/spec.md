@@ -1,7 +1,7 @@
 # Spec: the failure branches of mark-session-restart.sh
 
 > The code is `smith-ctx-claude/scripts/mark-session-restart.sh`; the test is
-> `smith-ctx-claude/scripts/tests/mark-session-restart.test.sh`.
+> `tests/smith-ctx-claude/scripts/mark-session-restart.sh`.
 
 ## §marker-written
 

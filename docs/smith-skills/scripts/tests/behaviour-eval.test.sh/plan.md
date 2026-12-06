@@ -5,9 +5,9 @@
 
 ## Files that change
 
-- `smith-skills/scripts/tests/behaviour-eval.test.sh`: a check after the
+- `tests/smith-skills/scripts/behaviour-eval.sh`: a check after the
   runner is waited for in `cleanup-step-hangs`.
-- `docs/smith-skills/scripts/tests/behaviour-eval.test.sh/`: these documents.
+- `docs/tests/smith-skills/scripts/behaviour-eval.sh/`: these documents.
   No ADR: the change takes no decision that outlives it.
 
 ## Order of work
@@ -31,8 +31,8 @@ Run in the repository root.
    ignore SIGTERM and the runner copy not signal it; run the copy. Expected:
    `FAIL: cleanup-step-hangs: the hanging removal outlived the runner`, and
    `kill -0` on the recorded id fails afterwards.
-2. `sh smith-skills/scripts/tests/behaviour-eval.test.sh`. Expected: success.
-3. `sh smith-skills/scripts/tests/run-all.sh`. Expected: success.
+2. `sh tests/smith-skills/scripts/behaviour-eval.sh`. Expected: success.
+3. `sh tools/test/run.sh --all`. Expected: success.
 
 ## Definition of done
 

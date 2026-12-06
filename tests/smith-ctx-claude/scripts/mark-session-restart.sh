@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../mark-session-restart.sh"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/mark-session-restart.sh"
 TMPD="$(mktemp -d)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$HOOK" ] || fail "the script under test does not exist: $HOOK"

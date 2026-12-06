@@ -2,7 +2,7 @@
 
 ## Problem
 
-The case `cleanup-step-hangs` of `smith-skills/scripts/tests/behaviour-eval.test.sh`
+The case `cleanup-step-hangs` of `tests/smith-skills/scripts/behaviour-eval.sh`
 starts a fake container removal that hangs, sends the runner two SIGTERMs and
 checks that the runner exits. It never checks that the hanging removal itself
 (the process whose id the fake writes to `$CONTROL/rm-started`) has stopped.
@@ -17,8 +17,8 @@ one on its other failure paths, so none is left behind.
 
 ## Affected users and systems
 
-Whoever runs `smith-skills/scripts/tests/behaviour-eval.test.sh` or
-`smith-skills/scripts/tests/run-all.sh`. The runner is not changed.
+Whoever runs `tests/smith-skills/scripts/behaviour-eval.sh` or
+`tools/test/run.sh`. The runner is not changed.
 
 ## Constraints
 

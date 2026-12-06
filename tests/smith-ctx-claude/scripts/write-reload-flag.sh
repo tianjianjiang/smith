@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../write-reload-flag.sh"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/write-reload-flag.sh"
 TMPD="$(mktemp -d)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$HOOK" ] || fail "the script under test does not exist: $HOOK"

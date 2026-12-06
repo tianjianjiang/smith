@@ -6,7 +6,7 @@
 ## Files that change
 
 - `smith-preflight/scripts/tests/invisible-characters.test.sh`: new test.
-- `smith-style/scripts/tests/attribution.test.sh`: line 192 builds U+200B
+- `tests/smith-style/scripts/attribution.sh`: line 192 builds U+200B
   at run time from a visible escape.
 - `docs/smith-preflight/scripts/tests/invisible-characters.test.sh/`: these
   documents and two ADRs.
@@ -28,9 +28,9 @@
 ## Proof
 
 - Before the rewrite, `sh smith-preflight/scripts/tests/invisible-characters.test.sh`
-  prints `FAIL:` naming `smith-style/scripts/tests/attribution.test.sh:192`.
+  prints `FAIL:` naming `tests/smith-style/scripts/attribution.sh:192`.
 - After it, the same command prints `PASS: invisible-characters: repository`.
-- `sh smith-style/scripts/tests/attribution.test.sh` still passes, so the
+- `sh tests/smith-style/scripts/attribution.sh` still passes, so the
   zero-width case runs on the escape-built character.
 - `git grep -nP '\x{200B}'` prints nothing.
 

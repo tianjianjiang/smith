@@ -364,6 +364,10 @@ behaviour of a skill.
   `smith-maintainability-rework`; the data of `smith-gh-pr`
   (`fixtures/`) to `tools/test/fixtures/smith-gh-pr/scripts/`; the
   `run-all.sh` of `smith-gh-pr` and `smith-review`.
+- Layer 6: the tests that other changes added at today's paths while the
+  stack was open and that have a subject, `mark-session-restart.sh` and
+  `write-reload-flag.sh` of `smith-ctx-claude`; references that those
+  changes added to moved paths.
 
 ### Order of work
 
@@ -380,17 +384,17 @@ behaviour of a skill.
    cannot stop the full suite; `run-affected.sh` and
    `verify-self-containedness.sh` ask it, and `select.mjs tests` takes the
    tests as arguments in place of tests folders.
-3. Layers 3 to 5: `git mv` per test, then repoint the paths that the test
+3. Layers 3 to 6: `git mv` per test, then repoint the paths that the test
    builds from `HERE`: the subject, the data and the repository root. A
    test keeps every case and every assertion.
-4. After layer 5, `smith-*/scripts/tests/` holds only the twelve tests
+4. After layer 5, `smith-*/scripts/tests/` holds only the fifteen tests
    below, the evaluations with their records and fixtures, and
-   `erasing-calls.allowlist`, which is the data of one of the twelve, and no
+   `erasing-calls.allowlist`, which is the data of one of the fifteen, and no
    `lib/` folder holds a test helper.
 
 ### Tests that keep their path
 
-Twelve tests have no subject that carries their name, among them tests that
+Fifteen tests have no subject that carries their name, among them tests that
 check a document or exercise several scripts. Naming a subject for each,
 merging those that share one, or turning them into data is for the owner to
 approve (`intent.md` open questions). They stay where they are and keep the
@@ -401,10 +405,13 @@ suffix `.test.sh`, and the runner runs them wherever git lists them:
 `smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`,
 `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`,
 `smith-ctx-claude/scripts/tests/hooks-registration.test.sh`,
+`smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh`,
 `smith-ctx-claude/scripts/tests/move-to-temp.test.sh`,
+`smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`,
 `smith-gh-pr/scripts/tests/media-and-reading.test.sh`,
 `smith-gh-pr/scripts/tests/review-scope-alignment.test.sh`,
 `smith-guidance/scripts/tests/locator-pointer.test.sh`,
+`smith-preflight/scripts/tests/invisible-characters.test.sh`,
 `smith-standards/scripts/tests/locator-pointer.test.sh` and
 `smith-skills/scripts/tests/atomic-hierarchical-names.test.sh`.
 Until they move, §tooling-outside-tests holds for every test that has a
@@ -415,7 +422,10 @@ subject.
 - A test that builds a path from `HERE` breaks when it moves. Each moved test
   runs alone, then through the runner, then through the clean-tree checker.
 - The nine local branches of other work add tests at today's paths; their
-  owner rebases them. The move does not wait for them.
+  owner rebases them. The move does not wait for them. Tests that other
+  merged changes add at today's paths while the stack is open go in a last
+  layer of the stack, or stay among the fifteen when no file carries their
+  name.
 - A reader of a document that names an old path follows a dead path. Every
   old path is searched, with a control term known to hit, leaving out
   `docs/test-tooling/` and every `fixtures/` folder.

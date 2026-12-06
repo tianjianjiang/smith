@@ -1,6 +1,6 @@
 # Spec: removal of the chain is asserted from the log (behaviour-eval-egress.test.sh)
 
-Test: `smith-skills/scripts/tests/behaviour-eval-egress.test.sh`. Script
+Test: `tests/smith-skills/scripts/behaviour-eval-egress.sh`. Script
 under test: the egress script it names in `SCRIPT`.
 
 ## EG-1 Existing chain stays

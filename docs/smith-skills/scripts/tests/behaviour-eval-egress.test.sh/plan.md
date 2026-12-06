@@ -5,9 +5,9 @@
 
 ## Files that change
 
-- `smith-skills/scripts/tests/behaviour-eval-egress.test.sh`: a helper
+- `tests/smith-skills/scripts/behaviour-eval-egress.sh`: a helper
   `chain_removed` next to `removed_anything`, used by the two cases.
-- `docs/smith-skills/scripts/tests/behaviour-eval-egress.test.sh/`: these
+- `docs/tests/smith-skills/scripts/behaviour-eval-egress.sh/`: these
   documents. No ADR: the change takes no decision that outlives it.
 
 ## Order of work
@@ -30,9 +30,9 @@ Run in the repository root.
    chain must not ask to remove that chain` (EG-1) or the matching EG-2
    message. With a fake that applies `-X`, the older marker check fails
    first; the new line fails alone only when the fake does not apply `-X`.
-2. `sh smith-skills/scripts/tests/behaviour-eval-egress.test.sh`. Expected:
+2. `sh tests/smith-skills/scripts/behaviour-eval-egress.sh`. Expected:
    success, no `FAIL`.
-3. `sh smith-skills/scripts/tests/run-all.sh`. Expected: success.
+3. `sh tools/test/run.sh --all`. Expected: success.
 
 ## Definition of done
 

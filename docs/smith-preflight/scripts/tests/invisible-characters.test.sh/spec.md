@@ -47,5 +47,5 @@ visible non-ASCII text.
 - Given this repository's tracked files
 - When the test scans them
 - Then it prints `PASS: invisible-characters: repository` and
-  `smith-style/scripts/tests/attribution.test.sh` holds no invisible
+  `tests/smith-style/scripts/attribution.sh` holds no invisible
   character, while its zero-width case still runs and passes

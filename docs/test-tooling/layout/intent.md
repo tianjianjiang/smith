@@ -88,7 +88,7 @@ Added 2026-12-06, for stack three:
 
 Added 2026-12-06, for stack four step 1:
 
-- Which of the twelve tests that no file of the repository names (listed in
+- Which of the fifteen tests that no file of the repository names (listed in
   `plan.md` "Stack four step 1") gets which subject, merged or renamed, and
   under what name? Until the owner approves names, they keep their paths and
   the runner runs them where they are.

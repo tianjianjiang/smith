@@ -335,7 +335,7 @@ that `spec.md` did not state, and lists what stays open.
   `§erase-scan-in-code-calls`.
 - The check of task 7: the `grep -nE` above prints nothing and exits 1 on
   `smith-ctx-claude/SKILL.md`.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints ALL PASS.
+- `sh tools/test/run.sh --all` prints ALL PASS.
 
 ### Definition of done
 

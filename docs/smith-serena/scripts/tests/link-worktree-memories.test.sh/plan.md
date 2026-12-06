@@ -4,7 +4,7 @@ Source: `intent.md` and `spec.md` in this folder.
 
 ## Files that change
 
-- `smith-serena/scripts/tests/link-worktree-memories.test.sh`
+- `tests/smith-serena/scripts/link-worktree-memories.sh`
 - this folder
 
 ## Order of work
@@ -29,9 +29,9 @@ folder.
 - `git` stub that fails `worktree add`: the message of the stub and
   `FAIL: fixture worktree missing`, exit 1.
 - `mv` stub exits 1: `FAIL: fixture: repo-b .serena could not be moved away`.
-- `bash smith-serena/scripts/tests/link-worktree-memories.test.sh`: every
+- `bash tests/smith-serena/scripts/link-worktree-memories.sh`: every
   line `PASS`, ends `ALL PASS: link-worktree-memories`.
-- `bash smith-serena/scripts/tests/run-all.sh`: ends without a failure.
+- `sh tools/test/run.sh --all`: ends without a failure.
 
 ## Definition of done
 

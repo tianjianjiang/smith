@@ -78,7 +78,7 @@ Revises pull request 330 in place (requirements RF-3 to RF-7 of
   prints the taxonomy line (RF-6).
 - `grep -c -E 'Task tool|Task\(subagent_type|200k'
   smith-ralph/references/ORCHESTRATION.md` prints `0` (RF-7).
-- `smith-ctx-claude/scripts/tests/run.sh` on the touched files passes.
+- `tools/test/run.sh` on the touched files passes.
 
 ### Definition of done
 

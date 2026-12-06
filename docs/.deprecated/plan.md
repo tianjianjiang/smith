@@ -57,9 +57,9 @@ Run in the repository root. Commands 1 to 5 show the old state at
    a line; `git grep -n -i -E 'kiro\*|ctx-cursor' -- AGENTS.md` prints nothing.
 5. `ls smith-ctx-claude/evals/skill-trigger | grep -E 'ctx-(cursor|kiro)'`
    prints nothing; `ls .deprecated/*/skill-trigger.json` prints two files.
-6. `sh smith-ctx-claude/scripts/tests/run.sh --all`,
-   `sh smith-skills/scripts/tests/run-all.sh` and
-   `sh smith-serena/scripts/tests/run-all.sh` end with no failure;
+6. `sh tools/test/run.sh --all`,
+   `sh tools/test/run.sh --all` and
+   `sh tools/test/run.sh --all` end with no failure;
    `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0;
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.

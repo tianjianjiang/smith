@@ -67,6 +67,6 @@ Checked for every change of this repository:
   `1`.
 - `grep -c "starts with a noun phrase" smith-skills/SKILL.md` prints `0`.
 - `grep -c "Put the key use case first" smith-skills/SKILL.md` prints `1`.
-- `sh smith-skills/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 The definition of done above applies unchanged.

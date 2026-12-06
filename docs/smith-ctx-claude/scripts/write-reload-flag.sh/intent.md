@@ -7,7 +7,7 @@ steps: a temp file, then a rename into place. If either step fails, the script
 prints an error, moves the temp file out of the plans folder and exits 1. No
 test runs that branch. The success path is run by
 `smith-ctx-claude/scripts/test-inject-plan.sh`, which the runner does not find,
-and `smith-checkpoint/scripts/tests/write-checkpoint.test.sh` replaces the
+and `tests/smith-checkpoint/scripts/write-checkpoint.sh` replaces the
 script by a stub. The branch was checked once by hand only.
 
 ## Proposed outcome
