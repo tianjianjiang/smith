@@ -48,3 +48,40 @@ moves the flag into a folder made with `mktemp -d`.
 - Then its output holds `mv -n` with the flag's path and `mktemp -d`,
   holds no `/usr/bin/trash`, and the flag file is still on disk
   (Test 70c).
+
+## §bare-resume-ask
+
+**EARS**: Where the hook lists two or more plans and no checkpoint flag
+was restored, the hook shall tell the agent to ask, with
+`AskUserQuestion`, which plan to resume when the first message only asks
+to resume, and to pick none of them.
+
+**GWT**:
+- Given a working directory with no checkpoint flag and two plans in the
+  plans folder
+- When the hook runs at `/clear`
+- Then its output lists both plans, holds `AskUserQuestion` and the rule
+  for a message that only asks to resume, and `Signal: fresh-start`
+  (Test 219).
+
+## §bare-resume-headless
+
+**EARS**: Where the agent cannot ask, the hook shall tell the agent to
+list the plans and resume none.
+
+**GWT**:
+- Given the same directory and plans as §bare-resume-ask
+- When the hook runs at `/clear`
+- Then its output holds the instruction to list the plans and resume none
+  when no question can be asked (Test 219).
+
+## §bare-resume-single
+
+**EARS**: Where the hook lists fewer than two plans, the hook shall not
+give the rule for a bare resume.
+
+**GWT**:
+- Given a working directory with no checkpoint flag and one plan
+- When the hook runs at `/clear`
+- Then its output lists the plan and holds no `AskUserQuestion`
+  (Test 220).

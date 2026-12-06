@@ -46,3 +46,36 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-06: a bare resume with several candidates
+
+Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
+§bare-resume-ask, §bare-resume-headless, §bare-resume-single.
+
+### Files that change
+
+- `smith-ctx-claude/scripts/on-session-clear.sh`: the "Recent plans"
+  block of the no-plan path.
+- `smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220; the
+  `TOTAL` count.
+- These documents.
+
+### Order of work
+
+1. Commit these documents.
+2. Add Tests 219 and 220; 219 fails on the current hook.
+3. Add the rule to the hook until both pass.
+4. Run the whole test file and the repository's test runner.
+5. Ship with `/smith-ship`.
+
+### Risks
+
+- The rule is text; an agent can ignore it. The test pins that the text
+  is present, not that it is obeyed.
+- Output grows by one paragraph on each `/clear` with two or more plans.
+
+### Proof
+
+- `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220
+  pass; before the change 219 fails.
+- `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
