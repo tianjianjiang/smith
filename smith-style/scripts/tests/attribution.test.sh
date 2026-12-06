@@ -189,7 +189,8 @@ out=$(check "Body${nl}\`\`\`${nl}Assisted-by: Other:quoted${nl}\`\`\`${nl}Assist
 [ "$out" = "[]" ] || fail "a line inside a closed fence is quoted text: got: $out"
 out=$(check "Body${nl}\`\`\`${nl}Assisted-by: Other:wrong${nl}Assisted-by: Other:model-s7")
 case "$out" in *"invalid line 'Assisted-by: Other:wrong'"*) ;; *) fail "an unclosed fence hides nothing: got: $out" ;; esac
-out=$(check "Body${nl}Assisted​-by: Other:wrong${nl}Assisted-by: Other:model-s7")
+zero_width_space=$(printf '\342\200\213')
+out=$(check "Body${nl}Assisted${zero_width_space}-by: Other:wrong${nl}Assisted-by: Other:model-s7")
 case "$out" in *"invalid line"*) ;; *) fail "a zero-width character does not hide a line: got: $out" ;; esac
 out=$(check "Body on behalf of someone${nl}${nl}Assisted-by: Other:model-s7")
 [ "$out" = "[\"the forbidden phrase 'on behalf of'\"]" ] || fail "on behalf of is forbidden: got: $out"
