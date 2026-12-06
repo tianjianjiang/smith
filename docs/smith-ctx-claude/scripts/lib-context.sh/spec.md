@@ -75,3 +75,21 @@ the state file under the key the hooks wrote for the process named by
 - When `write-checkpoint.sh` runs with `_SMITH_PPID=54321`, and again with
   no process id set
 - Then the entry names `P` the first time and no plan the second time
+
+## §session-key-silent
+
+**EARS**: When a hash command of `session_key` is missing or stops reading
+its input before it ends, the function shall write nothing to standard error
+and shall give the key that the next working hash command computes.
+
+**GWT**:
+- Given a `md5` that exits at once without reading, a working `shasum` and an
+  input of one million characters, with `SIGPIPE` ignored as a hook runner may
+  have it
+- When `session_key` runs
+- Then standard error stays empty and the key is not empty, and it equals the
+  key of the same call with `SIGPIPE` not ignored
+
+The test is `smith-ctx-claude/scripts/tests/lib-context.test.sh`, case
+`session-key-silent-when-hash-command-fails`. The decision is
+`adr/2026-12-06-silence-hash-writer.md`.
