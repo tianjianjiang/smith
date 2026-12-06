@@ -52,3 +52,20 @@ Carried out by `smith-serena/scripts/tests/link-worktree-memories.test.sh`,
 case "non-empty worktree folder is left alone with a warning". SR-1 to SR-3
 are text requirements, checked by the `grep` commands under Proof in
 [plan.md](plan.md).
+
+## Addendum 2026-12-06: a mid-session MCP restart
+
+### SR-5
+
+When the Serena MCP server restarts mid-session, the text of
+`smith-serena/SKILL.md` "Worktrees and Serena's Root" shall tell the reader
+to check Serena's active project with `get_current_config` and, if it is a
+worktree, to follow the recovery order of SR-2.
+
+- Given the section "Worktrees and Serena's Root"
+- When it is read for the case of an MCP restart
+- Then it names `/mcp` reconnect and `/reload-plugins`, `get_current_config`,
+  and the recovery order of SR-2.
+
+Text requirement, checked by the `grep` commands under Proof in
+[plan.md](plan.md).

@@ -48,3 +48,46 @@ None.
   `smith-serena/SKILL.md` "Worktrees and Serena's Root" still reads "Serena
   roots there; `link-worktree-memories` links its `.serena/memories` to the
   primary's", so the rule is not yet merged.
+
+## Addendum 2026-12-06: a mid-session MCP restart
+
+### Problem
+
+`smith-serena/SKILL.md` "Worktrees and Serena's Root" covers a session
+started in a worktree and `EnterWorktree` mid-session, not an MCP restart
+(`/mcp` reconnect, `/reload-plugins`). `smith-serena/references/HOOKS.md`
+"Known limits" records that the root after such a restart is not verified,
+so a session can end up rooted at a worktree without a start there.
+
+### Proposed outcome
+
+The section says what to do after an MCP restart: check which project
+Serena has active, and treat a worktree as active exactly like a session
+started in a worktree.
+
+### Constraints
+
+Wording only, inside the existing section. No hook or script: a hook cannot
+call an MCP tool, and the root fix stays the one of
+[2026-11-24-serena-root-primary](adr/2026-11-24-serena-root-primary.md).
+
+### Open questions
+
+- The root after an MCP restart, and `rename_symbol` across nested
+  worktrees, need a new Claude Code session to observe; both stay under
+  "Known limits" in `smith-serena/references/HOOKS.md`.
+- Whether a Serena option can stop it treating a `.git` file as a project
+  root: not checked; none is built.
+- Whether the root should be resolved to the primary checkout by design, not
+  only by rule text, is a question for the owner and has not been decided.
+
+### Out of scope
+
+- A prune hook for worktree entries in Serena's registry:
+  [2026-12-06-no-registry-prune](adr/2026-12-06-no-registry-prune.md).
+- Stopping the `link-worktree-memories` hook from allowing a new
+  `.serena/project.yml`: the hook runs at SessionStart after Serena has
+  started, and `smith-serena/scripts/link-worktree-memories.sh` touches only
+  `.serena/memories`, so nothing to change.
+- Already merged: the primary-checkout rule text, the hook message and its
+  test (`origin/main` f0afc476).

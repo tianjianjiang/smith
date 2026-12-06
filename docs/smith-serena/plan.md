@@ -42,3 +42,29 @@ checks, not this plan:
 - `smith-review/SKILL.md`: review converged, receipt written.
 - `smith-secret-guard-local/SKILL.md`: scan of the diff, commit messages,
   branch name and pull request title is clean.
+
+## Addendum 2026-12-06: a mid-session MCP restart
+
+### Files that change
+
+- `smith-serena/SKILL.md`: one bullet in "Worktrees and Serena's Root".
+- `docs/smith-serena/`: this addendum and
+  [the registry-prune record](adr/2026-12-06-no-registry-prune.md).
+
+### Order of work
+
+1. Documents, committed first.
+2. The bullet.
+
+### Risks
+
+- The root after a restart is not verified (see HOOKS.md "Known limits"), so
+  the bullet tells the reader to check, not what the root is.
+
+### Proof
+
+- `grep -n "get_current_config" smith-serena/SKILL.md` prints one line (SR-5).
+- `grep -n "/reload-plugins" smith-serena/SKILL.md` prints one line (SR-5).
+- `sh smith-serena/scripts/tests/run-all.sh` still ends with `ALL PASS`.
+
+The definition of done is the one above.
