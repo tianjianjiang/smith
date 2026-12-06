@@ -24,4 +24,9 @@ assert_exit "other tool allowed" \
 assert_exit "malformed stdin allowed" \
   'not json' 0
 
+assert_exit "wrong-shape stdin allowed" \
+  '[]' 0
+printf '%s' '[]' | node "$HOOK" 2>&1 >/dev/null | grep -q '^hook input unreadable: not a JSON object' ||
+  fail "wrong-shape stdin must be reported on standard error"
+
 echo "PASS: askuserquestion-arity"

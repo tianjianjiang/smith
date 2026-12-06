@@ -13,7 +13,10 @@ export function readHookInput() {
   let text = "";
   try {
     text = readFileSync(0, "utf-8");
-    return JSON.parse(text);
+    const input = JSON.parse(text);
+    if (input !== null && typeof input === "object" && !Array.isArray(input)) return input;
+    noteOnStandardError(`hook input unreadable: not a JSON object after reading ${text.length} characters`);
+    return null;
   } catch (error) {
     noteOnStandardError(`hook input unreadable: ${error.code ?? error.name} after reading ${text.length} characters`);
     return null;

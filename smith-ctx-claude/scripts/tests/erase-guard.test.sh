@@ -97,11 +97,12 @@ for input in \
   "{\"tool_name\":\"Edit\",\"tool_input\":{\"command\":$(json_string "$FIRST_DENIED")}}" \
   '{"tool_name":"Bash","tool_input":{}}' \
   '{"tool_name":"Bash","tool_input":{"command":42}}' \
-  '{"tool_name":"Bash"}' \
-  'null'; do
+  '{"tool_name":"Bash"}'; do
   decide_on "$input" "input $input"
   [ -z "$out" ] || fail "expected silence on: $input, got: $out"
 done
+decide_on 'null' "input that is JSON null" notes-unreadable-input
+[ -z "$out" ] || fail "expected silence on JSON null, got: $out"
 decide_on 'not json' "input that is not JSON" notes-unreadable-input
 [ -z "$out" ] || fail "expected silence on input that is not JSON, got: $out"
 

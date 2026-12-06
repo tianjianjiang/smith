@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, writeSync } from "node:fs";
+import { writeSync } from "node:fs";
+import { readHookInput } from "../../smith-git/scripts/lib/hook-utils.mjs";
 
 const ONE_PER_TURN_RULE = [
   "Ask ONE at a time. The machine-wide one-item-per-turn rule: any walkthrough",
@@ -8,14 +9,6 @@ const ONE_PER_TURN_RULE = [
   "prompt IS the violation (it forces parallel judgment on items of unequal",
   "weight). Send the top-priority question alone; ask the rest in later turns.",
 ].join(" ");
-
-function readHookInput() {
-  try {
-    return JSON.parse(readFileSync(0, "utf-8"));
-  } catch {
-    return null;
-  }
-}
 
 function main() {
   const input = readHookInput();

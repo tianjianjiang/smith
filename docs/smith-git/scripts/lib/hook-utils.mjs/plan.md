@@ -10,6 +10,8 @@
 - `smith-git/scripts/tests/hook-utils.test.sh`: new test for HI-1 to HI-3.
 - `smith-ctx-claude/scripts/tests/askuserquestion-arity.test.sh`: one case
   for HI-4.
+- `smith-ctx-claude/scripts/tests/erase-guard.test.sh`: JSON `null` input
+  moves from the silent cases to the reported ones (HI-1).
 - `docs/smith-git/scripts/lib/hook-utils.mjs/`: these documents.
 
 ## Order of work
@@ -23,7 +25,7 @@
 - A hook that relies on a non-object result: none found; every caller tests
   `!input` or reads a property that is absent on a non-object.
 - Tests of other hooks assert the unreadable-input note: its text does not
-  change.
+  change. One test treated JSON `null` as silent; it now expects the note.
 
 ## Proof
 
