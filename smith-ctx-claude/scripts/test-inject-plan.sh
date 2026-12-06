@@ -89,7 +89,7 @@ export _SMITH_PPID=$$
 
 PASS=0
 FAIL=0
-TOTAL=216
+TOTAL=218
 
 # Two keys, deliberately different -- mirroring lib-context.sh.
 # .plan-state-* files are keyed by CWD alone (plan_state_key), so every session
@@ -2572,7 +2572,7 @@ git -C "$REPO_70" worktree add -q --detach "$WT_70" HEAD 2>/dev/null
 set_aside "$PLANS_DIR"/.pending-memory-restore-*
 MR_FLAG_70="$PLANS_DIR/.pending-memory-restore-20260815T000070-70070"
 printf '%s\n%s\n%s\n%s\n' "sess_70" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$WT_70" "checkpoint-70" > "$MR_FLAG_70"
-OUTPUT=$(echo '{"cwd":"'"$REPO_70"'"}' | bash "$TEST_DIR/on-session-clear.sh")
+OUTPUT=$(echo '{"cwd":"'"$REPO_70"'"}' | SMITH_TRASH_PROBE=/bin/sh bash "$TEST_DIR/on-session-clear.sh")
 if [[ -d "$WT_70" ]] && \
    assert_contains "70" "$OUTPUT" "Checkpoint candidates seen at this /clear" && \
    assert_contains "70" "$OUTPUT" "same repository, selectable" && \
@@ -2583,6 +2583,46 @@ if [[ -d "$WT_70" ]] && \
    assert_contains "70" "$OUTPUT" "Signal: resume" && \
    assert_not_contains "70" "$OUTPUT" "ACTION REQUIRED - MEMORY RESTORE" && \
    assert_file_exists "70" "$MR_FLAG_70"; then
+    echo "  PASS"
+    PASS=$((PASS + 1))
+else
+    echo "  FAIL"
+    FAIL=$((FAIL + 1))
+fi
+
+echo "Test 70b: memory-restore: plans path too long to print in full -> no trash command for the flag"
+SEGMENT_70B="a-folder-name-long-enough-to-push-the-plans-path-past-the-display-limit"
+CONFIG_70B="$TEST_DIR/$SEGMENT_70B/$SEGMENT_70B/$SEGMENT_70B/$SEGMENT_70B/$SEGMENT_70B"
+mkdir -p "$CONFIG_70B/plans" "$CONFIG_70B/hook"
+cp "$TEST_DIR"/*.sh "$CONFIG_70B/hook/"
+sed -e 's|^PLANS_DIR=.*|PLANS_DIR="'"$CONFIG_70B/plans"'"|' "$TEST_DIR/lib-plan.sh" > "$CONFIG_70B/hook/lib-plan.sh"
+MR_FLAG_70B="$CONFIG_70B/plans/.pending-memory-restore-20260815T000070-70071"
+printf '%s\n%s\n%s\n%s\n' "sess_70b" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$WT_70" "checkpoint-70b" > "$MR_FLAG_70B"
+OUTPUT=$(echo '{"cwd":"'"$REPO_70"'"}' | SMITH_TRASH_PROBE=/bin/sh SMITH_PLAN_LIB="$CONFIG_70B/hook/lib-plan.sh" bash "$CONFIG_70B/hook/on-session-clear.sh")
+if [[ "${#CONFIG_70B}" -gt 300 ]] && \
+   grep -q "PLANS_DIR=\"$CONFIG_70B/plans\"" "$CONFIG_70B/hook/lib-plan.sh" && \
+   assert_contains "70b" "$OUTPUT" "same repository, selectable" && \
+   assert_contains "70b" "$OUTPUT" "20260815T000070-70071" && \
+   assert_contains "70b" "$OUTPUT" "too long to print" && \
+   assert_not_contains "70b" "$OUTPUT" "/usr/bin/trash" && \
+   assert_file_exists "70b" "$MR_FLAG_70B"; then
+    echo "  PASS"
+    PASS=$((PASS + 1))
+else
+    echo "  FAIL"
+    FAIL=$((FAIL + 1))
+fi
+
+echo "Test 70c: memory-restore: no trash program -> mv -n into a mktemp folder, not /usr/bin/trash"
+MR_FLAG_70C="$PLANS_DIR/.pending-memory-restore-20260815T000070-70072"
+printf '%s\n%s\n%s\n%s\n' "sess_70c" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$WT_70" "checkpoint-70c" > "$MR_FLAG_70C"
+OUTPUT=$(echo '{"cwd":"'"$REPO_70"'"}' | SMITH_TRASH_PROBE="$TEST_DIR/no-such-trash" bash "$TEST_DIR/on-session-clear.sh")
+if assert_contains "70c" "$OUTPUT" "same repository, selectable" && \
+   assert_contains "70c" "$OUTPUT" "mv -n" && \
+   assert_contains "70c" "$OUTPUT" "mktemp -d" && \
+   assert_contains "70c" "$OUTPUT" "$PLANS_DIR/.pending-memory-restore-" && \
+   assert_not_contains "70c" "$OUTPUT" "/usr/bin/trash" && \
+   assert_file_exists "70c" "$MR_FLAG_70C"; then
     echo "  PASS"
     PASS=$((PASS + 1))
 else
