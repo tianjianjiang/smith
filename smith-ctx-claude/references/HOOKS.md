@@ -71,6 +71,7 @@ before the user has replied, by haste or a mistaken belief that it has a
 yes; it does not stop an agent that sets out to forge a yes or evade the
 parser (a pre-filled AskUserQuestion answer, a wrapper script, a `gh`
 alias), which permissions, sandboxing and model behavior have to cover.
+The guard also looks through the wrappers `timeout`, `exec`, `builtin`, `noglob` and `rtk`, which the shared tokenizer does not unwrap; a `gh` word spelled with quotes, backslashes or `$` counts as a mention of `gh` when the tokenizer is missing or the hook fails. A write read from a script file (`sh script.sh`) stays unseen.
 Decision per matched call:
 
 | Situation | Decision |
@@ -79,7 +80,7 @@ Decision per matched call:
 | A leaf never shown, or shown but not yet answered | `deny`, naming each missing part (a target with its flag, such as `--line 9`; the action or `gh api` method; the start of a text) and telling the agent to preview it and wait |
 | Called from a subagent (`agent_id` set) | `deny`: return the draft to the main thread |
 | A single-step `gh pr-review comments reply` with one inline body of exactly `fixed in «SHA»` and no extra positional argument, the SHA a commit in the working repository, no `GH_REPO`/`GH_HOST`, `--hostname` or host-qualified `-R`, a `/smith-ship` or `/smith-review` command the user typed in this session (a `Skill` call by the assistant does not count), and a `--thread-id` whose comments GitHub reports as all `Bot`-authored (one `gh api graphql` lookup; any failure counts as not) | none (mechanics, `@smith-guidance`) |
-| Cannot check: transcript missing or unreadable, body from stdin, `--input` or an unreadable file, a body, file path or target built by shell expansion, a body file read by a command with other steps, a short flag with letters or a value attached (`-cb`, `-bTEXT`, `-XPOST`, whose parsing the guard does not replicate), a `gh` flag outside the guard's known list (`KNOWN_GH_WRITE_FLAGS`), `GH_REPO`/`GH_HOST` set on the command line, a GraphQL query built by shell expansion, no text at all, or the hook failing after it matched the call | `ask` (fallback) |
+| Cannot check: transcript missing or unreadable, body from stdin, `--input` or an unreadable file, a body, file path or target built by shell expansion, a body file read by a command with other steps, a short flag with letters or a value attached (`-cb`, `-bTEXT`, `-XPOST`, whose parsing the guard does not replicate), a `gh` flag outside the guard's known list (`KNOWN_GH_WRITE_FLAGS`), `GH_REPO`/`GH_HOST` set on the command line, a GraphQL query built by shell expansion, no text at all, a shell that reads its commands from standard input (`… \| sh`, `bash <<EOF`, `bash -s`) or an ANSI-C string (`$'…'`) in a command that mentions `gh`, or the hook failing after it matched the call | `ask` (fallback) |
 
 Payload leaves (`scripts/lib/write-payload.mjs`): an MCP write is checked
 against its declared signature in `scripts/lib/write-signatures.mjs`,
