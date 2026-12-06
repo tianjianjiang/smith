@@ -6,7 +6,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 
 const MANIFEST_NAME = "hidden-reads.json";
 const SCAN_FILES = new Set(["select.mjs", MANIFEST_NAME]);
-const RUNNER_FILES = new Set(["run.sh", "run-affected.sh", ...SCAN_FILES]);
+const RUNNER_FILES = new Set(["run.sh", "run-affected.sh", "verify-self-containedness.sh", ...SCAN_FILES]);
 const SHARED_HELPER_FOLDER = "helpers";
 const TESTS_TREE = "tests";
 const TEST_SUFFIX = ".test.sh";
