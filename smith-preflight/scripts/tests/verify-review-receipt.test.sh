@@ -4,7 +4,7 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-review-receipt.sh'
 RECEIPT='smith-review/scripts/review-receipt.mjs'
-FULL_RECEIPT='coderabbit ran · /code-review ran · pr-review-toolkit:review-pr ran · security-review NA:docs · code-simplifier NA:docs'
+FULL_RECEIPT='coderabbit ran · /code-review ran · pr-review-toolkit:review-pr ran:code-reviewer,comment-analyzer · security-review NA:docs · code-simplifier NA:docs'
 
 fail() { echo "FAIL: verify-review-receipt: $1"; exit 1; }
 
