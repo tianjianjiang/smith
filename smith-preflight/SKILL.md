@@ -184,7 +184,8 @@ verbatim rather than deciding again:
 
 Two limits to state rather than paper over. The ledger sees the
 `Agent`/`Task` tool channel only, so a skill the harness runs in its own
-subagent, or a cloud review agent, never appears in it. And a `FAIL` here
+subagent, an agent the `Workflow` tool spawns, or a cloud review agent never
+appears in it, and a `PASS` or `N/A:no-spawns` verdict says nothing about them. And a `FAIL` here
 does not clear: the ledger is append-only and an unchecked spawn really did
 run, so no later correct spawn erases it. Where the cause was file damage
 rather than a real unchecked spawn, pruning that record is a legitimate

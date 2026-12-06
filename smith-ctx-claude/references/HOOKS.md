@@ -511,8 +511,8 @@ and spawns it refused (`blocked`) alongside spawns that carried the contract,
 because all four are accounted for. It is not a claim that every subagent
 honoured the contract, which no hook can verify. And it covers the
 `Agent`/`Task` tool channel only: a skill the harness runs in a subagent of
-its own, or a cloud review agent, never raises that event and so never reaches
-the ledger.
+its own, an agent the `Workflow` tool spawns, or a cloud review agent never
+raises that event and so never reaches the ledger.
 
 A spawn allowed without being checked (the opt-out, an unreadable contract
 source, a non-text prompt, or the guard itself crashing) is recorded as
@@ -610,9 +610,11 @@ Not covered: anything that does not spell the string out in the tool input.
 That includes an encoded or split string, a command substitution such as
 `$(git config user.email)`, a program that reads the identity itself, and any
 read of the identity or of the config file. To keep an agent out of the config
-file, add `permissions.deny` rules for it in `settings.json`. Whether hooks
-fire for agents inside the `Workflow` tool is not documented, so treat that
-as unverified.
+file, add `permissions.deny` rules for it in `settings.json`. The hooks
+documentation says tool events of a subagent fire the same configured hooks
+as in the main conversation (https://code.claude.com/docs/en/hooks); firing
+for agents started inside a `Workflow` run is not documented there and was
+not observed.
 
 Known false positive: an edit whose own text, old or new, contains a
 protected string.
@@ -1681,6 +1683,8 @@ then:
     that carries the sentence is not blocked while one without it is (step
     11's orchestration advisory still fires on it — that is a different
     hook).
+    Then run a `Workflow` call whose script lacks the contract sentence;
+    confirm the guard neither blocks it nor adds a ledger line.
 21. **post-merge-pull-reminder** — merge a real pull request with
     `gh pr merge <PR> --squash`; confirm the advisory appears reminding you to
     fast-forward-only pull the default branch. Confirm `gh pr merge <PR> --auto`,

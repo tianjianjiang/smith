@@ -38,7 +38,9 @@
   and was not observed (§hooks-firing-not-asserted).
 - `rg -n 'SPAWN_TOOLS =' smith-ctx-claude/scripts/subagent-contract-guard.mjs`
   prints `new Set(["Agent", "Task"])` (§guard-unchanged).
-- `sh smith-ctx-claude/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh` prints
+  `PASS: subagent-contract-guard`; `sh smith-ctx-claude/scripts/tests/run.sh`
+  exits 0.
 
 ## Definition of done
 
