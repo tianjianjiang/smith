@@ -96,3 +96,76 @@ text of a reply:
 
 - The reply form and the other rewrites of `smith-guidance`: their own
   changes of the same stack.
+
+## 2026-12-07: decided wording of seven rules
+
+### Problem
+
+Seven rules of `smith-guidance/SKILL.md` still read as before the wording
+was decided:
+
+- "Read the relevant files before proposing a change; never assume their
+  contents" names no check that a reader can make.
+- "Follow the existing style of what you edit ...; still point out problems
+  you notice" addresses the editor and adds a posture.
+- "When you can browse ... research current best practices ..." depends on
+  the assistant's ability to browse, and states a default, not a
+  citation.
+- The rule on a result that differs from a recorded decision and the rule
+  on something absent, clean or done give no rule on what a report holds.
+- "Before proposing a change to something others use or own, find out who
+  ..." is addressed to the assistant and names no evidence.
+- "Draft it and show it the same turn" says "turn", where the rule is
+  about a reply.
+- "flag empty or unexpected results" leaves "unexpected" undefined.
+
+### Proposed outcome
+
+Each rule reads as decided:
+
+- A proposed change, and every claim it makes about a file, rests on the
+  text of the sections it cites, as read, not as recalled or skimmed.
+- Existing style is followed; the posture clause is gone.
+- A recommendation that depends on current practice cites the latest
+  evidence found and the strongest, a primary source ranking above a
+  secondary one, both cited when they are two sources; otherwise it states
+  that no source was checked.
+- A report gives its result with the method and coverage behind it, and
+  with any deviation from the recorded protocol. The two earlier clauses on
+  recorded decisions and on the check that ran stay.
+- A proposed change to something others use or own names what depends on it
+  and the owner and purpose of a shared or production resource, each with
+  the evidence URL of the search that found it; when the search finds
+  neither, the reply asks the user; access does not make a resource
+  changeable.
+- The drafted rule is shown in the same reply.
+- Empty results and results that contradict a stated pass condition, a
+  control check, or an earlier measurement of the same quantity are
+  flagged.
+
+### Affected users and systems
+
+- Every agent session, because `smith-guidance` is always loaded.
+
+### Constraints
+
+- The wording is the decided wording; no parenthetical list of examples is
+  added to an always-loaded rule, so the decided list of search kinds in the
+  change-ownership rule is left out.
+- No anthropomorphism.
+
+### Open questions
+
+- Whether the two earlier clauses of the rule on recorded decisions and on
+  the check that ran stay once the new report rule exists. They stay
+  here, since no record approves their removal.
+- Whether the owner confirms the wording of the change-ownership rule, which
+  was to be finalized at the time of the change, and the adopted rewrites.
+- Whether the three failure cases of the first rule are written down. No
+  record names the place where they go; they are not built.
+
+### Out of scope
+
+- A rule that a boundary stated by the user is lifted only by the user, and
+  the reply form: no recorded wording yet.
+- The defined term "the change": no ruling backs it.

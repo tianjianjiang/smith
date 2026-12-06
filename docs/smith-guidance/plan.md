@@ -91,3 +91,63 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-07: decided wording of seven rules
+
+### Files that change
+
+- `smith-guidance/SKILL.md`: seven rules reworded.
+- `docs/smith-guidance/`: these documents. No ADR: the wording is decided.
+
+### Order of work
+
+1. `docs(smith-guidance): add intent, spec and plan for seven rule rewrites`.
+2. `docs(smith-guidance): reword seven rules as decided`.
+
+### Risks
+
+- The change-ownership rule leaves out the decided list of search kinds, to
+  keep an always-loaded rule free of an example list; the owner may want it
+  back.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root. Each command shows the old text at the base
+of the stack and the expected output on the branch.
+
+1. `git grep -n -F 'rests on the' -- smith-guidance/SKILL.md` prints one
+   line; `git grep -n 'never assume their' -- smith-guidance/SKILL.md`
+   prints nothing.
+2. `git grep -n -F 'Follow the existing style of what is edited instead of restyling it' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n 'still point out problems' -- smith-guidance/SKILL.md`
+   prints nothing.
+3. `git grep -n -F 'A recommendation that depends on current practice cites the latest' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n 'When you can browse' -- smith-guidance/SKILL.md`
+   prints nothing.
+4. `git grep -n -F 'A report gives its result with the method and coverage behind it' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n -E 'Before explaining a surprising result|confirm the check ran' -- smith-guidance/SKILL.md`
+   prints two lines.
+5. `git grep -n -F 'Access to a resource does not make it changeable' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n 'Reaching it never makes it yours' -- smith-guidance/SKILL.md`
+   prints nothing.
+6. `git grep -n -F 'Show the drafted rule in the same reply' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n 'Draft it and show it' -- smith-guidance/SKILL.md`
+   prints nothing.
+7. `git grep -n -F 'contradict a stated pass condition' -- smith-guidance/SKILL.md`
+   prints one line; `git grep -n 'unexpected results' -- smith-guidance/SKILL.md`
+   prints nothing.
+8. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
