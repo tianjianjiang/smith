@@ -2,7 +2,7 @@
 
 AI agent skills for development with progressive disclosure.
 
-**Always loaded:** @smith-principles/SKILL.md, @smith-standards/SKILL.md, @smith-guidance/SKILL.md, @smith-ctx/SKILL.md, @smith-axiom-identifier/SKILL.md
+**Always loaded:** @smith-principles/SKILL.md, @smith-standards/SKILL.md, @smith-guidance/SKILL.md, @smith-ctx/SKILL.md, @smith-axiom-identifier/SKILL.md, @smith-removal/SKILL.md
 **Load condition:** Session start (all platforms)
 **Token budget:** per-skill <2000 tokens; keep this always-loaded index minimal
 

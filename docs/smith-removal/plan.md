@@ -110,7 +110,7 @@ Unit 3, run in the repository root:
     `git grep -c '<skill name="smith-removal"' -- smith-ctx-claude/REFERENCE.md`
     prints 1.
 13. `git grep -n 'smith-removal' -- README.md` prints one table row, "Core".
-14. `git grep -n -e "Ask before any destructive" -e "Chesterton" -e "Let git hooks run" -- smith-guidance smith-principles smith-git`
+14. `git grep -n -e "Ask before any destructive" -e "Chesterton" -e "Let git hooks run" -- smith-guidance/SKILL.md smith-principles/SKILL.md smith-git/SKILL.md`
     prints nothing, and `git grep -c 'smith-removal/SKILL.md' -- smith-guidance/SKILL.md`
     prints 1.
 

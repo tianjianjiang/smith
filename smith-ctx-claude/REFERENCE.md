@@ -386,6 +386,7 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-guidance" description="AI agent behavior patterns">@smith-guidance/SKILL.md</skill>
 <skill name="smith-ctx" description="Context management, proactive recommendations">@smith-ctx/SKILL.md</skill>
 <skill name="smith-axiom-identifier" description="Reference format, locators, hash-verified anchors and pointers, and their check">@smith-axiom-identifier/SKILL.md</skill>
+<skill name="smith-removal" description="Irreversible and shared-state actions">@smith-removal/SKILL.md</skill>
 
 <!-- Context (platform-specific) -->
 <skill name="smith-ctx-claude" description="Claude Code context, hooks, permissions, agents, model routing">`@smith-ctx-claude/SKILL.md`</skill>
@@ -427,7 +428,6 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-sdlc" description="AI-native software development lifecycle artifact chain: intent.md, spec.md (Easy Approach to Requirements Syntax plus Given-When-Then), design.md (Architecture Decision Record log), plan.md, evals-on-config, maintain loop">`@smith-sdlc/SKILL.md`</skill>
 <skill name="smith-automation" description="Claude Code automation primitives: /loop, ScheduleWakeup, Monitor, /schedule + decision matrix">`@smith-automation/SKILL.md`</skill>
 <skill name="smith-subagents" description="Subagent spawning + return discipline: read-only default, findings-not-actions, verify returns, reconcile vs live state">`@smith-subagents/SKILL.md`</skill>
-<skill name="smith-removal" description="Undoable operations: move or Trash a file instead of erasing it, and the limits of that rule">`@smith-removal/SKILL.md`</skill>
 
 <!-- Communication -->
 <skill name="smith-slack" description="Slack drafting discipline: pre-send gate (draft-not-send, attribution footnote, evidence URLs, no formatting, confirm-before-send)">`@smith-slack/SKILL.md`</skill>

@@ -113,13 +113,13 @@ smith/
 
 | Category | Skills |
 |----------|--------|
-| **Core** | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-axiom-identifier` |
+| **Core** | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-axiom-identifier`, `smith-removal` |
 | **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
 | **Context** | `smith-ctx`, `smith-ctx-claude`, `smith-serena` |
 | **Reasoning** | `smith-analysis`, `smith-clarity`, `smith-design`, `smith-validation`, `smith-postmortem`, `smith-dialectic` |
 | **Languages** | `smith-python`, `smith-typescript`, `smith-nuxt` |
 | **Testing** | `smith-tests`, `smith-playwright`, `smith-mcp-browser`, `smith-maintainability`, `smith-maintainability-rework` |
-| **Workflow** | `smith-ralph`, `smith-mode-plan`, `smith-mode-plan-claude`, `smith-sdlc`, `smith-subagents`, `smith-automation`, `smith-removal` |
+| **Workflow** | `smith-ralph`, `smith-mode-plan`, `smith-mode-plan-claude`, `smith-sdlc`, `smith-subagents`, `smith-automation` |
 | **Git/GitHub** | `smith-git`, `smith-gh-pr`, `smith-gh-cli`, `smith-style`, `smith-worktree` |
 | **Communication** | `smith-slack` |
 | **Other** | `smith-prompts`, `smith-xml`, `smith-placeholder`, `smith-tools`, `smith-dev`, `smith-ide`, `smith-research`, `smith-skills`, `smith-settings`, `smith-ctx-claude-mode-auto` |

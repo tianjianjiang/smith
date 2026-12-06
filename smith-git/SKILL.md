@@ -25,7 +25,6 @@ description: Git workflow gotchas. Use when committing, branching, merging, reba
 - Reserve force-push for personal branches only — never main or shared branches.
 - Commit only to feature branches, never directly to main.
 - Rebase only personal feature branches, never shared branches.
-- Let git hooks run — skip `--no-verify`.
 - Keep GPG signing enabled — skip `--no-gpg-sign`.
 
 ## Operation Boundaries
