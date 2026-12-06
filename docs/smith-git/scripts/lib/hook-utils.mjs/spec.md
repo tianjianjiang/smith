@@ -45,5 +45,5 @@ question, allow everything else, exit 0 on bad input.
 - Given standard input `[]`
 - When `askuserquestion-arity.mjs` runs
 - Then it exits 0, writes the HI-1 note to standard error and blocks nothing;
-  the cases of `smith-ctx-claude/scripts/tests/askuserquestion-arity.test.sh`
+  the cases of `tests/smith-ctx-claude/scripts/askuserquestion-arity.sh`
   still pass.

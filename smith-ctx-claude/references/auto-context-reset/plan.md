@@ -81,7 +81,7 @@ machine-message opening list go.
   written below the threshold with no later tool call is handed on at the
   first stop at the threshold; a sequence where the same checkpoint followed
   by a tool call is asked for again.
-- Verification: `sh smith-ctx-claude/scripts/tests/ctx-reset-state.test.sh`,
+- Verification: `sh tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
   red before the script changes, green after.
 - Dependencies: none. Size: small, 2 files.
 
@@ -260,7 +260,7 @@ push and the pull request.
 ### Iteration 4 (2026-11-23T05:36:39+09:00)
 
 - Review rounds 6 and 7. Round 6 removed an unused helper from
-  `smith-ctx-claude/scripts/tests/ctx-reset-state.test.sh`. Round 7 found
+  `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`. Round 7 found
   that a sentence of `smith-ctx-claude/SKILL.md` contradicted the row
   "`checkpointed`, stop, worked, high" of the state table.
 - Reconciled on the owner's instruction: the state table of `spec.md` is

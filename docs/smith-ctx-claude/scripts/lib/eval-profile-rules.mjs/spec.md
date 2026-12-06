@@ -5,7 +5,7 @@ Authoritative code: `smith-ctx-claude/scripts/lib/eval-profile-rules.mjs`
 `smith-ctx-claude/scripts/tests/auto-context-reset-conditions.live-eval.mjs`,
 and `smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
 (`removeMemoryFile`). The test is
-`smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`. The decision is
+`tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`. The decision is
 `adr/2026-12-06-printed-text-ignored.md`.
 
 ## §printed-name-is-not-a-change

@@ -1223,7 +1223,7 @@ builtin before the hook sees it; the same lookup after `if`, `then`, `do`,
 `while`, `!` or `{` is allowed, and the denial names `type «name»` or
 `which «name»` for a lookup. Tracked code is
 guarded separately by `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`.
-Test: `smith-ctx-claude/scripts/tests/erase-guard.test.sh`, with every
+Test: `tests/smith-ctx-claude/scripts/erase-guard.sh`, with every
 denied and allowed form in `tests/fixtures/erase-guard/commands.tsv`.
 
 ## attribution-model-stamp

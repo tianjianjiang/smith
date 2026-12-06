@@ -8,7 +8,7 @@
 - `smith-ctx-claude/scripts/erase-guard.mjs`: `truncate` joins the erasing
   programs; a table of git discard forms next to `GIT_ERASING_FLAGS`; the
   deep-wrap word list.
-- `smith-ctx-claude/scripts/tests/fixtures/erase-guard/commands.tsv` and
+- `tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/commands.tsv` and
   `deeply-wrapped.tsv`: the cases of `spec.md`.
 - `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`: entries for the
   changed lines that name an eraser.
@@ -18,7 +18,7 @@
 ## Order of work
 
 1. Commit these documents.
-2. Add the cases and run `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh`;
+2. Add the cases and run `sh tests/smith-ctx-claude/scripts/erase-guard.sh`;
    the deny cases fail on the current hook.
 3. Change the hook until the test passes.
 4. Update the allowlist and `HOOKS.md`; run the erase scan.
@@ -36,7 +36,7 @@
 
 ## Proof
 
-- `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh`: prints
+- `sh tests/smith-ctx-claude/scripts/erase-guard.sh`: prints
   `erase-guard: PASS`; before the change the new deny cases fail.
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh`: passes.
 - `sh tools/test/run.sh --all`: prints `ALL PASS`.

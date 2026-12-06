@@ -9,7 +9,7 @@
   helper that looks through `timeout`, `exec`, `builtin`, `noglob` and `rtk`;
   the stdin-shell and ANSI-C refusals; one spelling-tolerant test for `gh`
   used by all three places that used `MENTIONS_GH`.
-- `smith-ctx-claude/scripts/tests/external-write-guard.test.sh`: the cases
+- `tests/smith-ctx-claude/scripts/external-write-guard.sh`: the cases
   of `spec.md`.
 - `smith-ctx-claude/references/HOOKS.md`: the `external-write-guard`
   paragraph (the new `ask` situations and wrappers).
@@ -19,7 +19,7 @@
 
 1. Commit these documents.
 2. Add the cases to the test; run
-   `sh smith-ctx-claude/scripts/tests/external-write-guard.test.sh`; the new
+   `sh tests/smith-ctx-claude/scripts/external-write-guard.sh`; the new
    cases fail on the current hook.
 3. Change the reason text first (smallest risk), then the wrapper
    unwrapping, then the stdin-shell, ANSI-C and spelling refusals, each
@@ -40,7 +40,7 @@
 
 ## Proof
 
-- `sh smith-ctx-claude/scripts/tests/external-write-guard.test.sh`: prints
+- `sh tests/smith-ctx-claude/scripts/external-write-guard.sh`: prints
   `PASS: external-write-guard`; before the change the new cases fail.
 - `sh tools/test/run.sh --all`: prints `ALL PASS`.
 - `printf '%s' '{"tool_name":"Bash","tool_input":{"command":"timeout 5 gh pr comment 1 --body hi"}}' | node smith-ctx-claude/scripts/external-write-guard.mjs`:

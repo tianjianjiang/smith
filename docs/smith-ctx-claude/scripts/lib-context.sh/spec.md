@@ -4,7 +4,7 @@ Authoritative code: `smith-ctx-claude/scripts/lib-context.sh`
 (`plan_state_key`, `session_key`), `smith-ctx-claude/scripts/lib-plan.sh`
 (`save_state_file`), the four hooks that read the state file, and
 `smith-checkpoint/scripts/write-checkpoint.sh` (`detect_active_plan`). The
-tests are `smith-ctx-claude/scripts/tests/lib-context.test.sh` and
+tests are `tests/smith-ctx-claude/scripts/lib-context.sh` and
 `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`. The decision is
 `adr/2026-12-06-plan-state-per-session.md`.
 
@@ -90,7 +90,7 @@ and shall give the key that the next working hash command computes.
 - Then standard error stays empty and the key is not empty, and it equals the
   key of the same call with `SIGPIPE` not ignored
 
-The test is `smith-ctx-claude/scripts/tests/lib-context.test.sh`, case
+The test is `tests/smith-ctx-claude/scripts/lib-context.sh`, case
 `session-key-silent-when-hash-command-fails`. The decision is
 `adr/2026-12-06-silence-hash-writer.md`.
 

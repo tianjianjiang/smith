@@ -2,8 +2,8 @@
 
 > The why is in `intent.md`; the decisions are in `adr/`. The code is
 > `smith-ctx-claude/scripts/erase-guard.mjs`; the tests are
-> `smith-ctx-claude/scripts/tests/erase-guard.test.sh`, reading
-> `smith-ctx-claude/scripts/tests/fixtures/erase-guard/commands.tsv` and
+> `tests/smith-ctx-claude/scripts/erase-guard.sh`, reading
+> `tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/commands.tsv` and
 > `deeply-wrapped.tsv`. The case names below are rows of those files.
 
 ## §reset-hard

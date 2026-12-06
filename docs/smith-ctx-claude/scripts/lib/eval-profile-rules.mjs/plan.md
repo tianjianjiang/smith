@@ -7,7 +7,7 @@ and this file is corrected in the same commit.
 
 - `smith-ctx-claude/scripts/lib/eval-profile-rules.mjs`: the test for a change
   of `CLAUDE_CONFIG_DIR` skips the arguments of `echo` and `printf` unless they run a command.
-- `smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`: cases for the
+- `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`: cases for the
   first four requirements.
 - `smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`: the
   `catch` in `removeMemoryFile` ignores only `ENOTEMPTY`.
@@ -29,7 +29,7 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`
+- `sh tools/test/run.sh tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`
   exits 0; before the change it fails at the printed-name case.
 - `node --check smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
   exits 0.

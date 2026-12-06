@@ -73,4 +73,4 @@ records it.
 - Given `subagent-contract-guard.mjs`
 - When `SPAWN_TOOLS` is read
 - Then it lists `Agent` and `Task` only, and the suite
-  `smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh` passes
+  `tests/smith-ctx-claude/scripts/subagent-contract-guard.sh` passes

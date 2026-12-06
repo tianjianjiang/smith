@@ -31,7 +31,7 @@ the same way and pass the hook:
 - Agents that run Bash under Claude Code with this hook registered, and the
   people who read its deny reasons.
 - `smith-ctx-claude/scripts/erase-guard.mjs`, its test
-  `smith-ctx-claude/scripts/tests/erase-guard.test.sh` with the cases in
+  `tests/smith-ctx-claude/scripts/erase-guard.sh` with the cases in
   `smith-ctx-claude/scripts/tests/fixtures/erase-guard/`, the erase scan
   allowlist `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`, and
   `smith-ctx-claude/references/HOOKS.md`.
@@ -59,7 +59,7 @@ the same way and pass the hook:
 - Value-taking git options (`git clean -e «pattern»`, `--exclude`,
   `--pathspec-from-file`): already handled. `GIT_FLAGS_WITHOUT_A_VALUE` in
   `erase-guard.mjs` makes an unknown flag fail closed, and
-  `smith-ctx-claude/scripts/tests/fixtures/erase-guard/commands.tsv` holds
+  `tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/commands.tsv` holds
   cases for each (for example "git clean dry run beside an exclude" and
   "git rm --cached taken as a pathspec file").
 - The `command -v rm` false denial: kept as a known limitation. The deny

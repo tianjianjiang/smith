@@ -74,7 +74,7 @@ Based on: `smith-gh-pr/references/intent.md`
 The adapter, the registry `smith-style/scripts/attribution-signatures.json`
 and the shared rule in `smith-style/scripts/lib/attribution.mjs` are the
 implementation; the cases it must pass are in
-`smith-ctx-claude/scripts/tests/attribution-guard.test.sh`. The code is not
+`tests/smith-ctx-claude/scripts/attribution-guard.sh`. The code is not
 copied here, so this spec cannot drift from it.
 
 ### FR2 Implementation: Skill Enforcement Hook
