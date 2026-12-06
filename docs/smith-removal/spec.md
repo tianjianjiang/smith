@@ -62,3 +62,60 @@ undoable-operation pattern.
 - Given the branch after the change
 - When Proof command 5 runs the runners
 - Then each ends with no failure
+
+## Unit 2: rules moved in
+
+### §rule-ask-first
+
+**EARS**: `smith-removal/SKILL.md` shall hold the rule to ask before any
+destructive or hard-to-reverse action, in the wording that `smith-guidance/SKILL.md`
+holds for it.
+
+**GWT**:
+- Given `smith-removal/SKILL.md` and `smith-guidance/SKILL.md`
+- When Proof command 6 searches both for the sentence "Ask before any destructive or hard-to-reverse action"
+- Then both files hold it
+
+### §rule-standing-authorization
+
+**EARS**: `smith-removal/SKILL.md` shall state that a standing authorization
+covers only what the session created, with no wildcard or shared prefix, and
+that shared state gets no standing authorization and is asked each time.
+
+**GWT**:
+- Given `smith-removal/SKILL.md`
+- When Proof command 7 searches it for the statement
+- Then it is found once, and no text of the form `Bash(` appears in the file
+
+### §rule-no-bypass
+
+**EARS**: `smith-removal/SKILL.md` shall state that a guard is never bypassed,
+and that bypassing one is never proposed, before or after it blocks, and that
+git hooks run without `--no-verify`.
+
+**GWT**:
+- Given `smith-removal/SKILL.md`
+- When Proof command 8 searches it for the two statements
+- Then each is found once
+
+### §rule-fence
+
+**EARS**: `smith-removal/SKILL.md` shall hold Chesterton's fence: state a
+thing's purpose and why it no longer holds before removing it.
+
+**GWT**:
+- Given `smith-removal/SKILL.md`
+- When Proof command 9 searches it for the rule
+- Then it is found once, besides the description
+
+### §rules-short
+
+**EARS**: `smith-removal/SKILL.md` shall stay below 1,000 words, and none of
+the moved rules shall add a parenthetical example list.
+
+**GWT**:
+- Given `smith-removal/SKILL.md`
+- When Proof command 10 counts its words and Proof command 11 lists the
+  parentheses of the added rules
+- Then the count is below 1,000 and the only parenthesis is the name
+  "(Chesterton's fence)", not a list of examples
