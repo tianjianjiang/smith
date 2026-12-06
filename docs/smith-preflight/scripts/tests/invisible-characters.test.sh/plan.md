@@ -13,7 +13,7 @@
 
 ## Order of work
 
-1. `docs(smith-preflight): add intent, spec, plan and ADRs for the invisible-character test`.
+1. `docs(smith-preflight): add intent, spec, plan, ADRs for invisible chars`.
 2. `test(smith-preflight): reject invisible characters in tracked files`,
    carrying the rewrite of line 192; the test fails on the literal before
    the rewrite and passes after it.
