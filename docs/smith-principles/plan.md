@@ -45,8 +45,8 @@ Run from the repository root.
 - `git grep -c '^  - Check:' smith-principles/SKILL.md` prints `12`.
 - `awk '/^## Critical Rules/{f=1;next} /^## /{f=0} f&&/^- /' smith-principles/SKILL.md | wc -l`
   prints `12`.
-- `git grep -c 'new behavior is added through a new module or extension point; a change to an existing module keeps the interface its clients use' smith-principles/SKILL.md`
-  prints `1`.
+- `tr -s ' \n' ' ' < smith-principles/SKILL.md | grep -c 'new behavior is added through a new module or extension point; a change to an existing module keeps the interface its clients use'`
+  prints `1` (the Check wraps over two lines).
 - `git grep -c -i -e 'defect' -e 'bug' smith-principles/SKILL.md` prints
   nothing and exits 1.
 - `git grep -c 'no item in two groups' smith-principles/SKILL.md` prints `1`.

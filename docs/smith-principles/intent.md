@@ -55,9 +55,9 @@ holds or when it does not apply. Three further defects follow:
 ## Open questions
 
 - Confirm the adopted wording. The entry form, the Open/Closed check and
-  the KISS, SINE and Occam's Razor split were adopted under the owner's
-  standing "as suggested" answer, and no later confirmation is recorded;
-  every decision record here stays `proposed` until then.
+  the KISS, SINE and Occam's Razor split were adopted on a suggestion,
+  and no later confirmation is recorded; every decision record here stays
+  `proposed` until the owner confirms.
 - Interface Segregation and Dependency Inversion carry a Check and no Not
   line, because the sources read give no limit; confirm that this
   satisfies "every principle takes the three-part form".

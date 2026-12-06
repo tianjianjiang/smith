@@ -2,7 +2,9 @@
 
 Evidence behind each clarification in `smith-principles/SKILL.md`. The
 skill file states the rules; this document says where each was read.
-All sources were retrieved 2026-10-18 (UTC+09:00).
+Sources were retrieved 2026-10-18 (UTC+09:00), except those under Open/Closed,
+Interface Segregation, Dependency Inversion and SINE (Lehtinen), retrieved
+2026-12-06 (UTC).
 
 ## DRY
 
@@ -19,8 +21,9 @@ All sources were retrieved 2026-10-18 (UTC+09:00).
   stupid—KISS—is our constant reminder." No source opened shows that
   Johnson coined it.
   https://www.nasonline.org/wp-content/uploads/2024/06/johnson-clarence.pdf
-- The clarification "not the most familiar" rests on Hickey under SINE
-  below: easy is what lies near, simple is what is not entangled.
+- The clarification "not the one most familiar to its readers" rests on
+  Hickey under SINE below: easy is what lies near, simple is what is not
+  entangled. "Fewest moving parts" rests on Lehtinen under SINE below.
 
 ## YAGNI
 
@@ -41,6 +44,25 @@ All sources were retrieved 2026-10-18 (UTC+09:00).
   thing", and that principle "is not the SRP".
   https://www.oreilly.com/library/view/clean-architecture-a/9780134494272/ch7.xhtml
 
+## Open/Closed
+
+- Bertrand Meyer, Object-Oriented Software Construction (Prentice Hall,
+  1988), p. 23, as cited by Wikipedia, "Open-closed principle" (the book
+  was not opened): a module is open if it is available for extension and
+  closed if it is available for use by other modules, which assumes a
+  well-defined, stable interface.
+  https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+- Craig Larman, "Protected Variation: The Importance of Being Closed",
+  IEEE Software 18(2), 2001, pp. 89-91, as cited by the same Wikipedia
+  article (the paper was not opened): relates the principle to Protected
+  Variations and to information hiding. https://doi.org/10.1109/52.922731
+- Robert C. Martin, "The Open-Closed Principle", C++ Report, January
+  1996: modules "Closed for Modification" have inviolate source, and
+  behavior is extended "by adding new code, not by changing old code".
+  The Check of `smith-principles/SKILL.md` departs from this: it keeps
+  the interface clients use instead of forbidding every source change.
+  https://objectmentor.com/resources/articles/ocp.pdf
+
 ## Liskov Substitution
 
 - Barbara Liskov, "Data Abstraction and Hierarchy", OOPSLA '87 Addendum,
@@ -50,6 +72,19 @@ All sources were retrieved 2026-10-18 (UTC+09:00).
 - Liskov and Wing, "A Behavioral Notion of Subtyping", TOPLAS 16(6),
   1994: the Subtype Requirement over provable properties.
   https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf
+
+## Interface Segregation
+
+- Robert C. Martin, "The Interface Segregation Principle", C++ Report,
+  1996: "Clients should not be forced to depend upon interfaces that they
+  do not use." https://objectmentor.com/resources/articles/isp.pdf
+
+## Dependency Inversion
+
+- Robert C. Martin, "The Dependency Inversion Principle", C++ Report,
+  1996: modules that encapsulate high-level policy should not depend on
+  modules that implement details; both should depend on abstractions.
+  https://objectmentor.com/resources/articles/dip.pdf
 
 ## MECE
 
@@ -90,8 +125,10 @@ All sources were retrieved 2026-10-18 (UTC+09:00).
 
 ## SINE
 
-- The acronym is this repository's own; a search found no established
-  source using it.
+- Matti Lehtinen, "DRY, YAGNI, KISS and SINE - 4 Most Important Software
+  Development Principles" (2023): the acronym SINE, "Simple is not easy";
+  simple "has only a small amount of moving parts".
+  https://mattilehtinen.com/articles/4-most-important-software-development-principles-dry-yagni-kiss-and-sine/
 - Rich Hickey, "Simple Made Easy" (Strange Loop 2011): simple is "one
   fold or one braid"; easy is "to lie near" and relative; simplicity
   "requires constant vigilance". Quotes checked against a community
