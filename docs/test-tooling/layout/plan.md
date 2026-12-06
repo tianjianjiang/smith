@@ -160,8 +160,8 @@ fail on a test without a subject. Each unit keeps the suite green.
    two tests of `smith-ctx-claude/scripts/enforce-clear.sh`, together with
    the two documents that name the merged test,
    `smith-ctx-claude/references/auto-context-reset/plan.md` and
-   `smith-ctx-claude/scripts/tests/records/README.md`. Waits for the change
-   in flight to `enforce-clear.sh` and its tests.
+   `smith-ctx-claude/scripts/tests/records/README.md`. Done 2026-12-06,
+   after the hardening of `enforce-clear.sh` and its tests merged.
 6. `media-and-reading.test.sh` and `review-scope-alignment.test.sh`, which
    run no code of the repository, become data that a new `verify-` tool
    checks. Waits for the owner to approve the tool's name and folder; the
@@ -250,7 +250,7 @@ Each is a problem to plan, not a chosen fix.
   tree at the mirrored path of their subject, run by a later
   `tools/eval/`. The
   records they write under `records/` go with them, at a path not yet
-  decided, and `enforce-clear-dispatch.test.sh` reads one of those
+  decided, and `enforce-clear.test.sh` reads one of those
   records. Done when every evaluation runs from one entry point and
   its records have a decided home.
 
@@ -319,8 +319,12 @@ Checked for every change of this repository:
 - `smith-preflight/scripts/tests/verify-review-receipt.test.sh` prints
   `PASS: verify-review-receipt`: the script and the old command give the
   same verdict line for a present, a missing and a stale receipt.
+- Step 5: the `PASS:` lines of `enforce-clear.test.sh` and
+  `enforce-clear-dispatch.test.sh` at the commit before the merge, and of
+  `enforce-clear.test.sh` after it, are the same set of cases in equal
+  number, and the merged file ends with `PASS: enforce-clear`.
 - A search of tracked files, leaving out `docs/test-tooling/`, for
-  `pr-body-template`, `attribution-core`, `checkpoint-label.test` and
-  `preflight-probe`, with the
+  `pr-body-template`, `attribution-core`, `checkpoint-label.test`,
+  `preflight-probe` and `enforce-clear-dispatch.test`, with the
   control term `check-pr-body` known to hit, finds the control term and
   none of the others.

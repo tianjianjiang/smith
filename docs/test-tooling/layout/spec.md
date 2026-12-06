@@ -165,6 +165,12 @@ file it tests, and a test file shall hold the tests of one subject only.
   `pr-body-template.test.sh`, `attribution-core.test.sh`,
   `checkpoint-label.test.sh` or `preflight-probe.test.sh` exists
 
+**GWT** (step 5 of stack three, added 2026-12-06):
+- Given the default branch after step 5 of stack three
+- When `enforce-clear.sh` is looked up in `smith-ctx-claude/scripts/tests/`
+- Then it has one `enforce-clear.test.sh` there, and no file named
+  `enforce-clear-dispatch.test.sh` exists
+
 ## §merged-tests-keep-cases
 
 **EARS**: When tests that share a subject are merged, the merged test shall
@@ -176,6 +182,14 @@ run every case of both and pass.
 - When it runs
 - Then it ends with `PASS: attribution` or `PASS: lib-context`, and a
   failing case in either section makes it exit 1
+
+**GWT** (step 5 of stack three, added 2026-12-06):
+- Given `smith-ctx-claude/scripts/tests/enforce-clear.test.sh` and the two
+  files it replaces, run at the commit before the merge
+- When the `PASS:` lines of the two old files together are counted and
+  listed, and the same is done for the merged file
+- Then the counts are equal and the lists hold the same cases, and the
+  merged file ends with `PASS: enforce-clear`
 
 ## §probe-is-script
 

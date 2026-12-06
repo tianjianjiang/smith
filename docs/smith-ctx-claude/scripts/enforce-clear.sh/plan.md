@@ -6,7 +6,7 @@ Source: `intent.md` and `spec.md` in this folder.
 
 - `smith-ctx-claude/scripts/enforce-clear.sh`
 - `smith-ctx-claude/scripts/tests/enforce-clear.test.sh`,
-  `enforce-clear-dispatch.test.sh`, `enforce-clear-state-dispatch.test.sh`
+  `enforce-clear-state-dispatch.test.sh`
 - `smith-mode-plan-claude/references/HOOKS.md` (the launch command line)
 - this folder
 
@@ -34,7 +34,7 @@ A stack of three pull requests, each one signed commit:
 ## Proof
 
 - `bash smith-ctx-claude/scripts/tests/enforce-clear.test.sh`,
-  `enforce-clear-dispatch.test.sh`, `enforce-clear-state-dispatch.test.sh`,
+  `enforce-clear-state-dispatch.test.sh`,
   `enforce-clear-state.test.sh`: every line `PASS`, none `FAIL`.
 - From unit 2 on, `git grep -n check_resume_allowed -- smith-ctx-claude`: no output.
 - `smith-ctx-claude/scripts/tests/run.sh --all`: ends without a failure
