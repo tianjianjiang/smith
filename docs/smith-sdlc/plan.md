@@ -18,7 +18,7 @@
 ## Risks
 
 - The rule must not contradict the Stage 1 home sentence or the artifact
-  chain; it adds to them and removes nothing.
+  chain; it adds to them and removes only the re-wrap of one line.
 - A later reword of the rule must change `spec.md` in the same commit.
 
 ## Proof
