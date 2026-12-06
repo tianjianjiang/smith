@@ -93,3 +93,65 @@ and shall give the key that the next working hash command computes.
 The test is `smith-ctx-claude/scripts/tests/lib-context.test.sh`, case
 `session-key-silent-when-hash-command-fails`. The decision is
 `adr/2026-12-06-silence-hash-writer.md`.
+
+## §set-aside-counted
+
+**EARS**: When `move_file_to_temp` renames a file to a `.set-aside.*` name
+because no temporary folder could be made, the function shall add one to
+`SET_ASIDE_COUNT` and return success; when it moves the file to a temporary
+folder, it shall leave the count as it is; when both moves fail it shall
+return a failure and leave the file where it is.
+
+**GWT**:
+- Given a file, a `mktemp` that fails for `-d`, and `SET_ASIDE_COUNT` of 0
+- When `move_file_to_temp` runs on the file in the caller's shell
+- Then the file is beside its old place as `.set-aside.«name».*`, the count
+  is 1, and with a working `mktemp` the count stays 0
+- And with a `mv` that always fails, the function returns non-zero and the
+  file is unchanged
+
+The test is `smith-ctx-claude/scripts/tests/move-to-temp.test.sh`. The
+decision is `adr/2026-12-06-count-set-aside.md`.
+
+## §names-and-links
+
+**EARS**: The helpers shall move a file whose name holds a space, a newline or
+a leading dash, and a link itself rather than what it points to, in both the
+single-file call and a sweep.
+
+**GWT**:
+- Given files named `a file with spaces`, `a«newline»b` and `-dash`, and an
+  expired link to a file
+- When `move_file_to_temp` and `move_matching_to_temp` run on them
+- Then every name is moved, and the file the link points to is unchanged
+
+## §library-path-inherited
+
+**EARS**: Where `SMITH_CTX_LIB` names a file, `lib-plan.sh` shall load its
+functions from that file; if the file is absent it shall stop with status 1 and
+name the path.
+
+**GWT**:
+- Given `SMITH_CTX_LIB` set to a copy of `lib-context.sh` with one added
+  function, and again to a path that does not exist
+- When `lib-plan.sh` is sourced
+- Then the added function and `move_file_to_temp` exist the first time, and
+  the second time the source stops with status 1 and `lib-context.sh not found at «path»`
+
+## §sweeps-at-hook-level
+
+**EARS**: When `inject-plan.sh` runs, it shall move every `.pending-reload-*`
+older than 60 minutes, `.plan-state-*` and `.model-*` older than 1440 minutes,
+`.pending-reload-*.exit-marker` older than 5 minutes, and
+`.session-restart-*` and `.sr-tmp.*` older than 60 minutes out of the plans
+folder, and shall leave younger ones; where `mktemp -d` fails the expired files
+stay on disk under `.set-aside.*` names and the hook still succeeds.
+
+**GWT**:
+- Given the six kinds of file, each older than its limit, and younger ones of
+  four kinds
+- When the hook runs with a working `mktemp`, and again with one that fails for `-d`
+- Then the older files are gone from their names, the younger stay, and the
+  second time each older file exists as `.set-aside.«name».*`
+
+The test is `smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh`.

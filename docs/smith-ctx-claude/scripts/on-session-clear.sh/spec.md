@@ -85,3 +85,25 @@ give the rule for a bare resume.
 - When the hook runs at `/clear`
 - Then its output lists the plan and holds no `AskUserQuestion`
   (Test 220).
+
+## §set-aside-reported
+
+**EARS**: When the hook has renamed one or more files to `.set-aside.*` names
+because no temporary folder could be made, its report shall say how many files
+counted as removed, swept or consumed were renamed, that they are in the plans
+folder, and that no scan reads them; when none was renamed it shall not mention
+`.set-aside.`.
+
+**GWT**:
+- Given an empty interrupted flag write older than seven days in the plans
+  folder, and a `mktemp` that fails for `-d`
+- When the hook runs at `/clear`
+- Then the report holds `could NOT be moved to a temporary folder` and
+  `.set-aside.*`, and the file is on disk under a `.set-aside.` name
+- And with a working `mktemp` the report names no `.set-aside.`
+- And the same holds for a flag of this directory older than 24 hours, which
+  the report lists as consumed without restoring
+
+The test is `smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`.
+The count comes from `SET_ASIDE_COUNT` of `lib-context.sh`; the decision is
+`docs/smith-ctx-claude/scripts/lib-context.sh/adr/2026-12-06-count-set-aside.md`.

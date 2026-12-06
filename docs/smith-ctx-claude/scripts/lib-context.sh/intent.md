@@ -113,3 +113,52 @@ Every hook that sources `lib-context.sh` on a machine where `md5` is absent
   `echo "$OUT" | grep -q` pipelines they use write a few lines, which a pipe
   takes in one write. The report is not reproduced, so the library is not
   changed for it.
+
+## 2026-12-06: the move-aside helpers, their report and their tests
+
+### Problem
+
+`move_file_to_temp` and `move_matching_to_temp` in
+`smith-ctx-claude/scripts/lib-context.sh` replace every erasing call of the
+hooks. When `mktemp -d` fails, `move_file_to_temp` renames the file beside its
+old place to `.set-aside.«name».«pid».«random»` and still returns success.
+The hook `on-session-clear.sh` then reports that file as removed, consumed or
+swept, although it is still in the plans folder. The six sweeps of
+`inject-plan.sh` have no test at hook level, and `tests/move-to-temp.test.sh`
+does not cover both moves failing, a name with a space or a newline, an expired
+link in a sweep, or a library path inherited through `SMITH_CTX_LIB`.
+
+### Proposed outcome
+
+- A hook can tell how many files were renamed instead of moved, and the report
+  of `on-session-clear.sh` says so wherever it also says removed or consumed.
+- A move that fails both ways returns a failure.
+- The sweeps of `inject-plan.sh` and the cases above are tested.
+
+### Affected users and systems
+
+A person who reads the `/clear` report of `on-session-clear.sh` on a machine
+where `mktemp -d` fails. The hooks that source `lib-context.sh`.
+
+### Constraints
+
+- Nothing is erased; files are moved or renamed (`smith-undoable`).
+- No new file, flag or setting is added.
+
+### Open questions
+
+- Nothing clears `.set-aside.*` files, and nothing clears the temporary folders
+  `mktemp -d` makes for single files. Whether a later sweep may move old
+  `.set-aside.*` files to a temporary folder, or the owner wants them left for
+  a person to look at, is not ruled.
+- A sweep leaves a matching empty folder where `find -delete` used to remove
+  it. The test of `move-to-temp.test.sh` pins that a matching folder stays;
+  whether an empty one should go is not ruled.
+
+### Out of scope
+
+- `smith-ctx-claude/scripts/test-inject-plan.sh`: not found by the runner, and
+  its Tests 23 to 31 fail at `origin/main`.
+- The failure branches of `write-reload-flag.sh` and `mark-session-restart.sh`
+  have their own folders; those of `write-checkpoint.sh` belong to the
+  checkpoint skill.
