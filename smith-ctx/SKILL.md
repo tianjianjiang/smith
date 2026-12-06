@@ -15,7 +15,7 @@ description: Universal context-management foundation. Always active. Use when co
 
 **To check context**: Prompt "What is the current context usage?" to get percentage.
 
-**Agent RECOMMENDS - user executes** the platform's context reset command.
+**Only the user executes a context reset**; a reply that suggests one lists what the handoff keeps.
 
 ## Platform Reference
 
@@ -28,7 +28,7 @@ description: Universal context-management foundation. Always active. Use when co
 ## Progressive Disclosure
 
 **Loading order (cheapest first):**
-1. **Metadata scan**: Glob/Grep for file locations
+1. **Metadata scan**: search file names and contents for locations before reading files
 2. **Targeted read**: Specific file sections only
 3. **Full file**: Only when actively modifying
 4. **Broad explore**: Delegate to subagent (isolated context)
@@ -51,14 +51,14 @@ description: Universal context-management foundation. Always active. Use when co
 
 ## Information Retention
 
-**Always preserve:**
+**A handoff summary written before a context reset contains:**
 - Task goals
 - File:line locations
 - Architectural decisions
 - Incomplete work
 
-**Always discard:**
-- Verbose tool outputs
+**A handoff summary written before a context reset omits:**
+- Raw tool output
 - Failed explorations
 - Redundant file reads
 
@@ -95,8 +95,8 @@ See `@smith-ralph/SKILL.md` for full context strategy and retention criteria.
 - Key design decisions
 - Remaining todos
 
-**Recommendation format:**
+**Suggestion format:**
 ```text
-Context at «X»%. Recommend context reset (see platform skill for command).
+Context at «X»%. Suggested: context reset.
 Keep: «task», «files», «decisions», «todos»
 ```
