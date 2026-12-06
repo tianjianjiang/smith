@@ -1,8 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR; git -C "$HERE" rev-parse --show-toplevel)" || { echo "FAIL: setup: no checkout around $HERE"; exit 2; }
-ALLOWLIST="$HERE/erasing-calls.allowlist"
-ERASING='(^|[^A-Za-z0-9_.-])rm([^A-Za-z0-9_-]|$)|\\nrm([^A-Za-z0-9_-]|$)|--rm([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_])(rmdir|unlink)([^A-Za-z0-9_]|$)|-delete([^A-Za-z0-9_-]|$)|rmSync|rmdirSync|unlinkSync|(^|[^A-Za-z0-9_])(rm|unlink|rmdir)[[:space:]]*\(|os\.(remove|unlink|rmdir|removedirs)|rmtree|rimraf|(^|[^A-Za-z0-9_-])clean["'"'"'[:space:],]([^;&|]*["'"'"'[:space:],])?(-[A-Za-z]*[fi]|--force|--interactive)|worktree["'"'"'[:space:],]+remove|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*D|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*(d[A-Za-z]*f|f[A-Za-z]*d)|branch[^;&|]*["'"'"'[:space:],](-d|--delete)[^;&|]*["'"'"'[:space:],](-f|--force)|branch[^;&|]*["'"'"'[:space:],](-f|--force)[^;&|]*["'"'"'[:space:],](-d|--delete)|(^|[^A-Za-z0-9_-])reset[^;&|]*["'"'"'[:space:],]--hard|stash["'"'"'[:space:],]+(-[^;&|]*["'"'"'[:space:],]+)?(drop|clear)|checkout[^;&|]*["'"'"'[:space:],]--(["'"'"'[:space:],]|$)'
+ROOT="${ERASING_CALLS_ROOT:-$(unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR; git -C "$HERE" rev-parse --show-toplevel)}" || { echo "FAIL: setup: no checkout around $HERE"; exit 2; }
+ALLOWLIST="${ERASING_CALLS_ALLOWLIST:-$HERE/erasing-calls.allowlist}"
+ERASING='(^|[^A-Za-z0-9_.-])rm([^A-Za-z0-9_-]|$)|\\nrm([^A-Za-z0-9_-]|$)|--rm([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_])(rmdir|unlink)([^A-Za-z0-9_]|$)|-delete([^A-Za-z0-9_-]|$)|rmSync|rmdirSync|unlinkSync|(^|[^A-Za-z0-9_])(rm|unlink|rmdir)[[:space:]]*\(|os\.(remove|unlink|rmdir|removedirs)|rmtree|rimraf|(^|[^A-Za-z0-9_-])clean["'"'"'[:space:],]([^;&|]*["'"'"'[:space:],])?(-[A-Za-z]*[fi]|--force|--interactive)|worktree["'"'"'[:space:],]+remove|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*D|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*(d[A-Za-z]*f|f[A-Za-z]*d)|branch[^;&|]*["'"'"'[:space:],](-d|--delete)[^;&|]*["'"'"'[:space:],](-f|--force)|branch[^;&|]*["'"'"'[:space:],](-f|--force)[^;&|]*["'"'"'[:space:],](-d|--delete)|(^|[^A-Za-z0-9_-])reset[^;&|]*["'"'"'[:space:],]--hard|stash["'"'"'[:space:],]+(-[^;&|]*["'"'"'[:space:],]+)?(drop|clear)|checkout[^;&|]*["'"'"'[:space:],]--(["'"'"'[:space:],]|$)|checkout[^;&|]*["'"'"'[:space:],](-[A-Za-z]*f[A-Za-z]*|--force|\.)(["'"'"'[:space:],]|$)|(^|[^A-Za-z0-9_-])tag[^;&|]*["'"'"'[:space:],](-[A-Za-z]*d[A-Za-z]*|--delete)(["'"'"'[:space:],]|$)|update-ref[^;&|]*["'"'"'[:space:],](-d|--delete)(["'"'"'[:space:],]|$)'
 
 failures=0
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
@@ -120,6 +120,22 @@ judge /dev/null "$SCRATCH/unreadable.hits" | grep -q '^UNALLOWED a.sh:0:grep cou
 expect_verdict beyond extra-call "UNALLOWED beyond its allowlist entry" "a second erasing call on an allowlisted line must be caught"
 expect_verdict other-file two-calls UNALLOWED "an allowlist entry must cover only the file it names"
 expect_verdict malformed two-calls MALFORMED "an allowlist entry whose kind is neither mention nor rebuildable must be reported malformed"
+[ "$(judge "$FIXTURES/malformed.allowlist" "$SCRATCH/malformed.hits" | grep -c '^MALFORMED ')" = 5 ] || fail "each of the five malformed allowlist lines (a bad kind, an empty substring, an empty reason, an empty file name, three fields) must be reported malformed"
+judge "$SCRATCH/absent.allowlist" "$SCRATCH/malformed.hits" | grep -q '^UNREADABLE ' || fail "an allowlist that cannot be read must be reported unreadable, not taken as empty"
+
+# The nested runs below set ERASING_CALLS_ROOT, so they skip this block and do not recurse.
+if [ -z "$ERASING_CALLS_ROOT" ]; then
+  checkout_run() {
+    ERASING_CALLS_ROOT="$SCRATCH/$1" ERASING_CALLS_ALLOWLIST="$2" sh "$HERE/erasing-calls.test.sh" > "$SCRATCH/$1.out" 2>&1
+  }
+  planted_repo covered "$(cat "$FIXTURES/one-call")" a.sh
+  printf 'a.sh\trm -f a\tmention\ta planted call the allowlist covers\n' > "$SCRATCH/covered.allowlist"
+  checkout_run covered "$SCRATCH/covered.allowlist" || fail "a checkout whose only erasing line is allowlisted must pass: $(cat "$SCRATCH/covered.out")"
+  grep -q 'erasing-calls: PASS (1 allowlisted lines)' "$SCRATCH/covered.out" || fail "a passing checkout must report its allowlisted lines: $(cat "$SCRATCH/covered.out")"
+  planted_repo uncovered "$(cat "$FIXTURES/one-call")" a.sh
+  checkout_run uncovered /dev/null && fail "a checkout with an erasing line the allowlist does not cover must make the scan exit non-zero"
+  grep -q '^FAIL: UNALLOWED a.sh:' "$SCRATCH/uncovered.out" || fail "a checkout with an uncovered erasing line must name it: $(cat "$SCRATCH/uncovered.out")"
+fi
 
 erasing_lines "$ROOT" > "$SCRATCH/checkout.hits"
 judge "$ALLOWLIST" "$SCRATCH/checkout.hits" > "$SCRATCH/checkout.verdict"

@@ -1,1 +1,5 @@
 a.sh	rm -f a	deleted	gives a kind that is neither mention nor rebuildable
+a.sh		mention	gives an empty substring
+a.sh	rm -f a	mention	
+	rm -f a	mention	gives an empty file name
+a.sh	rm -f a	mention

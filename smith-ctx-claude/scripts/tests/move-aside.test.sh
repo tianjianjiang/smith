@@ -42,5 +42,28 @@ out=$(move_aside "$TMPD/plain/absent") || fail "an absent path: moveAside must s
 printf 'x\n' > "$TMPD/plain/not-a-folder"
 move_aside "$TMPD/plain/not-a-folder/child" > /dev/null 2>&1 && fail "a path under a file: moveAside must throw, not report it absent"
 
+move_aside_across_devices() { TMPDIR="$TMPD/aside" node --input-type=module -e '
+const { moveAside } = await import(process.argv[1]);
+import("node:fs").then(({ renameSync }) => {
+  const refuse = (from, to) => { if (to.startsWith(process.argv[3])) throw Object.assign(new Error("cross-device"), { code: "EXDEV" }); renameSync(from, to); };
+  const refuseAll = () => { throw Object.assign(new Error("cross-device"), { code: "EXDEV" }); };
+  try { console.log(moveAside(process.argv[2], process.argv[4] === "all" ? refuseAll : refuse) ?? "ABSENT"); } catch (error) { console.log("THROWN " + error.code); process.exit(1); }
+});' "$LIB" "$1" "$TMPD/aside" "$2"; }
+
+mkdir "$TMPD/other"
+printf 'across\n' > "$TMPD/other/flag"
+moved=$(move_aside_across_devices "$TMPD/other/flag" some) || fail "a move across devices: moveAside must succeed, got: $moved"
+[ ! -e "$TMPD/other/flag" ] || fail "a move across devices: it must be gone from its place"
+[ "$(cat "$moved" 2>/dev/null)" = across ] || fail "a move across devices: it must sit, unchanged, at the path moveAside returns, got: $moved"
+case "$moved" in
+  "$TMPD/other/"*) ;;
+  *) fail "a move across devices: it must land beside the source, on the same device, got: $moved" ;;
+esac
+
+printf 'stuck\n' > "$TMPD/other/stuck"
+out=$(move_aside_across_devices "$TMPD/other/stuck" all) && fail "a move that no folder of the same device can take: moveAside must throw, got: $out"
+[ "$out" = "THROWN EXDEV" ] || fail "a move that no folder of the same device can take: it must throw the cross-device error, got: $out"
+[ "$(cat "$TMPD/other/stuck" 2>/dev/null)" = stuck ] || fail "a move that failed: the source must stay where it was"
+
 [ "$failures" = 0 ] || exit 1
 echo "move-aside: PASS"
