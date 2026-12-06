@@ -39,13 +39,14 @@ CRITICAL_PCT=${CTX_CONTEXT_CRITICAL_PCT:-60}
 
 INPUT=$(cat)
 
-read -r STOP_HOOK_ACTIVE SESSION_ID HOOK_CWD TRANSCRIPT_PATH < <(
+# The unit separator is not whitespace, so read keeps an empty field in place.
+IFS=$'\x1f' read -r STOP_HOOK_ACTIVE SESSION_ID HOOK_CWD TRANSCRIPT_PATH < <(
     echo "$INPUT" | jq -r '[
         (.stop_hook_active // false | tostring),
         (.session_id // ""),
         (.cwd // ""),
         (.transcript_path // "")
-    ] | @tsv' 2>/dev/null
+    ] | join("\u001f")' 2>/dev/null
 ) || { STOP_HOOK_ACTIVE="false"; SESSION_ID=""; HOOK_CWD=""; TRANSCRIPT_PATH=""; }
 
 auto_reset_dispatch_enabled() {
@@ -249,7 +250,7 @@ launch_successor() {
     SUCCESSOR_ID=""
     prompt="This session continues an earlier session whose context was full. Restore the checkpoint \"${label}\": ${CHECKPOINT_READ_ONE_BACKEND}. Then report the restored context and continue the work thread."
     mode=$(jq -r '.permission_mode // empty' <<<"$INPUT" 2>/dev/null)
-    local launch_options=(--bg --name "$SUCCESSOR_NAME")
+    local launch_options=(--bg "--name=${SUCCESSOR_NAME}")
     [[ -n "$mode" ]] && launch_options+=(--permission-mode "$mode")
     LAUNCH_OUTPUT=$(cd -- "${HOOK_CWD:-${PWD:-}}" && claude "${launch_options[@]}" -- "$prompt" < /dev/null 2>&1)
     [[ "$LAUNCH_OUTPUT" =~ backgrounded\ ·\ ([0-9A-Za-z_-]+) ]] || return 1
@@ -278,10 +279,16 @@ set_consumed_restore_flag_aside() {
         || echo "Context reset: could not set the restore flag aside: ${flag}" >&2
 }
 
+restore_flag_in_flags_folder() {
+    local name="${1#"${CTX_FLAGS_DIR}"/}"
+    [[ "$1" == "${CTX_FLAGS_DIR}/"* && "$name" != */* && "$name" == "${PENDING_RESTORE_PREFIX}"* ]]
+}
+
 dispatch_from_state() {
     local label flag
     label=$(state_field label)
     flag=$(state_field flag)
+    restore_flag_in_flags_folder "$flag" || flag=""
     if launch_successor "$label" "$(sed -n '2p' "$flag" 2>/dev/null)"; then
         "$STATE_SCRIPT" "$SESSION_ID" dispatched "successor=${SUCCESSOR_ID}" > /dev/null 2>&1
         set_consumed_restore_flag_aside "$flag"
@@ -441,14 +448,6 @@ if [[ -f "$EXIT_MARKER" ]]; then
     fi
 fi
 
-check_resume_allowed() {
-    local state_fn="$1" state_arg="$2" resume_file="$3"
-    { type "$state_fn" &>/dev/null && "$state_fn" "$state_arg" 2>/dev/null; } && return 0
-    [[ -f "$resume_file" ]] && return 0
-    return 1
-}
-
-
 if [[ -z "$TRANSCRIPT_PATH" ]] || [[ ! -f "$TRANSCRIPT_PATH" ]]; then
     exit 0
 fi
@@ -503,19 +502,23 @@ fi
 EXTRACT_FACTS_SCRIPT="${SCRIPT_DIR}/../../smith-checkpoint/scripts/extract-session-facts.sh"
 FACTS_SUMMARY=""
 if [[ -f "$EXTRACT_FACTS_SCRIPT" ]] && [[ -x "$EXTRACT_FACTS_SCRIPT" ]]; then
-    EXTRACTED_FACTS=$("$EXTRACT_FACTS_SCRIPT" "$TRANSCRIPT_PATH" 2>/dev/null || echo "")
+    EXTRACTED_FACTS=$("$EXTRACT_FACTS_SCRIPT" "$TRANSCRIPT_PATH" 2>/dev/null)
 
-    FILE_COUNT=$(echo "$EXTRACTED_FACTS" | sed -n '/## Files Modified/,/^$/p' | grep -c '^- ') || FILE_COUNT=0
-    PR_COUNT=$(echo "$EXTRACTED_FACTS" | sed -n '/## PRs/,/^$/p' | grep -c '^- ') || PR_COUNT=0
-    COMMIT_INFO=$(echo "$EXTRACTED_FACTS" | sed -n '/## Commits/,/^$/p' | grep '^- [0-9]' | head -1 || true)
-    GIT_STATE=$(echo "$EXTRACTED_FACTS" | sed -n '/## Git State/,/^$/p' | grep '^- Git:' | head -1 || true)
+    facts_section_lines() {
+        sed -n "/## $1/,/^\$/p" <<<"$EXTRACTED_FACTS"
+    }
+    FILE_COUNT=$(facts_section_lines 'Files Modified' | grep -c '^- ') || FILE_COUNT=0
+    PR_COUNT=$(facts_section_lines 'PRs' | grep -c '^- ') || PR_COUNT=0
+    COMMIT_INFO=$(facts_section_lines 'Commits' | grep '^- [0-9]' | head -1 || true)
+    GIT_STATE=$(facts_section_lines 'Git State' | grep '^- Git:' | head -1 || true)
 
-    FACTS_SUMMARY="Session: "
-    [[ $FILE_COUNT -gt 0 ]] && FACTS_SUMMARY+="${FILE_COUNT} files modified, "
-    [[ $PR_COUNT -gt 0 ]] && FACTS_SUMMARY+="${PR_COUNT} PR operations, "
-    [[ -n "$COMMIT_INFO" ]] && FACTS_SUMMARY+="${COMMIT_INFO#- }, "
-    FACTS_SUMMARY+="${GIT_STATE#- }"
-    FACTS_SUMMARY="${FACTS_SUMMARY%, }"
+    FACTS_PARTS=""
+    [[ $FILE_COUNT -gt 0 ]] && FACTS_PARTS+="${FILE_COUNT} files modified, "
+    [[ $PR_COUNT -gt 0 ]] && FACTS_PARTS+="${PR_COUNT} PR operations, "
+    [[ -n "$COMMIT_INFO" ]] && FACTS_PARTS+="${COMMIT_INFO#- }, "
+    FACTS_PARTS+="${GIT_STATE#- }"
+    FACTS_PARTS="${FACTS_PARTS%, }"
+    [[ -n "$FACTS_PARTS" ]] && FACTS_SUMMARY="Session: ${FACTS_PARTS}"
 fi
 
 case "$FLAG_TYPE" in

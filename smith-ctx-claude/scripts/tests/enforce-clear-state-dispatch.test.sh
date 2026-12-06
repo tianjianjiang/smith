@@ -82,9 +82,9 @@ for active in true false; do
   [ "$(call_count)" -eq 1 ] || fail "stop_hook_active $active: a stop after the checkpoint should call claude once, got $(call_count): $OUT"
   args=()
   while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
-  [ "${args[0]}" = --bg ] && [ "${args[1]}" = --name ] || fail "stop_hook_active $active: claude should get --bg --name: ${args[*]}"
-  [ "${args[2]}" = "2026-01-01T01:00 $LABEL" ] || fail "stop_hook_active $active: the name should be the checkpoint time to the minute, then the label: ${args[2]}"
-  [ "${args[3]}" = -- ] || fail "stop_hook_active $active: -- should follow the name: ${args[*]}"
+  [ "${args[0]}" = --bg ] || fail "stop_hook_active $active: claude should get --bg first: ${args[*]}"
+  [ "${args[1]}" = "--name=2026-01-01T01:00 $LABEL" ] || fail "stop_hook_active $active: the name should be one --name= argument of the checkpoint time to the minute, then the label: ${args[1]}"
+  [ "${args[2]}" = -- ] || fail "stop_hook_active $active: -- should follow the name: ${args[*]}"
   [ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "stop_hook_active $active: a recognized launch should block once: $OUT"
   case "$(printf '%s' "$OUT" | jq -r .reason)" in
     "[SMITH_CTX_CONTINUED] "*"$SUCCESSOR"*) ;;
@@ -152,8 +152,33 @@ OUT=$(stop_of s1 true)
 [ "$(call_count)" -eq 1 ] || fail "no restore flag: claude should be called once, got $(call_count): $OUT"
 args=()
 while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
-[ "${args[2]}" = "$LABEL" ] || fail "no restore flag: the name should be the label alone, got '${args[2]}'"
+[ "${args[1]}" = "--name=$LABEL" ] || fail "no restore flag: the name should be the label alone, got '${args[1]}'"
 pass "without a restore flag the background session is named by the label alone"
+
+new_sandbox
+write_fake_claude 0 "backgrounded · $SUCCESSOR"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+"$STATE_SCRIPT" s1 checkpoint-written "label=-zq_dashed" flag= > /dev/null
+stop_of s1 true > /dev/null
+args=()
+while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+[ "${args[1]}" = "--name=-zq_dashed" ] || fail "a label that starts with - should stay inside the --name= argument, got '${args[1]}'"
+[ "${args[2]}" = -- ] || fail "-- should follow the name, got '${args[2]}'"
+pass "a label that starts with - is passed as the value of --name=, never as an option"
+
+new_sandbox
+write_fake_claude 0 "backgrounded · $SUCCESSOR"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+printf 'smith-checkpoint\n2030-05-05T05:05:00+0000\n%s\n%s\n%s\n' "$TMP" "$LABEL" "$PHYSICAL_KEY" > "$TMP/outside-flag"
+"$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" "flag=$TMP/outside-flag" > /dev/null
+stop_of s1 true > /dev/null
+args=()
+while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+[ "${args[1]}" = "--name=$LABEL" ] || fail "a flag outside the flags folder should not be read, got '${args[1]}'"
+[ -f "$TMP/outside-flag" ] || fail "a flag outside the flags folder should be left alone"
+pass "a restore flag outside the flags folder is neither read nor moved"
 
 new_sandbox
 write_fake_claude 1 "error: background sessions are unavailable"
