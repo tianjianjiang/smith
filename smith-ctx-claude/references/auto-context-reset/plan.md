@@ -117,7 +117,7 @@ is reported and never retried.
 
 ### Checkpoint: after tasks 1 to 4
 
-- [x] `sh smith-ctx-claude/scripts/tests/run.sh` prints ALL PASS
+- [x] `sh tools/test/run.sh` prints ALL PASS
 - [x] Report to the owner before going on
 
 ### Task 5: Take out the typed-prompt wiring

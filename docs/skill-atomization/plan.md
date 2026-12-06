@@ -365,7 +365,7 @@ Rule: `smith-guidance/SKILL.md:67-74`, "Make every operation undoable",
 1. **Scan and convert erasing calls in tracked code, plus a test against
    new ones.** Done in 5bb640fd (#410): six of the eight erasing calls
    below move aside through
-   `smith-ctx-claude/scripts/tests/lib/move-aside.mjs`, and
+   `tools/test/helpers/move-aside.mjs`, and
    `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` with
    `erasing-calls.allowlist` fails on any erasing call outside the
    allowlist. The scan that found them, on 3ebaac8d over the 181 tracked

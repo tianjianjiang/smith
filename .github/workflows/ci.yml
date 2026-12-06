@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run every test
-        run: sh smith-ctx-claude/scripts/tests/run.sh --all
+        run: sh tools/test/run.sh --all
       - name: Check anchors offline
         if: github.event_name == 'pull_request'
         run: sh smith-axiom-identifier/scripts/verify-anchors.sh

@@ -1,12 +1,13 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+TOOLING="$(cd "$HERE/../../../tools/test" && pwd)"
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 suite() {
   dir="$TMPD/$1"
   mkdir -p "$dir"
-  cp "$HERE/run.sh" "$HERE/run-affected.sh" "$HERE/list-folders.sh" "$dir/"
+  cp "$TOOLING/run.sh" "$TOOLING/run-affected.sh" "$dir/"
   echo "$dir"
 }
 
@@ -168,5 +169,55 @@ for options in "--bogus" "--all extra.test.sh"; do
     fail "options '$options' must print the usage, got: $out"
 done
 [ ! -f "$dir/alpha-options.ran" ] || fail "invalid options must run no test"
+
+quiet_git() {
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+    git -c user.name=fake -c user.email=fake@example.invalid \
+    -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"
+}
+
+repository() {
+  repo="$TMPD/$1"
+  mkdir -p "$repo/tools/test"
+  cp "$TOOLING/run.sh" "$TOOLING/run-affected.sh" "$TOOLING/select.mjs" "$TOOLING/hidden-reads.json" "$repo/tools/test/"
+  quiet_git -C "$repo" init -q
+}
+
+stage() {
+  mkdir -p "$repo/$(dirname "$1")"
+  printf '#!/bin/sh\necho ran >> "%s/ran"\n' "$TMPD" > "$repo/$1"
+  quiet_git -C "$repo" add -A
+}
+
+repository orphan-test
+stage tests/smith-x/scripts/orphan.sh
+stage tests/smith-x/scripts/kept.sh
+stage smith-x/scripts/kept.mjs
+ran_log="$TMPD/ran"
+out=$(sh "$repo/tools/test/run.sh" --all 2>&1) && fail "a file under tests/ with no subject must fail the run, got: $out"
+printf '%s\n' "$out" | grep -q 'tests/smith-x/scripts/orphan.sh' ||
+  fail "the run must name the test that has no subject, got: $out"
+printf '%s\n' "$out" | grep -q 'tests/smith-x/scripts/kept.sh' &&
+  fail "a test that has a subject must not be named as rejected, got: $out"
+[ ! -f "$ran_log" ] || fail "a rejected test must stop the run before any test runs"
+
+repository odd-extension
+stage smith-x/scripts/thing.py
+stage tests/smith-x/scripts/thing.py
+out=$(sh "$repo/tools/test/run.sh" --all 2>&1) && fail "a file under tests/ that is not .sh or .mjs must fail the run, got: $out"
+printf '%s\n' "$out" | grep -q 'tests/smith-x/scripts/thing.py' ||
+  fail "the run must name the file under tests/ that is not a test, got: $out"
+
+repository finds-every-test
+stage smith-x/scripts/alpha.sh
+stage tests/smith-x/scripts/alpha.sh
+stage smith-y/scripts/tests/old.test.sh
+stage deep/er/folder/odd.test.sh
+stage deep/er/folder/not-a-test.sh
+out=$(sh "$repo/tools/test/run.sh" --all 2>&1) || fail "a suite of three passing tests must pass, got: $out"
+[ "$(wc -l < "$TMPD/ran" | tr -d ' ')" = 3 ] ||
+  fail "the run must run the test under tests/ and both *.test.sh files, and nothing else, got: $out"
+printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a passing repository must report ALL PASS, got: $out"
+[ ! -e "$TOOLING/list-folders.sh" ] || fail "list-folders.sh must not exist"
 
 echo "PASS: run"

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPORT="$HERE/../spawn-ledger-report.mjs"
 GUARD="$HERE/../subagent-contract-guard.mjs"
-. "$HERE/lib/set-aside.sh"
+. "$HERE/../../../tools/test/helpers/set-aside.sh"
 
 TMP=$(mktemp -d)
 CLAUDE_CONFIG_DIR="$TMP/config"

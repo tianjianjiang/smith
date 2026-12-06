@@ -14,8 +14,8 @@
   `planted.tsv`, new lines in `malformed.allowlist`, a new file `one-call`.
 - `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`: the changed
   pattern line and two lines of `smith-git/scripts/tests/branch-name-guard.test.sh`.
-- `smith-ctx-claude/scripts/tests/lib/move-aside.mjs` and
-  `smith-ctx-claude/scripts/tests/move-aside.test.sh`: the `EXDEV` retry and
+- `tools/test/helpers/move-aside.mjs` and
+  `tests/tools/test/helpers/move-aside.sh`: the `EXDEV` retry and
   its cases.
 - `docs/smith-ctx-claude/scripts/tests/erasing-calls.test.sh/`: these documents.
 
@@ -44,9 +44,9 @@
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh`: prints
   `erasing-calls: PASS (60 allowlisted lines)`; before the change the new
   planted cases fail.
-- `sh smith-ctx-claude/scripts/tests/move-aside.test.sh`: prints
+- `sh tests/tools/test/helpers/move-aside.sh`: prints
   `move-aside: PASS`; before the change the cross-device cases fail.
-- `sh smith-ctx-claude/scripts/tests/run.sh`: the tests that the change
+- `sh tools/test/run.sh`: the tests that the change
   reaches pass.
 
 ## Definition of done

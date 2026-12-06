@@ -31,7 +31,7 @@
 
 - `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 70, 70b and
   70c pass; before the change 70b and 70c fail.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
+- `sh tools/test/run.sh --all`: prints `ALL PASS`.
 - `grep -n 'usr/bin/trash' smith-ctx-claude/scripts/on-session-clear.sh`:
   the command is built only inside the branch that probes the program.
 
@@ -79,7 +79,7 @@ Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
 
 - `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220
   pass; before the change 219 fails.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
+- `sh tools/test/run.sh --all`: prints `ALL PASS`.
 
 ## 2026-12-06: the report names files that were renamed, not moved
 
@@ -108,4 +108,4 @@ Implements `§set-aside-reported`.
 - `bash smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`
   fails at the missing sentence before the change and prints
   `PASS: on-session-clear-set-aside` after it.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.

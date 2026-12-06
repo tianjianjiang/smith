@@ -27,8 +27,8 @@ printf '%s\n' \
   '{"type":"assistant","message":{"content":[{"type":"text","text":"working"}]}}' \
   > "$NOTHING_LOADED"
 
-. "$HERE/lib/json-string.sh"
-. "$HERE/lib/json-inputs.sh"
+. "$HERE/../../../tools/test/helpers/json-string.sh"
+. "$HERE/../../../tools/test/helpers/json-inputs.sh"
 
 extra_fields() {
   fields="${1#\{}"

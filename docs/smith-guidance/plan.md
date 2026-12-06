@@ -32,7 +32,7 @@
   the change, naming each unmet requirement, and prints
   `PASS: locator-pointer` after it.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-guidance/scripts/tests`
+- `sh tools/test/run.sh smith-guidance/scripts/tests`
   prints a pass for the test.
 
 ## Definition of done

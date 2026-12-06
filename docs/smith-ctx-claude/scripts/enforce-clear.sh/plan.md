@@ -37,7 +37,7 @@ A stack of three pull requests, each one signed commit:
   `enforce-clear-state-dispatch.test.sh`,
   `enforce-clear-state.test.sh`: every line `PASS`, none `FAIL`.
 - From unit 2 on, `git grep -n check_resume_allowed -- smith-ctx-claude`: no output.
-- `smith-ctx-claude/scripts/tests/run.sh --all`: ends without a failure
+- `tools/test/run.sh --all`: ends without a failure
   other than the known `test-inject-plan.sh` Tests 23 to 31.
 
 ## Definition of done

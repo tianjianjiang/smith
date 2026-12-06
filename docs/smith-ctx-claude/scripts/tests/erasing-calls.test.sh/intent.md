@@ -19,7 +19,7 @@ things are missing or unproven:
   malformed line (a bad kind). An empty substring, an empty reason, an empty
   file name and a line of three fields are not tested; nor is an allowlist
   that cannot be read, nor a planted `os.removedirs` call.
-- `smith-ctx-claude/scripts/tests/lib/move-aside.mjs` moves a path into a
+- `tools/test/helpers/move-aside.mjs` moves a path into a
   fresh folder under the temporary folder with a rename. A rename fails with
   `EXDEV` when the path and the temporary folder are on different devices,
   and the helper then throws.
@@ -44,8 +44,8 @@ things are missing or unproven:
 - `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`, its allowlist
   `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`, its fixtures
   under `smith-ctx-claude/scripts/tests/fixtures/erasing-calls/`.
-- `smith-ctx-claude/scripts/tests/lib/move-aside.mjs`, tested by
-  `smith-ctx-claude/scripts/tests/move-aside.test.sh`, used by two live
+- `tools/test/helpers/move-aside.mjs`, tested by
+  `tests/tools/test/helpers/move-aside.sh`, used by two live
   evaluations in `smith-ctx-claude/scripts/tests/`.
 
 ## Constraints

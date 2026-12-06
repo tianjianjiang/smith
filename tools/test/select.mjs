@@ -6,8 +6,9 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 
 const MANIFEST_NAME = "hidden-reads.json";
 const SCAN_FILES = new Set(["select.mjs", MANIFEST_NAME]);
-const RUNNER_FILES = new Set(["run.sh", "run-affected.sh", "list-folders.sh", ...SCAN_FILES]);
-const SHARED_HELPER_FOLDER = "lib";
+const RUNNER_FILES = new Set(["run.sh", "run-affected.sh", ...SCAN_FILES]);
+const SHARED_HELPER_FOLDER = "helpers";
+const TESTS_TREE = "tests";
 const TEST_SUFFIX = ".test.sh";
 const FULL_SUITE_EXIT = 3;
 const TOOLING_FOLDER = realpathSync(dirname(fileURLToPath(import.meta.url)));
@@ -546,15 +547,6 @@ function chain(parents, key) {
   return steps.join(" -> ");
 }
 
-function testsIn(testsFolders) {
-  return testsFolders.flatMap((testsFolder) =>
-    readdirSync(testsFolder)
-      .filter((name) => name.endsWith(TEST_SUFFIX))
-      .sort()
-      .map((name) => join(testsFolder, name)),
-  );
-}
-
 function context(root) {
   let listing;
   const files = () => (listing ??= repositoryFiles(root));
@@ -568,8 +560,7 @@ function runnerChange(changed, toolingFolderKey) {
   });
 }
 
-function testsToCheck(root, testsFolders, toolingFolderKey, changed) {
-  const tests = testsIn(testsFolders);
+function testsToCheck(root, tests, toolingFolderKey, changed) {
   if (changed.some((path) => dirname(path) === toolingFolderKey && SCAN_FILES.has(basename(path)))) return tests;
   const changedPaths = new Set(changed);
   return tests.filter((testPath) => {
@@ -578,9 +569,8 @@ function testsToCheck(root, testsFolders, toolingFolderKey, changed) {
   });
 }
 
-function select(root, testsFolders, changedListPath, selectionPath, checkListPath) {
+function select(root, changedListPath, selectionPath, checkListPath, tests) {
   const changed = [...new Set(readFileSync(changedListPath, "utf-8").split("\0").filter(Boolean))].sort();
-  const testsFolderKeys = testsFolders.map((testsFolder) => relative(root, testsFolder));
   const toolingFolderKey = relative(root, TOOLING_FOLDER);
   writeFileSync(selectionPath, "");
   writeFileSync(checkListPath, "");
@@ -590,8 +580,8 @@ function select(root, testsFolders, changedListPath, selectionPath, checkListPat
   }
   console.log("run-affected: changed files:");
   for (const path of changed) console.log(`  ${path}`);
-  writeFileSync(checkListPath, testsToCheck(root, testsFolders, toolingFolderKey, changed).map((testPath) => `${testPath}\n`).join(""));
-  if (testsFolders.length === 0) throw new FullSuite("no tests folder was given, so no test can be selected");
+  writeFileSync(checkListPath, testsToCheck(root, tests, toolingFolderKey, changed).map((testPath) => `${testPath}\n`).join(""));
+  if (tests.length === 0) throw new FullSuite("no test was found, so no test can be selected");
   if (toolingFolderKey === ".." || toolingFolderKey.startsWith(`..${sep}`)) {
     throw new FullSuite(`the tooling folder ${TOOLING_FOLDER} is outside the repository, so an edit to it cannot be seen`);
   }
@@ -600,7 +590,7 @@ function select(root, testsFolders, changedListPath, selectionPath, checkListPat
   const shared = context(root);
   const selected = [];
   const reached = new Set();
-  for (const testPath of testsIn(testsFolders)) {
+  for (const testPath of tests) {
     const { parents, globs } = closureOf(testPath, shared);
     for (const key of parents.keys()) reached.add(key);
     const reasons = [];
@@ -617,7 +607,7 @@ function select(root, testsFolders, changedListPath, selectionPath, checkListPat
   const unreached = [...shared.manifest.keys()].find((key) => !reached.has(key));
   if (unreached) throw new FullSuite(`${MANIFEST_NAME} declares dependencies for ${unreached}, which no test reaches`);
   for (const path of changed) {
-    if (testsFolderKeys.includes(dirname(path)) && path.endsWith(TEST_SUFFIX) && !existsSync(join(root, path))) {
+    if ((path.startsWith(`${TESTS_TREE}/`) || path.endsWith(TEST_SUFFIX)) && !existsSync(join(root, path))) {
       console.log(`run-affected: ${path} was deleted, so it is not run`);
     }
   }
@@ -646,13 +636,13 @@ function dependencyFiles(root, testPath) {
 function main() {
   const [command, root, ...rest] = process.argv.slice(2);
   if (!root) {
-    console.log("usage: select.mjs tests ROOT CHANGED_LIST SELECTION CHECK_LIST TESTS_FOLDER... | files ROOT TEST");
+    console.log("usage: select.mjs tests ROOT CHANGED_LIST SELECTION CHECK_LIST TEST... | files ROOT TEST");
     process.exit(2);
   }
   const realRoot = realpathSync(root);
   try {
     if (command === "tests" && rest.length >= 3) {
-      return select(realRoot, rest.slice(3).map((testsFolder) => realpathSync(testsFolder)), rest[0], rest[1], rest[2]);
+      return select(realRoot, rest[0], rest[1], rest[2], rest.slice(3).map((test) => join(realpathSync(dirname(test)), basename(test))));
     }
     if (command === "files" && rest.length === 1) return dependencyFiles(realRoot, rest[0]);
   } catch (error) {

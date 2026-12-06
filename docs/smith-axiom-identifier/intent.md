@@ -74,7 +74,7 @@ and other skills use "anchor" and "pointer" in several senses.
 - `smith-standards/SKILL.md` and `smith-guidance/SKILL.md`, whose locator
   rules become pointers in the later migrate and contract pull requests,
   and `smith-skills/SKILL.md`, which gains the authoring rule.
-- The repository test runner, `smith-ctx-claude/scripts/tests/run.sh`,
+- The repository test runner, `tools/test/run.sh`,
   which discovers the check's tests under
   `smith-axiom-identifier/scripts/tests/`.
 - Authors of any skill that points to another skill.

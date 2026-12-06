@@ -14,18 +14,16 @@ for test_file in "$@"; do
   set -- "$@" "$(cd "$(dirname "$test_file")" && pwd)/$(basename "$test_file")"
 done
 if [ "$#" = 0 ]; then
-  sh "$HERE/list-folders.sh" > "$WORK/folders" || {
-    echo "verify-self-containedness: could not list the tests folders"
+  sh "$HERE/run.sh" --list > "$WORK/tests" || {
+    echo "verify-self-containedness: could not list the tests"
     exit 1
   }
-  while IFS= read -r folder; do
-    for test_file in "$folder"/*.test.sh; do
-      [ -f "$test_file" ] && set -- "$@" "$test_file"
-    done
-  done < "$WORK/folders"
+  while IFS= read -r test_file; do
+    set -- "$@" "$test_file"
+  done < "$WORK/tests"
 fi
 if [ "$#" = 0 ]; then
-  echo "verify-self-containedness: NO TESTS FOUND in any tests folder"
+  echo "verify-self-containedness: NO TESTS FOUND in the repository"
   exit 1
 fi
 index=0
@@ -55,9 +53,15 @@ done | xargs -0 -n 2 -P "$JOBS" sh -c '
     exit 0
   fi
   test_in_tree="$tree/$(node -e "$RELATIVE_REAL_PATH" "$root" "$test_file")"
-  (cd "$tree" && bash "$test_in_tree" < /dev/null > "$prefix.tree.log" 2>&1)
+  run_test() {
+    case "$1" in
+      *.mjs) node "$1" ;;
+      *) bash "$1" ;;
+    esac
+  }
+  (cd "$tree" && run_test "$test_in_tree" < /dev/null > "$prefix.tree.log" 2>&1)
   tree_status=$?
-  (cd "$root" && bash "$test_file" < /dev/null > "$prefix.repo.log" 2>&1)
+  (cd "$root" && run_test "$test_file" < /dev/null > "$prefix.repo.log" 2>&1)
   repo_status=$?
   if [ "$repo_status" != 0 ]; then
     echo "FAILS IN REPO" > "$result"

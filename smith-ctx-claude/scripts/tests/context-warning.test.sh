@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../context-warning.sh"
-source "$HERE/lib/set-aside.sh"
+source "$HERE/../../../tools/test/helpers/set-aside.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: context-warning - $1"; }

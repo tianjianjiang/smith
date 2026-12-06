@@ -4,7 +4,7 @@ model=$2
 readable_folder=$3
 prompt_file=$4
 [ -n "$arm_file" ] && [ -f "$arm_file" ] || exit 0
-. "$(dirname "$0")/../lib/set-aside.sh"
+. "$(dirname "$0")/../../../../tools/test/helpers/set-aside.sh"
 set_aside "$arm_file"
 {
   echo "probe_variable=${SMITH_PROBE_PASSED_VARIABLE:-absent}"

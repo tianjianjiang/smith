@@ -12,9 +12,9 @@ and this file is corrected in the same commit.
   HEAD case.
 - `smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh`: the
   absent-config case.
-- `smith-ctx-claude/scripts/tests/run-affected.test.sh`: `quiet_git`, a case
+- `tests/tools/test/run-affected.sh`: `quiet_git`, a case
   for it, four status checks.
-- `smith-ctx-claude/scripts/tests/run.sh` and `run.test.sh`: the `SKIPPED:`
+- `tools/test/run.sh` and `tests/tools/test/run.sh`: the `SKIPPED:`
   line.
 - This folder.
 
@@ -23,7 +23,7 @@ and this file is corrected in the same commit.
 1. Documents (this folder), one commit.
 2. For `run.sh` and `quiet_git`, the failing case first, then the change.
 3. The other strengthened cases, each shown to fail on the wrong state.
-4. `sh smith-ctx-claude/scripts/tests/run.sh --all`.
+4. `sh tools/test/run.sh --all`.
 
 ## Risks
 
@@ -39,12 +39,12 @@ and this file is corrected in the same commit.
   `FAIL: mktemp could not create a fixture folder`.
 - With a hook that prints nothing for the fable transcript, `context-warning.test.sh`
   fails at the fable case.
-- `sh smith-ctx-claude/scripts/tests/run-affected.test.sh` prints
+- `sh tests/tools/test/run-affected.sh` prints
   `PASS: run-affected`, and fails at the git-variable case when `quiet_git`
   does not unset the variables.
-- `sh smith-ctx-claude/scripts/tests/run.test.sh` prints `PASS: run`; before the
+- `sh tests/tools/test/run.sh` prints `PASS: run`; before the
   change it fails at the skipped-test case.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 

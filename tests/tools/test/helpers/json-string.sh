@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-. "$HERE/lib/json-string.sh"
+. "$HERE/../../../../tools/test/helpers/json-string.sh"
 fail() { echo "FAIL: $1"; exit 1; }
 
 matches_node() {

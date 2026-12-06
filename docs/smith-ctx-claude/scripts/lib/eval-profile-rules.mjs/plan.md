@@ -29,13 +29,13 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`
+- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`
   exits 0; before the change it fails at the printed-name case.
 - `node --check smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
   exits 0.
 - `node -e` on a non-empty folder with the same `try`/`catch` shape ignores
   `ENOTEMPTY` and throws `ENOTDIR` for a file path.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 

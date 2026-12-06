@@ -296,7 +296,7 @@ carry such a prefix.
 - **No tracked file runs `rm`.** Scratch is created with `mktemp`,
   `mktemp -d` or `fs.mkdtempSync` under `$TMPDIR` and left to the operating
   system; a test that needs a clean state takes a fresh `mktemp -d` folder or
-  moves a file away with `set_aside` from `smith-ctx-claude/scripts/tests/lib/set-aside.sh`;
+  moves a file away with `set_aside` from `tools/test/helpers/set-aside.sh`;
   a durable erase moves to the Trash with `/usr/bin/trash`. A consumed restore
   flag is renamed by `mv` to `.consumed-memory-restore-*`, outside the
   `.pending-memory-restore-*` glob that `on-session-clear.sh` scans. Owner,

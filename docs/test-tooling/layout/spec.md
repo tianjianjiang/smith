@@ -299,9 +299,10 @@ hook fixture in `smith-ctx-claude/scripts/tests/fixtures/` that sources
 
 **GWT**:
 - Given the default branch before and after this change
-- When `bash smith-ctx-claude/scripts/test-inject-plan.sh` runs on each, and
-  `dispatch-background-session-on-stop.sh` and `orca-stop-hook-clear.sh` run
-  with `SMITH_PROBE_ARM_FILE` naming an existing file and `ORCA_CLI_COMMAND`
-  set to `true`
+- When `bash smith-ctx-claude/scripts/test-inject-plan.sh` runs on each,
+  `orca-stop-hook-clear.sh` runs with `SMITH_PROBE_ARM_FILE` naming an
+  existing file and `ORCA_CLI_COMMAND` set to `true`, and
+  `dispatch-background-session-on-stop.sh` runs with an existing file as its
+  first argument and a stub `claude` first on `PATH`
 - Then both runs of the script end with the same `Results:` line, and after
-  each fixture the file `SMITH_PROBE_ARM_FILE` names no longer exists.
+  each fixture the arming file no longer exists.

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checkoutProvenance, provenanceWasRead } from "../lib/checkout-provenance.mjs";
 import { evalConfigFolderIsUsable, evalDenyRules, evalPermissionRule, namesAnInstalledCopy } from "../lib/eval-profile-rules.mjs";
 import { canonicalPath } from "../../../smith-git/scripts/lib/serena-root.mjs";
-import { moveAside } from "./lib/move-aside.mjs";
+import { moveAside } from "../../../tools/test/helpers/move-aside.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHECKOUT_ROOT = realpathSync(resolve(HERE, "..", "..", ".."));

@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-LIB="$HERE/lib/set-aside.sh"
+LIB="$HERE/../../../../tools/test/helpers/set-aside.sh"
 TMPD="$(mktemp -d)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$LIB" ] || fail "the helper under test does not exist: $LIB"

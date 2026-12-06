@@ -5,7 +5,7 @@ CASES="$HERE/fixtures/erase-guard/commands.tsv"
 DEEP_CASES="$HERE/fixtures/erase-guard/deeply-wrapped.tsv"
 WORK="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
 TAB="$(printf '\t')"
-. "$HERE/lib/json-string.sh"
+. "$HERE/../../../tools/test/helpers/json-string.sh"
 
 failures=0
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
