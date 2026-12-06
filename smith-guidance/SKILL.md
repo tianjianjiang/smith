@@ -8,6 +8,8 @@ description: Core agent steering. Always active. Use for every task, especially 
 **Prerequisites:** @smith-principles/SKILL.md
 **Rationale and sources:** `references/RATIONALE.md`
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## Making Changes
 
 - Read the relevant files before proposing a change; never assume their
@@ -23,9 +25,8 @@ description: Core agent steering. Always active. Use for every task, especially 
 
 ## Communication Standards
 
-- Give every source and finding a locator a reader can open: a URL or
-  `path:line`; outside skill files a commit or ticket also works, and a
-  URL gets its retrieval date
+- Give every source and finding a locator a reader can open, in a form
+  `@smith-axiom-identifier/SKILL.md#locator-v0.1.0-sha256-5f2a4216646e1d9ba243e7540b8be7c5333685301a23944a74d52d1e22e1ee76`
 - Treat what you will assert or propose as unverified until checked, and say
   "unverified — checking now" until then: quote a rule's source line
   instead of recalling it; check an outside system's behavior (an MCP
