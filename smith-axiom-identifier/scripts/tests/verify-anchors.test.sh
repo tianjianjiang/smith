@@ -103,7 +103,7 @@ expect_fail() {
   status=$?
   if [ "$status" != 1 ]; then
     fail "$1: expected exit 1, got $status: $out"
-  elif ! printf '%s\n' "$out" | grep -q -- "$3"; then
+  elif ! printf '%s\n' "$out" 2>/dev/null | grep -q -- "$3"; then
     fail "$1: expected a finding matching '$3', got: $out"
   else
     pass "$1"
@@ -220,7 +220,7 @@ for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort; do
 done
 out="$(PATH="$TOOLS" sh "$CHECK" --hash "$WORK/correct/smith-axiom-demo/SKILL.md" 9 2>&1)"
 status=$?
-if [ "$status" = 2 ] && printf '%s\n' "$out" | grep -q 'neither sha256sum nor shasum'; then
+if [ "$status" = 2 ] && printf '%s\n' "$out" 2>/dev/null | grep -q 'neither sha256sum nor shasum'; then
   pass "a missing SHA-256 tool is reported"
 else
   fail "missing SHA-256 tool: exit $status: $out"
@@ -273,7 +273,7 @@ track "$repo"
 printf 'not an index' > "$repo/.git/index"
 out="$(sh "$CHECK" "$repo" 2>&1)"
 status=$?
-if [ "$status" = 2 ] && printf '%s\n' "$out" | grep -q 'could not list'; then
+if [ "$status" = 2 ] && printf '%s\n' "$out" 2>/dev/null | grep -q 'could not list'; then
   pass "a git ls-files failure stops the run with a message"
 else
   fail "git ls-files failure: exit $status: $out"
@@ -400,7 +400,7 @@ fi
 
 help="$(sh "$CHECK" --help 2>/dev/null)"
 help_status=$?
-[ "$help_status" = 0 ] && printf '%s\n' "$help" | grep -q '^usage: sh verify-anchors.sh' && pass "--help prints the usage and exits 0" || fail "--help exited $help_status: $help"
+[ "$help_status" = 0 ] && printf '%s\n' "$help" 2>/dev/null | grep -q '^usage: sh verify-anchors.sh' && pass "--help prints the usage and exits 0" || fail "--help exited $help_status: $help"
 cat > "$WORK/message-parts.awk" <<'EOF'
 /(^|[^a-z_])(stop|report_file|report) "|echo "verify-anchors: [^$]/ {
   s = $0
@@ -430,7 +430,7 @@ messages="$(awk -F "	" '$1 == "MESSAGES" { print $2 }' "$WORK/message-parts")"
 unnamed=0
 while IFS="	" read -r line part; do
   [ "$line" = MESSAGES ] && continue
-  if ! printf '%s\n' "$help" | grep -qF -- "$part"; then
+  if ! printf '%s\n' "$help" 2>/dev/null | grep -qF -- "$part"; then
     fail "verify-anchors.sh:$line prints '$part', which --help does not name"
     unnamed=$((unnamed + 1))
   fi
@@ -446,7 +446,7 @@ expect_exit() {
   shift 5
   out="$(env "$@" sh "$CHECK" $flags "$target" 2>&1)"
   status=$?
-  if [ "$status" = "$expected" ] && printf '%s\n' "$out" | grep -q -- "$pattern"; then
+  if [ "$status" = "$expected" ] && printf '%s\n' "$out" 2>/dev/null | grep -q -- "$pattern"; then
     pass "$name"
   else
     fail "$name: expected exit $expected matching '$pattern', got $status: $out"
@@ -693,7 +693,7 @@ printf '%s\n' '#!/bin/sh' 'echo "sha256sum: read error" >&2' 'exit 1' > "$BAD_SH
 chmod +x "$BAD_SHA/sha256sum"
 out="$(PATH="$BAD_SHA" sh "$CHECK" --hash "$WORK/correct/smith-axiom-demo/SKILL.md" 9 2>&1)"
 status=$?
-if [ "$status" = 2 ] && printf '%s\n' "$out" | grep -q 'SHA-256 tool'; then
+if [ "$status" = 2 ] && printf '%s\n' "$out" 2>/dev/null | grep -q 'SHA-256 tool'; then
   pass "a failing SHA-256 tool stops --hash"
 else
   fail "failing SHA-256 tool in --hash: exit $status: $out"
