@@ -952,6 +952,7 @@ _mr_fallback_note=""
     [[ "$_mr_litter_unmeasured_n" -gt 0 ]] && _mr_fallback_note+="; ${_mr_litter_unmeasured_n} litter file(s) in \`${_mr_plans_shown}\` have an age this hook could NOT establish, so none of them was swept or classified — inspect them by hand"
     [[ "$_mr_lostrace_n" -gt 0 ]] && _mr_fallback_note+="; ${_mr_lostrace_n} claimed concurrently by another session"
     [[ "$_mr_unconsumed_n" -gt 0 ]] && _mr_fallback_note+="; ${_mr_unconsumed_n} flag(s) this hook claimed but could NOT delete, so they survive as \`.mr-claimed.*\` in \`${_mr_plans_shown}\` and are listed among the litter above"
+    [[ "$SET_ASIDE_COUNT" -gt 0 ]] && _mr_fallback_note+="; ${SET_ASIDE_COUNT} file(s) counted above as removed or consumed could NOT be moved to a temporary folder and were renamed to \`.set-aside.*\` in \`${_mr_plans_shown}\`: they are out of every scan but still on disk"
 
 if [[ -n "$_mr_rows" ]]; then
   
@@ -1127,6 +1128,7 @@ if [[ -n "$_mr_rows" ]]; then
     [[ "$_mr_tmp_body_gone_n" -gt 0 ]] && _mr_tail+=" ${_mr_tmp_body_gone_n} interrupted flag write(s) removed were NOT empty;"
     [[ "$_mr_litter_stuck_n" -gt 0 ]] && _mr_tail+=" ${_mr_litter_stuck_n} litter file(s) could NOT be removed;"
     [[ "$_mr_litter_unmeasured_n" -gt 0 ]] && _mr_tail+=" ${_mr_litter_unmeasured_n} litter file(s) whose age could NOT be established;"
+    [[ "$SET_ASIDE_COUNT" -gt 0 ]] && _mr_tail+=" ${SET_ASIDE_COUNT} file(s) counted as removed or consumed were renamed to \`.set-aside.*\`, not moved to a temporary folder;"
     [[ -n "$_mr_tail" ]] && _mr_block+="\n-${_mr_tail%;}"
 
   
@@ -1170,6 +1172,7 @@ if [[ -n "$_mr_rows" ]]; then
     fi
     [[ "$_mr_unmeasured_n" -gt 0 ]] && _mr_notes+="\n\n${_mr_unmeasured_n} flag(s) matched this session but their age could NOT be established, so nothing was restored and they are still on disk. \`stat\` gave no usable answer for them; an old checkpoint restored as a current one would be worse than none, so the decision is left to you."
     [[ "$_mr_unconsumed_n" -gt 0 ]] && _mr_notes+="\n\n${_mr_unconsumed_n} flag(s) were claimed by this hook but it could NOT delete the claim, so they survive as \`.mr-claimed.*\` in \`${_mr_plans_shown}\` even where a row above says the flag was consumed or swept. Check the permissions on that directory."
+    [[ "$SET_ASIDE_COUNT" -gt 0 ]] && _mr_notes+="\n\n${SET_ASIDE_COUNT} file(s) reported above as removed or consumed could NOT be moved to a temporary folder and were renamed to \`.set-aside.*\` in \`${_mr_plans_shown}\`. They are out of every scan but still on disk."
     [[ "$_mr_unclaimed_n" -gt 0 ]] && _mr_notes+="\n\n${_mr_unclaimed_n} flag(s) matched this session but could NOT be claimed because of a filesystem error, so nothing was restored and they are still on disk. Check the permissions on \`${_mr_plans_shown}\` — until that is fixed, no checkpoint can be restored here."
     if [[ "$_mr_same_n" -gt 0 ]]; then
       

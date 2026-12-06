@@ -219,6 +219,12 @@ json_hook_output() {
     }'
 }
 
+# SET_ASIDE_COUNT counts the files move_file_to_temp could not put in a temporary
+# folder and renamed beside their old place instead. A hook that reports a file as
+# removed or consumed reads it to say so honestly. It counts in the caller's shell:
+# do not call the function in a subshell if the count matters.
+SET_ASIDE_COUNT=${SET_ASIDE_COUNT:-0}
+
 move_file_to_temp() {
     local file="$1" destination
     [[ -e "$file" || -L "$file" ]] || return 0
@@ -226,7 +232,8 @@ move_file_to_temp() {
         && mv -n -- "$file" "$destination/" 2>/dev/null \
         && return 0
     [[ -e "$file" || -L "$file" ]] || return 0
-    mv -n -- "$file" "$(dirname "$file")/.set-aside.$(basename "$file").$$.$RANDOM"
+    mv -n -- "$file" "$(dirname "$file")/.set-aside.$(basename "$file").$$.$RANDOM" || return 1
+    SET_ASIDE_COUNT=$((SET_ASIDE_COUNT + 1))
 }
 
 move_matching_to_temp() {
