@@ -2,7 +2,7 @@
 
 ## Problem
 
-`smith-review/scripts/tests/review-receipt.test.sh` has two weaknesses.
+`tests/smith-review/scripts/review-receipt.sh` has two weaknesses.
 
 - Its `expect_fail` accepts any `review-converged FAIL` line. A case that
   tampers with a receipt (empty file, incomplete receipt, receipt of another
@@ -22,7 +22,7 @@
 
 ## Affected users and systems
 
-- Maintainers who run `smith-review/scripts/tests/review-receipt.test.sh`.
+- Maintainers who run `tests/smith-review/scripts/review-receipt.sh`.
 - `smith-review/scripts/review-receipt.mjs` is not changed.
 
 ## Constraints
@@ -36,8 +36,8 @@
 ## Out of scope
 
 - The same unchecked fixture setup in
-  `smith-preflight/scripts/tests/verify-review-receipt.test.sh` is covered by
-  `docs/smith-preflight/scripts/tests/verify-review-receipt.test.sh/`.
+  `tests/smith-preflight/scripts/verify-review-receipt.sh` is covered by
+  `docs/tests/smith-preflight/scripts/verify-review-receipt.sh/`.
 - `smith-review/scripts/tests/preflight-probe.test.sh` no longer exists at
   `origin/main`; its role moved to the test above.
 - No ADR: no decision outlives the change.

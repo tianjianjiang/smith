@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../hooks/branch-guard.mjs"
+HOOK="$HERE/../../../../smith-git/scripts/hooks/branch-guard.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: branch-guard - $1"; }

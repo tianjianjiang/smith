@@ -4,7 +4,7 @@
 # with fake model sources.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CMD="$HERE/../attribution.sh"
+CMD="$HERE/../../../smith-style/scripts/attribution.sh"
 STAMP="$HERE/../../../smith-ctx-claude/scripts/attribution-model-stamp.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -131,7 +131,7 @@ done
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCRIPTS="$HERE/.."
+SCRIPTS="$HERE/../../../smith-style/scripts"
 
 fail() { echo "FAIL: $1"; exit 1; }
 

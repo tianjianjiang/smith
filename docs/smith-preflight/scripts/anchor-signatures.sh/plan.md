@@ -5,7 +5,7 @@
 
 ## Files that change
 
-- `smith-preflight/scripts/tests/anchor-signatures.test.sh`: the grant and
+- `tests/smith-preflight/scripts/anchor-signatures.sh`: the grant and
   probe-line assertions.
 - `docs/smith-preflight/scripts/anchor-signatures.sh/`: these documents.
 
@@ -22,11 +22,11 @@
 
 ## Proof
 
-- `sh smith-preflight/scripts/tests/anchor-signatures.test.sh` prints
+- `sh tests/smith-preflight/scripts/anchor-signatures.sh` prints
   `anchor-signatures: all tests pass`.
 - With the grant removed from a copy of `SKILL.md`, or with the probe line
   duplicated, the test prints a `FAIL:` line naming it and exits non-zero.
-- `sh smith-preflight/scripts/tests/verify-review-receipt.test.sh` still passes.
+- `sh tests/smith-preflight/scripts/verify-review-receipt.sh` still passes.
 
 ## Definition of done
 
