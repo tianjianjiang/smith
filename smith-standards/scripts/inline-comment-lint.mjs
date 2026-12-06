@@ -33,8 +33,9 @@ const CONTENT_FIELD_BY_TOOL = {
 
 const STANDARDS_REMINDER =
   "@smith-standards (Inline Comments section): NEVER add inline comments to code. " +
-  "Code must be self-documenting through clear naming, structure, and extraction " +
-  "of well-named functions. Allowed exceptions: config file value documentation (.env).";
+  "Code that would need an inline comment is changed by naming or extraction instead. " +
+  "When neither works, the reply asks the user how to make the code self-explanatory. " +
+  "Allowed exceptions: config file value documentation (.env).";
 
 function addedContent(input) {
   const field = CONTENT_FIELD_BY_TOOL[input.tool_name];
