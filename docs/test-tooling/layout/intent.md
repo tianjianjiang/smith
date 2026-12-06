@@ -17,8 +17,8 @@ differently, and some skills have tests that no runner runs.
 A test's name does not always say what it tests. `checkpoint-label.test.sh`
 tests `lib-context.sh`; `enforce-clear-dispatch.test.sh` and
 `enforce-clear.test.sh` both test `enforce-clear.sh`; and
-`review-scope.test.sh` runs no code and only compares the wording of a
-document with approved text.
+`review-scope-alignment.test.sh` runs no code and only compares the
+wording of a document with approved text.
 
 Model evaluations, the `*.live-eval.mjs` and `*.classifier-eval.sh` files,
 sit in the same folder as the tests and have no runner of their own.
