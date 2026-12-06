@@ -3,10 +3,11 @@ name: smith-removal
 description: Irreversible and shared-state actions. Use for anything that cannot be rebuilt, before erasing or overwriting it, such as uncommitted or untracked work; for shared state, before changing it, such as a remote or default branch, a pull request merge, a deployment, permissions or shared infrastructure; for a standing authorization of such an action, such as an allow rule, alias or script; for a guard that blocks one; and for Chesterton's fence, before removing code, configuration or a rule.
 ---
 
-# Undoable Operations
+# Removal
 
-**Scope:** How an erase, overwrite or truncation is done in commands,
-scripts, hooks and tests
+**Scope:** Actions that cannot be undone and changes to shared state: how
+an erase, overwrite or truncation is done, when to ask first, standing
+authorizations, guards, and removing code
 **Prerequisites:** @smith-guidance/SKILL.md
 
 ## Rule
@@ -20,11 +21,32 @@ scripts, hooks and tests
   a squash merge already holds; a file whose content exists nowhere else
   still goes to a move or the Trash
 
+## Ask first
+
+- Ask before any destructive or hard-to-reverse action: deleting or
+  overwriting files, data, records or branches, a bare `--force` push,
+  any push to a shared or default branch, or changing a shared system's
+  state
+- A standing authorization covers only what the session created, with no
+  wildcard or shared prefix such as `feat/*`; shared state, default
+  branch, PR merge and `git worktree prune`, gets none and is asked each
+  time
+
+## Guards
+
+- A guard is never bypassed, and bypassing one is never proposed, before
+  or after it blocks
+- Let git hooks run: skip `--no-verify`
+
+## Removing code
+
+- Before removing something, state its purpose and why that purpose no
+  longer holds (Chesterton's fence)
+
 ## Limits
 
-- Ask first still applies: being undoable decides how an erase is done,
-  not whether to ask before it (smith-guidance Safety Rules, "Ask before
-  any destructive or hard-to-reverse action")
+- Being undoable decides how an erase is done, not whether to ask
+  before it: "Ask first" above still applies
 - Scope: local files, folders, branches and worktrees. A push or a sent
   message is an external write, governed by smith-guidance's External
   writes section
