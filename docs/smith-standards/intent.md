@@ -110,3 +110,61 @@ the owner decided:
   reply asks the user": it depends on a linter for generated code, and no
   record gives that tool a name or a folder.
 - The short-form unit: its own change.
+
+## 2026-12-07: one unit for short forms and coined terms
+
+### Problem
+
+The section "Acronym and Shorthand Expansion" of `smith-standards/SKILL.md`
+states the duty to expand a short form in four places: a scope paragraph
+that lists the kinds of output, a first bullet that expands "every short
+form you introduced, on its first use in each output", a bullet that
+replaces internal index codes and coined names with descriptive names, and
+a line of the closing checklist. The first bullet also sets the duty on the
+writer ("you introduced") and spells the example as an instruction. A
+reader meets the same rule four times in different words, and the fix for a
+coined term is stated differently from the fix for a short form.
+
+### Proposed outcome
+
+One unit of three rules replaces the four places:
+
+- Each short form is introduced in the same output at its first use: full
+  wording first, the short form after it in parentheses.
+- Outputs include drafts and diagrams inside a reply, planning files and
+  every other file in the change.
+- A term the field or the team already uses is used instead of a coined
+  one.
+
+### Affected users and systems
+
+- Every agent session, because `smith-standards` is always loaded.
+- `smith-ctx-claude/scripts/coined-shorthand-lint.mjs` and its entry in
+  `smith-ctx-claude/references/HOOKS.md`, which still send the reader to
+  the erased rule on internal index codes; both now name the remaining
+  rule on coined terms.
+
+### Constraints
+
+- The three rules are worded as decided.
+- The other rules of the section stay as they read: standing terms,
+  unplaceable terms, identifiers, referenced works, standing terms leaving
+  the repository, unknown expansions, the check before an output is shown
+  and the glossary.
+- The rule on unknown expansions waits for an evaluation that measures it
+  and stays.
+
+### Open questions
+
+- Whether the failure cases of each rule are written down. No record names
+  the place where they go, and a list of cases would sit in an
+  always-loaded rule; they are not built.
+- Whether the owner confirms that the closing checklist drops its line on
+  short forms, since the rule now stands once in the section.
+
+### Out of scope
+
+- The inventory of rules in `docs/skill-atomization/plan.md`: a table taken
+  at an earlier commit, whose line ranges are already stale.
+- A definition of "the change" used in the second rule: no ruling backs a
+  definition.
