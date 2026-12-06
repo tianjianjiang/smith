@@ -37,7 +37,7 @@ if [[ -L "$_lwm_link" ]]; then
     [[ "$_lwm_current" == "$_lwm_target" ]] && exit 0
     _lwm_msg="link-worktree-memories: $_lwm_link is a symlink to $_lwm_current, not $_lwm_target; left unchanged."
 elif [[ -d "$_lwm_link" && -n "$(ls -A "$_lwm_link")" ]]; then
-    _lwm_msg="link-worktree-memories: $_lwm_link holds worktree-local memories, so it was NOT linked to $_lwm_target. Move them to the primary checkout (smith-checkpoint relocates them), then start a new session."
+    _lwm_msg="link-worktree-memories: $_lwm_link holds worktree-local memories, so it was NOT linked to $_lwm_target. Move them to the primary checkout (smith-checkpoint relocates them), then start a new session from the primary checkout."
 elif [[ -e "$_lwm_link" && ! -d "$_lwm_link" ]]; then
     _lwm_msg="link-worktree-memories: $_lwm_link is a file, not a folder; left unchanged, so this worktree does not share $_lwm_target."
 elif [[ -d "$_lwm_link" ]] && ! rmdir "$_lwm_link" 2>/dev/null; then

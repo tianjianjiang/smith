@@ -71,9 +71,12 @@ are absent.
 - Copies, not symlinks: edit local skills in the primary checkout; changes
   made to a worktree copy are lost when the worktree is removed.
 - Directory symlinks are NOT copied, so
-  `.worktreeinclude` cannot share `.serena/memories`; the
-  `link-worktree-memories` SessionStart hook does that instead
-  (`smith-serena/references/HOOKS.md`).
+  `.worktreeinclude` cannot share `.serena/memories`. A worktree needs no
+  copy of it: Serena's root stays at the primary checkout. A session
+  started in a worktree breaks that rule: recover as `smith-serena/SKILL.md`
+  "Worktrees and Serena's Root" says; until then the
+  `link-worktree-memories` SessionStart hook, a safety net, keeps its
+  memories reachable (`smith-serena/references/HOOKS.md`).
 - A `WorktreeCreate` hook replaces default creation and skips
   `.worktreeinclude`; copy the files in the hook script instead.
 - `CLAUDE.local.md` alternative that needs no copy: import a home-directory

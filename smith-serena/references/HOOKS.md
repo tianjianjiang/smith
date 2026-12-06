@@ -9,7 +9,7 @@ the cross-skill summary table and registration overview.
 | Hook | Event (matcher) | Blocks / Advisory |
 |---|---|---|
 | `uv-tool-health-check.sh` | SessionStart (all sources) | Self-heals a broken `uv tool`-managed venv, reports what it did |
-| `link-worktree-memories.sh` | SessionStart (all sources) | Links a worktree's Serena memories folder to the primary checkout's, reports what it did |
+| `link-worktree-memories.sh` | SessionStart (all sources) | Links the Serena memories folder of a worktree a session started in to the primary checkout's, a safety net for that breach of Serena's primary-checkout root, reports what it did |
 | `worktree-path-guard.mjs` | PreToolUse (`mcp__(plugin_serena_)?serena__.*`) | Blocks a Serena call whose path lands in the checkout Serena is rooted in while the session works in another, names the corrected path |
 
 ## uv-tool-health-check
@@ -65,10 +65,12 @@ broken-and-healed, broken-and-failed, non-monitored-tool-broken, and
 ## link-worktree-memories
 
 **link-worktree-memories** (`smith-serena/scripts/link-worktree-memories.sh`)
-— SessionStart hook (matcher `""`, all sources) that lets Serena memory tools
-in a linked git worktree reach the primary checkout's memories.
+— SessionStart hook (matcher `""`, all sources), a safety net for a session
+started in a linked git worktree, which roots Serena there against the rule
+in `smith-serena/SKILL.md` "Worktrees and Serena's Root": it lets Serena
+memory tools in that worktree reach the primary checkout's memories.
 
-**Problem it fixes**: Serena started with `--project-from-cwd` resolves the
+**Problem it contains**: Serena started with `--project-from-cwd` resolves the
 nearest `.serena/project.yml` or `.git`, so a session started inside a worktree
 activates the worktree as its own project, with its own empty
 `.serena/memories/`. A checkpoint that `/smith-checkpoint` wrote to
@@ -100,8 +102,8 @@ must first move to the primary (`/smith-checkpoint` relocates them).
 - A `WorktreeCreate` hook would replace Claude Code's worktree creation
   entirely.
 - A mid-session `EnterWorktree` keeps the Serena MCP server on its launch
-  project, so only a session that STARTS inside a worktree needs the fix, and
-  that is what SessionStart covers, whoever created the worktree.
+  project, so only a session that STARTS inside a worktree needs the safety
+  net, and that is what SessionStart covers, whoever created the worktree.
 
 **Removal**: `git worktree remove` deletes the link, never the primary's files
 (covered by the test).
@@ -126,9 +128,10 @@ silently edits the primary checkout. Upstream treats this as a Claude Code
 limitation (https://github.com/oraios/serena/issues/1496, closed 2026-08-12).
 
 **Principle**: a worktree belongs to the same Serena project as its primary
-checkout. No second project is registered and no custom context is used. The
-worktree lies inside the project root, so `<prefix>/<file>` reaches it, where
-`<prefix>` is the worktree's path relative to the root, for example
+checkout, whose folder is Serena's root. No second project is registered
+and no custom context is used. The worktree lies inside the project root,
+so `<prefix>/<file>` reaches it, where `<prefix>` is the worktree's path
+relative to the root, for example
 `.claude/worktrees/<name>`.
 
 **Serena's root**: the hook payload carries no Serena state.
@@ -139,7 +142,9 @@ the payload's `cwd` follows Claude into the worktree
 walk from `CLAUDE_PROJECT_DIR`: the nearest ancestor holding
 `.serena/project.yml` or `.git`. The hook acts when that root and `cwd` lie in
 different checkouts (the primary checkout or a linked worktree) of one
-repository, in either direction. Paths are compared after resolving symlinks
+repository, in either direction; Serena rooted at a worktree is itself a
+breach of the rule in `smith-serena/SKILL.md` "Worktrees and Serena's
+Root". Paths are compared after resolving symlinks
 and letter case, and a `relative_path` is judged as given, without trimming.
 
 The rows are checked top to bottom; the first that applies decides.
@@ -200,7 +205,9 @@ keeps the worktrees reachable for Serena.
 - Not verified: which directory Serena is rooted at after `/mcp` reconnect or
   after resuming a session into a worktree. If Serena is then rooted at the
   worktree, the prefixed path does not exist and Serena raises an error; the
-  block message names the built-in `Edit`/`Write` as the way out.
+  block message names the built-in `Edit`/`Write` as the way out of that
+  call, and the session recovers as `smith-serena/SKILL.md` "Worktrees and
+  Serena's Root" says.
 - `ignore_all_files_in_gitignore` and `ignored_paths`, in `.serena/project.yml`
   or in the global `serena_config.yml`, are not read.
 - Serena's root is derived, not read: a Serena started with an explicit
