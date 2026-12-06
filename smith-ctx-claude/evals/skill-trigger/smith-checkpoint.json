@@ -6,7 +6,7 @@
     "The state-saving script exited non-zero complaining that BASIC_MEMORY_HOME is set and wrote nothing. Why does it refuse, where might that variable be coming from, and how do I get the save through?",
     "I'm in a git worktree and wrote a couple of Serena memories from here earlier via MCP. When you persist the session now, what happens to those worktree-local memory files, and what name do I use to find them afterwards?",
     "draft the session summary body for the save: keep it short but don't drop any decision, commit SHA or follow-up. what sections does it need and what should be left out because git already records it?",
-    "The stop hook says context is critical and handed me a label and a plan path. Write the durable facts to a body file and run the save with those arguments, then print the reload block.",
+    "The stop hook says context is critical and to checkpoint this session. Work out the label and plan path, write the durable facts to a body file, run the save with those arguments, then print the reload block.",
     "Serena write succeeded but the note write to the other memory backend failed halfway. If I just rerun the save, will I get a duplicate entry? What's the safe way to retry?",
     "persist this session to memory but target the Serena project in ../platform-docs instead of this checkout. it printed a divergence warning last time",
     "The save aborted with 'jq: command not found' before touching either backend. What does the script need installed, and which project will the note go to once it runs?",
