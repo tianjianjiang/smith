@@ -321,7 +321,7 @@ the same `toolUseID` when the summary was skipped
   `probes/zq-run-…/zq-probe-…`), with the home folder replaced by
   `/Users/example`. Their reason predates the
   `[SMITH_CTX_AUTO_RESET_BLOCKED]` code.
-- Used by: `../enforce-clear-dispatch.test.sh`, which reads each sample as
+- Used by: `../enforce-clear.test.sh`, which reads each sample as
   recorded and with the coded reason.
 - Refresh after a Claude Code upgrade: run the end-to-end eval above; its check
   `blockRecordedInAStopHookSummaryWithItsCode` fails when the entry changes

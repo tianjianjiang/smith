@@ -160,8 +160,8 @@ fail on a test without a subject. Each unit keeps the suite green.
    two tests of `smith-ctx-claude/scripts/enforce-clear.sh`, together with
    the two documents that name the merged test,
    `smith-ctx-claude/references/auto-context-reset/plan.md` and
-   `smith-ctx-claude/scripts/tests/records/README.md`. Waits for the change
-   in flight to `enforce-clear.sh` and its tests.
+   `smith-ctx-claude/scripts/tests/records/README.md`. Done 2026-12-06,
+   after the hardening of `enforce-clear.sh` and its tests merged.
 6. `media-and-reading.test.sh` and `review-scope-alignment.test.sh`, which
    run no code of the repository, become data that a new `verify-` tool
    checks. Waits for the owner to approve the tool's name and folder; the
@@ -250,7 +250,7 @@ Each is a problem to plan, not a chosen fix.
   tree at the mirrored path of their subject, run by a later
   `tools/eval/`. The
   records they write under `records/` go with them, at a path not yet
-  decided, and `enforce-clear-dispatch.test.sh` reads one of those
+  decided, and `enforce-clear.test.sh` reads one of those
   records. Done when every evaluation runs from one entry point and
   its records have a decided home.
 

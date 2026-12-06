@@ -110,8 +110,8 @@ is reported and never retried.
   a recognized launch.
 - Verification:
   `sh smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`,
-  red first; `enforce-clear.test.sh` and `enforce-clear-dispatch.test.sh`
-  pass with no assertion edited.
+  red first; `enforce-clear.test.sh`
+  passes with no assertion edited.
 - Dependencies: task 3. Size: small, 2 files.
 
 ### Checkpoint: after tasks 1 to 4

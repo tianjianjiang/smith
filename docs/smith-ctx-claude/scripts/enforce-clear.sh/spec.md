@@ -2,7 +2,7 @@
 
 Authoritative code: `smith-ctx-claude/scripts/enforce-clear.sh`. Tests:
 `smith-ctx-claude/scripts/tests/enforce-clear.test.sh`,
-`enforce-clear-dispatch.test.sh`, `enforce-clear-state-dispatch.test.sh`.
+`enforce-clear-state-dispatch.test.sh`.
 The state machine and codes stay as in
 `smith-ctx-claude/references/auto-context-reset/spec.md`.
 

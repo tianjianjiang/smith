@@ -81,7 +81,7 @@ into the first hash command that works. On a machine without `md5`, the
 reader of the first pipeline ends at once, the writer finds the pipe closed
 and the shell prints `printf: write error: Broken pipe` on standard error,
 in every hook and every test that calls `session_key`. The continuous
-integration log of `enforce-clear-dispatch.test.sh` shows the line five
+integration log of `enforce-clear.test.sh` shows the line five
 times. The key itself is right: the next hash command is tried and answers.
 
 ### Proposed outcome
