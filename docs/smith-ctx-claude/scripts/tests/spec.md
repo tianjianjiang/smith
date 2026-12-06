@@ -90,3 +90,19 @@ with `SKIP`, `run.sh` shall print a `SKIPPED:` line that names the test before
 The tests are the files named above and `smith-ctx-claude/scripts/tests/run.test.sh`.
 The decisions are `adr/2026-12-06-reset-hook-scanned-file.md` and
 `adr/2026-12-06-name-skipped-tests.md`.
+
+## §skill-text-rm-denied-at-run-time
+
+Added 2026-12-06; the decision is `adr/2026-12-06-no-rm-text-lint.md`.
+
+**EARS**: When a Bash tool call runs `rm`, `erase-guard.mjs` shall deny it and
+name `/usr/bin/trash`, whatever text asked for the call.
+
+**GWT**:
+- Given the command `rm notes.txt`
+- When `erase-guard.mjs` judges it
+- Then it denies the call, the case `plain rm` of
+  `smith-ctx-claude/scripts/tests/fixtures/erase-guard/commands.tsv`, run by
+  `smith-ctx-claude/scripts/tests/erase-guard.test.sh`
+
+No test scans skill text for `rm`; the reasons are in the ADR.

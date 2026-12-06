@@ -66,3 +66,40 @@ Whoever changes `smith-ctx-claude` and relies on its tests, and CI, which runs
   check or a status check in the same case: the selection is already proven
   there. Cases that expect a failing run assert the status and the message.
 - `mktemp -d` calls of other test files, which were not searched.
+
+## Section of 2026-12-06: no lint for `rm` in skill text
+
+### Problem
+
+Nothing in the tests warns when Markdown skill text tells an agent to run
+`rm`. `erasing-calls.test.sh` scans code files only, and `erase-guard.mjs`
+denies the call at run time, not in text. Three options were open: a
+heuristic lint with a stated limit, an allowlist that flags every `rm` word,
+or no lint.
+
+### Proposed outcome
+
+No lint is added. The decision and its reasons are in
+`adr/2026-12-06-no-rm-text-lint.md`.
+
+### Evidence
+
+At `origin/main`, a heuristic that flags `rm` at a line start, after a
+shell operator, after `xargs`, `-exec`, `then`, `do` or `$(`, or after
+"run", "use", "with" or "execute" in a code span, finds one line in all
+tracked Markdown: step 28 of `smith-ctx-claude/references/HOOKS.md`, a probe
+that runs `rm probe.txt` to confirm that `erase-guard.mjs` denies it. The
+heuristic cannot tell that probe from an instruction to erase files, so a
+lint built on it fails on a correct line from its first run. A pattern that
+flags every `rm` word fails on the 28 tracked lines outside `docs/` that
+carry the word, which are prose.
+
+### Open questions
+
+- Whether skill text should be scanned once a way exists to tell a probe of
+  the guard from an instruction. Not decided; the lint can be added later
+  without changing anything built now.
+
+### Out of scope
+
+- Rewording step 28 of `HOOKS.md`: it is correct and outside this subject.
