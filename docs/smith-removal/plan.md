@@ -27,7 +27,19 @@ Unit 2 (rules moved in):
   `smith-removal` is not yet always loaded, so removing the copies would
   leave the rules out of the loaded context. Unit 3 removes them.
 
-Units 3 and 4 are added to this plan when their units are built.
+Unit 3 (always loaded):
+
+- `AGENTS.md`: `@smith-removal/SKILL.md` joins the "Always loaded" line.
+- `smith-ctx-claude/REFERENCE.md`: the catalog line of `smith-removal` moves
+  from the "Workflow" block to the "Core (always load)" block, after
+  `smith-axiom-identifier`, with the short form of the description.
+- `README.md`: `smith-removal` moves from the "Workflow" row to the "Core" row.
+- `smith-guidance/SKILL.md`: the ask-first bullet and the erase pointer
+  become one pointer to `@smith-removal/SKILL.md`.
+- `smith-principles/SKILL.md`: the fence leaves "Fewest assumptions".
+- `smith-git/SKILL.md`: the "Let git hooks run" line goes.
+
+Unit 4 is added to this plan when its unit is built.
 
 ## Order of work
 
@@ -42,6 +54,9 @@ Unit 2:
 
 3. `docs(smith-removal): specify the moved rules` (spec and plan).
 4. `feat(smith-removal): add the ask-first, guard and fence rules`.
+
+5. (unit 3) `docs(smith-removal): specify the always-loaded registration`.
+6. (unit 3) `feat(smith-removal): load smith-removal in every session`.
 
 ## Risks
 
@@ -85,6 +100,19 @@ Unit 2, run in the repository root:
 10. `wc -w smith-removal/SKILL.md` prints a count below 1,000.
 11. `sed -n '/^## Ask first/,/^## Limits/p' smith-removal/SKILL.md | grep -n '('`
     prints one line, "(Chesterton's fence)": a name, not a list of examples.
+
+Unit 3, run in the repository root:
+
+12. `sed -n 's/^\*\*Always loaded:\*\*//p' AGENTS.md | tr ',' '\n'` prints
+    the entries, `@smith-removal/SKILL.md` last;
+    `sed -n '/^<!-- Core (always load)/,/^$/p' smith-ctx-claude/REFERENCE.md`
+    prints the same skills in the same order;
+    `git grep -c '<skill name="smith-removal"' -- smith-ctx-claude/REFERENCE.md`
+    prints 1.
+13. `git grep -n 'smith-removal' -- README.md` prints one table row, "Core".
+14. `git grep -n -e "Ask before any destructive" -e "Chesterton" -e "Let git hooks run" -- smith-guidance smith-principles smith-git`
+    prints nothing, and `git grep -c 'smith-removal/SKILL.md' -- smith-guidance/SKILL.md`
+    prints 1.
 
 ## Definition of done
 
