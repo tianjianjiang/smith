@@ -9,7 +9,7 @@ description: Universal context-management foundation. Always active. Use when co
 
 ## Proactive Context Management
 
-**Context lifecycle**: explore → monitor → prepare (at warning threshold) → reset (at critical threshold)
+**Context lifecycle**: explore → monitor → prepare (at warning threshold) → reset (at critical threshold); Warning 50%, Critical 60%, for every harness
 
 **To check context**: Prompt "What is the current context usage?" to get percentage.
 
@@ -17,8 +17,7 @@ description: Universal context-management foundation. Always active. Use when co
 
 ## Platform Reference
 
-- **Claude Code**: Warning 50%, Critical 60%,
-  Targeted: "Summarize from here" (Esc+Esc),
+- **Claude Code**: Targeted: "Summarize from here" (Esc+Esc),
   Action: `/clear` (stop hook enforced)
 
 ## Progressive Disclosure

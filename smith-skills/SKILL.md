@@ -29,7 +29,7 @@ prompt-engineering docs never mention primacy/recency, and state that
 **Every AGENTS.md defines:**
 - Which files are always-active vs on-demand
 - Notification format: `using @skill-name (reason)`
-- Context thresholds: Claude Code 50%/60%, Cursor/Kiro 70%/80%
+- Context thresholds: the pair of `@smith-ctx/SKILL.md`
 
 ## Critical Rules
 
@@ -211,9 +211,8 @@ instructions with embedded data, e.g. subagent prompts.)
 
 ```markdown
 **Context thresholds:**
-- Claude Code: 50% warning, 60% critical
-- Cursor: 70% warning, 80% critical
-- Kiro: 70% warning, 80% critical
+- Warning: 50%
+- Critical: 60%
 ```
 
 ## Related
