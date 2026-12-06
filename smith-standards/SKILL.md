@@ -8,6 +8,8 @@ description: Universal coding standards. Always active. Use when writing code, l
 **Scope:** Universal coding standards (emoji, comments, acronyms, datetime)
 **Prerequisites:** @smith-principles/SKILL.md
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## Universal Code Standards
 
 - Keep code, logs, print statements, error messages, and documentation free
@@ -51,11 +53,9 @@ internal-file exemption.
   `@smith-style/SKILL.md`, which owns the length threshold and the list of
   domain-standard terms. The description after the colon is prose.
 - Name any referenced work in full on first use — book, paper, dataset, tool,
-  experiment variant, internal document — with a one-line gloss and a locator
-  (URL, file path, issue reference, or author and year), so a reader can
-  follow the sentence without looking it up. In a skill file the locator is
-  a URL or a file path only: no date and no issue, pull-request, commit or
-  ticket reference.
+  experiment variant, internal document — with a one-line gloss and a
+  locator, so a reader can follow the sentence without looking it up.
+  Locator forms: `@smith-axiom-identifier/SKILL.md#locator-v0.1.0-sha256-5f2a4216646e1d9ba243e7540b8be7c5333685301a23944a74d52d1e22e1ee76`
 - Replace internal index codes (`M1`, `S5`, `C-6`), names coined for this work
   whenever they were coined, and codes borrowed from another document's table
   with a descriptive name — quote the row's content, not its index code.

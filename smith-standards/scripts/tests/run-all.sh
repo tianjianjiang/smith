@@ -2,7 +2,8 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 status=0
 for check in \
-  inline-comment-lint
+  inline-comment-lint \
+  locator-pointer
 do
   sh "$HERE/$check.test.sh" || status=1
 done
