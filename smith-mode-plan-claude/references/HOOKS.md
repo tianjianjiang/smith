@@ -250,7 +250,7 @@ Fires after ExitPlanMode tool is used. Locates the active plan by first checking
 
 **Input JSON fields used:**
 - `session_id` - Current session identifier
-- `cwd` - Working directory (used to derive the key via `plan_state_key()` for `.plan-state-<KEY>` lookup — that function hashes the directory alone, so every session in a directory shares one state file; `session_key()`, which also hashes the parent process id, is what keys `.pending-reload-*`)
+- `cwd` - Working directory (used to derive the key via `plan_state_key()` for `.plan-state-<KEY>` lookup — that function hashes the Claude Code process id and the directory, as `session_key()` does for `.pending-reload-*`, so each session has its own state file)
 
 ## Flag File Format
 
@@ -449,8 +449,8 @@ job's own Claude Code process, so the interactive session's `/clear` sees it as 
 session's flag — offered by label rather than auto-restored. The mechanism is the
 `.pending-reload-*` flag, which `session_key()` keys by parent process id and directory
 together: a background job runs as its own `claude bg-spare` process with its own pid, so
-its flag never matches the interactive session's. The `.plan-state-*` file is NOT involved
-— `plan_state_key()` takes no pid, so both share one state file in a given directory.
+its flag never matches the interactive session's. The `.plan-state-*` file is keyed the
+same way, so the background job and the interactive session do not share one either.
 
 Two consequences are deliberate, and are stated here because each reads like an oversight:
 
