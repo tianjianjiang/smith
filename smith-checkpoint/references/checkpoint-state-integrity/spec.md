@@ -155,7 +155,7 @@ warning that says so instead of naming a directory.
   bytes), `c__from_worktree_wt.md`; the worktree memories directory holds
   none of `a/b/c`; its `project.yml` is intact; stderr has three per-file
   lines; the Reload block has `Relocated worktree memories: moved 1,
-  removed 1, renamed 1`
+  set aside 1, renamed 1`
 - Given the primary checkout has no `.serena/project.yml`
 - When the script runs
 - Then no file moves and stderr has `Warning: primary checkout <abs> is not

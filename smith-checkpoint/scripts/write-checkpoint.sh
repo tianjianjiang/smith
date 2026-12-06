@@ -270,9 +270,12 @@ relocate_worktree_memories() {
         cmp -s "$file" "$dest" || compare_status=$?
         case "$compare_status" in
             0)
-                move_to_temp "$file"
+                if ! move_to_temp "$file"; then
+                    echo "Error: could not move aside the identical worktree memory ${file} (no temporary folder could be made, or the move failed); relocation stopped after moving ${RELOCATED_MOVED}, setting aside ${RELOCATED_REMOVED}, renaming ${RELOCATED_RENAMED} (see the lines above); no backend was written." >&2
+                    exit 1
+                fi
                 RELOCATED_REMOVED=$((RELOCATED_REMOVED + 1))
-                echo "Removed duplicate worktree memory: ${name} (identical copy already in ${dest_dir})" >&2
+                echo "Moved aside duplicate worktree memory: ${name} (identical copy already in ${dest_dir})" >&2
                 ;;
             1)
                 renamed=$(unused_worktree_copy_name "$dest_dir" "${name%.md}__from_worktree_$(basename "$worktree")")
@@ -281,7 +284,7 @@ relocate_worktree_memories() {
                 echo "Warning: worktree memory ${name} differs from the primary copy; kept both, worktree copy saved as ${dest_dir}/${renamed}" >&2
                 ;;
             *)
-                echo "Error: could not compare worktree memory ${file} with ${dest} (cmp exit ${compare_status}); relocation stopped after moving ${RELOCATED_MOVED}, removing ${RELOCATED_REMOVED}, renaming ${RELOCATED_RENAMED} (see the lines above); no backend was written." >&2
+                echo "Error: could not compare worktree memory ${file} with ${dest} (cmp exit ${compare_status}); relocation stopped after moving ${RELOCATED_MOVED}, setting aside ${RELOCATED_REMOVED}, renaming ${RELOCATED_RENAMED} (see the lines above); no backend was written." >&2
                 exit 1
                 ;;
         esac
@@ -300,7 +303,7 @@ unused_worktree_copy_name() {
 
 relocation_summary() {
     (( RELOCATED_MOVED + RELOCATED_REMOVED + RELOCATED_RENAMED > 0 )) || return 0
-    printf 'moved %d, removed %d, renamed %d' "$RELOCATED_MOVED" "$RELOCATED_REMOVED" "$RELOCATED_RENAMED"
+    printf 'moved %d, set aside %d, renamed %d' "$RELOCATED_MOVED" "$RELOCATED_REMOVED" "$RELOCATED_RENAMED"
 }
 
 detect_project_name() {
@@ -537,7 +540,7 @@ prune_backups() {
         | tail -n +$((BACKUPS_KEPT + 1)) \
         | while IFS= read -r stale_file; do
             [[ "$stale_file" == "$keep" ]] && continue
-            move_to_temp "$stale_file" || echo "Warning: could not prune old backup ${stale_file}" >&2
+            move_to_temp "$stale_file" || echo "Warning: could not move old backup aside ${stale_file}" >&2
         done
 }
 

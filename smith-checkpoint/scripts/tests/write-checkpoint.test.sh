@@ -702,7 +702,9 @@ for m in a b c; do [ ! -e "$W1/.serena/memories/$m.md" ] || fail "T6: $m.md must
 [ -f "$W1/.serena/project.yml" ] || fail "T6: worktree project.yml must be left intact"
 [ -f "$W1/.serena/memories/notes.txt" ] || fail "T6: non-markdown files must be left alone"
 [ "$(grep -c 'worktree memory' "$SHIM/stderr")" = 3 ] || fail "T6: stderr must report one line per relocated file: $(cat "$SHIM/stderr")"
-echo "$out" | grep -qF -- 'Relocated worktree memories: moved 1, removed 1, renamed 1' || fail "T6: reload block must report the relocation counts: $out"
+grep -qF 'Moved aside duplicate worktree memory: b.md' "$SHIM/stderr" || fail "T6: an identical copy is moved aside, and stderr must say so: $(cat "$SHIM/stderr")"
+grep -q 'Removed duplicate' "$SHIM/stderr" && fail "T6: stderr must not call a move a removal: $(cat "$SHIM/stderr")"
+echo "$out" | grep -qF -- 'Relocated worktree memories: moved 1, set aside 1, renamed 1' || fail "T6: reload block must report the relocation counts: $out"
 mv "$W1/.serena/project.yml" "$W1/.serena/memories/notes.txt" "$(mktemp -d)" || fail "T6: the worktree's project.yml and notes.txt could not be moved away"
 reset_logs
 printf 'memory c from worktree, second round\n' > "$W1/.serena/memories/c.md"
@@ -724,6 +726,24 @@ printf 'project: yml\n' > "$R6/.serena/project.yml"
 run_script_in "$W6" test_label_freshprimaryserena "body=$BODY" >/dev/null 2>"$SHIM/stderr" || fail "T6: run with a primary Serena project lacking memories/ exited non-zero: $(cat "$SHIM/stderr")"
 [ "$(cat "$R6/.serena/memories/s.md")" = "stranded" ] || fail "T6: a primary Serena project without memories/ must get the directory created and the memory moved in: $(cat "$SHIM/stderr")"
 [ ! -e "$W6/.serena/memories/s.md" ] || fail "T6: the worktree copy must be gone after relocation into a fresh memories/ directory"
+
+reset_logs
+R6M="$SHIM/repo-t6-no-temp-folder"
+make_repo_with_worktree "$R6M"
+W6M="$R6M/.claude/worktrees/wt"
+mkdir -p "$W6M/.serena/memories" "$R6M/.serena/memories" "$SHIM/no-temp-folder"
+printf 'project: yml\n' > "$R6M/.serena/project.yml"
+printf 'same\n' > "$W6M/.serena/memories/dup.md"
+printf 'same\n' > "$R6M/.serena/memories/dup.md"
+printf '#!/bin/sh\n[ "$1" = "-d" ] && exit 1\nexec %s "$@"\n' "$(command -v mktemp)" > "$SHIM/no-temp-folder/mktemp"
+chmod +x "$SHIM/no-temp-folder/mktemp"
+status=0
+(cd "$W6M" && PATH="$SHIM/no-temp-folder:$PATH" bash "$SCRIPT" test_label_notempfolder "body=$BODY") >/dev/null 2>"$SHIM/stderr" || status=$?
+[ "$status" = 1 ] || fail "T6 (no temp folder): the run must exit 1 when an identical copy cannot be moved aside, got $status: $(cat "$SHIM/stderr")"
+grep -qF 'Error: could not move aside the identical worktree memory' "$SHIM/stderr" || fail "T6 (no temp folder): the error must name the move, not only mktemp's: $(cat "$SHIM/stderr")"
+grep -qF 'no backend was written' "$SHIM/stderr" || fail "T6 (no temp folder): the error must say no backend was written: $(cat "$SHIM/stderr")"
+[ "$(cat "$W6M/.serena/memories/dup.md")" = same ] || fail "T6 (no temp folder): the worktree copy must stay where it is"
+assert_no_backend_argv "T6 (no temp folder)"
 
 assert_linked_memories_untouched() {
   scenario="$1"; primary="$2"; output="$3"
