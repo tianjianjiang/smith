@@ -65,3 +65,61 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-07: erase rules that other skills or the text itself cover
+
+### Files that change
+
+- `smith-ctx/SKILL.md`: the "Agent role" line, two "Rules" bullets, the
+  "Serena MCP Preference" section, the "Reference format" line, the "Ralph
+  Loop Context Management" section and one "Related" link.
+- `smith-guidance/references/IN-BAND-PROGRESS.md`: one list item, the rest
+  renumbered.
+- `docs/smith-ctx/`: these documents. No ADR: the erasures take no decision
+  that outlives them.
+
+### Order of work
+
+1. `docs(smith-ctx): add intent, spec and plan for erased rules`.
+2. `docs(smith-ctx): erase rules other skills or the text cover`: the
+   erasures; the Proof commands are run at `origin/main` first and show the
+   old text.
+
+### Risks
+
+- Another skill may name a removed section. The Proof search of command 6
+  finds such references.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n 'Agent role' -- smith-ctx/SKILL.md` prints nothing.
+2. `git grep -n -E 'Filter with Grep|Load targeted sections' -- smith-ctx/SKILL.md`
+   prints nothing; `git grep -n -c 'Reuse context from files already read' -- smith-ctx/SKILL.md`
+   prints `smith-ctx/SKILL.md:1`.
+3. `git grep -n -E 'Serena MCP Preference|Context savings' -- smith-ctx/SKILL.md`
+   prints nothing; `git grep -n -F 'Tool Preference Order' -- smith-serena/SKILL.md`
+   prints one line.
+4. `git grep -n -E 'Reference format|Ralph Loop Context|@smith-ctx-claude/SKILL.md' -- smith-ctx/SKILL.md`
+   prints nothing.
+5. `grep -n -E '^[0-9]\. ' smith-guidance/references/IN-BAND-PROGRESS.md`
+   prints three lines numbered 1, 2 and 3; `git grep -n 'never point at tool output' -- smith-guidance/references/IN-BAND-PROGRESS.md`
+   prints nothing.
+6. `git grep -n -E 'smith-ctx.*(Serena MCP Preference|Ralph Loop Context)' -- . ':!docs'`
+   prints nothing.
+7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
