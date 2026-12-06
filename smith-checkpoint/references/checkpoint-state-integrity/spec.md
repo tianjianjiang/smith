@@ -69,7 +69,9 @@ the environment lock before any explicit `--project`
 about the destination; a retired config-directory variable pointing at a
 deleted directory makes `config.py:744-748` silently create a fresh store,
 and one pointing at a surviving old directory makes `--project <name>`
-fail with "not found in configuration" (`project_service.py:526`).
+fail with "Project not found: '<name>'" (`resolve_project_identifier` in
+`api/v2/routers/project_router.py`, verified 2026-09-17 against 0.22.1 with
+`basic-memory tool read-note x --project nosuch --local`).
 
 **GWT**:
 - Given `BASIC_MEMORY_CONFIG_DIR=/x` in the environment
