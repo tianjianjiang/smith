@@ -328,3 +328,109 @@ Checked for every change of this repository:
   `preflight-probe` and `enforce-clear-dispatch.test`, with the
   control term `check-pr-body` known to hit, finds the control term and
   none of the others.
+
+## Stack four step 1, planned 2026-12-06
+
+The step lands as a native `gh stack` of layers, merged bottom-up. Each
+layer leaves `sh tools/test/run.sh --all`, CI and
+`tools/test/verify-self-containedness.sh` passing, and carries every
+reference to what it moves. Moves are `git mv`; `list-folders.sh` leaves by
+`git rm`, which git can undo. The commit type is `test`, as in stack one and
+two: the move changes where tests and their tooling are found, and no
+behaviour of a skill.
+
+### Files that change
+
+- Layer 2: `smith-ctx-claude/scripts/tests/run.sh`, `run-affected.sh`,
+  `select.mjs`, `hidden-reads.json` and `verify-self-containedness.sh` move
+  to `tools/test/`; `lib/set-aside.sh`, `json-string.sh`, `json-inputs.sh`
+  and `move-aside.mjs` move to `tools/test/helpers/`; `list-folders.sh` is
+  removed; the tests of these files (`run.test.sh`, `run-affected.test.sh`,
+  `set-aside.test.sh`, `json-string.test.sh`, `json-inputs.test.sh`,
+  `move-aside.test.sh`) move to `tests/tools/test/`. References follow:
+  `.github/workflows/ci.yml`, `README.md`, `smith-ctx-claude/REFERENCE.md`,
+  `smith-ctx-claude/references/HOOKS.md` and the other reference documents
+  that name a moved file, `smith-ctx-claude/scripts/test-inject-plan.sh`,
+  the two Stop hook fixtures, and every test that sources a helper.
+- Layer 3: the tests of `smith-ctx-claude` that have a subject, to
+  `tests/«owner of the subject»/«folder of the subject»/«subject name».sh`;
+  their data from `fixtures/erase-guard/` to
+  `tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/`.
+- Layer 4: the tests of `smith-checkpoint`, `smith-serena`, `smith-skills`
+  and `smith-standards`, and the `run-all.sh` of each skill, retired in the
+  layer that moves its last test; the documents that name them follow.
+- Layer 5: the tests of `smith-gh-pr`, `smith-git`, `smith-preflight`,
+  `smith-review`, `smith-style`, `smith-axiom-identifier` and
+  `smith-maintainability-rework`; the data of `smith-gh-pr`
+  (`fixtures/`) to `tools/test/fixtures/smith-gh-pr/scripts/`; the
+  `run-all.sh` of `smith-gh-pr` and `smith-review`.
+
+### Order of work
+
+1. This layer: `intent.md`, `spec.md` and this plan, with the decisions in
+   `adr/`.
+2. Layer 2, test first: the cases of `run.test.sh` and
+   `run-affected.test.sh` for §runner-rejects-subjectless,
+   §runner-finds-every-test and §deleted-test-reported fail on the old
+   runner, then the runner changes. The runner takes its tests from
+   `tests/` and from every `*.test.sh` that git lists, which is what
+   `list-folders.sh` did through a list of folders, so the tests that
+   no layer has moved yet still run, and the file is removed here.
+3. Layers 3 to 5: `git mv` per test, then repoint the paths that the test
+   builds from `HERE`: the subject, the data and the repository root. A
+   test keeps every case and every assertion.
+4. After layer 5, `smith-ctx-claude/scripts/tests/`,
+   `smith-*/scripts/tests/` and `smith-*/scripts/tests/lib/` hold no test and
+   no helper.
+
+### Tests that keep their path
+
+Twelve tests have no subject that carries their name, among them tests that
+check a document or exercise several scripts. Naming a subject for each,
+merging those that share one, or turning them into data is for the owner to
+approve (`intent.md` open questions). They stay where they are and keep the
+suffix `.test.sh`, and the runner runs them wherever git lists them:
+`smith-checkpoint/scripts/tests/basic-memory-citations.test.sh`,
+`smith-checkpoint/scripts/tests/write-checkpoint-state.test.sh`,
+`smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`,
+`smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`,
+`smith-ctx-claude/scripts/tests/erasing-calls.test.sh`,
+`smith-ctx-claude/scripts/tests/hooks-registration.test.sh`,
+`smith-ctx-claude/scripts/tests/move-to-temp.test.sh`,
+`smith-gh-pr/scripts/tests/media-and-reading.test.sh`,
+`smith-gh-pr/scripts/tests/review-scope-alignment.test.sh`,
+`smith-guidance/scripts/tests/locator-pointer.test.sh`,
+`smith-standards/scripts/tests/locator-pointer.test.sh` and
+`smith-skills/scripts/tests/atomic-hierarchical-names.test.sh`.
+Until they move, §tooling-outside-tests holds for every test that has a
+subject.
+
+### Risks
+
+- A test that builds a path from `HERE` breaks when it moves. Each moved test
+  runs alone, then through the runner, then through the clean-tree checker.
+- The nine local branches of other work add tests at today's paths; their
+  owner rebases them. The move does not wait for them.
+- A reader of a document that names an old path follows a dead path. Every
+  old path is searched, with a control term known to hit, leaving out
+  `docs/test-tooling/` and every `fixtures/` folder.
+- A search for places that read one tests folder (§references-resolve of
+  layer 2) is scripted once for the whole step: `git grep` for
+  `list-folders`, `scripts/tests`, `TESTS`, `SHARED_HELPER_FOLDER` and
+  `TEST_SUFFIX` in the tooling, with `list_every_test` as the control term.
+
+### Proof of stack four step 1
+
+- `sh tools/test/run.sh --all` prints `ALL PASS`, on each layer.
+- `sh tools/test/verify-self-containedness.sh` on the files that a layer
+  moves prints `EVERY TEST PASSES WITH ITS DEPENDENCIES ALONE` or the
+  skipped variant of §suite-stays-green.
+- `git ls-files tools tests | grep -c 'plugin.json'` prints `0`.
+- `git ls-files | grep -c list-folders` prints `0`, and a search of tracked
+  files for `list-folders`, leaving out `docs/test-tooling/`, finds nothing.
+- `bash smith-ctx-claude/scripts/test-inject-plan.sh` ends with the same
+  `Results:` line as on the default branch before the step, and each Stop
+  hook fixture sets aside its arming file as §unrun-script-still-works says.
+  Tests 23 to 31 of that script fail on the default branch already, and
+  this step neither fixes nor changes that.
+
