@@ -146,7 +146,7 @@ REJECTED
 fi
 
 if [ "$failures" -gt 0 ]; then
-  echo "FAIL: pr-body-template ($failures failed)"
+  echo "FAIL: check-pr-body ($failures failed)"
   exit 1
 fi
-echo "PASS: pr-body-template"
+echo "PASS: check-pr-body"

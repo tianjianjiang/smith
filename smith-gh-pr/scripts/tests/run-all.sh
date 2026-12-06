@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 status=0
 for check in \
-  pr-body-template \
+  check-pr-body \
   media-and-reading \
   review-scope-alignment
 do
