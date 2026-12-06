@@ -13,6 +13,7 @@ Architecture Decision Record; the format is defined in
 ## Decision index
 
 - [ADR-001 — Test tooling and tests live in two repository-root trees](#adr-001)
+- [ADR-002 — The merged attribution test sits with its subject, and the probe script is named after its object](#adr-002)
 
 ## ADR-001
 
@@ -100,3 +101,43 @@ under its skill's `run-all.sh`. Neither `tools/` nor `tests/` may ever hold
 `.claude-plugin/plugin.json`. Turning skills into independent plugins still
 needs the runtime imports between skills removed first, which this decision
 does not do.
+
+## ADR-002
+
+**Title**: The merged attribution test sits with its subject, and the probe script is named after its object
+
+**Status**: proposed
+
+**Context and problem**: Two tests ran `smith-style/scripts/attribution.sh`,
+one in `smith-ctx-claude` and one in `smith-style`, and the plan names only
+that they merge. The live-state command of `smith-preflight/SKILL.md` that
+prints the review receipt verdict becomes a script, and the plan names only
+the folder, `smith-preflight/scripts/`.
+
+**Decision drivers**:
+- `layout/spec.md` §names-say-what: a test mirrors its subject and carries
+  its name; a tool's name is a verb from `run`, `select`, `verify` and
+  `validate`, then its object.
+- The least change: no new folder, and the existing sibling
+  `smith-preflight/scripts/anchor-signatures.sh` already gives the shape of a
+  script that `SKILL.md` calls.
+
+**Considered options**:
+- The merged attribution test stays in `smith-ctx-claude/scripts/tests/`.
+  Pros: the stamper it also runs is there. Cons: its subject is a script of
+  `smith-style`.
+- The merged test goes to `smith-style/scripts/tests/`. Pros: owner of the
+  subject; stack four's mirrored path `tests/smith-style/scripts/` follows.
+  Cons: the test runs a stamper and a library of `smith-ctx-claude`.
+- The probe script is named `check-review-receipt.sh`. Cons: `check` is not
+  among the approved verbs.
+- The probe script is named `verify-review-receipt.sh`. Pros: approved verb,
+  and its object is the receipt that `review-receipt.mjs` writes.
+
+**Decision outcome**: `smith-style/scripts/tests/attribution.test.sh` for the
+merged test, and `smith-preflight/scripts/verify-review-receipt.sh` for the
+probe, whose test is `smith-preflight/scripts/tests/verify-review-receipt.test.sh`.
+
+**Consequences**: The owner may rename either; its test follows. The merged
+test depends on two files of `smith-ctx-claude/scripts/`, which stack four's
+runner declares like any other dependency.
