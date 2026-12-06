@@ -27,9 +27,9 @@ Modified:
     (moved from `git_state_line` `:93-99`; its call in
     `generate_fallback_body` `:111` is dropped) and, in a worktree,
     `**Worktree**`, `**Branch**`, `**Primary**`, `**Resume**` (§S3).
-  - `uvx basic-memory tool read-note` `:240` and `write-note` `:288-294`:
-    append `--project "$bm_project"` when non-empty (§S0/§S1); folder logic
-    `:259-286` (#267) unchanged.
+  - `basic_memory_tool` calls (`read`, `write`, `delete`): append
+    `--project "$bm_project"` when non-empty (§S0/§S1); folder logic
+    (#267) unchanged.
   - `generate_reload_block` `:297-328` and `report_success` `:330-341`:
     absolute Serena path, `project:` and `folder:`, worktree line,
     relocation counts, reload-flag path captured from `write_reload_flag`
@@ -135,8 +135,9 @@ Test scenarios (shim environment; `$R` = fake repository,
 - Relocation moves files on disk before any backend write; a crash
   mid-loop leaves a half-moved set. Per-file `mv` is atomic on one
   filesystem, every file is logged, and the primary is never overwritten.
-- `--project` on a name absent from the config fails hard ("not found in
-  configuration", `project_service.py:526`): expected after the runbook;
+- `--project` on a name absent from the config fails hard ("Project not
+  found: '<name>'", `resolve_project_identifier` in
+  `api/v2/routers/project_router.py`): expected after the runbook;
   before it, the tests only ever hit the shim.
 - Public repository: every message string, fixture, and doc line must avoid
   client, company, and ticket identifiers (§S9; the leak guard blocks the

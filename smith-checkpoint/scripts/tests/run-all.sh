@@ -3,6 +3,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 status=0
 for check in \
   audit-checkpoint \
+  basic-memory-citations \
   extract-session-facts \
   plan-label \
   write-checkpoint \

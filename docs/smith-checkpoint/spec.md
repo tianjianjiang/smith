@@ -1,0 +1,51 @@
+# Checkpoint citations of Basic-Memory — Spec (the contract)
+
+> The why is in `intent.md`, the decision in `adr/`, the order of work in
+> `plan.md`. The test is
+> `smith-checkpoint/scripts/tests/basic-memory-citations.test.sh`; the
+> documents under test are in
+> `smith-checkpoint/references/checkpoint-state-integrity/`.
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+
+## §unknown-project-citation
+
+**EARS**: Where `spec.md` or `plan.md` explains the failure of `--project
+<name>` on a name absent from the configuration, it shall name
+`resolve_project_identifier` in `api/v2/routers/project_router.py` and the
+message `Project not found: '<name>'`, and shall not cite
+`project_service.py:526` or the text `not found in configuration`.
+
+**GWT**:
+- Given `spec.md` and `plan.md` of checkpoint-state-integrity
+- When the test searches each
+- Then each names `resolve_project_identifier`, and neither holds
+  `project_service.py:526` or `not found in configuration`
+
+## §calls-the-script-makes
+
+**EARS**: The plan shall name only Basic-Memory commands that
+`smith-checkpoint/scripts/write-checkpoint.sh` calls, and shall name the
+write function it defines.
+
+**GWT**:
+- Given `plan.md` and `write-checkpoint.sh`
+- When the test searches both for `read-note`
+- Then neither holds it, and the script defines
+  `write_and_verify_basic_memory` while neither document names
+  `write_to_basic_memory`
+
+## §remaining-line-locators
+
+**EARS**: Where a document keeps a line-number locator into Basic-Memory,
+the line shall be one of Basic-Memory 0.22.1: `project_resolver.py:61-67`
+(the environment constraint), `config.py:744-748` (creating `main` when no
+project exists), `cli/commands/project.py:991` (`move_project`) and
+`cli/commands/db.py:278-286` (`reindex`).
+
+**GWT**:
+- Given the source of `basic-memory==0.22.1`
+- When a reader opens each file at the named lines
+- Then the lines hold the code the document describes (verified by hand
+  once, 2026-12-06; the source is not in this repository, so the test does
+  not carry it out)
