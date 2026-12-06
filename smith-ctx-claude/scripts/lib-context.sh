@@ -35,10 +35,10 @@ session_key() {
     local cwd="${2:-${PWD:-$(pwd)}}"
     local input="${ppid}:${cwd}"
     local hash
-    hash=$(printf '%s' "$input" | md5 -q 2>/dev/null) || \
-    hash=$(printf '%s' "$input" | md5sum 2>/dev/null | cut -d' ' -f1) || \
-    hash=$(printf '%s' "$input" | shasum 2>/dev/null | cut -d' ' -f1) || \
-    hash=$(printf '%s' "$input" | cksum 2>/dev/null | cut -d' ' -f1) || {
+    hash=$(printf '%s' "$input" 2>/dev/null | md5 -q 2>/dev/null) || \
+    hash=$(printf '%s' "$input" 2>/dev/null | md5sum 2>/dev/null | cut -d' ' -f1) || \
+    hash=$(printf '%s' "$input" 2>/dev/null | shasum 2>/dev/null | cut -d' ' -f1) || \
+    hash=$(printf '%s' "$input" 2>/dev/null | cksum 2>/dev/null | cut -d' ' -f1) || {
         echo "Error: no hash command found, cannot ensure session isolation" >&2
         return 1
     }

@@ -112,4 +112,25 @@ got=$(checkpoint_label_from_cwd "/Users/x/專案")
 pass "non-ASCII cwd falls back to session_checkpoint"
 ) || exit 1
 
+(
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/../lib-context.sh"
+
+fail() { echo "FAIL: $1"; exit 1; }
+pass() { echo "PASS: lib-context - $1"; }
+
+TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
+mkdir "$TMP/bin"
+printf '#!/bin/sh\nexit 1\n' > "$TMP/bin/md5"
+chmod +x "$TMP/bin/md5"
+LONG_DIR=$(head -c 1000000 /dev/zero | tr '\0' 'x')
+
+key=$(trap '' PIPE; PATH="$TMP/bin:$PATH"; session_key 111 "/$LONG_DIR" 2> "$TMP/stderr")
+[ -s "$TMP/stderr" ] && fail "a hash command that stops reading must leave no write error, got: $(head -c 200 "$TMP/stderr")"
+[ -n "$key" ] || fail "the next hash command must still give a key when the first one fails"
+fallback=$(PATH="$TMP/bin:$PATH"; session_key 111 "/$LONG_DIR" 2>/dev/null)
+[ "$key" = "$fallback" ] || fail "the key must not depend on whether SIGPIPE is ignored"
+pass "session-key-silent-when-hash-command-fails"
+) || exit 1
+
 echo "PASS: lib-context"

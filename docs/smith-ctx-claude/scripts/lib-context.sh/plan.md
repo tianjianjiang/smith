@@ -45,3 +45,32 @@ What `smith-dev` "Pre-PR Quality Gates" and "Before You Finish", `smith-prefligh
 and `smith-review` already require of every change: the tests pass, the
 secret scan is clean, `/smith-review` has converged, and `/smith-preflight`
 reports `GO`.
+
+## 2026-12-06: the hash step of the session key
+
+### Files that change
+
+- `smith-ctx-claude/scripts/lib-context.sh`: the `printf` of each hash
+  pipeline in `session_key` writes its errors to `/dev/null`.
+- `smith-ctx-claude/scripts/tests/lib-context.test.sh`: the case of
+  `§session-key-silent`.
+- This folder.
+
+### Order of work
+
+1. Documents, one commit.
+2. The failing case, then the change; the case passes.
+
+### Risks
+
+- A `printf` that fails for a reason other than a closed pipe says nothing.
+  The pipeline then ends with a failing status, as before, and the next hash
+  command is tried; if none answers, `session_key` still reports that no hash
+  command was found.
+
+### Proof
+
+- Before the change, `bash smith-ctx-claude/scripts/tests/lib-context.test.sh`
+  fails at `session-key-silent-when-hash-command-fails` with
+  `printf: Broken pipe`; after it, the file ends with `PASS: lib-context`.
+- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
