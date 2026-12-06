@@ -510,3 +510,52 @@ require rather than patched with a list, a scan or a count:
   is not the list or scan that `intent.md` Not doing rejects, and a use
   added after the move is found only by a test that exercises it.
 - A test that reads outside the repository is not covered by either tree.
+
+## Requirements added 2026-12-07
+
+These hold while `select.mjs` is still the default selector. Each is carried
+out by `tests/tools/test/run.sh` or `tests/tools/test/run-affected.sh`.
+
+## §base-follows-origin
+
+**EARS**: When `tools/test/run.sh` runs with no argument, it shall select
+against the branch that `refs/remotes/origin/HEAD` names, and against
+`origin/main` where that ref is not set.
+
+**GWT**:
+- Given a repository whose `refs/remotes/origin/HEAD` names
+  `origin/trunk`, with no `origin/main`, and a change that one test reaches
+- When `tools/test/run.sh` runs with no argument
+- Then it names `origin/trunk` as the base and runs only that test
+
+**GWT**:
+- Given a repository with `origin/main` and no `refs/remotes/origin/HEAD`
+- When `tools/test/run.sh` runs with no argument
+- Then it names `origin/main` as the base
+
+## §checker-change-runs-everything
+
+**EARS**: When a change edits `tools/test/verify-self-containedness.sh`, the
+selection shall run the full suite.
+
+**GWT**:
+- Given a repository whose tooling folder holds the checker
+- When a change edits only the checker
+- Then every test runs, and the output says it runs the full suite
+
+## §one-job-count
+
+**EARS**: The tools of `tools/test/` shall read `SMITH_TEST_JOBS` in one
+place, `run.sh`, which rejects a value that is not a positive whole number
+with the message `SMITH_TEST_JOBS must be a positive whole number`.
+
+**GWT**:
+- Given `SMITH_TEST_JOBS=3`
+- When `tools/test/run.sh --jobs` runs
+- Then it prints `3` and nothing else
+
+**GWT**:
+- Given `SMITH_TEST_JOBS` set to `0`, `many` or `-1`
+- When `tools/test/run.sh --jobs` or `tools/test/verify-self-containedness.sh`
+  runs
+- Then it fails with that message and starts no test
