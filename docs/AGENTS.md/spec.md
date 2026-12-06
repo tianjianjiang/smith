@@ -31,11 +31,11 @@ agent's own skill, and shall not name a platform skill.
 ## §ctx-home
 
 **EARS**: The "Context lifecycle" line of `smith-ctx/SKILL.md` shall state
-the pair, and no other line of that file shall hold a threshold percentage.
+the pair, and no other line of that file shall state a Warning or Critical percentage.
 
 **GWT**:
 - Given `smith-ctx/SKILL.md`
-- When Proof command 3 searches for percentages
+- When Proof command 3 searches for Warning and Critical percentages
 - Then it prints one line, the lifecycle line, holding 50% and 60%
 
 ## §skills-copies

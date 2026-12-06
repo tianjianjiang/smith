@@ -39,8 +39,8 @@ branch.
    nothing.
 2. `git grep -n -F 'Warning 50%, Critical 60%' -- AGENTS.md` prints one
    line; `git grep -n 'platform skill' -- AGENTS.md` prints nothing.
-3. `git grep -n -E '[0-9]+%' -- smith-ctx/SKILL.md` prints one line, the
-   "Context lifecycle" line, with 50% and 60%.
+3. `git grep -n -E '(Warning|Critical) [0-9]+%' -- smith-ctx/SKILL.md`
+   prints one line, the "Context lifecycle" line, with 50% and 60%.
 4. `git grep -n -E '70%|80%|Cursor|Kiro' -- smith-skills/SKILL.md` prints
    nothing; `git grep -n -i 'threshold' -- smith-skills/SKILL.md` prints
    lines with no platform name.

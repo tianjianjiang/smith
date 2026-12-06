@@ -6,12 +6,6 @@ AI agent skills for development with progressive disclosure.
 **Load condition:** Session start (all platforms)
 **Token budget:** per-skill <2000 tokens; keep this always-loaded index minimal
 
-## Platform Context (Load First)
-
-**Auto-detect platform in order:**
-1. **System prompt**: If mentions "Claude Code" → **Claude Code** → Load `@smith-ctx-claude/SKILL.md`
-2. **Default**: Ask user
-
 ## Claude Code Skills Integration
 
 **Symlink for skill discovery:**
@@ -89,8 +83,8 @@ do not skip it because the Skill tool already logs the call.
 
 ## Proactive Context Management
 
-- **At warning threshold**: Warn and prepare retention criteria
-- **At critical threshold**: recommend a context reset (thresholds and command in the platform skill)
+- **At warning threshold** (Warning 50%, Critical 60%): warn and prepare retention criteria
+- **At critical threshold**: recommend a context reset; the reset command is in the agent's own skill
 
 ## Available Skills
 
@@ -110,18 +104,8 @@ external-dependency recommendations lives in `@smith-research/SKILL.md`.
 
 ## Platform Compatibility
 
-**Native AGENTS.md**: Claude Code, OpenAI Codex, Amp, Jules, Kiro, Cursor
+**Native AGENTS.md**: Claude Code, OpenAI Codex, Amp, Jules
 **Config required**: Gemini CLI, Aider
-**Note**: Cursor also supports `.mdc` format, but AGENTS.md works via MCP integration
-
-## Kiro Terminal (Kiro sessions only)
-
-- Use Python scripts for file generation
-- Prefer Serena MCP tools over Kiro native file operations
-- Use single quotes, or write to a file, instead of echo with double quotes
-  — double-quoted echo hangs in Kiro's terminal
-- Heredoc syntax fails in Kiro's terminal — write to a file instead
-- Complex zsh themes hang in Kiro's terminal — keep the shell theme simple
 
 ## Related
 
