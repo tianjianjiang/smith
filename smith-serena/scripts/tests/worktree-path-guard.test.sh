@@ -363,7 +363,7 @@ pass "the corrected path is relative to the top of Serena's checkout"
 gone=$(new_worktree "$repo" gone) || fail "fixture worktree gone"
 mv "$gone" "$(mktemp -d)"
 run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":".claude/worktrees/gone/src/alpha.md"}'
-expect_block "path into a worktree whose directory is gone"
+expect_built_in_only "path into a worktree whose directory is gone"
 pass "a registered worktree whose directory is gone does not count"
 
 run_hook "$repo" "$wt" mcp__serena__rename_symbol \
