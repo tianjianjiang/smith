@@ -6,7 +6,7 @@ source "$HERE/lib/set-aside.sh"
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: context-warning - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMP/plans"
 export CLAUDE_CONFIG_DIR="$TMP"
 export _SMITH_PPID=12345
@@ -88,6 +88,7 @@ set_aside "$CACHE_FILE" || fail "the model cache could not be set aside"
 
 make_transcript_with_model 510000 '"model":"claude-fable-5-1",'
 OUT=$(run_hook)
+echo "$OUT" | grep -q "warning" || fail "fable 5.1 at 510K tokens is 51% and must warn: '$OUT'"
 echo "$OUT" | grep -q "critical" && fail "fable 5.1 at 510K tokens is 51%, not critical: $OUT"
 pass "fable 5.1 uses 1M window"
 

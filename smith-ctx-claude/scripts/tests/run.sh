@@ -91,7 +91,10 @@ for test_file in "$@"; do
   if [ "$(cat "$log.status" 2>/dev/null)" != 0 ]; then
     echo "FAIL: $(path_from_root "$test_file") (rerun bash $test_file)"
     status=1
+  elif grep -q '^SKIP' "$log"; then
+    echo "SKIPPED: $(path_from_root "$test_file") printed a SKIP line and counts as passed" >> "$LOGS/skipped"
   fi
 done
+[ ! -f "$LOGS/skipped" ] || cat "$LOGS/skipped"
 [ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit "$status"

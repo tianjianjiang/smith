@@ -25,6 +25,16 @@ out=$(sh "$dir/run.sh" --all 2>&1) || fail "a suite whose tests pass must exit z
 [ ! -f "$dir/helper.ran" ] || fail "a file that is not *.test.sh must not run"
 printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a passing suite must report ALL PASS, got: $out"
 
+dir=$(suite skipping)
+fake_test "$dir" alpha-ok 0
+printf '#!/bin/sh\necho "SKIP: nothing was checked"\nexit 0\n' > "$dir/beta-skips.test.sh"
+out=$(sh "$dir/run.sh" --all 2>&1) || fail "a test that prints SKIP and exits zero must not fail the suite, got: $out"
+printf '%s\n' "$out" | grep -q 'SKIPPED: .*beta-skips.test.sh' ||
+  fail "a test that prints SKIP must be named in a SKIPPED line, got: $out"
+printf '%s\n' "$out" | grep -q 'SKIPPED: .*alpha-ok.test.sh' &&
+  fail "a test that prints no SKIP must not be named as skipped, got: $out"
+printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a suite with a skipping test must still report ALL PASS, got: $out"
+
 dir=$(suite failing)
 fake_test "$dir" alpha-fails 1
 fake_test "$dir" beta-passes 0

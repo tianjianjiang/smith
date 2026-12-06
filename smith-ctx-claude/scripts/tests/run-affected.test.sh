@@ -5,7 +5,8 @@ fail() { echo "FAIL: $1"; exit 1; }
 . "$HERE/lib/set-aside.sh"
 
 quiet_git() {
-  git -c user.name=fake -c user.email=fake@example.invalid \
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+    git -c user.name=fake -c user.email=fake@example.invalid \
     -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"
 }
 
@@ -58,6 +59,23 @@ affected() {
 }
 
 ran() { [ -f "$RAN_DIR/$1" ]; }
+
+mkdir "$TMPD/decoy" "$TMPD/fake-repo" || fail "the folders of the git-variable case could not be made"
+quiet_git -C "$TMPD/decoy" init -q
+printf 'x\n' > "$TMPD/fake-repo/file"
+(
+  GIT_DIR="$TMPD/decoy/.git"
+  GIT_WORK_TREE="$TMPD/decoy"
+  GIT_INDEX_FILE="$TMPD/decoy/.git/index"
+  export GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  quiet_git -C "$TMPD/fake-repo" init -q &&
+    quiet_git -C "$TMPD/fake-repo" add -A &&
+    quiet_git -C "$TMPD/fake-repo" commit -qm base
+) || fail "the fake repository could not be made while the caller exports git variables"
+quiet_git -C "$TMPD/fake-repo" rev-parse -q --verify HEAD > /dev/null ||
+  fail "git variables exported by the caller must not redirect the fake repository's commit"
+[ -z "$(quiet_git -C "$TMPD/decoy" ls-files)" ] ||
+  fail "git variables exported by the caller must not stage files into another repository"
 
 repo_with_fakes direct
 printf '#!/bin/sh\necho changed\n' > "$scripts/beta-hook.sh"
@@ -341,6 +359,7 @@ commit_all "beta runs its library inside a command substitution"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
 affected
+[ "$status" = 0 ] || fail "the selection must succeed before its choice is judged, got: $out"
 ran beta && fail "an anchor that ends a command substitution must not make the test read the whole repository, got: $out"
 
 repo_with_fakes basename-of-zero
@@ -349,6 +368,7 @@ commit_all "beta prints its own name"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
 affected
+[ "$status" = 0 ] || fail "the selection must succeed before its choice is judged, got: $out"
 ran beta && fail "the basename of the script must not make the test read the whole repository, got: $out"
 
 repo_with_fakes closed-quote-then-braces
@@ -439,6 +459,7 @@ commit_all "alpha guards its main entry"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
 affected
+[ "$status" = 0 ] || fail "the selection must succeed before its choice is judged, got: $out"
 ran alpha && fail "a main-entry guard must not make the test read the whole repository, got: $out"
 
 repo_with_fakes defaulted-path
@@ -452,6 +473,7 @@ printf 'other notes\n' > "$repo/README.md"
 RAN_DIR="$(mktemp -d)" || fail "mktemp -d did not create a fresh folder for the run markers"
 quiet_git -C "$repo" checkout -q -- "smith-ctx-claude/scripts/beta-lib.sh"
 affected
+[ "$status" = 0 ] || fail "the selection must succeed before its choice is judged, got: $out"
 ran beta && fail "a defaulted path must not make the test read the whole repository, got: $out"
 
 repo_with_fakes file-before-index

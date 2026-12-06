@@ -199,9 +199,15 @@ echo "$out" | grep -q "FAIL:unchecked-spawn(opt-out)" \
 
 DETACHED=$(git -C "$REPO" rev-parse HEAD)
 git -C "$REPO" checkout -q --detach "$DETACHED"
+entry "$BRANCH" contract-pasted ""
+entry "$DETACHED" contract-pasted ""
 out=$(node "$REPORT" "$REPO") || fail "detached HEAD report crashed"
 echo "$out" | grep -q "branch $DETACHED" \
   || fail "a detached HEAD must be reported by commit, not lumped under 'HEAD': $out"
+echo "$out" | grep -q "subagent-contract PASS" \
+  || fail "a detached HEAD with one checked spawn of its own must pass, got: $out"
+echo "$out" | grep -q "1 spawn(s)" \
+  || fail "a detached HEAD must see its own record and not the record of the branch, got: $out"
 git -C "$REPO" checkout -q "$BRANCH"
 
 echo "PASS: spawn-ledger-report"

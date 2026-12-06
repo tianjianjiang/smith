@@ -288,7 +288,10 @@ payload Agent "$REPO" statusline-setup "$TMP/reworded.txt" \
 [ "$?" = 2 ] \
   || fail "a non-array config must exempt nothing, not fall back to a built-in list"
 
-set_aside "$TMP/config-honoured/smith-ctx-claude/subagent-contract-config.json"
+set_aside "$TMP/config-honoured/smith-ctx-claude/subagent-contract-config.json" \
+  || fail "absent config: the config file could not be set aside"
+[ ! -e "$TMP/config-honoured/smith-ctx-claude/subagent-contract-config.json" ] \
+  || fail "absent config: the config file must be gone before the case judges its absence"
 reset_ledger
 payload Agent "$REPO" statusline-setup "$TMP/reworded.txt" \
   | node "$CFG_TREE" >"$TMP/out" 2>"$TMP/err"
