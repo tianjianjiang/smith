@@ -143,7 +143,7 @@ Cross-ref: `@smith-mode-plan-claude/SKILL.md` for plan-specific hooks.
 - `default` — approve each tool call individually
 - `acceptEdits` — auto-approves file edits/writes + common filesystem Bash (mkdir, touch, rm, mv, cp, sed) inside the working directory; other Bash still prompts
 - `plan` — read-only; agent plans but cannot execute
-- `auto` — classifier auto-handles prompts; safe runs uninterrupted, destructive routes to classifier deny. Requires v2.1.83+, Max/Team/Enterprise/API plan. `defaultMode: "auto"` is honored only in `~/.claude/settings.json` (ignored in `.claude/settings.json`). See `@smith-ctx-claude-mode-auto/SKILL.md` for the denial-recovery protocol.
+- `auto` — classifier auto-handles prompts; safe runs uninterrupted, destructive routes to classifier deny. Built-in starting mode from v2.1.283; available on all plans, with a supported model (Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or a Fable model on the Anthropic API; newer ones on Bedrock, Agent Platform and Foundry); administrators can turn it off with `permissions.disableAutoMode`. `defaultMode: "auto"` is honored only in `~/.claude/settings.json` (ignored in `.claude/settings.json` and `.claude/settings.local.json`). Source: https://code.claude.com/docs/en/permission-modes.md. See `@smith-ctx-claude-mode-auto/SKILL.md` for the denial-recovery protocol.
 - `dontAsk` — auto-denies prompts; only pre-approved `allow` rules + read-only Bash execute
 - `bypassPermissions` — `--dangerously-skip-permissions` flag; skips all checks including protected paths
 
