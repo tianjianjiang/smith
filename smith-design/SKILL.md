@@ -11,11 +11,8 @@ description: Architecture and type design principles. Use when designing or revi
 ## Before You Finish
 
 **When designing or reviewing architecture:**
-1. Apply Single Responsibility - each module has one reason to change
-2. Design for extension without modification (Open/Closed)
-3. Ensure subtypes are substitutable (Liskov)
-4. Prefer small, focused interfaces (Interface Segregation)
-5. Depend on abstractions, not implementations (Dependency Inversion)
+- Apply each SOLID principle by its Check in `@smith-principles/SKILL.md`,
+  which is its one home
 
 ## Claude Code Plugin Integration
 
