@@ -319,8 +319,12 @@ Checked for every change of this repository:
 - `smith-preflight/scripts/tests/verify-review-receipt.test.sh` prints
   `PASS: verify-review-receipt`: the script and the old command give the
   same verdict line for a present, a missing and a stale receipt.
+- Step 5: the `PASS:` lines of `enforce-clear.test.sh` and
+  `enforce-clear-dispatch.test.sh` at the commit before the merge, and of
+  `enforce-clear.test.sh` after it, are the same set of cases in equal
+  number, and the merged file ends with `PASS: enforce-clear`.
 - A search of tracked files, leaving out `docs/test-tooling/`, for
-  `pr-body-template`, `attribution-core`, `checkpoint-label.test` and
-  `preflight-probe`, with the
+  `pr-body-template`, `attribution-core`, `checkpoint-label.test`,
+  `preflight-probe` and `enforce-clear-dispatch.test`, with the
   control term `check-pr-body` known to hit, finds the control term and
   none of the others.
