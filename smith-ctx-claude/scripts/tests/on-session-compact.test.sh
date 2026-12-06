@@ -7,7 +7,7 @@ source "$HERE/lib/set-aside.sh"
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: on-session-compact - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMP/plans"
 export CLAUDE_CONFIG_DIR="$TMP"
 export _SMITH_PPID=12345

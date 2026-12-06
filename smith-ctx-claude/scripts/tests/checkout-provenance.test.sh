@@ -3,11 +3,11 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LIB="$HERE/../lib/checkout-provenance.mjs"
 source "$HERE/lib/set-aside.sh"
-TMP=$(mktemp -d)
+fail() { echo "FAIL: $1"; exit 1; }
+TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 export GIT_CEILING_DIRECTORIES="$TMP"
 
-fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: checkout-provenance - $1"; }
 
 provenance() {
