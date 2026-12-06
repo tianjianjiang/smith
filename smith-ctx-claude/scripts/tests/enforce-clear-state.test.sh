@@ -462,4 +462,29 @@ for active in false true; do
 done
 pass "a checkpoint whose context level cannot be measured is not handed on, and the stop says so"
 
+exit_marker_sandbox() {
+  dispatch_sandbox
+  write_checkpoint_of s1
+  add_tool_call_at "$AFTER_ANY_WRITE"
+  local key
+  key=$(bash -c 'source "$1"; session_key "" "$2"' _ "$HERE/../lib-context.sh" "$TMP")
+  printf '\ns1\n' > "$TMP/plans/.pending-reload-$key"
+  : > "$TMP/plans/.pending-reload-$key.exit-marker"
+  EXIT_MARKER_FILE="$TMP/plans/.pending-reload-$key.exit-marker"
+}
+
+exit_marker_sandbox
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 true)
+[ -z "$OUT" ] || fail "a continuation stop with work done and this session's exit marker: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=idle" ] || fail "a continuation stop with work done and this session's exit marker: the record should be reset to idle, got $(state_of s1)"
+[ "$(claude_calls)" -eq 0 ] || fail "a continuation stop with work done and this session's exit marker: claude should not be called"
+[ ! -e "$EXIT_MARKER_FILE" ] || fail "a continuation stop with work done and this session's exit marker: the marker should be consumed"
+pass "a continuation stop of a checkpoint a tool call followed, with this session's exit marker, resets the record and is allowed silently"
+
+exit_marker_sandbox
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 false)
+[ -z "$OUT" ] || fail "a stop with work done and this session's exit marker: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=checkpointed" ] || fail "a stop with work done and this session's exit marker: the record should stay checkpointed, got $(state_of s1)"
+pass "a stop other than a continuation stop, with this session's exit marker, is allowed before the state is asked"
+
 echo "PASS: enforce-clear-state"

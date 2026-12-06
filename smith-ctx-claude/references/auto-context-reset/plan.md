@@ -3,9 +3,10 @@
 <!-- checkpoint-label-v1: checkpoint_stop_hook_reentry_and_shared_worker_runtime -->
 
 Source: `intent.md` and `spec.md` in this directory. Status: approved by
-the owner on 2026-11-22 and built; tasks 1 to 7 are done and the change is
-in review under `/smith-ship`. It replaced an earlier five-state design on
-branch `fix/stop-hook-session-state`, which was never committed.
+the owner on 2026-11-22, built, and merged in pull request 385 (`8a8c337c`);
+tasks 1 to 9 are done. It replaced an earlier five-state design on branch
+`fix/stop-hook-session-state`, which was never committed. Later changes to
+this document are the dated sections at its end.
 
 ## Overview
 
@@ -52,8 +53,8 @@ below is that one.
 - [x] Task 5: Take out the typed-prompt wiring
 - [x] Task 6: The checkpoint procedure sends only the start
 - [x] Task 7: Documents match the code
-- [ ] Task 8: Full verification <- CURRENT
-- [ ] Task 9: `/smith-ship`, on the owner's instruction
+- [x] Task 8: Full verification
+- [x] Task 9: `/smith-ship`, on the owner's instruction
 
 ### Task 1: Probe what the transcript holds when the Stop hook runs
 
@@ -149,8 +150,10 @@ is reported and never retried.
   `HOOKS.md` hold what the "Project structure" section of `spec.md` lists
   for each, and no sentence of either says what a stop does in a state.
 - Verification: a blind reviewer checks the state table of `spec.md`
-  against the code row by row and returns no mismatch; `grep` for the four
-  state names finds no line in `smith-ctx-claude/SKILL.md`; a blind
+  against the code row by row and returns no mismatch; 
+  ``grep -nE '`(idle|checkpointing|checkpointed|continued)`|state=(idle|checkpointing|checkpointed|continued)' smith-ctx-claude/SKILL.md``
+  finds no line (a bare search for the four words also matches the
+  unrelated word "idle" of the task-tools nudge); a blind
   reviewer given `HOOKS.md` and the state table finds no sentence of
   `HOOKS.md` that repeats a row.
 - Dependencies: tasks 2 to 6. Size: medium, 4 files.
@@ -187,6 +190,11 @@ push and the pull request.
   `write-checkpoint.sh` makes its own checkpoint out of date. The checkpoint
   procedure ends on the write today; a scan of 245 recorded writes found 180
   with no later tool call before the stop.
+- **Three counts of recorded writes.** This section gives 246 and 245;
+  "Stop hook states" in `spec.md` gives 238 (the call-to-result times of
+  recorded writes) and its "Decisions" gives 245. The record shows neither
+  which of these are one scan nor that they differ; the counts stay as
+  written and which scan each is remains unexplained.
 
 ## Proof
 
@@ -197,7 +205,7 @@ push and the pull request.
 
 ## Open questions
 
-None.
+"Open questions" in `intent.md`.
 
 ## Progress Log
 
@@ -270,4 +278,70 @@ None.
   Overview refer to `spec.md`; `HOOKS.md`, `smith-ctx-claude/SKILL.md` and
   `smith-ctx-claude/scripts/tests/records/README.md` lost what `spec.md`
   already says. The owner asked on 2026-11-23 for no further review round.
-- Next: the commit message for the owner's yes.
+- Next: the commit message for the owner's yes. Done: pull request 385
+  merged it as `8a8c337c`.
+
+## Correction of 2026-12-07: documents that pull request 385 left stale
+
+Source: `intent.md` and `spec.md` in this directory. Their text was written
+while the change was in review and no one corrected it after the merge. This
+section corrects it in place, states two behaviours of `enforce-clear.sh`
+that `spec.md` did not state, and lists what stays open.
+
+### Files that change
+
+- `plan.md` (this file): status line, tasks 8 and 9, the check of task 7,
+  the Next of Iteration 4, the note on three counts under Risks, "Open
+  questions", and this section.
+- `spec.md`: its status paragraph (the states are in "Stop hook states", not
+  in `plan.md`); the Decision "No tracked file runs `rm`" (what the erase scan
+  covers today); new cases `§exit-marker-continuation-stop`,
+  `§exit-marker-other-stop` and `§transcript-line-not-json`.
+- `intent.md`: "Open questions" and "Out of scope".
+- `smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`: two cases
+  that pin the exit-marker behaviour. The behaviour already exists in
+  `smith-ctx-claude/scripts/enforce-clear.sh`; the cases pass on the first
+  run. The case for a transcript line that is not JSON already exists in
+  that file.
+- No ADR: no decision of the owner is taken here; every remaining question is
+  under "Open questions" of `intent.md`.
+
+### Order of work
+
+1. Check each item against `origin/main`: done, recorded in `intent.md`
+   "Out of scope".
+2. Correct `plan.md` and `spec.md`, extend `intent.md`, add the two cases to
+   `enforce-clear-state.test.sh`; one commit.
+3. Run the tests below, then ship with `/smith-ship`.
+
+### Risks
+
+- A statement of existing behaviour becomes a contract: a later change of
+  `enforce-clear.sh` then fails the two new cases and must change the spec
+  in the same commit.
+- The older path of `enforce-clear.sh` (file-time comparison of
+  `.pending-reload-«key»` and `.pending-memory-restore-*`) still exists and
+  is kept as "Stop hook states" says; this section adds no removal.
+
+### Proof
+
+- `bash smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh` ends with
+  `PASS: enforce-clear-state`, including the two exit-marker cases and
+  "a transcript line that is not JSON is skipped and the other lines still
+  decide".
+- `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` passes; its
+  planted cases `rm-sync`, `unlink-sync`, `rmdir-sync`, `os-remove` and
+  `os-removedirs` in `fixtures/erasing-calls/planted.tsv` pin
+  `§erase-scan-in-code-calls`.
+- The check of task 7: the `grep -nE` above prints nothing and exits 1 on
+  `smith-ctx-claude/SKILL.md`.
+- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints ALL PASS.
+
+### Definition of done
+
+The checks every change of this repository meets, from `smith-dev`,
+`smith-preflight` and `smith-review`: the repository's test command passes;
+`/smith-preflight` gives GO; the review has converged and its receipt is
+recorded; the secret scan finds nothing; commit subjects fit the limit and
+carry the attribution trailer; the pull request is merged with a squash and
+the worktree is cleaned up.

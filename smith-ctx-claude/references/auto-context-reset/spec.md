@@ -2,8 +2,8 @@
 
 Source: `intent.md` in this directory. Status: revision 4, approved by the
 owner as a whole on 2026-11-20; the Open questions are not covered by that
-approval. The Stop hook states follow `plan.md` in this directory, whose
-decisions the owner made on 2026-11-22. Revision 4 takes the worker
+approval. The Stop hook states are the table in "Stop hook states" below; the
+decisions the owner made on 2026-11-22 are under "Decisions" below. Revision 4 takes the worker
 isolation from `smith-ctx-claude/references/process-worker-runtime/spec.md` on branch `feat/worker-job-runtime`, whose direction the owner
 adopted on 2026-11-20. That spec's job runtime, `worker-job.sh` with detached
 jobs, heartbeats, waiter leases and bounded joins, is deferred until a
@@ -299,11 +299,10 @@ carry such a prefix.
   moves a file away with `set_aside` from `smith-ctx-claude/scripts/tests/lib/set-aside.sh`;
   a durable erase moves to the Trash with `/usr/bin/trash`. A consumed restore
   flag is renamed by `mv` to `.consumed-memory-restore-*`, outside the
-  `.pending-memory-restore-*` glob that `on-session-clear.sh` scans. Older
-  `rm` lines remain, for example in the older path of `enforce-clear.sh` and
-  in `inject-plan.sh`. Owner, 2026-11-20, as relayed by session `followup
-  smith review scope`, not yet read here first-hand; whether in-code calls
-  such as `fs.rmSync` are covered is open.
+  `.pending-memory-restore-*` glob that `on-session-clear.sh` scans. Owner,
+  2026-11-20, as relayed by session `followup smith review scope`, not yet
+  read here first-hand. In-code calls are covered: see
+  `§erase-scan-in-code-calls` below.
 - **Every round of the audit completes before the handover.** Owner,
   2026-11-16: "3 rounds must be completed and then follow the instructions to
   handover to a new session automatically", transcript `c7933c88`, line
@@ -399,6 +398,80 @@ carry such a prefix.
   with no Stop hook record between `new-body-file.sh` and
   `write-checkpoint.sh` other than `SMITH_CTX_CHECKPOINT_IN_PROGRESS`, and starts exactly
   one background session.
+
+## Cases stated on 2026-12-07
+
+These state what `smith-ctx-claude/scripts/enforce-clear.sh` does at
+`origin/main`; none is a new decision. Each is carried out by a case of
+`smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`.
+
+### §exit-marker-continuation-stop
+
+**EARS**: When a continuation stop (`stop_hook_active` true) arrives in
+`checkpointed`, with a tool call after the write, at or above the threshold,
+dispatch on, and the ExitPlanMode exit marker of this session exists, the
+hook shall send the stop to the state first, so the record becomes `idle`
+without label, restore flag or write time, and shall then consume the marker
+and allow the stop with no output; it shall not ask for a new checkpoint.
+
+**GWT**:
+- Given a session `checkpointed` with a later tool call, a transcript at the
+  threshold, dispatch on, and `.pending-reload-«key».exit-marker` beside a
+  `.pending-reload-«key»` file whose second line is this session id
+- When the hook receives a stop with `stop_hook_active` true
+- Then it prints nothing, `ctx-reset-state.sh «session id» show` prints
+  `state=idle`, the marker is gone and `claude` was not called (case "a
+  continuation stop of a checkpoint a tool call followed, with this
+  session's exit marker, resets the record and is allowed silently").
+
+### §exit-marker-other-stop
+
+**EARS**: When a stop with `stop_hook_active` false arrives and the exit
+marker of this session exists, the hook shall allow it with no output before
+the state is asked, so the record is unchanged.
+
+**GWT**:
+- Given the same session, transcript and marker as above
+- When the hook receives a stop with `stop_hook_active` false
+- Then it prints nothing and the record still reads `state=checkpointed`
+  (case "a stop other than a continuation stop, with this session's exit
+  marker, is allowed before the state is asked").
+
+### §transcript-line-not-json
+
+**EARS**: When a line of the transcript is not JSON, the hook shall skip it
+when it looks for tool calls after the write, and the other lines shall
+still decide whether the session worked.
+
+**GWT**:
+- Given a session `checkpointed` and a transcript holding the line
+  `not json {`
+- When the hook receives a stop at the threshold, with no tool call after
+  the write in one case and a tool call after it in the other
+- Then the checkpoint is handed on in the first case (`state=continued`) and
+  asked for again in the second (case "a transcript line that is not JSON is
+  skipped and the other lines still decide"); the filter is
+  `TOOL_CALL_AFTER_THE_WRITE` in `enforce-clear.sh`, which reads each line
+  with `fromjson?`.
+
+### §erase-scan-in-code-calls
+
+**EARS**: When tracked code, that is a `.sh`, `.bash`, `.mjs`, `.js`, `.cjs`
+or `.py` file or a file that starts with `#!`, holds an in-code erasing call
+such as `rmSync`, `rmdirSync`, `unlinkSync`, `os.remove` or `os.removedirs`,
+the erase scan shall report the line unless
+`smith-ctx-claude/scripts/tests/erasing-calls.allowlist` covers it with a
+reason.
+
+**GWT**:
+- Given planted lines `rmSync(folder, { recursive: true });`,
+  `unlinkSync(path);`, `rmdirSync(path);`, `os.remove(path)` and
+  `os.removedirs(path)`
+- When `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` scans the
+  planted repository
+- Then each is reported as an unallowed erasing call (rows `rm-sync`,
+  `unlink-sync`, `rmdir-sync`, `os-remove` and `os-removedirs` of
+  `smith-ctx-claude/scripts/tests/fixtures/erasing-calls/planted.tsv`).
 
 ## Open questions
 
