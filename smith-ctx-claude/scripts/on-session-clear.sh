@@ -324,7 +324,7 @@ _mr_scope_shown="$_MR_CLEAN"
 # column and its flag key in the path column. 0x1F cannot appear in any field
 # because _mr_clean strips the whole 0x00-0x1F range.
 #
-# The flag key is emitted verbatim into a `/usr/bin/trash` command the agent is told to run,
+# The flag key is emitted verbatim into a `/usr/bin/trash` or `mv -n` command the agent is told to run,
 # so it gets an allowlist rather than a filter: anything outside it is dropped and
 # the row simply carries no key (the caller then omits the delete instruction).
 #
@@ -1186,13 +1186,13 @@ if [[ -n "$_mr_rows" ]]; then
         [[ "$_mr_same_hidden_n" -gt 0 ]] && _mr_notes+="\n${_mr_same_hidden_n} further selectable row(s) could NOT be shown above (row cap). Offer only the ones listed; say the rest exist rather than implying the list is complete."
         if [[ "$_mr_same_keyed_n" -eq 0 ]]; then
             _mr_notes+="\nNone of those rows carries a usable flag key, so do not attempt to delete one; report that and continue."
-        else
-          
-          
-          
-          
-          
+        elif [[ "$_mr_plans_shown" != "$PLANS_DIR" ]]; then
+            # The shown folder is a cut, filtered copy: no command built from it could name the real file.
+            _mr_notes+="\nIf one is chosen: restore it (${CHECKPOINT_READ_ONE_BACKEND}), then ask the user to move its flag, .pending-memory-restore-«flag» in the plans folder above, out of that folder (to the Trash, or where there is none into a folder made with \`mktemp -d\`): that folder path is too long to print in full or holds characters removed above, so no command is given for it. The hook did not consume the flag, but THIS session will not list it again, so act on it now or note the flag name. A later session in this directory gets its own first offer."
+        elif [[ -x "${SMITH_TRASH_PROBE:-/usr/bin/trash}" ]]; then
             _mr_notes+="\nIf one is chosen: restore it (${CHECKPOINT_READ_ONE_BACKEND}), then delete its flag with \`/usr/bin/trash \"${_mr_plans_shown}/.pending-memory-restore-«flag»\"\` — the hook did not consume it, so it is still there — but THIS session will not list it again, so act on it now or note the flag name. A later session in this directory gets its own first offer."
+        else
+            _mr_notes+="\nIf one is chosen: restore it (${CHECKPOINT_READ_ONE_BACKEND}), then move its flag out of the plans folder with \`mv -n \"${_mr_plans_shown}/.pending-memory-restore-«flag»\" \"\$(mktemp -d)/\"\` (this system has no trash command) — the hook did not consume it, so it is still there — but THIS session will not list it again, so act on it now or note the flag name. A later session in this directory gets its own first offer."
         fi
     fi
   
