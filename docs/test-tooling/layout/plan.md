@@ -223,6 +223,10 @@ Provisional, after stack four, whose runner decides what counts as a test.
 - `smith-ctx-claude/scripts/test-inject-plan.sh` sits outside any tests
   folder, and nothing runs it.
 
+2026-12-07: the file moved to `tests/smith-ctx-claude/scripts/inject-plan.sh`
+and the runner runs it; Tests 23 to 31 are guarded and print a `SKIP` line,
+and the Stop hook fixtures have tests. See `docs/smith-ctx-claude/scripts/inject-plan.sh/`.
+
 ### Problems recorded for later stacks
 
 Each is a problem to plan, not a chosen fix.
