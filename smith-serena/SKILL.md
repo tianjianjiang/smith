@@ -84,6 +84,10 @@ worktree is temporary. Hook details: `references/HOOKS.md`.
   Serena paths and globs: `.claude/worktrees/«name»/src/app.ts`.
   `worktree-path-guard` blocks one lacking it; an unreachable worktree
   (e.g. gitignored) takes built-in `Edit`/`Write`.
+- **MCP restart mid-session** (`/mcp` reconnect, `/reload-plugins`): the root
+  after a restart is not verified. Call `get_current_config` before the next
+  Serena call; if the active project is a worktree, recover as for a session
+  started in a worktree.
 
 ### Multi-Project / Global MCP
 
