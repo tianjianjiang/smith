@@ -1,6 +1,10 @@
 # file	substring of the one line it covers	mention or rebuildable	why
 smith-checkpoint/scripts/tests/write-checkpoint.test.sh	grep -nE -e '(^|[^a-zA-Z_])(rm|rmdir|unlink)([^a-zA-Z_]|$)|-delete([^a-zA-Z_-]|$)' "$SCRIPT" && fail "write-checkpoint.sh must not erase anything: move the file aside instead"	mention	a grep pattern that checks write-checkpoint.sh erases nothing
-smith-ctx-claude/scripts/erase-guard.mjs	new Set(["rm", "unlink", "shred"])	mention	the programs the hook denies as the command word
+smith-ctx-claude/scripts/erase-guard.mjs	new Set(["rm", "unlink", "shred", "truncate"])	mention	the programs the hook denies as the command word
+smith-ctx-claude/scripts/erase-guard.mjs	return longOptionGiven(optionsOf(args), "--hard") ? "git reset --hard" : null;	mention	the git reset form the hook denies
+smith-ctx-claude/scripts/erase-guard.mjs	return discards ? "git checkout --" : null;	mention	the git checkout form the hook denies
+smith-ctx-claude/scripts/erase-guard.mjs	const DISCARD_LABEL = /^git (reset --hard|checkout --|stash (drop|clear))$/;	mention	the labels of the git forms whose deny reason says to keep the work
+smith-ctx-claude/scripts/tests/erase-guard.test.sh	'git reset --hard' | 'git checkout --' | 'git stash drop' | 'git stash clear') expect_discard_denial	mention	the labels of the git forms whose deny reason the test checks
 smith-ctx-claude/scripts/erase-guard.mjs	const FIND_ERASING_ACTION = "-delete";	mention	the find action the hook denies
 smith-ctx-claude/scripts/erase-guard.mjs	["rm", [["f", "--force"]]],	mention	the git rm flag the hook denies
 smith-ctx-claude/scripts/erase-guard.mjs	["clean", [["f", "--force"], ["i", "--interactive"]]],	mention	the git clean flags the hook denies

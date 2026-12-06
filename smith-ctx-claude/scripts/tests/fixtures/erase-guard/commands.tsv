@@ -192,3 +192,29 @@ deny	git rm -f of a path named --cached	git rm -f -- --cached	git rm -f
 deny	git rm --cached undone by --no-cached	git rm --cached --no-cached -f notes.txt	git rm -f
 deny	git rm --cached undone by an abbreviated --no-cached	git rm --ca --no-ca -f notes.txt	git rm -f
 deny	git rm --cached taken as a pathspec file	git rm -f --pathspec-from-file --cached	git rm -f
+deny	git reset --hard	git reset --hard HEAD~1	git reset --hard
+deny	git reset hard abbreviated	git reset --har	git reset --hard
+deny	git -C reset --hard	git -C ../other reset --hard	git reset --hard
+allow	git reset	git reset
+allow	git reset --soft	git reset --soft HEAD~1
+allow	git reset of a path	git reset HEAD notes.txt
+deny	git checkout of a path	git checkout -- notes.txt	git checkout --
+deny	git checkout of a tree path	git checkout HEAD -- a b	git checkout --
+deny	git checkout dot	git checkout .	git checkout --
+deny	git checkout -f	git checkout -f main	git checkout --
+deny	git checkout --force	git checkout --force main	git checkout --
+allow	git checkout a branch	git checkout main
+allow	git checkout -b	git checkout -b feat/x
+allow	git checkout without paths	git checkout main --
+deny	git stash drop	git stash drop	git stash drop
+deny	git stash clear	git stash clear	git stash clear
+deny	git -c stash drop	git -c core.editor=true stash drop	git stash drop
+allow	git stash	git stash
+allow	git stash push	git stash push -m wip
+allow	git stash list	git stash list
+allow	git stash pop	git stash pop
+deny	truncate	truncate -s 0 notes.txt	truncate
+deny	truncate after a chain	make && truncate -s 0 out.log	truncate
+allow	truncate as an argument	echo truncate
+allow	truncate lookup in an if	if command -v truncate > /dev/null; then echo found; fi
+deny	rm beside git reset --hard	rm a.txt && git reset --hard
