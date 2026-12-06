@@ -52,3 +52,30 @@ What `smith-dev` "Pre-PR Quality Gates" and "Before You Finish", `smith-prefligh
 and `smith-review` already require of every change: the tests pass, the
 secret scan is clean, `/smith-review` has converged, and `/smith-preflight`
 reports `GO`.
+
+## Section of 2026-12-06: no lint for `rm` in skill text
+
+Implements `§skill-text-rm-denied-at-run-time` of `spec.md`.
+
+### Files that change
+
+- `adr/2026-12-06-no-rm-text-lint.md`, and `intent.md`, `spec.md` and this
+  file in this folder. No code changes.
+
+### Order of work
+
+1. Documents, one commit.
+
+### Risks
+
+- A skill that tells an agent to run `rm` stays unflagged until the call
+  runs; `erase-guard.mjs` denies it there.
+
+### Proof
+
+- `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh` prints
+  `PASS: erase-guard`.
+- `git grep -nE '(^|[[:space:]`])rm[[:space:]]+-?[A-Za-z]' -- '*.md'` lists
+  the HOOKS.md probe among prose lines.
+
+Definition of done: the section above of this file holds it.
