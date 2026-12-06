@@ -1,7 +1,7 @@
 # Spec: worktree-path-guard and worktrees that are gone
 
 Authoritative code: `smith-serena/scripts/worktree-path-guard.mjs`. Test:
-`smith-serena/scripts/tests/worktree-path-guard.test.sh`.
+`tests/smith-serena/scripts/worktree-path-guard.sh`.
 
 ## WG-1 Path into a gone worktree
 

@@ -83,7 +83,7 @@ grep: no test asserts on the exact warning wording).
 4. Edit `smith-checkpoint/SKILL.md` per above.
 5. Edit `smith-checkpoint/scripts/write-checkpoint.sh` per above.
 6. Run the existing test suite:
-   `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`.
+   `tests/smith-checkpoint/scripts/write-checkpoint.sh`.
 7. Create branch/worktree (branch-guard requires this before any edit —
    already pending since plan mode blocked edits until now), commit with a
    message describing the fix, and report back. Push only if explicitly

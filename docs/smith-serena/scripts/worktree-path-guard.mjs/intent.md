@@ -18,7 +18,7 @@ guard already does for an unreachable checkout.
 
 Sessions that run Serena with `--project-from-cwd` inside a worktree, and the
 hook `smith-serena/scripts/worktree-path-guard.mjs` with its test
-`smith-serena/scripts/tests/worktree-path-guard.test.sh`.
+`tests/smith-serena/scripts/worktree-path-guard.sh`.
 
 ## Constraints
 

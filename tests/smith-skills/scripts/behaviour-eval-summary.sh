@@ -1,7 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SUMMARY="$HERE/../behaviour-eval-summary.mjs"
-LEAK_SCAN="$HERE/../behaviour-eval-leak-scan.mjs"
+SUMMARY="$HERE/../../../smith-skills/scripts/behaviour-eval-summary.mjs"
+LEAK_SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }

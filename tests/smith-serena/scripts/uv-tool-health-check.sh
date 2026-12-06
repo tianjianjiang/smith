@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../uv-tool-health-check.sh"
+HOOK="$HERE/../../../smith-serena/scripts/uv-tool-health-check.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: uv-tool-health-check - $1"; }

@@ -48,7 +48,7 @@ primary checkout.
 - Then the folder and file are unchanged, and the output contains "NOT linked"
   and "new session from the primary checkout".
 
-Carried out by `smith-serena/scripts/tests/link-worktree-memories.test.sh`,
+Carried out by `tests/smith-serena/scripts/link-worktree-memories.sh`,
 case "non-empty worktree folder is left alone with a warning". SR-1 to SR-3
 are text requirements, checked by the `grep` commands under Proof in
 [plan.md](plan.md).

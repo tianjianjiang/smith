@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCRIPT="$HERE/../behaviour-eval-egress.sh"
+SCRIPT="$HERE/../../../smith-skills/scripts/behaviour-eval-egress.sh"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }

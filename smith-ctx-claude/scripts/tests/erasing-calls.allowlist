@@ -1,5 +1,5 @@
 # file	substring of the one line it covers	mention or rebuildable	why
-smith-checkpoint/scripts/tests/write-checkpoint.test.sh	grep -nE -e '(^|[^a-zA-Z_])(rm|rmdir|unlink)([^a-zA-Z_]|$)|-delete([^a-zA-Z_-]|$)' "$SCRIPT" && fail "write-checkpoint.sh must not erase anything: move the file aside instead"	mention	a grep pattern that checks write-checkpoint.sh erases nothing
+tests/smith-checkpoint/scripts/write-checkpoint.sh	grep -nE -e '(^|[^a-zA-Z_])(rm|rmdir|unlink)([^a-zA-Z_]|$)|-delete([^a-zA-Z_-]|$)' "$SCRIPT" && fail "write-checkpoint.sh must not erase anything: move the file aside instead"	mention	a grep pattern that checks write-checkpoint.sh erases nothing
 smith-ctx-claude/scripts/erase-guard.mjs	new Set(["rm", "unlink", "shred", "truncate"])	mention	the programs the hook denies as the command word
 smith-ctx-claude/scripts/erase-guard.mjs	return longOptionGiven(optionsOf(args), "--hard") ? "git reset --hard" : null;	mention	the git reset form the hook denies
 smith-ctx-claude/scripts/erase-guard.mjs	return discards ? "git checkout --" : null;	mention	the git checkout form the hook denies
@@ -43,17 +43,17 @@ smith-git/scripts/hooks/branch-name-guard.mjs	"--delete": "listing",	mention	the
 smith-maintainability-rework/scripts/tests/rework-census.test.sh	git_in rm -q calc.py	rebuildable	inside the test's own scratch repository, whose earlier commits still hold calc.py (owner, 2026-11-25: keep it)
 smith-review/scripts/tests/review-receipt.test.sh	repo_git reset -q --hard HEAD~1	rebuildable	drops, in the test's own mktemp scratch repository, a commit the test made from a literal two lines above; the object store still holds it
 smith-serena/scripts/link-worktree-memories.sh	! rmdir "$_lwm_link"	rebuildable	an empty folder; mkdir rebuilds it: rmdir refuses a folder that is not empty
-smith-serena/scripts/tests/link-worktree-memories.test.sh	git -C "$repo" worktree remove --force "$repo/.claude/worktrees/missing"	rebuildable	a worktree of the test's own mktemp scratch repository: its files come from that repository's commits, and its .serena link points at memories the next line asserts survive
-smith-serena/scripts/tests/link-worktree-memories.test.sh	pass "git worktree remove keeps the primary's memories"	mention	a pass message naming the command
+tests/smith-serena/scripts/link-worktree-memories.sh	git -C "$repo" worktree remove --force "$repo/.claude/worktrees/missing"	rebuildable	a worktree of the test's own mktemp scratch repository: its files come from that repository's commits, and its .serena link points at memories the next line asserts survive
+tests/smith-serena/scripts/link-worktree-memories.sh	pass "git worktree remove keeps the primary's memories"	mention	a pass message naming the command
 smith-skills/scripts/behaviour-eval-egress.sh	docker run --rm --network bridge "$probe_image" \	rebuildable	a container; the image and the run command rebuild it, and results sit in the host --out folder
 smith-skills/scripts/behaviour-eval-egress.sh	output=$(docker run --rm --network bridge -e	rebuildable	a container; the image and the run command rebuild it, and results sit in the host --out folder
 smith-skills/scripts/behaviour-eval.mjs	execute('docker', ['rm', '-f', name]	rebuildable	a container; the image and the run command rebuild it, and results sit in the host --out folder
-smith-skills/scripts/tests/behaviour-eval.test.sh	"rm -f "*)	mention	the fake docker's branch for docker rm -f; it erases nothing
-smith-skills/scripts/tests/behaviour-eval.test.sh	log_has '^docker rm' && fail "a run that left no new container	mention	an assertion on the fake docker's log
-smith-skills/scripts/tests/behaviour-eval.test.sh	grep -qxF "docker rm -f skilled-leftover" "$FAKE_LOG" || fail "a skilled- container created during the run must be removed with: docker rm -f skilled-leftover"	mention	an assertion on the fake docker's log
-smith-skills/scripts/tests/behaviour-eval.test.sh	log_has "docker rm -f unrelated-new-box"	mention	an assertion on the fake docker's log
-smith-skills/scripts/tests/behaviour-eval.test.sh	removal_line=$(first_line '^docker rm -f skilled-leftover')	mention	a lookup in the fake docker's log
-smith-skills/scripts/tests/behaviour-eval.test.sh	log_has '^docker rm' && fail "a container that existed before the run	mention	an assertion on the fake docker's log
+tests/smith-skills/scripts/behaviour-eval.sh	"rm -f "*)	mention	the fake docker's branch for docker rm -f; it erases nothing
+tests/smith-skills/scripts/behaviour-eval.sh	log_has '^docker rm' && fail "a run that left no new container	mention	an assertion on the fake docker's log
+tests/smith-skills/scripts/behaviour-eval.sh	grep -qxF "docker rm -f skilled-leftover" "$FAKE_LOG" || fail "a skilled- container created during the run must be removed with: docker rm -f skilled-leftover"	mention	an assertion on the fake docker's log
+tests/smith-skills/scripts/behaviour-eval.sh	log_has "docker rm -f unrelated-new-box"	mention	an assertion on the fake docker's log
+tests/smith-skills/scripts/behaviour-eval.sh	removal_line=$(first_line '^docker rm -f skilled-leftover')	mention	a lookup in the fake docker's log
+tests/smith-skills/scripts/behaviour-eval.sh	log_has '^docker rm' && fail "a container that existed before the run	mention	an assertion on the fake docker's log
 smith-axiom-identifier/scripts/verify-anchors.sh	trap 'rm -rf "$WORK"' EXIT	rebuildable	the check's own mktemp folder of derived scan files, which every run rebuilds
 smith-axiom-identifier/scripts/tests/verify-anchors.test.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort sha256sum shasum perl rm mv; do	mention	a list of programs linked into a PATH without gpg; rm is linked so the check can clean its own temp folder
 smith-axiom-identifier/scripts/tests/verify-anchors.test.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort rm mv; do	mention	a list of programs linked into a PATH with a failing SHA-256 tool; rm is linked so the check can clean its own temp folder

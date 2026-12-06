@@ -1,8 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-RUNNER="$HERE/../behaviour-eval.mjs"
-EGRESS="$HERE/../behaviour-eval-egress.sh"
-LEAK_SCAN="$HERE/../behaviour-eval-leak-scan.mjs"
+RUNNER="$HERE/../../../smith-skills/scripts/behaviour-eval.mjs"
+EGRESS="$HERE/../../../smith-skills/scripts/behaviour-eval-egress.sh"
+LEAK_SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 NODE="$(command -v node)"
 
 TMPD="$(mktemp -d)" && [ -n "$TMPD" ] && [ -d "$TMPD" ] && [ -z "$(ls -A "$TMPD")" ] && TMPD="$(cd "$TMPD" && pwd -P)" && [ -n "$TMPD" ] \
@@ -22,7 +22,7 @@ probe_temp_folder_guard() {
   printf '#!/bin/sh\n%s\n' "$2" > "$probe/bin/mktemp"
   chmod +x "$probe/bin/mktemp"
   : > "$probe/caller/canary"
-  (cd "$probe/caller" && PATH="$probe/bin:$PATH" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER=1 sh "$HERE/behaviour-eval.test.sh" > "$probe/out" 2>&1)
+  (cd "$probe/caller" && PATH="$probe/bin:$PATH" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER=1 sh "$HERE/behaviour-eval.sh" > "$probe/out" 2>&1)
   probe_status=$?
   [ -e "$probe/caller/canary" ] || fail "temp folder guard, $1: the test must never delete the folder it was started from"
 }

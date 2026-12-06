@@ -5,7 +5,7 @@ Source: `intent.md` and `spec.md` in this folder.
 ## Files that change
 
 - `smith-serena/scripts/worktree-path-guard.mjs`
-- `smith-serena/scripts/tests/worktree-path-guard.test.sh`
+- `tests/smith-serena/scripts/worktree-path-guard.sh`
 - this folder
 
 ## Order of work
@@ -20,9 +20,9 @@ Source: `intent.md` and `spec.md` in this folder.
 
 ## Proof
 
-- `bash smith-serena/scripts/tests/worktree-path-guard.test.sh`: every line
+- `bash tests/smith-serena/scripts/worktree-path-guard.sh`: every line
   `PASS`, none `FAIL`.
-- `bash smith-serena/scripts/tests/run-all.sh`: ends without a failure.
+- `sh tools/test/run.sh --all`: ends without a failure.
 
 ## Definition of done
 

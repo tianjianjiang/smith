@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCRIPT="$HERE/../write-checkpoint.sh"
+SCRIPT="$HERE/../../../smith-checkpoint/scripts/write-checkpoint.sh"
 
 SHIM="$(mktemp -d)"
 trap 'chmod -R u+w "$SHIM" 2>/dev/null' EXIT
@@ -187,7 +187,7 @@ reset_logs() {
 make_fake_repo_root() {
   mkdir -p "$1/smith-checkpoint/scripts"
   cp "$SCRIPT" "$1/smith-checkpoint/scripts/write-checkpoint.sh"
-  cp "$HERE/../audit-checkpoint.sh" "$1/smith-checkpoint/scripts/audit-checkpoint.sh"
+  cp "$HERE/../../../smith-checkpoint/scripts/audit-checkpoint.sh" "$1/smith-checkpoint/scripts/audit-checkpoint.sh"
 }
 
 install_reload_sibling() {

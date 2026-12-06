@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../worktree-path-guard.mjs"
+HOOK="$HERE/../../../smith-serena/scripts/worktree-path-guard.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: worktree-path-guard - $1"; }

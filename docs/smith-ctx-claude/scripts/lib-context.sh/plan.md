@@ -12,7 +12,7 @@ and this file is corrected in the same commit.
 - `smith-mode-plan-claude/references/HOOKS.md`: the two sentences that say
   every session in a directory shares one state file.
 - Tests: `tests/smith-ctx-claude/scripts/lib-context.sh` (new) and
-  `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`.
+  `tests/smith-checkpoint/scripts/write-checkpoint.sh`.
 - This folder.
 
 ## Order of work
@@ -35,7 +35,7 @@ and this file is corrected in the same commit.
 - `sh tools/test/run.sh tests/smith-ctx-claude/scripts/lib-context.sh`
   prints one `PASS` line per requirement and exits 0; before the change it
   fails at `state-key-per-session`.
-- `sh tools/test/run.sh smith-checkpoint/scripts/tests/write-checkpoint.test.sh`
+- `sh tools/test/run.sh tests/smith-checkpoint/scripts/write-checkpoint.sh`
   exits 0.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 

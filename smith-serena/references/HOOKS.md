@@ -57,10 +57,10 @@ installed, or when only a non-monitored tool is broken.
 hook's concern (surfaces only via `uv tool list`'s own stderr warning, same
 as before this hook existed).
 
-Test suite: `smith-serena/scripts/tests/uv-tool-health-check.test.sh` (5
+Test suite: `tests/smith-serena/scripts/uv-tool-health-check.sh` (5
 cases, using a fake `uv` on `PATH` to deterministically simulate healthy,
 broken-and-healed, broken-and-failed, non-monitored-tool-broken, and
-`uv`-not-installed states), run via `smith-serena/scripts/tests/run-all.sh`.
+`uv`-not-installed states), run via `tools/test/run.sh`.
 
 ## link-worktree-memories
 
@@ -108,8 +108,8 @@ must first move to the primary (`/smith-checkpoint` relocates them).
 **Removal**: `git worktree remove` deletes the link, never the primary's files
 (covered by the test).
 
-**Tests**: `smith-serena/scripts/tests/link-worktree-memories.test.sh`, run by
-`tests/run-all.sh`.
+**Tests**: `tests/smith-serena/scripts/link-worktree-memories.sh`, run by
+`tools/test/run.sh`.
 
 ## worktree-path-guard
 
@@ -228,5 +228,5 @@ keeps the worktrees reachable for Serena.
 - POSIX paths only: on Windows the prefix holds backslashes while Serena
   matches globs with forward slashes.
 
-**Tests**: `smith-serena/scripts/tests/worktree-path-guard.test.sh`, run by
-`tests/run-all.sh`.
+**Tests**: `tests/smith-serena/scripts/worktree-path-guard.sh`, run by
+`tools/test/run.sh`.

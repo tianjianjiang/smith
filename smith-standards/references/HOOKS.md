@@ -28,4 +28,4 @@ NOT parsed, keeping the heuristic simple until a real per-language linter
 replaces it. Shebangs are exempt (scripts only); config, `.md`, and `.json`
 files are out of scope.
 
-Test suite: `smith-standards/scripts/tests/run-all.sh`.
+Test suite: `tools/test/run.sh`.

@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-EXTRACT="$HERE/../extract-session-facts.sh"
+EXTRACT="$HERE/../../../smith-checkpoint/scripts/extract-session-facts.sh"
 
 WORK="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
