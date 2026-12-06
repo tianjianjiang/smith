@@ -1,9 +1,10 @@
 # Ralph Orchestration Mode (Pattern B)
 
-**Pattern B = subagent orchestration**: Parent stays light, workers get fresh 200k context each.
+**Pattern B = subagent orchestration**: Parent stays light,
+workers get a fresh context each.
 
 ```text
-User -> "ralph orch" -> Parent (light) -> Task tool -> Worker (fresh 200k each)
+User -> "ralph orch" -> Parent (light) -> Agent tool -> Worker (fresh context each)
 ```
 
 **Trigger**: "ralph orchestrate", "ralph orch", or "use orchestration mode"
@@ -17,10 +18,10 @@ User -> "ralph orch" -> Parent (light) -> Task tool -> Worker (fresh 200k each)
 3. Build worker context (plan path, iteration number, task text, memory keys)
 4. Spawn worker:
    ```
-   Task(subagent_type="general-purpose", prompt=«worker_prompt»)
+   Agent(subagent_type="general-purpose", prompt=«worker_prompt»)
    ```
    Worker prompt includes: plan path, task text, iteration N, memory keys for prior iterations, completion promise. See `agents/ralph-worker.md` for worker behavior.
-5. Read worker result + verify plan file updated (`[x]`)
+5. Wait for the worker's completion notification (a subagent spawned from the main conversation starts in the background by default; see `smith-ctx-claude/REFERENCE.md` "Agent Features"), then read the worker result + verify plan file updated (`[x]`)
 6. Optionally create/update Claude Code Task for UI tracking
 7. If worker succeeded: increment iteration, save state, loop to step 2
 8. If worker failed: ask user (retry / skip / modify / manual intervention)
@@ -33,7 +34,7 @@ User -> "ralph orch" -> Parent (light) -> Task tool -> Worker (fresh 200k each)
 - Using Serena memory keys as references (read only when needed)
 - Periodically checking context %
 
-**Prompt-based fallback**: If `agents/ralph-worker.md` is not found, parent builds equivalent prompt inline for `Task(subagent_type="general-purpose", prompt=...)`.
+**Prompt-based fallback**: If `agents/ralph-worker.md` is not found, parent builds equivalent prompt inline for `Agent(subagent_type="general-purpose", prompt=...)`.
 
 ## Delegation Best Practices
 

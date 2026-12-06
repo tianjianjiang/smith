@@ -42,3 +42,60 @@ None.
   `origin/main`, so it is not part of a change cut from there.
 - The "default" mode name (the official page now calls it Manual) and the
   rest of the permission-mode list: not reported stale.
+
+## 2026-12-07: verified subagent delivery facts (pull request 330)
+
+Status: proposed on 2026-12-07. Adds to the sections above; it does not
+replace them. The out-of-scope entry above on pull request 330 held for the
+earlier change only: this section covers that pull request.
+
+### Problem
+
+The "Agent Features" section of `smith-ctx-claude/REFERENCE.md` gave
+"Fresh 200k context per subagent" and `run_in_background: true` as the way to
+run a subagent in the background, and said nothing on how a subagent's result
+reaches the main conversation. The official pages say otherwise: a subagent's
+context window is sized by its own model, and a subagent that Claude starts
+from the main conversation runs in the background by default, so its report
+arrives later as a completion notification. A reader who follows the old text
+reports a result that has not arrived, or plans for a fixed window that does
+not exist.
+`smith-ralph/references/ORCHESTRATION.md` repeats the fixed window, names the
+subagent tool "Task" (the official tools reference names it `Agent`), and
+reads the worker result straight after spawning.
+
+### Proposed outcome
+
+The section states, for each fact, what the official pages say, with their
+addresses and the date they were read. What the pages do not state is marked
+as not stated. The background-subagent completion event is listed with the
+other system-reminder events. The orchestration page uses the name `Agent`,
+drops the fixed window and waits for the completion notification.
+
+### Affected users and systems
+
+Readers of `smith-ctx-claude/REFERENCE.md`, `smith-ctx-claude/SKILL.md` and
+`smith-ralph/references/ORCHESTRATION.md`: agents and people who spawn
+subagents or orchestrate workers in Claude Code.
+
+### Constraints
+
+- Every fact about Claude Code subagent delivery cites an official page or is
+  marked as not stated or unchecked.
+- Only the three files named above change.
+
+### Open questions
+
+- Whether to restore the same-repository checkpoint of this thread
+  (recorded recommendation: no). Nothing here depends on it.
+
+### Out of scope
+
+- Renaming `Task` to `Agent` in other skill files. Those are
+  `smith-design/SKILL.md`, `smith-gh-pr/references/REVIEW-WORKFLOW.md`,
+  `smith-ralph/SKILL.md`, `smith-tests/SKILL.md`, `smith-validation/SKILL.md`
+  and the eval prompt `smith-ctx-claude/evals/skill-trigger/smith-skills.json`;
+  each needs a check of whether the sentence means the subagent tool or the
+  task list, and is another change.
+- The body of pull request 327, another pull request, which describes a
+  shortcoming this change removes.
