@@ -21,11 +21,11 @@ Review-only (no commit/push/merge). For the full pipeline use `/smith-ship`.
 diff: everything the branch changes since it left its parent, uncommitted
 changes and new files included, where the parent is the default branch
 or, on a stacked branch, its parent branch. A finding in code the branch
-diff changes, labelled Critical or Required (step 0), is fixed in the
-change unless step 5 closes it otherwise; a
-finding in code it does not change is not fixed in the change: report it
-as pre-existing and record a follow-up citing its `path:line` for its own
-change.
+diff changes, or in code it does not change but the change causes, labelled
+Critical or Required (step 0), is fixed in the change unless step 5 closes
+it otherwise; a finding in code it does not change that the change does not
+cause is not fixed in the change: report it as pre-existing and record a
+follow-up citing its `path:line` for its own change.
 
 **Plugin-pass receipt (every round).** A round MUST end with a one-line receipt
 naming each Claude Code review tool and whether it ran:
@@ -40,8 +40,9 @@ Mark `coderabbit` `ran` only on the evidence `@smith-gh-pr` "CodeRabbit fails
 OPEN" defines: a completed status over a non-empty file list. Every tool needs
 its own completion evidence (`@smith-validation`: a missing signal is never a
 passing one). For `/code-review`, `(none)` is that evidence unless every
-changed file is one it skips at that effort level (at `low`, test and fixture
-paths such as `*.test.*`): then mark it `NA:test-only`.
+changed file is one it skips at that effort level (at `low`, a path under
+`test/`, `spec/`, `__tests__/`, `fixtures/` or `testdata/`, or a name matching
+`*_test.*` or `*.test.*`): then mark it `NA:test-only`.
 
 Marshal ALL relevant review resources — both smith skills AND Claude Code
 plugins/skills — not just one tool. Pick every one that applies to the change:
