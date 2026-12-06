@@ -7,3 +7,7 @@ deep-deny	deep find -delete	find . -delete
 deep-allow	deep ls	ls notes.txt
 deep-allow	deep words like rm	ls format rmx unlinked
 deep-allow	deep words ending in rm	ls confirm inform
+deep-deny	deep git reset --hard	git reset --hard
+deep-deny	deep git stash drop	git stash drop
+deep-deny	deep git checkout dash dash	git checkout -- a
+deep-deny	deep truncate	truncate -s 0 a

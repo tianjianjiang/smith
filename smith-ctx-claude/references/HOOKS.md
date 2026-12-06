@@ -29,7 +29,7 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 | `exit-plan-mode-guard.mjs` | PreToolUse (`ExitPlanMode`) | Blocks `ExitPlanMode` without a prior plain-text elaboration turn |
 | `stack-merge-guard.mjs` | PreToolUse (`Bash`) | Asks before `gh pr merge --delete-branch` orphans an open child PR |
 | `amend-shared-commit-guard.mjs` | PreToolUse (`Bash`) | Asks before `git commit --amend` rewrites a parent branch's tip |
-| `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `find -delete`, `git clean -f`, `git rm -f`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
+| `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `truncate`, `find -delete`, `git clean -f`, `git rm -f`, `git reset --hard`, `git checkout --`, `git stash drop`, `git stash clear`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
 | `attribution-model-stamp.sh` | PreToolUse (`Bash`) | Refreshes the model-id file the Claude model source reads for `Assisted-by:` trailers |
 | `attribution-guard.sh` | PreToolUse (`Bash\|mcp__.*`) | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a declared write signature and its text passes the attribution rule |
 
@@ -1172,6 +1172,13 @@ agent's own commands. It denies, with a reason that names a move into a
   that takes no value, since a value-taking or negating option can
   swallow or undo it (`git clean -en -f` and
   `git clean --exclude -n -f` delete); such a dry run is denied too;
+- `git reset --hard`; `git checkout` with a path after `--`, with `.` or
+  with `-f` or `--force`; `git stash drop` and `git stash clear`; `truncate`.
+  A branch switch, a soft or mixed reset and the other `git stash`
+  subcommands stay allowed, and an option that takes a value before the
+  subcommand (`git -C «dir» reset --hard`) does not hide the form. The
+  reason for these four forms says to commit or stash first and to apply a
+  stash entry, not to move a path;
 - `claude rm` with `--discard-unpushed` or `--force-remove-worktree`;
 - a command wrapped too deeply to scan whose text names one of those words.
 
@@ -1202,7 +1209,10 @@ without `-f` under `git -c clean.requireForce=false` or the matching
 `GIT_CONFIG_*` variables, or a git alias (`git -c alias.x="clean -fdx" x`).
 Its note on an internal error goes to standard error only, with exit
 code 0 and no decision, so the command runs as if this hook were not
-registered. It over-denies a
+registered. It allows `git restore`, which discards work like
+`git checkout --`, a redirect that empties a file (`: > notes.txt`) and a
+`mv` across file systems, which copies and then erases the source. It
+over-denies a
 `find` whose arguments hold the word `-delete` anywhere, such as
 `find . -name -delete`. A `command -v rm` or `command -V rm` that starts a
 simple command or a subshell, alone or after `&&`, `||`, `;` or `|`, is

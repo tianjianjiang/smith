@@ -6,13 +6,14 @@ import {
 } from "../../smith-git/scripts/lib/git-command-tokenizer.mjs";
 import { invocationsOf, scansUnderEitherShellReading, simpleCommands } from "./lib/shell-scan.mjs";
 
-const ERASING_PROGRAMS = new Set(["rm", "unlink", "shred"]);
+const ERASING_PROGRAMS = new Set(["rm", "unlink", "shred", "truncate"]);
 const FIND_ACTIONS_THAT_RUN_A_PROGRAM = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
 const FIND_ERASING_ACTION = "-delete";
 const GIT_ERASING_FLAGS = new Map([
   ["rm", [["f", "--force"]]],
   ["clean", [["f", "--force"], ["i", "--interactive"]]],
 ]);
+const GIT_STASH_SUBCOMMANDS_THAT_DISCARD = new Set(["drop", "clear"]);
 const GIT_FLAGS_WITHOUT_A_VALUE = new Map([
   ["rm", { letters: "nfrq", longNames: ["--dry-run", "--force", "--quiet", "--cached", "--ignore-unmatch", "--sparse"] }],
   ["clean", { letters: "dfinqxX", longNames: ["--dry-run", "--force", "--quiet", "--interactive"] }],
@@ -22,7 +23,14 @@ const CLAUDE_REMOVE_SUBCOMMAND = "rm";
 const COMMAND_LOOKUP_OPTION = /^-[pvV]*[vV][pvV]*$/;
 const KEYWORDS_BEFORE_A_COMMAND = new Set(["if", "then", "do", "else", "elif", "while", "until", "!", "{"]);
 const CLAUDE_DISCARDING_FLAGS = new Set(["--discard-unpushed", "--force-remove-worktree"]);
-const WORDS_THAT_NAME_AN_ERASER = [...new Set([...ERASING_PROGRAMS, ...GIT_ERASING_FLAGS.keys()])];
+const GIT_DISCARD_FORMS = new Map([
+  ["reset", resetDiscard],
+  ["checkout", checkoutDiscard],
+  ["stash", stashDiscard],
+]);
+const WORDS_THAT_NAME_AN_ERASER = [
+  ...new Set([...ERASING_PROGRAMS, ...GIT_ERASING_FLAGS.keys(), ...GIT_DISCARD_FORMS.keys()]),
+];
 const ERASING_WORD_IN_UNSCANNED_TEXT = new RegExp(
   `(^|[^A-Za-z0-9_-])(${WORDS_THAT_NAME_AN_ERASER.join("|")})([^A-Za-z0-9_-]|$)|${FIND_ERASING_ACTION}\\b`,
 );
@@ -32,6 +40,13 @@ const UNDOABLE_ALTERNATIVE =
   "This hook judges the command, not whether what it erases survives elsewhere; it allows " +
   "rmdir, docker rm, git rm without -f and claude rm without its discarding flags. To look up " +
   "whether a program exists, use type «name» or which «name».";
+
+const DISCARD_ALTERNATIVE =
+  "Keep the work instead of discarding it: commit it, or save it with git stash push, which also " +
+  'clears the working tree; to keep one file, copy it aside first (cp «path» "$(mktemp -d)"/). ' +
+  "A stash entry stays until it is dropped, so apply it with git stash apply or leave it as it is. " +
+  "This hook judges the command, not whether what it discards survives elsewhere.";
+const DISCARD_LABEL = /^git (reset --hard|checkout --|stash (drop|clear))$/;
 
 function optionsOf(args) {
   const end = args.indexOf("--");
@@ -62,9 +77,28 @@ function sparesTheWorkingTree(subcommand, options) {
   return flagGiven(options, "n", "--dry-run") || (optionThatSparesFiles && longOptionGiven(options, optionThatSparesFiles));
 }
 
+function resetDiscard(args) {
+  return longOptionGiven(optionsOf(args), "--hard") ? "git reset --hard" : null;
+}
+
+function checkoutDiscard(args) {
+  const options = optionsOf(args);
+  const pathsFollowTheSeparator = options.length < args.length - 1;
+  const discards = pathsFollowTheSeparator || args.includes(".") || flagGiven(options, "f", "--force");
+  return discards ? "git checkout --" : null;
+}
+
+function stashDiscard(args) {
+  const subcommand = args.find((arg) => !arg.startsWith("-"));
+  return GIT_STASH_SUBCOMMANDS_THAT_DISCARD.has(subcommand) ? `git stash ${subcommand}` : null;
+}
+
 function gitErasure(invocation) {
   const parsed = gitSubcommandArguments(invocation);
-  const erasingFlags = parsed && GIT_ERASING_FLAGS.get(parsed.subcommand);
+  if (!parsed) return null;
+  const discard = GIT_DISCARD_FORMS.get(parsed.subcommand);
+  if (discard) return discard(parsed.args);
+  const erasingFlags = GIT_ERASING_FLAGS.get(parsed.subcommand);
   if (!erasingFlags) return null;
   const options = optionsOf(parsed.args);
   if (sparesTheWorkingTree(parsed.subcommand, options)) return null;
@@ -112,13 +146,20 @@ function looksUpACommand(tokens) {
   return tokens[position] === "command" && COMMAND_LOOKUP_OPTION.test(tokens[position + 1] ?? "");
 }
 
-function deny(reason) {
+function alternativeFor(erasures) {
+  const advice = [];
+  if (erasures.some((erasure) => !DISCARD_LABEL.test(erasure))) advice.push(UNDOABLE_ALTERNATIVE);
+  if (erasures.some((erasure) => DISCARD_LABEL.test(erasure))) advice.push(DISCARD_ALTERNATIVE);
+  return advice.join(" ");
+}
+
+function deny(reason, alternative = UNDOABLE_ALTERNATIVE) {
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: `erase-guard: ${reason} ${UNDOABLE_ALTERNATIVE}`,
+        permissionDecisionReason: `erase-guard: ${reason} ${alternative}`,
       },
     }) + "\n",
   );
@@ -138,7 +179,7 @@ function main() {
   }
   const erasures = erasuresIn(scans.flat().flatMap(simpleCommands).filter((tokens) => !looksUpACommand(tokens)));
   if (erasures.length === 0) return;
-  deny(`${erasures.join(", ")} erases files, and a file whose content exists nowhere else cannot be brought back.`);
+  deny(`${erasures.join(", ")} erases files, and a file whose content exists nowhere else cannot be brought back.`, alternativeFor(erasures));
 }
 
 try {

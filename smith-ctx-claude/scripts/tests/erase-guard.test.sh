@@ -40,6 +40,13 @@ expect_denial() {
   echo "$2" | grep -q 'use type «name» or which «name»' || fail "$1: the reason must name the lookup workaround, got: $2"
 }
 
+expect_discard_denial() {
+  echo "$2" | grep -q '"permissionDecision":"deny"' || { fail "$1: expected a denial, got: $2"; return; }
+  echo "$2" | grep -q 'commit it, or save it with git stash push' || fail "$1: the reason must name keeping the work with a commit or a stash, got: $2"
+  echo "$2" | grep -q 'git stash apply' || fail "$1: the reason must name applying a stash entry, got: $2"
+  echo "$2" | grep -q '/usr/bin/trash' && fail "$1: the reason must not tell the agent to trash a path that is not there, got: $2"
+}
+
 denied=0
 allowed=0
 labelled=0
@@ -51,7 +58,10 @@ while IFS="$TAB" read -r expectation name command label; do
   case "$expectation" in
     deny)
       denied=$((denied + 1))
-      expect_denial "$name: $command" "$out"
+      case "$label" in
+        'git reset --hard' | 'git checkout --' | 'git stash drop' | 'git stash clear') expect_discard_denial "$name: $command" "$out" ;;
+        *) expect_denial "$name: $command" "$out" ;;
+      esac
       if [ -n "$label" ]; then
         labelled=$((labelled + 1))
         echo "$out" | grep -qF "erase-guard: $label erases" || fail "$name: the reason must name $label, got: $out"
