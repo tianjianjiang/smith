@@ -210,3 +210,98 @@ script, and the script shall print the verdict that the command printed.
 - Given `smith-preflight/SKILL.md`
 - When the lines that name `verify-review-receipt.sh` are counted
 - Then there is one, in the form of a live-state probe
+
+## Stack four step 1
+
+Added 2026-12-06. A subject is the file of the repository whose name,
+without its extension, is the test's name, in the folder that the test's
+folder mirrors. A test is a file under `tests/`; the runner starts a `.sh`
+test with `sh` and a `.mjs` test with `node`.
+
+### §tests-mirror-subjects
+
+**EARS**: The repository shall hold each test that has a subject at
+`tests/«owner»/«path of the subject's folder inside the owner»/«subject name».«extension»`,
+where the extension is `sh` or `mjs`, with no `.test` before it.
+
+**GWT**:
+- Given the default branch after this change
+- When the files under `tests/` are listed
+- Then each is `tests/«folder»/«name».sh` or `.mjs` and `«folder»/«name».«any extension»`
+  exists in the repository, and for `tests/smith-style/scripts/attribution.sh`
+  the subject is `smith-style/scripts/attribution.sh`.
+
+### §runner-rejects-subjectless
+
+**EARS**: If a file under `tests/` has no subject, or an extension other
+than `sh` and `mjs`, the runner shall fail and name that file before it
+runs any test.
+
+**GWT**:
+- Given a fake repository whose `tests/smith-x/scripts/orphan.sh` has no
+  `smith-x/scripts/orphan.*`
+- When the runner runs the full suite
+- Then it exits 1 and prints a line that holds `tests/smith-x/scripts/orphan.sh`,
+  and no test ran.
+
+### §runner-finds-every-test
+
+**EARS**: When the runner runs the full suite, it shall run every file under
+`tests/` and every `*.test.sh` file elsewhere in the repository that git
+lists, and no listing of tests folders shall exist.
+
+**GWT**:
+- Given a fake repository with one test under `tests/smith-x/scripts/`, one
+  `smith-y/scripts/tests/old.test.sh` and one `deep/er/folder/odd.test.sh`
+- When the runner runs the full suite
+- Then it runs all three, and `tools/test/list-folders.sh` does not exist.
+
+### §deleted-test-reported
+
+**EARS**: When a change deletes a test, the selector shall report the
+deleted path as a deleted test, also when no test remains in its folder.
+
+**GWT**:
+- Given a fake repository whose only test under `tests/smith-x/scripts/` is
+  deleted by the change
+- When the selector runs the `tests` command on the change
+- Then its output names the deleted path.
+
+### §helpers-and-fixtures-apart
+
+**EARS**: The repository shall keep the test helpers open to the tests of
+every owner in `tools/test/helpers/`, and the data of a test in
+`tools/test/fixtures/«owner»/«path of the test's folder inside the owner»/«path inside the test's data»`.
+
+**GWT**:
+- Given the default branch after this change
+- When `tools/test/helpers/` is listed
+- Then it holds `set-aside.sh`, `json-string.sh`, `json-inputs.sh` and
+  `move-aside.mjs`, and `smith-ctx-claude/scripts/tests/lib/` does not exist.
+
+### §no-plugin-in-test-folders
+
+**EARS**: Neither `tools/test/` nor `tests/` shall hold a file
+`.claude-plugin/plugin.json`.
+
+**GWT**:
+- Given the default branch after this change
+- When tracked files are listed for `tools/test/.claude-plugin/plugin.json`
+  and `tests/.claude-plugin/plugin.json`
+- Then neither exists.
+
+### §unrun-script-still-works
+
+**EARS**: When test helpers move, `smith-ctx-claude/scripts/test-inject-plan.sh`,
+which no runner runs, shall print the same `Results:` line, and each Stop
+hook fixture in `smith-ctx-claude/scripts/tests/fixtures/` that sources
+`set-aside.sh` shall still set aside the file that arms it.
+
+**GWT**:
+- Given the default branch before and after this change
+- When `bash smith-ctx-claude/scripts/test-inject-plan.sh` runs on each, and
+  `dispatch-background-session-on-stop.sh` and `orca-stop-hook-clear.sh` run
+  with `SMITH_PROBE_ARM_FILE` naming an existing file and `ORCA_CLI_COMMAND`
+  set to `true`
+- Then both runs of the script end with the same `Results:` line, and after
+  each fixture the file `SMITH_PROBE_ARM_FILE` names no longer exists.

@@ -86,6 +86,17 @@ Added 2026-12-06, for stack three:
   `smith-style/scripts/attribution-model-sources.txt`. Until the owner
   approves, both tests stay as they are.
 
+Added 2026-12-06, for stack four step 1:
+
+- Which of the twelve tests that no file of the repository names (listed in
+  `plan.md` "Stack four step 1") gets which subject, merged or renamed, and
+  under what name? Until the owner approves names, they keep their paths and
+  the runner runs them where they are.
+- Does `spec.md` §references-resolve, "a change that moves or renames a
+  tooling file", also cover a change that deletes one? This change reads it
+  as covering deletion, since `list-folders.sh` is deleted, and searches for
+  every path it names. The pull request names this reading.
+
 ## Out of scope
 
 Added 2026-12-06, for stack three:
@@ -102,3 +113,19 @@ Added 2026-12-06, for stack three:
   `basic-memory-citations.test.sh`. Some test a helper in a `lib/` folder
   or a tool under another name; stack four's runner names each one it
   rejects.
+
+Added 2026-12-06, for stack four step 1:
+
+- The nine local branches that add tests under `smith-ctx-claude/scripts/tests/`
+  and `smith-skills/scripts/tests/` at today's paths. They are behind the
+  default branch, their owner rebases them onto the moved layout later, and
+  the move neither waits for them nor touches them.
+- The `*.live-eval.mjs` and `*.classifier-eval.sh` files, the `records/`
+  folder and `erasing-calls.allowlist` in `smith-ctx-claude/scripts/tests/`.
+  They are evaluations and data, not tests, and `plan.md` "Problems recorded
+  for later stacks" gives their move to `evals/` to a later stack.
+  `smith-ctx-claude/scripts/tests/lib/move-aside.mjs` is a helper and moves.
+- `smith-ctx-claude/scripts/test-inject-plan.sh` (stack five). The move
+  only keeps its references right, and it is run by hand afterwards.
+- The documents under `docs/«owner»/scripts/tests/` that other changes
+  wrote beside the tests they describe. They keep their paths here.
