@@ -44,3 +44,18 @@ caught	branch-force-then-delete	a.mjs	execFileSync("git", ["branch", "--force", 
 caught	clean-interactive	a.sh	git clean -i
 caught	branch-combined-df	a.sh	git branch -df topic
 caught	branch-combined-fd	a.sh	git branch -fd topic
+caught	checkout-force	a.sh	git checkout -f main
+caught	checkout-force-long	a.sh	git checkout --force main
+caught	checkout-force-combined	a.sh	git checkout -qf main
+caught	checkout-dot	a.sh	git checkout .
+caught	checkout-ref-dot	a.sh	git checkout main .
+caught	checkout-force-in-javascript	a.mjs	execFileSync("git", ["checkout", "-f", topic]);
+caught	checkout-dot-in-javascript	a.mjs	execFileSync("git", ["checkout", "."]);
+caught	tag-delete	a.sh	git tag -d v1
+caught	tag-delete-long	a.sh	git tag --delete v1
+caught	tag-delete-in-javascript	a.mjs	execFileSync("git", ["tag", "-d", name]);
+caught	update-ref-delete	a.sh	git update-ref -d refs/heads/topic
+caught	update-ref-delete-long	a.sh	git update-ref --delete refs/heads/topic
+caught	update-ref-delete-after-message	a.sh	git update-ref -m "why" -d refs/heads/topic
+caught	os-removedirs	a.py	os.removedirs(path)
+ignored	safe-git-refs	a.sh	git tag v1; git tag -a v2 -m note; git tag -l; git update-ref refs/heads/x HEAD; git checkout main; git checkout ./file; git checkout fix-force; git checkout -b topic; git restore a
