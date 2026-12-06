@@ -17,18 +17,17 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
   thumbs-up) — except user-facing UI text if explicitly requested.
   Functional Unicode symbols (→, ±×÷) are fine; checkmarks are redundant
   next to descriptive labels.
-- Keep blank lines between code blocks minimal
 
 **Inline Comments**:
 - Add no inline comments to code
-- When code seems to need an inline comment, ask the user how to make the code self-explanatory instead
-- Code must be self-documenting through clear naming, structure, and extraction of well-named functions
+- Code that would need an inline comment is changed by naming or extraction instead
+- When neither works, the reply asks the user how to make the code self-explanatory
 - Allowed exceptions (not inline comments): Config file value documentation (.env)
 
 **File Format**:
 - Have exactly one newline at the end of every file
 - Use language-appropriate formatters before commits
-- Use descriptive names following language conventions
+- Names follow the naming conventions of their language and state what the named thing holds or does
 
 ## Acronym and Shorthand Expansion
 
@@ -63,8 +62,7 @@ internal-file exemption.
   request, ticket, or Slack message reaches people who never load these
   instructions.
 - State that an abbreviation's expansion is unknown rather than guessing one.
-- Before calling any output done, scan it for short forms and codes, and
-  check each against the rules above rather than from memory.
+- Before an output is shown, every short form and code in it is checked against the rules of this section.
 - Add a glossary near the top of a long document as well as, never instead
   of, the inline expansion at each term's first appearance.
 
