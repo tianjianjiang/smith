@@ -180,7 +180,7 @@ every session when `lib-plan.sh`, which holds the restore wording, is
 missing.
 
 The launch command is
-`claude --bg --name "«time» «label»"` with the session's permission mode
+`claude --bg "--name=«time» «label»"` with the session's permission mode
 when the hook input carries one, and a prompt that restores the recorded
 checkpoint; «time» is the checkpoint's time to the minute, so each
 continuation of one work thread gets its own name. Nothing is typed into a

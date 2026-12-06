@@ -99,6 +99,22 @@ pass "reload flag names the session, a timestamp and the working directory"
 pass "block leaves no session facts file"
 
 reset_flags
+OUT=$(printf '%s' "{\"cwd\":\"$TMP\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | bash "$HOOK")
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "an input without a session id should still block at the threshold: $OUT"
+[ "$(sed -n 4p "$FLAG_FILE")" = "$TMP" ] || fail "an input without a session id should still record the working directory: $(cat "$FLAG_FILE")"
+pass "an input without a session id keeps every other field"
+
+reset_flags
+mkdir -p "$TMP/no-facts/smith-ctx-claude/scripts" "$TMP/no-facts/smith-checkpoint/scripts"
+cp "$HERE"/../*.sh "$TMP/no-facts/smith-ctx-claude/scripts/"
+printf '#!/bin/bash\nexit 0\n' > "$TMP/no-facts/smith-checkpoint/scripts/extract-session-facts.sh"
+chmod +x "$TMP/no-facts/smith-checkpoint/scripts/extract-session-facts.sh"
+OUT=$(printf '%s' "{\"cwd\":\"$TMP\",\"session_id\":\"s1\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | bash "$TMP/no-facts/smith-ctx-claude/scripts/enforce-clear.sh")
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a block is expected when the facts script prints nothing: $OUT"
+[ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput | has("additionalContext")')" = false ] || fail "no session summary should be given when the facts script prints nothing: $OUT"
+pass "a facts script that prints nothing gives no session summary"
+
+reset_flags
 OUT=$(printf '%s' "{\"cwd\":\"$TMP\",\"session_id\":\"s1\",\"transcript_path\":\"$TMP/missing.jsonl\"}" | bash "$HOOK")
 STATUS=$?
 [ "$STATUS" -eq 0 ] && [ -z "$OUT" ] || fail "a missing transcript should be silent with exit 0: status $STATUS, $OUT"
