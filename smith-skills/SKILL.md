@@ -84,8 +84,10 @@ any operator's session — never depend on the author's machine:
     `smith-guidance`). Use a PRECISE technical term, not a casual one
     (`smith-dialectic`, not `smith-grill`); match the terse body of
     existing names (`ctx`, `git`, `plan`, `validation`).
-  - `description`: max 1024 chars, starts with a noun phrase saying what
-    the skill is, then states every condition for using it ("Use when...").
+  - `description`: max 1024 chars; coherent, concise and precise. Say what
+    the skill covers without repeating its name or summarizing its steps,
+    then name each triggering case once, leading with its defining trait in
+    well-known terms, not with the commands or tools involved.
     Put the key use case first: Claude Code caps each listing entry at
     1,536 characters and drops whole descriptions, least-invoked skills
     first, once the listing exceeds its budget

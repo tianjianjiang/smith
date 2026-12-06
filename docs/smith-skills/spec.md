@@ -76,3 +76,54 @@ touches them.
 - When the test reads it
 - Then it holds "Applies to skills created or edited from now on" and
   "split or renamed only when a change touches them"
+
+## Description rule (2026-12-06)
+
+> The why is in `intent.md`; the decision is in
+> `adr/2026-12-06-description-rule.md`; checks are the Proof commands of
+> `plan.md`. The rule is the `description` bullet under "File Structure" in
+> `smith-skills/SKILL.md`.
+
+### §description-content
+
+**EARS**: The `description` bullet shall require a description that is
+coherent, concise and precise, that says what the skill covers without
+repeating its name or summarizing its steps, and that names each
+triggering case once, leading with its defining trait in well-known terms
+and not with the commands or tools involved.
+
+**GWT**:
+- Given `smith-skills/SKILL.md`
+- When a reader opens the `description` bullet
+- Then it holds "coherent, concise and precise", "without repeating its
+  name or summarizing its steps", "name each triggering case once" and
+  "not with the commands or tools involved"
+
+### §description-length
+
+**EARS**: The `description` bullet shall keep the 1024-character maximum.
+
+**GWT**:
+- Given the `description` bullet
+- When a reader looks for its length limit
+- Then it states "max 1024 chars"
+
+### §description-old-wording-gone
+
+**EARS**: The `description` bullet shall no longer require a leading noun
+phrase that says what the skill is.
+
+**GWT**:
+- Given `smith-skills/SKILL.md`
+- When a reader searches for "starts with a noun phrase"
+- Then nothing is found
+
+### §listing-budget-kept
+
+**EARS**: The `description` bullet shall keep the guidance to put the key
+use case first because of the 1,536-character listing cap.
+
+**GWT**:
+- Given the `description` bullet
+- When a reader looks for the listing guidance
+- Then it holds "Put the key use case first" and "1,536 characters"
