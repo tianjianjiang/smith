@@ -97,6 +97,13 @@ expect_installed_copy "the default is read once the command stops exporting CLAU
 expect_installed_copy "a script named env.sh does not count as running env" 'bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/env.sh"' false
 expect_installed_copy "the default is read once env runs from an absolute path" '/usr/bin/env -i /bin/sh -c '\''cat "${CLAUDE_CONFIG_DIR:-/Users/fixture/.claude}/settings.json"'\''' true
 expect_installed_copy "a folder named env does not count as running env" 'cat ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/env/x' false
+expect_installed_copy "a printed CLAUDE_CONFIG_DIR does not count as a change" 'S="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/x"; ls "$S"; echo "CLAUDE_CONFIG_DIR=x"' false
+expect_installed_copy "a printf of CLAUDE_CONFIG_DIR does not count as a change" 'printf "%s\n" CLAUDE_CONFIG_DIR; ls ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x' false
+expect_installed_copy "printed text that names the installed copy still counts" 'echo CLAUDE_CONFIG_DIR; cat $HOME/.claude/x' true
+expect_installed_copy "a change after printed text still counts" 'echo hi; CLAUDE_CONFIG_DIR= cat ${CLAUDE_CONFIG_DIR:-~/.claude}/x' true
+expect_installed_copy "an unset inside a command substitution of echo still counts" 'echo "$(unset CLAUDE_CONFIG_DIR; cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x")"' true
+expect_installed_copy "an env -u inside a command substitution of echo still counts" 'echo "$(env -u CLAUDE_CONFIG_DIR cat ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x)"' true
+expect_installed_copy "an unset inside backticks after echo still counts" 'echo `unset CLAUDE_CONFIG_DIR; cat ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x`' true
 expect_installed_copy "the eval folder is not the installed copy" 'cat ~/.claude-smith-eval/skills/x' false
 
 expect_usable_folder() {
