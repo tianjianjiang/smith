@@ -69,6 +69,7 @@ const WHOLE_PROJECT_WHEN_PATH_EMPTY = new Set([
 ]);
 const WORKSPACE_EDIT_TOOLS = new Set(["rename_symbol"]);
 const GLOB_PARAMETERS = ["paths_include_glob", "paths_exclude_glob"];
+const GONE_WORKTREE_PREFIX = ".claude/worktrees/";
 const BUILT_IN_FALLBACK =
   "If Serena reports that the path does not exist, use the built-in Edit/Write with absolute paths inside the session's checkout.";
 
@@ -143,7 +144,13 @@ function main() {
     isInside(w, target),
   );
   if (!namedCheckout) {
-    const corrected = join(prefix, relative(rootTop, target));
+    const fromTop = relative(rootTop, target);
+    if (fromTop.startsWith(GONE_WORKTREE_PREFIX)) {
+      blockWithError(
+        `Blocked: ${situation}, and the path points into a worktree under ${GONE_WORKTREE_PREFIX} that is gone, so no corrected path would exist. Use the built-in Edit/Write with absolute paths inside ${sessionTop}.`,
+      );
+    }
+    const corrected = join(prefix, fromTop);
     blockWithError(
       `Blocked: ${situation}. Re-issue with relative_path="${corrected}". ${BUILT_IN_FALLBACK}`,
     );
