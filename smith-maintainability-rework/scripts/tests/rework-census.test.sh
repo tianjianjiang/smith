@@ -39,7 +39,7 @@ commit "fix(calc): remove calc"
 
 field() { node -e 'const value = process.argv[1].split(/[.[\]]+/).filter(Boolean).reduce((node, key) => node[key], JSON.parse(require("fs").readFileSync(0, "utf8"))); console.log(JSON.stringify(value))' "$1"; }
 expect() { actual="$(printf '%s' "$1" | field "$2")"; [ "$actual" = "$3" ] || fail "$4: expected $2 = $3, got $actual"; }
-run() { node "$CENSUS" --repo "$REPO" "$@" || { echo "FAIL: census exited non-zero for: $*"; exit 1; }; }
+run() { node "$CENSUS" --repo "$REPO" "$@" || { echo "FAIL: census exited non-zero for: $*" >&2; exit 1; }; }
 
 CALC="$(sha_of 'feat(calc): add addition')"
 CALC_FIX="$(sha_of 'fix(calc): add instead of subtract')"
@@ -209,5 +209,8 @@ STDERR="$(node "$CENSUS" --ext --range x 2>&1 >/dev/null)" && fail "an option va
 case "$STDERR" in *"--ext needs a value"*) ;; *) fail "missing-value error not reported: $STDERR" ;; esac
 STDERR="$(node "$CENSUS" --bogus 1 2>&1 >/dev/null)" && fail "an unknown option must exit non-zero"
 case "$STDERR" in *"unknown option --bogus"*) ;; *) fail "unknown-option error not reported: $STDERR" ;; esac
+
+STDERR="$(run --bogus 1 2>&1 >/dev/null)"
+case "$STDERR" in *"FAIL: census exited non-zero for: --bogus 1"*) ;; *) fail "run() must show its FAIL line on stderr: $STDERR" ;; esac
 
 [ "$failures" = 0 ] && echo "PASS: rework-census" || exit 1
