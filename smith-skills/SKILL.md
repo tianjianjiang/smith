@@ -33,6 +33,17 @@ prompt-engineering docs never mention primacy/recency, and state that
 
 ## Critical Rules
 
+- Keep each smith skill atomic: one concern that one role asks to change,
+  one trigger in its `description`, and usable when invoked alone
+  - A second "Use when" that a reader could want without the first means
+    a second skill
+- Name skills hierarchically, general to specific:
+  `smith-«family»-«member»[-«variant»]`; folders stay flat because `name`
+  must match the directory
+  - A family's root skill exists only when it holds knowledge its members
+    share; members point to it instead of restating it
+- Applies to skills created or edited from now on; existing skills are
+  split or renamed only when a change touches them
 - Use bullet lists over tables for ALL content (instructions AND reference
   data) — LLMs parse bullet lists more reliably than tables
 - Put a metadata line (Scope/Prerequisites) at the file start for early
