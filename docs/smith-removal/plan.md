@@ -17,14 +17,31 @@ Unit 1 (rename):
   `docs/`, except ADRs merged before the change, which keep their text). Their wording is changed only where it names the skill.
 - `docs/smith-removal/`: these documents.
 
-Units 2 to 4 are added to this plan when their units are built.
+Unit 2 (rules moved in):
+
+- `smith-removal/SKILL.md`: new sections "Ask first", "Guards" and
+  "Removing code", and a changed scope line. The Trash rule is the one
+  `smith-undoable` already held, in "Rule".
+- `smith-guidance/SKILL.md` and `smith-principles/SKILL.md` keep their
+  copies of the ask-first rule and of Chesterton's fence in this unit:
+  `smith-removal` is not yet always loaded, so removing the copies would
+  leave the rules out of the loaded context. Unit 3 removes them.
+
+Units 3 and 4 are added to this plan when their units are built.
 
 ## Order of work
+
+Unit 1 (merged): steps 1 and 2 below.
 
 1. `docs(smith-removal): add intent, spec, plan, ADRs`.
 2. `refactor(smith-removal): rename smith-undoable to smith-removal`: the move,
    the description and the references; Proof commands 1 to 4 are run at
    `origin/main` first and show the old state.
+
+Unit 2:
+
+3. `docs(smith-removal): specify the moved rules` (spec and plan).
+4. `feat(smith-removal): add the ask-first, guard and fence rules`.
 
 ## Risks
 
@@ -32,6 +49,10 @@ Units 2 to 4 are added to this plan when their units are built.
   runners of Proof command 5 catch it.
 - The description describes rules that arrive in unit 2; until then it is
   wider than the file.
+- `smith-git/SKILL.md` already holds "Let git hooks run" (the rule of
+  "Guards"); until unit 3 it stands in two skills.
+- Until unit 3, the ask-first rule and the fence stand in two skills; a later
+  edit of one must change the other in the same pull request.
 
 ## Proof
 
@@ -45,11 +66,25 @@ Run in the repository root. Commands 1 to 4 show the old state at
    description.
 4. `git grep -n -e smith-removal -e smith-undoable -- smith-guidance/SKILL.md smith-ctx-claude/skill-triggers.json`
    prints `smith-removal` lines only.
-5. `sh tools/test/run.sh --all` and
-   `sh tools/test/run.sh --all` end with no failure;
+5. `sh tools/test/run.sh --all` ends with no failure;
    `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0;
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
+
+Unit 2, run in the repository root:
+
+6. `git grep -c "Ask before any destructive or hard-to-reverse action" -- smith-removal/SKILL.md smith-guidance/SKILL.md`
+   prints 1 for each file.
+7. `git grep -n -e "standing" -e "Bash(" -- smith-removal/SKILL.md` prints the
+   standing-authorization lines (besides the description and scope lines)
+   and no `Bash(` line.
+8. `git grep -n -i -e "never bypassed" -e "no-verify" -- smith-removal/SKILL.md`
+   prints the two lines of "Guards".
+9. `git grep -n -i -e "Chesterton" -- smith-removal/SKILL.md`
+   prints the rule, besides the description.
+10. `wc -w smith-removal/SKILL.md` prints a count below 1,000.
+11. `sed -n '/^## Ask first/,/^## Limits/p' smith-removal/SKILL.md | grep -n '('`
+    prints one line, "(Chesterton's fence)": a name, not a list of examples.
 
 ## Definition of done
 

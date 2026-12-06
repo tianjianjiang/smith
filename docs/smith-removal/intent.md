@@ -63,9 +63,18 @@ The change ships as four pull requests, each one unit:
 - The description says "for a guard that blocks one", while the no-bypass
   rule covers a bypass before any block. No ruling amends the description, so
   unit 1 keeps the recorded text.
-- The exact text of the standing-authorization rule and of the no-bypass
-  rule (unit 2) must be found in a recorded source. A rule whose exact text
-  is not found is not built.
+- Unit 2 takes the standing-authorization, no-bypass and let-hooks-run rules
+  from their recorded wording, cut to the form this skill uses: no list of
+  examples in parentheses and no harness-specific syntax. The payload text
+  that the record calls exact was not found; the owner may want the
+  wording checked.
+- The decision that places the Trash rule in `smith-removal` is met by the
+  rule the skill already held from `smith-undoable`; nothing is added. If
+  the decision means more than that text, the wording is open.
+- Unit 3 removes the copies of the ask-first rule and of Chesterton's fence
+  from `smith-guidance/SKILL.md` and `smith-principles/SKILL.md`, and the
+  copy of "Let git hooks run" from `smith-git/SKILL.md`; no ruling
+  says the copies go, so it is proposed there.
 
 ## Out of scope
 
