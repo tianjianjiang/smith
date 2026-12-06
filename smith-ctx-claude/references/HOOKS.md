@@ -1347,8 +1347,7 @@ read the prior model, and each session leaves a small
 ## Test runners
 
 Each ships a self-check (fixture JSON → stdin, assert exit code + stdout):
-`smith-ctx-claude` hooks under `tools/test/run.sh`,
-`smith-standards` hooks under `smith-standards/scripts/tests/run-all.sh`.
+`smith-ctx-claude` and `smith-standards` hooks under `tools/test/run.sh`.
 `sh tools/test/run.sh` with no arguments runs only the
 tests that changes since `origin/main` reach, through `run-affected.sh`
 below; `--all` runs every file under `tests/` and every `*.test.sh` that git
@@ -1635,7 +1634,7 @@ then:
 9. **inline-comment-lint** — write a code file with 1+ full-line comments
    (any full-line comment triggers); confirm the advisory reminder appears. The
    write still proceeds (advisory only).
-   Test suite: `smith-standards/scripts/tests/run-all.sh`
+   Test suite: `tools/test/run.sh`
 10. **coined-shorthand-lint** — write a file introducing two or more `[A-Z][0-9]`
     labels (e.g. `T1`, `T2`); confirm the advisory appears.
 11. **review-orchestration-guard** — spawn a `pr-review-toolkit:*` subagent;

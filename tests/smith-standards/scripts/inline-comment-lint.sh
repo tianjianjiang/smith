@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../inline-comment-lint.mjs"
+HOOK="$HERE/../../../smith-standards/scripts/inline-comment-lint.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
 run() { printf '%s' "$1" | node "$HOOK"; }

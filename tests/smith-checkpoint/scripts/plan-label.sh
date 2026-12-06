@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-PLAN_LABEL="$HERE/../plan-label.sh"
+PLAN_LABEL="$HERE/../../../smith-checkpoint/scripts/plan-label.sh"
 
 WORK="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }

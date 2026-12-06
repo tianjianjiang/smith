@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../link-worktree-memories.sh"
+HOOK="$HERE/../../../smith-serena/scripts/link-worktree-memories.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: link-worktree-memories - $1"; }

@@ -136,7 +136,7 @@ is reported and never retried.
   command; the start command stays before the audit and in the correction
   paragraph; `write-checkpoint-state.test.sh` pins the write from
   `checkpointing` and from `idle`.
-- Verification: `sh smith-checkpoint/scripts/tests/run-all.sh` prints ALL
+- Verification: `sh tools/test/run.sh --all` prints ALL
   PASS.
 - Dependencies: task 2. Size: small, 2 files.
 

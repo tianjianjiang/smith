@@ -28,7 +28,7 @@
   `PASS: atomic-hierarchical-names`.
 - With a clause removed from `smith-skills/SKILL.md`, the same command
   prints a `FAIL:` line naming it and exits non-zero.
-- `sh smith-skills/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 

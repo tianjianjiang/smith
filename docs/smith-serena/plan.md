@@ -7,7 +7,7 @@
 - `smith-serena/SKILL.md`, `smith-serena/references/HOOKS.md`,
   `smith-worktree/SKILL.md`, `README.md`: the rule and the safety-net wording.
 - `smith-serena/scripts/link-worktree-memories.sh`: the refusal message.
-- `smith-serena/scripts/tests/link-worktree-memories.test.sh`: one assertion.
+- `tests/smith-serena/scripts/link-worktree-memories.sh`: one assertion.
 - `docs/smith-serena/`: these documents.
 
 ## Order of work
@@ -23,7 +23,7 @@
 
 ## Proof
 
-- `sh smith-serena/scripts/tests/link-worktree-memories.test.sh` ends with
+- `sh tests/smith-serena/scripts/link-worktree-memories.sh` ends with
   `ALL PASS`; against the `origin/main` script before this change it prints
   `FAIL: warning does not send the user to the primary checkout`.
 - `grep -n "never at a worktree" smith-serena/SKILL.md` prints one line (SR-1).
@@ -65,6 +65,6 @@ checks, not this plan:
 
 - `grep -n "get_current_config" smith-serena/SKILL.md` prints one line (SR-5).
 - `grep -n "/reload-plugins" smith-serena/SKILL.md` prints one line (SR-5).
-- `sh smith-serena/scripts/tests/run-all.sh` still ends with `ALL PASS`.
+- `sh tools/test/run.sh --all` still ends with `ALL PASS`.
 
 The definition of done is the one above.

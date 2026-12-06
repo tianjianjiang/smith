@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCAN="$HERE/../behaviour-eval-leak-scan.mjs"
+SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 
 TMPD="$(mktemp -d)"
 trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT

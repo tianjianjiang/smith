@@ -5,7 +5,7 @@ Source: `spec.md` in this directory.
 ## Files
 
 - New `smith-checkpoint/scripts/audit-checkpoint.sh` (§A1–§A6).
-- New `smith-checkpoint/scripts/tests/audit-checkpoint.test.sh`: a fixture
+- New `tests/smith-checkpoint/scripts/audit-checkpoint.sh`: a fixture
   repository holding the files the SKILL.md example body names, so the
   example passes with bare file names; one case per check.
 - `smith-checkpoint/scripts/write-checkpoint.sh`: `run_audit` after
@@ -16,7 +16,7 @@ Source: `spec.md` in this directory.
   `verify_exact_readback` for both backends (leading and trailing
   newlines aside); `fail_basic_memory_write` rolls Serena back; three
   Reload block lines.
-- `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`: the shim gains
+- `tests/smith-checkpoint/scripts/write-checkpoint.sh`: the shim gains
   per-backend `SERENA_WRITE_DROPS_HISTORY` / `BM_WRITE_DROPS_HISTORY`
   (`once` loses history on the first write only, so a restore succeeds;
   `always` on every write, so a restore of more than one entry fails);
@@ -26,8 +26,7 @@ Source: `spec.md` in this directory.
   audit, `plan=` and `roots=` forwarding, readback counts, backups and
   their pruning, each backend's restore, and an unrestorable loss that
   names the preserved backup. Two reads per checkpoint become four.
-- New `smith-checkpoint/scripts/tests/run-all.sh` running both suites, as
-  other skills' runners do.
+- Both suites run through `tools/test/run.sh`, the one runner.
 - `smith-checkpoint/SKILL.md`: "Audit before writing" Procedure step,
   `audit=` and `roots=` arguments, backup, readback and restore in the
   success criteria.

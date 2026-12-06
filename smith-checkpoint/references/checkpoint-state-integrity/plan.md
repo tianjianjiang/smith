@@ -38,7 +38,7 @@ Modified:
   - `main` `:355-399`: order becomes jq check → args → §S2 environment
     check → primary/worktree → Basic-Memory project → Serena project →
     relocate → entry → Serena → Basic-Memory → flag → report (§S7).
-- `smith-checkpoint/scripts/tests/write-checkpoint.test.sh` (429 lines,
+- `tests/smith-checkpoint/scripts/write-checkpoint.sh` (429 lines,
   34 scenarios):
   - top: `export CLAUDE_CONFIG_DIR="$SHIM/claude-home"`, `unset` the three
     `BASIC_MEMORY_*` variables, and assert before the final `PASS` line
@@ -148,10 +148,10 @@ Test scenarios (shim environment; `$R` = fake repository,
 
 ## Proof
 
-1. `bash smith-checkpoint/scripts/tests/write-checkpoint.test.sh` →
+1. `bash tests/smith-checkpoint/scripts/write-checkpoint.sh` →
    `PASS: write-checkpoint` with T1–T10 added.
 2. `shellcheck smith-checkpoint/scripts/write-checkpoint.sh
-   smith-checkpoint/scripts/tests/write-checkpoint.test.sh`.
+   tests/smith-checkpoint/scripts/write-checkpoint.sh`.
 3. `bash smith-secret-guard-local/test.sh` and a real commit through the
    pre-commit and commit-msg hooks.
 4. After the runbook: from the implementation worktree, `/smith-checkpoint`

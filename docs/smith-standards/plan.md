@@ -6,8 +6,8 @@
 ## Files that change
 
 - `smith-standards/SKILL.md`: the notice line and the locator bullet.
-- `smith-standards/scripts/tests/locator-pointer.test.sh`: new, and listed
-  in `smith-standards/scripts/tests/run-all.sh`.
+- `smith-standards/scripts/tests/locator-pointer.test.sh`: new, and run
+  by `tools/test/run.sh`.
 - `docs/smith-standards/`: these documents. No ADR: the change takes no
   decision that outlives it.
 
@@ -32,7 +32,7 @@
   the change, naming each unmet requirement, and prints
   `PASS: locator-pointer` after it.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
-- `sh smith-standards/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 

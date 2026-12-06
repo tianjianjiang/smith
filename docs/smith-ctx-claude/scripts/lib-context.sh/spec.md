@@ -5,7 +5,7 @@ Authoritative code: `smith-ctx-claude/scripts/lib-context.sh`
 (`save_state_file`), the four hooks that read the state file, and
 `smith-checkpoint/scripts/write-checkpoint.sh` (`detect_active_plan`). The
 tests are `tests/smith-ctx-claude/scripts/lib-context.sh` and
-`smith-checkpoint/scripts/tests/write-checkpoint.test.sh`. The decision is
+`tests/smith-checkpoint/scripts/write-checkpoint.sh`. The decision is
 `adr/2026-12-06-plan-state-per-session.md`.
 
 ## §state-key-per-session

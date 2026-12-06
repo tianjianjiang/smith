@@ -10,7 +10,7 @@
 - `smith-checkpoint/references/checkpoint-state-integrity/plan.md`: the
   `read-note` entry and the risk about `--project`.
 - `smith-checkpoint/scripts/tests/basic-memory-citations.test.sh`: new,
-  and listed in `run-all.sh`.
+  and run by `tools/test/run.sh`.
 - `docs/smith-checkpoint/`: these documents.
 
 ## Order of work
@@ -32,7 +32,7 @@
   prints `PASS: basic-memory-citations`.
 - Against `origin/main`'s two documents the same command prints `FAIL:`
   lines naming `project_service.py:526` and `read-note`, and exits 1.
-- `sh smith-checkpoint/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 - `basic-memory tool read-note x --project nosuch --local` on 0.22.1 prints
   `Project not found: 'nosuch'`.
 

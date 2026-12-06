@@ -35,7 +35,7 @@
   `PASS: askuserquestion-arity`.
 - `sh tests/smith-ctx-claude/scripts/gh-stack-guard.sh`,
   `sh tests/smith-ctx-claude/scripts/erase-guard.sh` and
-  `bash smith-serena/scripts/tests/worktree-path-guard.test.sh` still pass.
+  `bash tests/smith-serena/scripts/worktree-path-guard.sh` still pass.
 - `grep -n "function readHookInput" -r smith-*/scripts` prints only
   `smith-git/scripts/lib/hook-utils.mjs`.
 

@@ -83,7 +83,7 @@ These stay undecided here, as they are in pull request 430 (`d3f9a67d`):
 - The program `truncate` as an erasing word. The guard denies it
   (`smith-ctx-claude/scripts/erase-guard.mjs`); in tracked code the word
   appears only as a mode name and in comments
-  (`smith-checkpoint/scripts/tests/write-checkpoint.test.sh`,
+  (`tests/smith-checkpoint/scripts/write-checkpoint.sh`,
   `smith-ctx-claude/scripts/test-inject-plan.sh`), and no call of the program
   exists, so a rule would only add allowlist lines.
 - A change of the guard (`docs/smith-ctx-claude/scripts/erase-guard.mjs/`).

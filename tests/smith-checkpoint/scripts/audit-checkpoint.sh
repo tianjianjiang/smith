@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-AUDIT="$HERE/../audit-checkpoint.sh"
+AUDIT="$HERE/../../../smith-checkpoint/scripts/audit-checkpoint.sh"
 
 WORK="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
