@@ -31,15 +31,11 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 
 ## Acronym and Shorthand Expansion
 
-These rules cover every output — anything you write that a human other than
-you may read, for example chat, documents, commit and pull-request text,
-code comments, diagrams including Mermaid node labels, logs, Slack messages,
-and tickets. Assume every file you create or edit is an output; there is no
-internal-file exemption.
-
-- Expand every short form you introduced, on its first use in each output. A
-  contraction made to fit a diagram node, a table cell, or a subject line is
-  one you introduced: write `ground truth`, not `GT`.
+- Each short form is introduced in the same output at its first use: full
+  wording first, the short form after it in parentheses.
+- Outputs include drafts and diagrams inside a reply, planning files and
+  every other file in the change.
+- A term the field or the team already uses is used instead of a coined one.
 - Leave the field's standing terms as they are — the vocabulary a reader of
   this repository already brings, such as `API`, `JSON`, `MCP`, `RAG`,
   `SQL`, and `URL`. Those are how the field writes; they are not
@@ -55,9 +51,6 @@ internal-file exemption.
   experiment variant, internal document — with a one-line gloss and a
   locator, so a reader can follow the sentence without looking it up.
   Locator forms: `@smith-axiom-identifier/SKILL.md#locator-v0.1.0-sha256-5f2a4216646e1d9ba243e7540b8be7c5333685301a23944a74d52d1e22e1ee76`
-- Replace internal index codes (`M1`, `S5`, `C-6`), names coined for this work
-  whenever they were coined, and codes borrowed from another document's table
-  with a descriptive name — quote the row's content, not its index code.
 - Expand a standing term too when the output leaves this repository. A pull
   request, ticket, or Slack message reaches people who never load these
   instructions.
@@ -96,5 +89,4 @@ internal-file exemption.
 1. No decorative emoji in code/logs
 2. Exactly one trailing newline
 3. Zero inline comments - code is self-explanatory
-4. Shorthand you introduced expanded on first use
-5. ISO 8601 timestamps with timezone
+4. ISO 8601 timestamps with timezone

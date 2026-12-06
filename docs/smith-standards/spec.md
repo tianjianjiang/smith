@@ -120,3 +120,69 @@ inline-comment rule of `smith-standards/SKILL.md`.
   each of the two sentences in it, and runs the test
 - Then the first search prints nothing, each sentence count is 1, and the
   test passes
+
+## 2026-12-07: short forms and coined terms
+
+Each scenario is carried out by the Proof command of `plan.md` with the
+same number.
+
+### §short-form-introduced
+
+**EARS**: The section "Acronym and Shorthand Expansion" of
+`smith-standards/SKILL.md` shall state that each short form is introduced in
+the same output at its first use, full wording first and the short form
+after it in parentheses, and shall not contain "Expand every short form you
+introduced".
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 1 searches for the sentence and for the old bullet
+- Then it prints the sentence once and nothing for the old bullet
+
+### §outputs-listed
+
+**EARS**: The section shall state that outputs include drafts and diagrams
+inside a reply, planning files and every other file in the change, and
+shall not contain the earlier scope paragraph.
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 2 searches for the sentence and for "These rules cover
+  every output"
+- Then it prints the sentence once and nothing for the old paragraph
+
+### §coined-term
+
+**EARS**: The section shall state that a term the field or the team already
+uses is used instead of a coined one, and shall not contain the earlier
+bullet on internal index codes.
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 3 searches for the sentence and for "internal index
+  codes"
+- Then it prints the sentence once and nothing for the old bullet
+
+### §checklist-line
+
+**EARS**: The closing checklist of `smith-standards/SKILL.md` shall not
+contain a line on short forms, and shall be numbered 1 to 4.
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 4 prints the numbered lines after "Before committing
+  or sending"
+- Then four lines numbered 1 to 4 are printed and the search for
+  "Shorthand you introduced" prints nothing
+
+### §other-rules-kept
+
+**EARS**: The rules on standing terms, unplaceable terms, identifiers,
+referenced works, standing terms leaving the repository, unknown
+expansions, the check before an output is shown and the glossary shall
+stay.
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 5 counts the lines that start each of these rules
+- Then each count is 1

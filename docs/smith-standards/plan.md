@@ -110,3 +110,70 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-07: one unit for short forms and coined terms
+
+### Files that change
+
+- `smith-standards/SKILL.md`: the section "Acronym and Shorthand Expansion"
+  and one line of the closing checklist.
+- `smith-ctx-claude/scripts/coined-shorthand-lint.mjs`: its reminder cites
+  the erased rule on index codes and now states the remaining rule.
+- `smith-ctx-claude/references/HOOKS.md`: the entry of that script says the
+  same and is reworded.
+- `docs/smith-standards/`: these documents. No ADR: the unit is a decision
+  the owner already took.
+
+### Order of work
+
+1. `docs(smith-standards): add intent, spec and plan for the short-form unit`.
+2. `docs(smith-standards): replace four short-form rules with one unit`.
+3. `fix(smith-ctx-claude): name the remaining rule in the coined-term hook`:
+   another skill's files, one concern.
+
+### Risks
+
+- No assertion of `smith-ctx-claude/scripts/tests/coined-shorthand-lint.test.sh`
+  pins the reminder text (it matches only the hook's name), so the reword
+  cannot break it; Proof command 6 runs it.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n -F 'Each short form is introduced in the same output at its first use: full' -- smith-standards/SKILL.md`
+   prints one line; `git grep -n 'Expand every short form you introduced' -- smith-standards/SKILL.md`
+   prints nothing.
+2. `git grep -n -F 'Outputs include drafts and diagrams inside a reply' -- smith-standards/SKILL.md`
+   prints one line; `git grep -n 'These rules cover every output' -- smith-standards/SKILL.md`
+   prints nothing.
+3. `git grep -n -F 'A term the field or the team already uses is used instead of a coined one.' -- smith-standards/SKILL.md`
+   prints one line; `git grep -n 'internal index codes' -- smith-standards/SKILL.md`
+   prints nothing.
+4. `grep -n -E '^[0-9]\. ' smith-standards/SKILL.md` prints four lines
+   numbered 1 to 4; `git grep -n 'Shorthand you introduced' -- smith-standards/SKILL.md`
+   prints nothing.
+5. `git grep -c -E '^- (Leave the field|Expand whatever|Let identifiers|Name any referenced|Expand a standing|State that an abbreviation|Before an output is shown|Add a glossary)' -- smith-standards/SKILL.md`
+   prints `smith-standards/SKILL.md:8`.
+6. `git grep -n 'replace internal index codes' -- smith-ctx-claude` prints
+   nothing; `git grep -c -F 'a term the field or the team' -- smith-ctx-claude/scripts/coined-shorthand-lint.mjs`
+   prints `smith-ctx-claude/scripts/coined-shorthand-lint.mjs:1`;
+   `sh smith-ctx-claude/scripts/tests/coined-shorthand-lint.test.sh`
+   exits 0.
+7. `git grep -n 'descriptive names' -- smith-ctx-claude/references/HOOKS.md`
+   prints nothing.
+8. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

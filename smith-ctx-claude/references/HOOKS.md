@@ -340,7 +340,7 @@ action it guards is unrecoverable; when `gh` is not installed it allows
 — PreToolUse guard (matcher `Edit|Write|NotebookEdit`) that emits an
 **advisory** when an edit introduces a cluster of meaningless coined labels
 matching `[A-Z][0-9]{1,2}` (e.g. `T1`, `S5`) — the internal index codes
-`smith-standards` says to replace with descriptive names. Fires at
+`smith-standards` says to replace with a term the field or the team already uses. Fires at
 `minDistinctTokens` distinct labels (default 2) so an incidental single use is
 not flagged; genuinely-standard tokens go in
 `smith-ctx-claude/coined-shorthand-config.json`'s allowlist. Advisory only,
