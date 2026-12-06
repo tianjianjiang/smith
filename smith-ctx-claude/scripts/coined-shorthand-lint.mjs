@@ -48,8 +48,8 @@ function coinedLabels(content, allowlist) {
 function reminder(tokens) {
   return (
     `coined-shorthand-lint: this edit introduces meaningless coined label(s) ` +
-    `${tokens.join(", ")}. @smith-standards: replace internal index codes / ` +
-    `coined shorthand with descriptive names (e.g. a fixture var 'T1' -> ` +
+    `${tokens.join(", ")}. @smith-standards: a term the field or the team ` +
+    `already uses is used instead of a coined one (e.g. a fixture var 'T1' -> ` +
     `'write_to_tmp'). Add genuinely-standard tokens to the allowlist in ` +
     `coined-shorthand-config.json.`
   );
