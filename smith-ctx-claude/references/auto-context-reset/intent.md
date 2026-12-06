@@ -45,6 +45,50 @@ moved, so it carries on.
 - Setting it up in a profile stays as it is now.
 - No new dependency.
 
+## Correction of 2026-12-07
+
+After the change merged (pull request 385), parts of `plan.md` and `spec.md`
+still read as if it were in review, one check of `plan.md` matched an
+unrelated word, a question about the erase scan stayed open although it is
+settled, three counts of recorded writes were left unexplained, and two
+behaviours of `enforce-clear.sh` were not stated. `plan.md` ends with the
+section that corrects them.
+
 ## Open questions
 
-None.
+- When two stops of one session overlap, can both start a background
+  session? `smith-ctx-claude/scripts/ctx-reset-state.sh` reads the session's
+  record and rewrites it without a lock, so by reading the code both can
+  find the checkpoint not yet continued; no test runs two stops at once.
+  Whether to prevent it is not decided.
+- When the attempt to start a background session leaves no outcome, the
+  record stays `continued` with no session named, and every later stop is
+  allowed with a notice that the attempt is not repeated. Whether the person
+  is to be told more, or the attempt repeated, is not decided.
+- When a checkpoint procedure is abandoned, the record stays `checkpointing`
+  and every later stop is allowed with the in-progress notice. This is the
+  behaviour today and no change is asked for; whether it should end some
+  other way is not decided.
+- What makes the reset in Orca "too fragile", so that the reset falls back
+  to T3 Code (`smith-ctx-claude/scripts/tests/records/README.md`, "Fresh
+  context in a T3 Code thread"), is not agreed.
+- Whether to remove the older path of `smith-ctx-claude/scripts/enforce-clear.sh`
+  (the file-time comparison of `.pending-reload-«key»` and
+  `.pending-memory-restore-*` files) is not decided. It still exists and
+  `spec.md` keeps it.
+
+## Out of scope
+
+Each of these was found done or false at `origin/main` and is not built:
+
+- Approval of the codes `SMITH_CTX_CHECKPOINT_WRITTEN`,
+  `SMITH_CTX_ALREADY_CONTINUED` and `SMITH_CTX_CHECKPOINT_IN_PROGRESS`: the
+  table "Outcome codes" of `spec.md` lists each as "new, approved", and
+  `smith-ctx-claude/scripts/ctx-reset-state.sh` emits each. The codes
+  `SMITH_CTX_STATE_MISSING` and `SMITH_CHECKPOINT_AUDIT_ROUND_VOID` are not
+  in that table (the Decision "Outcome codes" removes them) and
+  `git grep` finds them in no script.
+- The open question about this folder's `intent.md` that an earlier version
+  carried: it already read "None" before this correction.
+- The paused earlier `/smith-ship` of this change: pull request 385 merged
+  it.
