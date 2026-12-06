@@ -9,8 +9,6 @@ description: Universal context-management foundation. Always active. Use when co
 
 ## Proactive Context Management
 
-**Agent role**: Check context levels proactively, RECOMMEND actions to user.
-
 **Context lifecycle**: explore → monitor → prepare (at warning threshold) → reset (at critical threshold)
 
 **To check context**: Prompt "What is the current context usage?" to get percentage.
@@ -32,20 +30,7 @@ description: Universal context-management foundation. Always active. Use when co
 4. **Broad explore**: Delegate to subagent (isolated context)
 
 **Rules:**
-- Filter with Grep before reading entire directories
-- Load targeted sections instead of full files when they suffice
 - Reuse context from files already read instead of re-reading them
-
-## Serena MCP Preference
-
-**When Serena MCP is available, prefer Serena tools over native tools:**
-
-**Why**: symbol-level reads and regex edits keep context small.
-
-**Tool preference:**
-- **Reading**: `search_for_pattern` > `find_symbol` > native `readFile`
-- **Writing**: `replace_content` (regex) > `replace_symbol_body` > native `strReplace`
-- **Context savings**: 99%+ reduction with symbol-level operations
 
 ## Information Retention
 
@@ -60,21 +45,9 @@ description: Universal context-management foundation. Always active. Use when co
 - Failed explorations
 - Redundant file reads
 
-**Reference format**: Use `file:line` (e.g., `auth.ts:234`) instead of embedding content
-
-## Ralph Loop Context Management
-
-**Ralph burns ~1-3.5k tokens/iteration.** At critical threshold, persist
-state before context reset: Serena memory when Serena MCP is available,
-else fall back to the plan file (or a workspace state file) so recovery
-isn't silently broken without Serena.
-
-See `@smith-ralph/SKILL.md` for full context strategy and retention criteria.
-
 ## Related
 
 - @smith-guidance/SKILL.md - Core agent behavior
-- `@smith-ctx-claude/SKILL.md` - Claude Code: `/clear` (stop hook enforced)
 - `@smith-serena/SKILL.md` - Serena MCP for persistent memory
 
 ## Before You Finish
