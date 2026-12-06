@@ -45,3 +45,49 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-07: anti-sycophancy unit
+
+### Files that change
+
+- `smith-guidance/SKILL.md`: the section "Anti-Sycophancy".
+- `docs/smith-guidance/`: these documents. No ADR: the unit is a decision
+  the owner already took.
+
+### Order of work
+
+1. `docs(smith-guidance): add intent, spec and plan for one sycophancy unit`.
+2. `docs(smith-guidance): replace anti-sycophancy lines with one unit`.
+
+### Risks
+
+- A skill that names a deleted line would dangle; Proof command 3 searches
+  for them.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n -A6 '^## Anti-Sycophancy' -- smith-guidance/SKILL.md`
+   prints the heading and the three rules;
+   `git grep -n -E 'Raise concerns unprompted|Great idea|restate its strongest|Keep a well-evidenced|Check your own findings|To disagree|Challenge assumptions' -- smith-guidance/SKILL.md`
+   prints nothing.
+2. `git grep -n -c '^## Anti-Sycophancy' -- smith-guidance/SKILL.md`
+   prints `smith-guidance/SKILL.md:1`.
+3. `git grep -n -E 'Raise concerns unprompted|Great idea' -- . ':!docs'`
+   prints nothing.
+4. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

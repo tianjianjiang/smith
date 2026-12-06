@@ -42,3 +42,32 @@ of `smith-axiom-identifier` shall report no problem for the repository.
 - When the test runs `sh smith-axiom-identifier/scripts/verify-anchors.sh`
 - Then it exits 0; a pointer with a wrong hash makes it exit 1 and the
   test fail
+
+## 2026-12-07: anti-sycophancy unit
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+The scenario is carried out by Proof command 1 of `plan.md`.
+
+### §anti-sycophancy-unit
+
+**EARS**: The section "Anti-Sycophancy" of `smith-guidance/SKILL.md` shall
+hold exactly three rules: "A recommendation matches the evidence cited.",
+"A user premise that the evidence contradicts is named, with that
+evidence." and "The user's final decision is carried out.", and shall hold
+none of the seven earlier lines.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 1 prints the lines of the section and searches for
+  each earlier line
+- Then the three rules are printed and the search prints nothing
+
+### §heading-kept
+
+**EARS**: The heading "Anti-Sycophancy" shall stay, so that the skills that
+name it keep a target.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 2 searches for the heading
+- Then it prints one line
