@@ -489,6 +489,30 @@ DELETED=$(transcript deleted "$(assistant a1 "Delete from page $PAGE (replace_co
 silent "a previewed deletion passes"            "$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"replace_content","content_updates":[{"old_str":"The decisions section nobody saw","new_str":""}]}}' "$DELETED" "$PAGE")"
 denies "a nested numeric id is payload"         "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__editJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"s","issueIdOrKey":"ABC-12","fields":{"summary":"Done","priority":{"id":1}}}}' "$MOVE")"
 
+reason_includes "the deny reason says target and text go in one message" "same message" "$(gh_call "$GH" 'gh pr comment 9 --body "Never shown text"')"
+
+asks   "a pipe into sh hides a gh write"          "$(bash_cmd 'echo "gh pr comment 1 --body hi" | sh')"
+asks   "a quoted here-document into bash"         "$(bash_cmd "bash <<'EOF'${NL}gh pr comment 1 --body hi${NL}EOF")"
+asks   "a here-document piped into sh"            "$(bash_cmd "cat <<'EOF' | sh${NL}gh pr comment 1 --body hi${NL}EOF")"
+asks   "sh - reads standard input"                "$(bash_cmd 'echo "gh pr comment 1 --body hi" | sh -')"
+asks   "bash -s reads standard input"             "$(bash_cmd 'echo "gh pr comment 1 --body hi" | bash -s')"
+silent "a pipe into sh without gh"                "$(bash_cmd 'echo ls | sh')"
+silent "bash with a script file"                  "$(bash_cmd 'bash script.sh')"
+silent "sh -c with a gh read"                     "$(bash_cmd "sh -c 'gh pr view 1'")"
+
+denies "timeout wraps a gh write"                 "$(gh_call "$GH" 'timeout 5 gh pr comment 9 --body "Never shown text"')"
+denies "timeout with a signal flag"               "$(gh_call "$GH" 'timeout -s KILL 5 gh pr comment 9 --body "Never shown text"')"
+denies "exec wraps a gh write"                    "$(gh_call "$GH" 'exec gh pr comment 9 --body "Never shown text"')"
+denies "rtk wraps a gh write"                     "$(gh_call "$GH" 'rtk gh pr comment 9 --body "Never shown text"')"
+denies "builtin exec wraps a gh write"            "$(gh_call "$GH" 'builtin exec gh pr comment 9 --body "Never shown text"')"
+denies "noglob wraps a gh write"                  "$(gh_call "$GH" 'noglob gh pr comment 9 --body "Never shown text"')"
+denies "sudo then timeout wraps a gh write"       "$(gh_call "$GH" 'sudo timeout 5 gh pr comment 9 --body "Never shown text"')"
+silent "timeout wraps a gh read"                  "$(bash_cmd 'timeout 5 gh pr view 1')"
+silent "noglob wraps a harmless command"          "$(bash_cmd 'noglob ls')"
+
+asks   "an ANSI-C quoted gh"                      "$(bash_cmd "\$'gh' pr comment 1 --body hi")"
+silent "an ANSI-C string without gh"              "$(bash_cmd "echo \$'a\\nb'")"
+
 NO_TOKENIZER="$WORK/no-tokenizer"
 mkdir -p "$NO_TOKENIZER/smith-ctx-claude/scripts/lib" "$NO_TOKENIZER/smith-git/scripts/lib"
 cp "$HOOK" "$NO_TOKENIZER/smith-ctx-claude/scripts/"
@@ -498,6 +522,8 @@ cp "$HERE"/../../../smith-git/scripts/lib/hook-utils.mjs "$HERE"/../../../smith-
 HOOK="$NO_TOKENIZER/smith-ctx-claude/scripts/external-write-guard.mjs"
 asks   "no tokenizer: a gh write asks"          "$(bash_cmd 'gh pr comment 1 --body hi')"
 asks   "no tokenizer: a gh read asks too"       "$(bash_cmd 'gh pr view 1')"
+asks   "no tokenizer: a quoted gh asks"          "$(bash_cmd '"g"h pr comment 1 --body hi')"
+asks   "no tokenizer: an escaped gh asks"         "$(bash_cmd 'g\\h pr view 1')"
 silent "no tokenizer: a command without gh passes" "$(bash_cmd 'ls -la')"
 denies "no tokenizer: an MCP write is still checked" "$(update_call "$NONE")"
 

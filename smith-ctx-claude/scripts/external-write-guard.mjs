@@ -38,6 +38,20 @@ const REVIEW_ACTION_WORDS = {
 const CLOSE_ACTION_WORDS = { "-d": "delete-branch", "--delete-branch": "delete-branch" };
 const GH_TARGET_ENV = /\bGH_(REPO|HOST)=/;
 const MENTIONS_GH = /\bgh\b/;
+const QUOTING_CHARACTERS = /[\\'"$]/g;
+const ANSI_C_QUOTE = /\$'/;
+const STDIN_SHELLS = new Set(["sh", "bash", "zsh", "ksh", "dash"]);
+const SHELL_OPTIONS_WITH_A_VALUE = new Set(["-o", "-O", "+o", "+O"]);
+const SHELL_DASH_C = /^-[A-Za-z]*c[A-Za-z]*$/;
+const MAX_WRAPPER_DEPTH = 8;
+const TIMEOUT_VALUE_FLAGS = new Set(["-s", "--signal", "-k", "--kill-after"]);
+const WRAPPERS = {
+  timeout: { valueFlags: TIMEOUT_VALUE_FLAGS, operands: 1 },
+  exec: { valueFlags: new Set(["-a"]), operands: 0 },
+  builtin: { valueFlags: new Set(), operands: 0 },
+  noglob: { valueFlags: new Set(), operands: 0 },
+  rtk: { valueFlags: new Set(), operands: 0 },
+};
 const HOST_QUALIFIED_REPO = /^[^/]+\/[^/]+\/[^/]+$/;
 const THREAD_AUTHORS_QUERY =
   "query($id: ID!) { node(id: $id) { ... on PullRequestReviewThread { comments(first: 100) { totalCount nodes { author { __typename } } } } } }";
@@ -88,7 +102,7 @@ function previewMissingReason(subject, state, write) {
     : ["part of its payload has not been shown in chat", state.unshown];
   return (
     `External write '${subject}' blocked: ${missing}: ${partsList(parts, write)}. Show every text field and target it will ` +
-    "write, verbatim: short parts in chat, one part per turn; long text saved to a durable file " +
+    "write, verbatim, each target in the same message as the text it goes with: short parts in chat, one part per turn; long text saved to a durable file " +
     "whose absolute path you give on a line that says 'preview'. Wait for the user's reply to each part, and call it again only " +
     "on a yes (@smith-guidance External writes)."
   );
@@ -216,8 +230,51 @@ function labelLeaves(labels, normalized, payload, isApi) {
   }
 }
 
-function unscannable(subject) {
-  return { subject, leaves: [], opaque: "the command could not be fully scanned" };
+function mentionsGh(command) {
+  return MENTIONS_GH.test(command) || MENTIONS_GH.test(command.replace(QUOTING_CHARACTERS, ""));
+}
+
+function shellQuote(token) {
+  return `'${token.replaceAll("'", "'\\''")}'`;
+}
+
+function behindWrapper(tokens) {
+  const wrapper = WRAPPERS[tokens[0]];
+  if (!wrapper) return null;
+  let index = 1;
+  while (index < tokens.length && tokens[index].startsWith("-")) {
+    index += wrapper.valueFlags.has(tokens[index]) ? 2 : 1;
+  }
+  index += wrapper.operands;
+  return index < tokens.length ? tokens.slice(index) : null;
+}
+
+function throughWrappers(segments, tokenizer, depth = 0) {
+  return segments.flatMap((tokens) => {
+    const inner = behindWrapper(tokens);
+    if (!inner) return [tokens];
+    if (depth >= MAX_WRAPPER_DEPTH) return [tokens];
+    const reread = tokenizer.unwrappedCommandSegments(inner.map(shellQuote).join(" "));
+    return throughWrappers(reread, tokenizer, depth + 1);
+  });
+}
+
+function readsShellFromStdin(command) {
+  const tokens = withoutRedirections(command);
+  if (!STDIN_SHELLS.has(tokens[0])) return false;
+  let operand = false;
+  for (let index = 1; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token === "-s") return true;
+    if (SHELL_DASH_C.test(token)) return false;
+    if (SHELL_OPTIONS_WITH_A_VALUE.has(token)) index += 1;
+    else if (!/^[-+]/.test(token)) operand = true;
+  }
+  return !operand;
+}
+
+function unscannable(subject, cause = "the command could not be fully scanned") {
+  return { subject, leaves: [], opaque: cause };
 }
 
 async function loadTokenizer() {
@@ -230,16 +287,22 @@ async function loadTokenizer() {
 
 function bashExternalWrite(command, cwd, tokenizer, context = {}) {
   if (!tokenizer) {
-    return MENTIONS_GH.test(command) ? unscannable("a gh command the shared tokenizer failed to load for") : null;
+    return mentionsGh(command) ? unscannable("a gh command the shared tokenizer failed to load for") : null;
   }
   let segments;
   try {
     segments = tokenizer.unwrappedCommandSegments(command);
   } catch {
-    return MENTIONS_GH.test(command) ? unscannable("a gh command the shared tokenizer could not split") : null;
+    return mentionsGh(command) ? unscannable("a gh command the shared tokenizer could not split") : null;
   }
   if (segments[tokenizer.UNWRAP_DEPTH_EXCEEDED]) {
     return unscannable("a shell-wrapped command nested too deeply to fully unwrap");
+  }
+  segments = throughWrappers(segments, tokenizer);
+  let hiddenText = null;
+  if (mentionsGh(command)) {
+    if (segments.some(readsShellFromStdin)) hiddenText = "a shell reads its commands from standard input, which the guard cannot scan";
+    else if (ANSI_C_QUOTE.test(command)) hiddenText = "an ANSI-C quoted string ($'...'), which the guard does not decode";
   }
   const expands = commandExpands(command);
   const setsGhTarget = GH_TARGET_ENV.test(command);
@@ -292,7 +355,8 @@ function bashExternalWrite(command, cwd, tokenizer, context = {}) {
       opaque = opaque || "a body file read by a command that also runs other steps, which may change it first";
     }
   }
-  if (subjects.length === 0) return null;
+  if (subjects.length === 0) return hiddenText ? unscannable("a gh command hidden from the guard", hiddenText) : null;
+  opaque = opaque || hiddenText;
   if (setsGhTarget) {
     opaque = opaque || "GH_REPO or GH_HOST set on the command line, which changes the target unseen";
   }
@@ -350,7 +414,7 @@ async function main() {
     write = matchedWrite(input, toolName, tokenizer);
   } catch {
     const command = input.tool_input && input.tool_input.command;
-    const mayBeGhWrite = toolName === "Bash" && typeof command === "string" && MENTIONS_GH.test(command);
+    const mayBeGhWrite = toolName === "Bash" && typeof command === "string" && mentionsGh(command);
     if (isExternalWrite(toolName) || mayBeGhWrite) {
       decide("ask", unverifiableReason(toolName, "the hook failed while reading the call"));
     }
