@@ -1,6 +1,6 @@
 # Spec: fixtures and block reasons of worktree-path-guard.test.sh
 
-Test: `smith-serena/scripts/tests/worktree-path-guard.test.sh`. Hook under
+Test: `tests/smith-serena/scripts/worktree-path-guard.sh`. Hook under
 test: `smith-serena/scripts/worktree-path-guard.mjs`.
 
 ## WP-1 Fixture root

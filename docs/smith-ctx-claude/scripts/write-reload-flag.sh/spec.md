@@ -1,7 +1,7 @@
 # Spec: the failure branch of write-reload-flag.sh
 
 > The code is `smith-ctx-claude/scripts/write-reload-flag.sh`; the test is
-> `smith-ctx-claude/scripts/tests/write-reload-flag.test.sh`. The decision is
+> `tests/smith-ctx-claude/scripts/write-reload-flag.sh`. The decision is
 > `adr/2026-12-06-test-failure-branch.md`.
 
 ## §flag-written

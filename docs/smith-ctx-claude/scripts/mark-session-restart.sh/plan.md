@@ -5,7 +5,7 @@ and this file is corrected in the same commit.
 
 ## Files that change
 
-- `smith-ctx-claude/scripts/tests/mark-session-restart.test.sh` (new).
+- `tests/smith-ctx-claude/scripts/mark-session-restart.sh` (new).
 - This folder.
 
 ## Order of work
@@ -22,7 +22,7 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `bash smith-ctx-claude/scripts/tests/mark-session-restart.test.sh` prints
+- `bash tests/smith-ctx-claude/scripts/mark-session-restart.sh` prints
   `PASS: mark-session-restart`.
 - With the line `[[ -e "$TMP" ]] && mv -- "$TMP" …` of the marker branch
   replaced by `:`, the test fails at `the temp file must be moved out of the plans folder`.

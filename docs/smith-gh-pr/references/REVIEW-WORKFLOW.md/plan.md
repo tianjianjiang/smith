@@ -29,7 +29,7 @@ Each command runs at the repository root; each fails at `origin/main` and gives 
 4. `git grep -n "^## /ultrareview" -- smith-gh-pr` prints nothing.
 5. `git grep -c "^## /code-review ultra — Cloud Deep-Review$" -- smith-gh-pr/SKILL.md smith-gh-pr/references/REVIEW-WORKFLOW.md` prints a count of 1 for each file.
 6. `git grep -n "is an alias\|retrieved 2026-12-06" -- smith-gh-pr` prints the line that names `/ultrareview` as an alias in each file and the line of `REVIEW-WORKFLOW.md` that cites https://code.claude.com/docs/en/ultrareview with its retrieval date.
-7. `sh smith-gh-pr/scripts/tests/run-all.sh` ends with `ALL PASS`.
+7. `sh tools/test/run.sh --all` ends with `ALL PASS`.
 
 ## Definition of done
 

@@ -2,7 +2,7 @@
 
 ## Problem
 
-`smith-serena/scripts/tests/worktree-path-guard.test.sh` has two weak spots:
+`tests/smith-serena/scripts/worktree-path-guard.sh` has two weak spots:
 
 - The fixture root is made with `TMP=$(cd "$(mktemp -d)" && pwd -P)`. When
   `mktemp` fails, `$TMP` is empty and the fixture repositories are made at
@@ -22,8 +22,8 @@ above asserts the reason the hook gives.
 
 ## Affected users and systems
 
-Whoever runs `smith-serena/scripts/tests/worktree-path-guard.test.sh`, and
-`smith-serena/scripts/tests/run-all.sh` that calls it. The hook
+Whoever runs `tests/smith-serena/scripts/worktree-path-guard.sh`, and
+`tools/test/run.sh` that runs it. The hook
 `smith-serena/scripts/worktree-path-guard.mjs` is not changed.
 
 ## Constraints
@@ -43,5 +43,5 @@ None.
   the prefix (`.claude/worktrees/one/ .claude/worktrees/one/src/alpha.md`);
   that is a change to the hook, and this change is test-only. The test keeps
   its block check for that case and pins no suggestion.
-- `smith-serena/scripts/tests/uv-tool-health-check.test.sh` makes its root
+- `tests/smith-serena/scripts/uv-tool-health-check.sh` makes its root
   with an unchecked `TMP=$(mktemp -d)`; it is another test file.

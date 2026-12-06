@@ -1,6 +1,6 @@
 # Spec: fixtures of link-worktree-memories.test.sh
 
-Test: `smith-serena/scripts/tests/link-worktree-memories.test.sh`. Hook under
+Test: `tests/smith-serena/scripts/link-worktree-memories.sh`. Hook under
 test: `smith-serena/scripts/link-worktree-memories.sh`.
 
 ## LM-1 Fixture root

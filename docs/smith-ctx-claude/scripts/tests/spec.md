@@ -102,7 +102,7 @@ name `/usr/bin/trash`, whatever text asked for the call.
 - Given the command `rm notes.txt`
 - When `erase-guard.mjs` judges it
 - Then it denies the call, the case `plain rm` of
-  `smith-ctx-claude/scripts/tests/fixtures/erase-guard/commands.tsv`, run by
-  `smith-ctx-claude/scripts/tests/erase-guard.test.sh`
+  `tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/commands.tsv`, run by
+  `tests/smith-ctx-claude/scripts/erase-guard.sh`
 
 No test scans skill text for `rm`; the reasons are in the ADR.

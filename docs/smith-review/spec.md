@@ -21,11 +21,11 @@ matches a name pattern that the rule lists, and shall list them one by one.
 
 ## §test-only-not-wider
 
-**EARS**: If a changed file is `smith-review/scripts/tests/run-all.sh`, the rule
+**EARS**: If a changed file is `tests/smith-review/scripts/review-receipt.sh`, the rule
 shall not allow `NA:test-only` for a diff that holds it alone.
 
 **GWT**:
-- Given a diff that changes only `smith-review/scripts/tests/run-all.sh`
+- Given a diff that changes only `tests/smith-review/scripts/review-receipt.sh`
 - When the listed paths and patterns are matched against its path
 - Then none matches, so `(none)` is evidence that `/code-review` ran
 

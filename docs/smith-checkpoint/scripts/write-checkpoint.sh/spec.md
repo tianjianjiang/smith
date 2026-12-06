@@ -1,7 +1,7 @@
 # Spec: write-checkpoint.sh messages about moved files
 
 > The code is `smith-checkpoint/scripts/write-checkpoint.sh`; the tests are in
-> `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`, case T6.
+> `tests/smith-checkpoint/scripts/write-checkpoint.sh`, case T6.
 
 ## §moved-aside-wording
 

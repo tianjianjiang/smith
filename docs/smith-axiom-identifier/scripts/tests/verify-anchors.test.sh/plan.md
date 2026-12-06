@@ -5,10 +5,10 @@
 
 ## Files that change
 
-- `smith-axiom-identifier/scripts/tests/verify-anchors.test.sh`: `2>/dev/null`
+- `tests/smith-axiom-identifier/scripts/verify-anchors.sh`: `2>/dev/null`
   on the `printf` of the seven `printf '%s\n' ... | grep -q` pipes (lines 106,
   223, 276, 403, 433, 449, 696 at the time of writing).
-- `docs/smith-axiom-identifier/scripts/tests/verify-anchors.test.sh/`: these documents.
+- `docs/tests/smith-axiom-identifier/scripts/verify-anchors.sh/`: these documents.
 
 ## Order of work
 
@@ -30,14 +30,14 @@
 
 ## Proof
 
-- `sh smith-axiom-identifier/scripts/tests/verify-anchors.test.sh` ends with
+- `sh tests/smith-axiom-identifier/scripts/verify-anchors.sh` ends with
   `verify-anchors: all tests pass` and exits 0.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
 - No `printf` that feeds `grep -q` is left without the redirect; expected
   output: empty.
 
   ```shell
-  grep -n 'printf' smith-axiom-identifier/scripts/tests/verify-anchors.test.sh \
+  grep -n 'printf' tests/smith-axiom-identifier/scripts/verify-anchors.sh \
     | sed 's/printf[^|]*2>\/dev\/null *| *grep -q//g' \
     | grep 'printf.*| *grep -q'
   ```

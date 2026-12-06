@@ -2,7 +2,7 @@
 
 ## Problem
 
-A continuous-integration run of `smith-axiom-identifier/scripts/tests/verify-anchors.test.sh`
+A continuous-integration run of `tests/smith-axiom-identifier/scripts/verify-anchors.sh`
 logged `verify-anchors.test.sh: line 433: printf: Broken pipe` and still
 passed. The test feeds text to `grep -q` through `printf '%s\n' "$var" | grep -q ...`.
 `grep -q` stops at its first match, so the writer can find the pipe closed and
@@ -17,7 +17,7 @@ verdicts do not change.
 ## Affected users and systems
 
 - Maintainers who read the CI log of this test.
-- `smith-axiom-identifier/scripts/tests/verify-anchors.test.sh` only.
+- `tests/smith-axiom-identifier/scripts/verify-anchors.sh` only.
 
 ## Constraints
 

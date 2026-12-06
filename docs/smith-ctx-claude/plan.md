@@ -56,7 +56,7 @@ command on the two files before the change.
    prints `1`, before and after.
 6. `python3 -c "import json;json.load(open('smith-ctx-claude/evals/skill-trigger/smith-checkpoint.json'))"`
    exits 0.
-7. `sh smith-ctx-claude/scripts/tests/run.sh` (tests reached by changes
+7. `sh tools/test/run.sh` (tests reached by changes
    since `origin/main`) prints `ALL PASS` and exits 0.
 
 ## Definition of done

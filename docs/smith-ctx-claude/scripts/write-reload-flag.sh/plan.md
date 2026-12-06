@@ -5,7 +5,7 @@ and this file is corrected in the same commit.
 
 ## Files that change
 
-- `smith-ctx-claude/scripts/tests/write-reload-flag.test.sh` (new).
+- `tests/smith-ctx-claude/scripts/write-reload-flag.sh` (new).
 - This folder.
 
 ## Order of work
@@ -22,7 +22,7 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `bash smith-ctx-claude/scripts/tests/write-reload-flag.test.sh` prints
+- `bash tests/smith-ctx-claude/scripts/write-reload-flag.sh` prints
   `PASS: write-reload-flag`.
 - With the line `[[ -e "$TMP" ]] && mv -- "$TMP" …` of the script replaced by
   `:`, the test fails at `the temp file must be moved out of the plans folder`.

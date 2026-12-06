@@ -36,7 +36,7 @@
   prints `0` (§rule-is-general).
 - `git diff --numstat origin/main -- smith-sdlc/SKILL.md` prints `4`, `1`
   and the path (§rest-unchanged).
-- `sh smith-skills/scripts/tests/run-all.sh` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 

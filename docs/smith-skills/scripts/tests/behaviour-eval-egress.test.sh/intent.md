@@ -2,7 +2,7 @@
 
 ## Problem
 
-Two cases of `smith-skills/scripts/tests/behaviour-eval-egress.test.sh` claim
+Two cases of `tests/smith-skills/scripts/behaviour-eval-egress.sh` claim
 that an `up` which fails leaves the egress chain alone, but they only check
 that the fake's chain marker file still exists:
 
@@ -23,8 +23,8 @@ chain.
 
 ## Affected users and systems
 
-Whoever runs `smith-skills/scripts/tests/behaviour-eval-egress.test.sh` or
-`smith-skills/scripts/tests/run-all.sh`. The script under test is not changed.
+Whoever runs `tests/smith-skills/scripts/behaviour-eval-egress.sh` or
+`tools/test/run.sh`. The script under test is not changed.
 
 ## Constraints
 

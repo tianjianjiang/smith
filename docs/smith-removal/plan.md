@@ -45,8 +45,8 @@ Run in the repository root. Commands 1 to 4 show the old state at
    description.
 4. `git grep -n -e smith-removal -e smith-undoable -- smith-guidance/SKILL.md smith-ctx-claude/skill-triggers.json`
    prints `smith-removal` lines only.
-5. `sh smith-ctx-claude/scripts/tests/run.sh --all` and
-   `sh smith-skills/scripts/tests/run-all.sh` end with no failure;
+5. `sh tools/test/run.sh --all` and
+   `sh tools/test/run.sh --all` end with no failure;
    `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0;
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.

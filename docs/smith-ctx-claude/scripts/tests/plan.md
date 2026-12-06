@@ -73,7 +73,7 @@ Implements `§skill-text-rm-denied-at-run-time` of `spec.md`.
 
 ### Proof
 
-- `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh` prints
+- `sh tests/smith-ctx-claude/scripts/erase-guard.sh` prints
   `PASS: erase-guard`.
 - `git grep -nE '(^|[[:space:]`])rm[[:space:]]+-?[A-Za-z]' -- '*.md'` lists
   the HOOKS.md probe among prose lines.

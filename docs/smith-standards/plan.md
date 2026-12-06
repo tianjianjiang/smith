@@ -95,7 +95,7 @@ Run in the repository root.
    and
    `git grep -c -F 'When neither works, the reply asks the user how to make the code self-explanatory' -- smith-standards/scripts/inline-comment-lint.mjs`
    each print `smith-standards/scripts/inline-comment-lint.mjs:1`;
-   `sh smith-standards/scripts/tests/inline-comment-lint.test.sh` exits 0.
+   `sh tests/smith-standards/scripts/inline-comment-lint.sh` exits 0.
 7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
@@ -133,7 +133,7 @@ Checked for every change of this repository:
 
 ### Risks
 
-- No assertion of `smith-ctx-claude/scripts/tests/coined-shorthand-lint.test.sh`
+- No assertion of `tests/smith-ctx-claude/scripts/coined-shorthand-lint.sh`
   pins the reminder text (it matches only the hook's name), so the reword
   cannot break it; Proof command 6 runs it.
 - No test pins the wording; the Proof commands are run by hand.
@@ -159,7 +159,7 @@ Run in the repository root.
 6. `git grep -n 'replace internal index codes' -- smith-ctx-claude` prints
    nothing; `git grep -c -F 'a term the field or the team' -- smith-ctx-claude/scripts/coined-shorthand-lint.mjs`
    prints `smith-ctx-claude/scripts/coined-shorthand-lint.mjs:1`;
-   `sh smith-ctx-claude/scripts/tests/coined-shorthand-lint.test.sh`
+   `sh tests/smith-ctx-claude/scripts/coined-shorthand-lint.sh`
    exits 0.
 7. `git grep -n 'descriptive names' -- smith-ctx-claude/references/HOOKS.md`
    prints nothing.
