@@ -74,3 +74,38 @@ reports `GO`.
   fails at `session-key-silent-when-hash-command-fails` with
   `printf: Broken pipe`; after it, the file ends with `PASS: lib-context`.
 - `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+
+## 2026-12-06: the move-aside helpers, their report and their tests
+
+### Files that change
+
+- `smith-ctx-claude/scripts/lib-context.sh`: `SET_ASIDE_COUNT`; `move_file_to_temp`
+  adds to it and returns a failure when the rename fails.
+- `smith-ctx-claude/scripts/on-session-clear.sh`: see its own folder.
+- Tests: `tests/move-to-temp.test.sh` (new cases) and
+  `tests/inject-plan-sweeps.test.sh` (new), both under
+  `smith-ctx-claude/scripts/`.
+- This folder.
+
+### Order of work
+
+1. Documents, one commit.
+2. The failing cases (the count), then the change; the cases pass.
+3. The hook-level sweep test, which passes at once: it pins what exists.
+
+### Risks
+
+- The count is in the caller's shell. A call inside `$(...)` does not count;
+  the hooks call the helpers directly.
+- A sweep still leaves matching empty folders and `.set-aside.*` files; both
+  are open questions in `intent.md`.
+
+### Proof
+
+- `bash smith-ctx-claude/scripts/tests/move-to-temp.test.sh` fails at
+  `SET_ASIDE_COUNT must become 1` before the change and prints
+  `PASS: move-to-temp` after it.
+- `bash smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh` prints
+  `PASS: inject-plan-sweeps`; with the `.model-*` sweep line of
+  `inject-plan.sh` commented out it fails at `.model-sweep-old`.
+- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.

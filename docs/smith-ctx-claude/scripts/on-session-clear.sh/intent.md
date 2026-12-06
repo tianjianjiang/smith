@@ -111,3 +111,37 @@ plan, and the resume went to the wrong work thread.
   already ask or refuse, and neither runs at `/clear`.
 - Flag matching: the multi-flag question already
   does what the requirement asks for flags.
+
+## 2026-12-06: the report names files that were renamed, not moved
+
+### Problem
+
+When `mktemp -d` fails, `move_file_to_temp` in
+`smith-ctx-claude/scripts/lib-context.sh` renames a file to
+`.set-aside.«name».*` beside its old place and returns success. The report of
+`smith-ctx-claude/scripts/on-session-clear.sh` then says the file was removed,
+swept or consumed, although it is in the plans folder. A person who reads the
+report is told the plans folder is clean when it is not.
+
+### Proposed outcome
+
+- Wherever the report says removed, swept or consumed, it also says how many of
+  those files were renamed to `.set-aside.*` and are still on disk.
+
+### Affected users and systems
+
+A person who reads the `/clear` report on a machine where `mktemp -d` fails.
+
+### Constraints
+
+- The existing wording of the report stays; the added sentence only qualifies it.
+- No new file, flag or setting.
+
+### Open questions
+
+- Whether `.set-aside.*` files should be cleared later is open; see
+  `docs/smith-ctx-claude/scripts/lib-context.sh/intent.md`.
+
+### Out of scope
+
+- The wording of the flag-removal hint (`§hint-trash` and the others).

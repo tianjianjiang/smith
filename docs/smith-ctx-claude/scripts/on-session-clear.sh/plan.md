@@ -80,3 +80,32 @@ Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
 - `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220
   pass; before the change 219 fails.
 - `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
+
+## 2026-12-06: the report names files that were renamed, not moved
+
+Implements `§set-aside-reported`.
+
+### Files that change
+
+- `smith-ctx-claude/scripts/on-session-clear.sh`: one sentence each in the
+  fallback line, the block tail and the notes, shown when `SET_ASIDE_COUNT`
+  is above zero.
+- `smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh` (new).
+- These documents.
+
+### Order of work
+
+1. Documents, one commit.
+2. The failing test, then the sentences; the test passes.
+
+### Risks
+
+- The three places repeat one fact in three wordings, as the existing counters
+  do; a fourth report path would need its own sentence.
+
+### Proof
+
+- `bash smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`
+  fails at the missing sentence before the change and prints
+  `PASS: on-session-clear-set-aside` after it.
+- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
