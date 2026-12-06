@@ -22,8 +22,6 @@ description: Universal context-management foundation. Always active. Use when co
 - **Claude Code**: Warning 50%, Critical 60%,
   Targeted: "Summarize from here" (Esc+Esc),
   Action: `/clear` (stop hook enforced)
-- **Kiro**: Warning 70%, Critical 80%, Compact Auto, Clear New session
-- **Cursor**: Warning 70%, Critical 80%, Compact `/summarize`, Clear New chat
 
 ## Progressive Disclosure
 
@@ -42,7 +40,7 @@ description: Universal context-management foundation. Always active. Use when co
 
 **When Serena MCP is available, prefer Serena tools over native tools:**
 
-**Why**: symbol-level reads and regex edits keep context small; Kiro-specific native-tool failures are in `@smith-ctx-kiro/SKILL.md`.
+**Why**: symbol-level reads and regex edits keep context small.
 
 **Tool preference:**
 - **Reading**: `search_for_pattern` > `find_symbol` > native `readFile`
@@ -77,8 +75,6 @@ See `@smith-ralph/SKILL.md` for full context strategy and retention criteria.
 
 - @smith-guidance/SKILL.md - Core agent behavior
 - `@smith-ctx-claude/SKILL.md` - Claude Code: `/clear` (stop hook enforced)
-- `@smith-ctx-cursor/SKILL.md` - Cursor: UI indicator, `/summarize`
-- `@smith-ctx-kiro/SKILL.md` - Kiro: 80% auto-summarize, Serena memory
 - `@smith-serena/SKILL.md` - Serena MCP for persistent memory
 
 ## Before You Finish

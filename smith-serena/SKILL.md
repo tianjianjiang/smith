@@ -223,4 +223,3 @@ list_memories()
 
 - @smith-ctx/SKILL.md - Context management thresholds
 - @smith-guidance/SKILL.md - AI agent behavior patterns
-- `@smith-ctx-kiro/SKILL.md` - Kiro-specific: Serena is MANDATORY over native tools

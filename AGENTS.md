@@ -9,10 +9,8 @@ AI agent skills for development with progressive disclosure.
 ## Platform Context (Load First)
 
 **Auto-detect platform in order:**
-1. **MCP servers**: Check for `cursor-ide-browser` or `cursor-browser-extension` → **Cursor** → Load `@smith-ctx-cursor/SKILL.md`
-2. **MCP servers**: Check for `kiro-*` → **Kiro** → Load `@smith-ctx-kiro/SKILL.md`
-3. **System prompt**: If mentions "Claude Code" → **Claude Code** → Load `@smith-ctx-claude/SKILL.md`
-4. **Default**: Ask user or use Cursor (most common)
+1. **System prompt**: If mentions "Claude Code" → **Claude Code** → Load `@smith-ctx-claude/SKILL.md`
+2. **Default**: Ask user
 
 ## Claude Code Skills Integration
 
