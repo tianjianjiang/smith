@@ -467,6 +467,14 @@ grep -qF -- "**Plan**: \`$ACTIVE_PLAN\`" "$SHIM/serena.content" || fail "a plan 
 grep -qF -- "- Plan: $ACTIVE_PLAN" "$SHIM/serena.content" || fail "an auto-detected plan must also appear under Related: $(cat "$SHIM/serena.content")"
 
 reset_logs
+(cd "$SHIM" && env -u _SMITH_PPID -u CLAUDE_PID CLAUDE_CONFIG_DIR="$CTX_HOME" bash "$SCRIPT" test_label_nopid "body=$BODY") >/dev/null 2>"$SHIM/stderr" || fail "no process id: script exited non-zero: $(cat "$SHIM/stderr")"
+grep -qF -- "$ACTIVE_PLAN" "$SHIM/serena.content" && fail "without a process id the plan-state file must not be read: $(cat "$SHIM/serena.content")"
+
+reset_logs
+(cd "$SHIM" && env -u _SMITH_PPID CLAUDE_PID=54321 CLAUDE_CONFIG_DIR="$CTX_HOME" bash "$SCRIPT" test_label_claudepid "body=$BODY") >/dev/null 2>"$SHIM/stderr" || fail "CLAUDE_PID: script exited non-zero: $(cat "$SHIM/stderr")"
+grep -qF -- "**Plan**: \`$ACTIVE_PLAN\`" "$SHIM/serena.content" || fail "the plan of the process CLAUDE_PID names must be threaded into the entry: $(cat "$SHIM/serena.content")"
+
+reset_logs
 TREE_NOFLAG="$SHIM/tree-noflag"
 make_fake_repo_root "$TREE_NOFLAG"
 out=$(run_script_from_tree "$TREE_NOFLAG" test_label_noreloadscript "plan=$PLAN" "body=$BODY") || fail "checkpoint must still succeed when no smith-ctx-claude sibling is present"

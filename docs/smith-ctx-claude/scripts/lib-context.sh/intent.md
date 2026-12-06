@@ -62,8 +62,8 @@ script `write-checkpoint.sh`.
 
 - Wiring `smith-ctx-claude/scripts/test-inject-plan.sh` into the runner. It
   is not a `*.test.sh` file under a `tests/` folder, so the runner does not
-  find it, and at `origin/main` 9 of its 216 scenarios fail (23 to 30:
-  Ralph-loop resume and auto-exit output the hooks no longer produce). Fixing
+  find it, and at `origin/main` 9 of its 216 scenarios fail (23 to 31, all
+  about Ralph-loop resume and auto-exit output the hooks no longer produce). Fixing
   or retiring those scenarios is a separate subject. The new tests of this
   change live under `smith-ctx-claude/scripts/tests/`, which the runner finds.
 - Moving the completed-plan branch of `enforce-clear.sh` or changing what the

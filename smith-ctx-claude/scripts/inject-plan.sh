@@ -55,7 +55,7 @@ CWD_KEY=$(session_key "" "${HOOK_CWD:-${PWD:-}}") || {
 }
 FLAG_FILE="${PLANS_DIR}/.pending-reload-${CWD_KEY}"
 
-# Plan state key (repo-wide, shared across sessions; survives /clear and /compact)
+# Plan state key (one process in one directory; survives /clear and /compact)
 PLAN_STATE_KEY=$(plan_state_key "${HOOK_CWD:-${PWD:-}}") || {
     echo "Error: plan_state_key failed" >&2; exit 1
 }

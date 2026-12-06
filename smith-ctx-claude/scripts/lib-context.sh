@@ -45,17 +45,12 @@ session_key() {
     printf '%s' "${hash:0:16}"
 }
 
+# Key of the plan state file: one Claude Code process in one directory, the
+# same key as session_key, so the record survives /clear and /compact (the
+# process continues) and is never shared with another session.
+# Usage: plan_state_key [cwd [ppid]]
 plan_state_key() {
-    local cwd="${1:-${PWD:-$(pwd)}}"
-    local hash
-    hash=$(printf '%s' "$cwd" | md5 -q 2>/dev/null) || \
-    hash=$(printf '%s' "$cwd" | md5sum 2>/dev/null | cut -d' ' -f1) || \
-    hash=$(printf '%s' "$cwd" | shasum 2>/dev/null | cut -d' ' -f1) || \
-    hash=$(printf '%s' "$cwd" | cksum 2>/dev/null | cut -d' ' -f1) || {
-        echo "Error: no hash command found, cannot compute plan state key" >&2
-        return 1
-    }
-    printf '%s' "${hash:0:16}"
+    session_key "${2:-}" "${1:-${PWD:-$(pwd)}}"
 }
 
 # Map model ID to context window size in tokens.

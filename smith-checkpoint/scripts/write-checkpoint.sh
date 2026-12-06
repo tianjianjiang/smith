@@ -38,9 +38,11 @@ detect_active_plan() {
     [[ -f "$lib_context" ]] || return 0
     source "$lib_context"
 
-    local cwd_key
-    cwd_key=$(session_key) || return 0
-    local state_file="${CTX_FLAGS_DIR}/.plan-state-${cwd_key}"
+    local claude_pid="${_SMITH_PPID:-${CLAUDE_PID:-}}"
+    [[ "$claude_pid" =~ ^[0-9]+$ ]] || return 0
+    local state_key
+    state_key=$(plan_state_key "${PWD:-$(pwd)}" "$claude_pid") || return 0
+    local state_file="${CTX_FLAGS_DIR}/.plan-state-${state_key}"
     [[ -f "$state_file" ]] || return 0
 
     local plan_path
