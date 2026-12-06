@@ -10,7 +10,7 @@ superseded-by: []
 
 # 2026-12-06-subjectless-tests-stay — Tests that no file names stay in place, and the runner finds tests through git
 
-In the context of retiring `list-folders.sh`, facing twelve tests whose name matches no file of the repository, so that no mirrored path exists for them, the decision is to leave them at their paths with the suffix `.test.sh`, to have the runner run every file under `tests/` and every `*.test.sh` that git lists elsewhere, and against merging or renaming them in this change and against failing the suite on them, to achieve a green suite on every layer without a name the owner has not approved, accepting that §tooling-outside-tests holds only for the tests that have a subject.
+In the context of retiring `list-folders.sh`, facing twelve tests whose name matches no file of the repository, so that no mirrored path exists for them, the decision is to leave them at their paths with the suffix `.test.sh`, to have the runner run every file under `tests/` and every `*.test.sh` that git lists elsewhere, and to list them itself through `run.sh --list` so that the full suite does not depend on the selector, and against merging or renaming them in this change and against failing the suite on them, to achieve a green suite on every layer without a name the owner has not approved, accepting that §tooling-outside-tests holds only for the tests that have a subject.
 
 **Context.** `list-folders.sh` lists the folders `«skill»/scripts/tests/` that hold a `*.test.sh`; a deleted test is reported only when its folder is listed. `spec.md` §names-say-what lets a name through only when it is approved.
 

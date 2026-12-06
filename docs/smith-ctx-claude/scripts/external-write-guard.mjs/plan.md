@@ -42,7 +42,7 @@
 
 - `sh smith-ctx-claude/scripts/tests/external-write-guard.test.sh`: prints
   `PASS: external-write-guard`; before the change the new cases fail.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
+- `sh tools/test/run.sh --all`: prints `ALL PASS`.
 - `printf '%s' '{"tool_name":"Bash","tool_input":{"command":"timeout 5 gh pr comment 1 --body hi"}}' | node smith-ctx-claude/scripts/external-write-guard.mjs`:
   prints a `deny` decision.
 

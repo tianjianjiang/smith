@@ -56,7 +56,7 @@ INJECT_SCRIPT="$SCRIPT_DIR/scripts/inject-plan.sh"
 ENFORCE_SCRIPT="$SCRIPT_DIR/../smith-ctx-claude/scripts/enforce-clear.sh"
 PLAN_EXIT_SCRIPT="$SCRIPT_DIR/scripts/on-plan-exit.sh"
 SESSION_CLEAR_SCRIPT="$SCRIPT_DIR/scripts/on-session-clear.sh"
-source "$SCRIPT_DIR/scripts/tests/lib/set-aside.sh"
+source "$SCRIPT_DIR/../tools/test/helpers/set-aside.sh"
 
 TEST_DIR=$(mktemp -d -t smith-mode-plan-claude-tests.XXXXXX)
 # Every scenario below builds its own repositories, so an INHERITED git environment

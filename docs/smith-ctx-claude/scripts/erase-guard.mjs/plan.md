@@ -39,7 +39,7 @@
 - `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh`: prints
   `erase-guard: PASS`; before the change the new deny cases fail.
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh`: passes.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all`: prints `ALL PASS`.
+- `sh tools/test/run.sh --all`: prints `ALL PASS`.
 - `printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git stash drop"}}' | node smith-ctx-claude/scripts/erase-guard.mjs`:
   prints a `deny` decision naming `git stash drop`.
 

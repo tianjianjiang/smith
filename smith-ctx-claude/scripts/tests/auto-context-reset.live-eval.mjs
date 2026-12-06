@@ -6,7 +6,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkoutProvenance, provenanceWasRead } from "../lib/checkout-provenance.mjs";
-import { moveAside } from "./lib/move-aside.mjs";
+import { moveAside } from "../../../tools/test/helpers/move-aside.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SESSION_FOLDER = process.env.SMITH_PROBE_SESSION_FOLDER;

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+TOOLING="$(cd "$HERE/../../../tools/test" && pwd)"
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
-. "$HERE/lib/set-aside.sh"
+. "$TOOLING/helpers/set-aside.sh"
 
 quiet_git() {
   env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
@@ -23,12 +24,13 @@ EOF
 repo_with_fakes() {
   repo="$TMPD/$1"
   tests="$repo/smith-ctx-claude/scripts/tests"
+  tooling="$repo/tools/test"
   scripts="$repo/smith-ctx-claude/scripts"
-  mkdir -p "$tests/lib" "$scripts/lib" "$repo/smith-other"
-  cp "$HERE/run.sh" "$HERE/run-affected.sh" "$HERE/select.mjs" "$HERE/list-folders.sh" \
-    "$HERE/verify-self-containedness.sh" "$tests/" || fail "the fake repository must get every tooling file"
-  printf '{}\n' > "$tests/hidden-reads.json"
-  printf 'helper() { :; }\n' > "$tests/lib/helper.sh"
+  mkdir -p "$tests" "$tooling/helpers" "$scripts/lib" "$repo/smith-other"
+  cp "$TOOLING/run.sh" "$TOOLING/run-affected.sh" "$TOOLING/select.mjs" \
+    "$TOOLING/verify-self-containedness.sh" "$tooling/" || fail "the fake repository must get every tooling file"
+  printf '{}\n' > "$tooling/hidden-reads.json"
+  printf 'helper() { :; }\n' > "$tooling/helpers/helper.sh"
   printf 'import { x } from "./lib/alpha-lib.mjs";\nconsole.log(x);\n' \
     > "$scripts/alpha-hook.mjs"
   printf 'export const x = 1;\n' > "$scripts/lib/alpha-lib.mjs"
@@ -54,7 +56,7 @@ commit_all() {
 }
 
 affected() {
-  out=$(cd "$repo" && sh "$tests/run-affected.sh" "${1:-base}" 2>&1)
+  out=$(cd "$repo" && sh "$tooling/run-affected.sh" "${1:-base}" 2>&1)
   status=$?
 }
 
@@ -127,20 +129,20 @@ printf '%s\n' "$out" | grep -qi 'no test' ||
 printf '%s\n' "$out" | grep -q 'self-containedness check did not run' ||
   fail "a change no test reaches must say the self-containedness check did not run, got: $out"
 
-for runner_file in run.sh run-affected.sh select.mjs hidden-reads.json lib/helper.sh; do
+for runner_file in run.sh run-affected.sh select.mjs hidden-reads.json helpers/helper.sh; do
   name="runner-$(printf '%s' "$runner_file" | tr '/.' '--')"
   repo_with_fakes "$name"
-  printf '\n' >> "$tests/$runner_file"
+  printf '\n' >> "$tooling/$runner_file"
   affected
   for test_name in alpha beta gamma; do
-    ran "$test_name" || fail "a change to tests/$runner_file must run the full suite, $test_name did not run: $out"
+    ran "$test_name" || fail "a change to tools/test/$runner_file must run the full suite, $test_name did not run: $out"
   done
   printf '%s\n' "$out" | grep -qi 'full suite' ||
-    fail "a change to tests/$runner_file must say it runs the full suite, got: $out"
+    fail "a change to tools/test/$runner_file must say it runs the full suite, got: $out"
 done
 
 repo_with_fakes broken-manifest
-printf '{ not json\n' > "$tests/hidden-reads.json"
+printf '{ not json\n' > "$tooling/hidden-reads.json"
 commit_all "break the manifest"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
@@ -151,7 +153,7 @@ printf '%s\n' "$out" | grep -qi 'hidden-reads.json' ||
   fail "an unparseable manifest must be named as the reason, got: $out"
 
 repo_with_fakes wrong-shape-manifest
-printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": "*/SKILL.md"}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": "*/SKILL.md"}\n' > "$tooling/hidden-reads.json"
 commit_all "a manifest entry that is not a list"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
@@ -160,7 +162,7 @@ ran alpha && ran beta && ran gamma ||
   fail "a manifest entry that is not a list must run the full suite, got: $out"
 
 repo_with_fakes missing-manifest
-set_aside "$tests/hidden-reads.json"
+set_aside "$tooling/hidden-reads.json"
 commit_all "drop the manifest"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
@@ -169,7 +171,7 @@ ran alpha && ran beta && ran gamma ||
   fail "a missing manifest must run the full suite, got: $out"
 
 repo_with_fakes declared-glob
-printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "declare a glob"
 quiet_git -C "$repo" branch -f base
 mkdir -p "$repo/smith-new"
@@ -182,7 +184,7 @@ printf '%s\n' "$out" | grep -q '\*/SKILL.md' ||
 
 repo_with_fakes declared-by-hook
 printf '{"smith-ctx-claude/scripts/alpha-hook.mjs": ["smith-ctx-claude/alpha-config.json"]}\n' \
-  > "$tests/hidden-reads.json"
+  > "$tooling/hidden-reads.json"
 printf '{}\n' > "$repo/smith-ctx-claude/alpha-config.json"
 commit_all "declare a hook's data file"
 quiet_git -C "$repo" branch -f base
@@ -192,7 +194,7 @@ ran alpha || fail "a data file declared by a hook must run the tests that reach 
 ran beta && fail "alpha's data file must not run beta, got: $out"
 
 repo_with_fakes stale-manifest-key
-printf '{"smith-ctx-claude/scripts/gone.mjs": ["README.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/gone.mjs": ["README.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "a manifest key for a file that does not exist"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/smith-other/SKILL.md"
@@ -216,7 +218,7 @@ repo_with_fakes check-missing
 fake_test "$tests" gamma 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
 fake_test "$tests" alpha '[ -f "$HERE/../alpha-hook.mjs" ] || exit 1'
 commit_all "gamma reads a file only by a computed path"
-out=$(sh "$tests/verify-self-containedness.sh" 2>&1) &&
+out=$(sh "$tooling/verify-self-containedness.sh" 2>&1) &&
   fail "a test whose dependency is not visible must fail the completeness check, got: $out"
 printf '%s\n' "$out" | grep -q 'MISSING.*gamma.test.sh' ||
   fail "the check must name the test with an undeclared dependency, got: $out"
@@ -225,9 +227,9 @@ printf '%s\n' "$out" | grep -q 'PASS.*alpha.test.sh' ||
 
 repo_with_fakes check-declared
 fake_test "$tests" gamma 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
-printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "declare gamma's file"
-out=$(sh "$tests/verify-self-containedness.sh" 2>&1) ||
+out=$(sh "$tooling/verify-self-containedness.sh" 2>&1) ||
   fail "a test whose dependencies are all declared must pass the check, got: $out"
 printf '%s\n' "$out" | grep -q 'PASS.*gamma.test.sh' ||
   fail "the check must report the declared test as passing, got: $out"
@@ -235,7 +237,7 @@ printf '%s\n' "$out" | grep -q 'PASS.*gamma.test.sh' ||
 repo_with_fakes check-broken-in-repo
 fake_test "$tests" gamma 'exit 1'
 commit_all "gamma fails everywhere"
-out=$(sh "$tests/verify-self-containedness.sh" 2>&1) &&
+out=$(sh "$tooling/verify-self-containedness.sh" 2>&1) &&
   fail "a test that fails in the repo must fail the check, got: $out"
 printf '%s\n' "$out" | grep -q 'FAILS IN REPO.*gamma.test.sh' ||
   fail "a test that fails in the repo too must not be blamed on a dependency, got: $out"
@@ -490,9 +492,9 @@ ran alpha || fail "a change to the file Node loads before a folder index must ru
 repo_with_fakes check-symlinked-test-alias
 fake_test "$repo/smith-other" delta 'grep -q skill "$(git rev-parse --show-toplevel)/smith-other/SKILL.md" || exit 1'
 ln -s ../../../smith-other/delta.test.sh "$tests/delta.test.sh"
-printf '{"smith-ctx-claude/scripts/tests/delta.test.sh": ["smith-other/SKILL.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/delta.test.sh": ["smith-other/SKILL.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "a symlinked test declares its dependency under its own name"
-out=$(sh "$tests/verify-self-containedness.sh" "$tests/delta.test.sh" 2>&1) ||
+out=$(sh "$tooling/verify-self-containedness.sh" "$tests/delta.test.sh" 2>&1) ||
   fail "a declaration made under a symlinked test's name must count in the check, got: $out"
 
 repo_with_fakes check-symlinked-test-fixture
@@ -500,7 +502,7 @@ printf 'fixture\n' > "$tests/fixture.txt"
 fake_test "$repo/smith-other" delta 'grep -q fixture "$(dirname "$0")/fixture.txt" || exit 1'
 ln -s ../../../smith-other/delta.test.sh "$tests/delta.test.sh"
 commit_all "a symlinked test reads a fixture beside its link"
-out=$(sh "$tests/verify-self-containedness.sh" "$tests/delta.test.sh" 2>&1) ||
+out=$(sh "$tooling/verify-self-containedness.sh" "$tests/delta.test.sh" 2>&1) ||
   fail "a symlinked test must run in the tree under its own name, got: $out"
 
 repo_with_fakes check-keeps-links
@@ -509,7 +511,7 @@ ln -s real-target.sh "$scripts/linked.sh"
 printf '#!/bin/sh\n. "$(dirname "$0")/linked.sh"\n' > "$scripts/beta-hook.sh"
 fake_test "$tests" beta 'HOOK="$HERE/../beta-hook.sh"; [ -L "$HERE/../linked.sh" ] || exit 1'
 commit_all "beta needs its link to stay a link"
-out=$(sh "$tests/verify-self-containedness.sh" "$tests/beta.test.sh" 2>&1) ||
+out=$(sh "$tooling/verify-self-containedness.sh" "$tests/beta.test.sh" 2>&1) ||
   fail "the tree of a test must keep symbolic links as links, got: $out"
 
 repo_with_fakes node-shebang-script
@@ -538,7 +540,7 @@ ran beta || fail "a renamed dependency must still run the test that reached its 
 ran alpha && fail "a renamed dependency of beta must not run alpha, got: $out"
 
 repo_with_fakes renamed-out-of-glob
-printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tooling/hidden-reads.json"
 mkdir -p "$repo/smith-another" && printf 'x\n' > "$repo/smith-another/SKILL.md"
 commit_all "declare a glob with a second match"
 quiet_git -C "$repo" branch -f base
@@ -616,7 +618,7 @@ ran alpha || fail "deleting the file Node loads before a folder index must run t
 repo_with_fakes check-skip-in-both
 fake_test "$tests" gamma 'echo "SKIP: always skipped"'
 commit_all "gamma always skips"
-out=$(sh "$tests/verify-self-containedness.sh" 2>&1) ||
+out=$(sh "$tooling/verify-self-containedness.sh" 2>&1) ||
   fail "a SKIP printed in both the repository and the tree must not fail the check, got: $out"
 printf '%s\n' "$out" | grep -q 'SKIPPED.*gamma.test.sh' ||
   fail "a test that skips in both runs must be reported as skipped, got: $out"
@@ -636,7 +638,7 @@ affected
 ran alpha || fail "deleting a module required without its extension must run the test, got: $out"
 
 repo_with_fakes deleted-glob-match
-printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/tests/gamma.test.sh": ["*/SKILL.md"]}\n' > "$tooling/hidden-reads.json"
 mkdir -p "$repo/smith-extra" && printf 'x\n' > "$repo/smith-extra/SKILL.md"
 commit_all "declare a glob with a second match"
 quiet_git -C "$repo" branch -f base
@@ -649,7 +651,7 @@ printf '%s\n' "$out" | grep -q 'declares \*/SKILL.md, which matches smith-extra/
 ran alpha && fail "a deleted file matching gamma's glob must not run alpha, got: $out"
 
 repo_with_fakes two-selected
-printf '{"smith-ctx-claude/scripts/alpha-hook.mjs": ["README.md"], "smith-ctx-claude/scripts/beta-hook.sh": ["README.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/alpha-hook.mjs": ["README.md"], "smith-ctx-claude/scripts/beta-hook.sh": ["README.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "two hooks share a file"
 quiet_git -C "$repo" branch -f base
 printf 'other notes\n' > "$repo/README.md"
@@ -661,7 +663,7 @@ printf '%s\n' "$out" | grep -qi 'full suite' && fail "two selected tests must no
 repo_with_fakes selector-crash
 printf 'other notes\n' > "$repo/README.md"
 printf 'if (process.argv[1] && process.argv[1].endsWith("select.mjs")) throw new Error("injected selector crash");\n' > "$TMPD/crash.cjs"
-out=$(cd "$repo" && NODE_OPTIONS="--require $TMPD/crash.cjs" sh "$tests/run-affected.sh" base 2>&1)
+out=$(cd "$repo" && NODE_OPTIONS="--require $TMPD/crash.cjs" sh "$tooling/run-affected.sh" base 2>&1)
 ran alpha && ran beta && ran gamma || fail "a selector crash must run the full suite, got: $out"
 printf '%s\n' "$out" | grep -q 'selector exited with status' || fail "a selector crash must be named, got: $out"
 
@@ -680,7 +682,7 @@ printf 'real() { :; }\n' > "$scripts/real-target.sh"
 ln -s real-target.sh "$scripts/linked.sh"
 printf '#!/bin/sh\n. "$(dirname "$0")/linked.sh"\n' > "$scripts/beta-hook.sh"
 printf '{}\n' > "$repo/smith-ctx-claude/real-data.json"
-printf '{"smith-ctx-claude/scripts/real-target.sh": ["smith-ctx-claude/real-data.json"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-ctx-claude/scripts/real-target.sh": ["smith-ctx-claude/real-data.json"]}\n' > "$tooling/hidden-reads.json"
 commit_all "a symlink target declares a data file"
 quiet_git -C "$repo" branch -f base
 printf '{"a": 1}\n' > "$repo/smith-ctx-claude/real-data.json"
@@ -740,20 +742,20 @@ repo_with_fakes failing-full-suite-runner
 fake_test "$tests" gamma 'echo broken' 1
 commit_all "gamma fails"
 quiet_git -C "$repo" branch -f base
-printf '\n' >> "$tests/run.sh"
+printf '\n' >> "$tooling/run.sh"
 affected
 [ "$status" != 0 ] || fail "a failing test in the full suite after a runner change must fail, got: $out"
 
 repo_with_fakes check-node-stderr
 printf 'require("fs").writeSync(2, "node-preload-noise\\n");\n' > "$TMPD/noise.cjs"
-out=$(NODE_OPTIONS="--require $TMPD/noise.cjs" sh "$tests/verify-self-containedness.sh" 2>&1) ||
+out=$(NODE_OPTIONS="--require $TMPD/noise.cjs" sh "$tooling/verify-self-containedness.sh" 2>&1) ||
   fail "node output on stderr must not fail the completeness check, got: $out"
 printf '%s\n' "$out" | grep -q 'cp:.*node-preload-noise' &&
   fail "node output on stderr must not be read as a dependency file, got: $out"
 
 full_suite_case() {
   repo_with_fakes "$1"
-  printf '%s\n' "$2" > "$tests/hidden-reads.json"
+  printf '%s\n' "$2" > "$tooling/hidden-reads.json"
   commit_all "$1"
   quiet_git -C "$repo" branch -f base
   printf 'other notes\n' > "$repo/README.md"
@@ -778,7 +780,7 @@ repo_with_fakes check-same-name
 mkdir -p "$repo/other-tests"
 fake_test "$repo/other-tests" alpha 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
 commit_all "a second alpha test in another folder"
-out=$(sh "$tests/verify-self-containedness.sh" "$tests/alpha.test.sh" "$repo/other-tests/alpha.test.sh" 2>&1) &&
+out=$(sh "$tooling/verify-self-containedness.sh" "$tests/alpha.test.sh" "$repo/other-tests/alpha.test.sh" 2>&1) &&
   fail "a same-named test with a missing dependency must fail the check, got: $out"
 printf '%s\n' "$out" | grep -q 'PASS.*smith-ctx-claude/scripts/tests/alpha.test.sh' ||
   fail "the check must report each same-named test by its own path, got: $out"
@@ -788,19 +790,19 @@ printf '%s\n' "$out" | grep -q 'MISSING.*other-tests/alpha.test.sh' ||
 repo_with_fakes check-skip-only-in-tree
 fake_test "$tests" gamma '[ -f "$(git rev-parse --show-toplevel)/smith-other/SKILL.md" ] || { echo "SKIP: no skill file"; exit 0; }'
 commit_all "gamma skips without its file"
-out=$(sh "$tests/verify-self-containedness.sh" 2>&1) &&
+out=$(sh "$tooling/verify-self-containedness.sh" 2>&1) &&
   fail "a test that skips only in the tree of its dependencies must fail the check, got: $out"
 printf '%s\n' "$out" | grep -q 'MISSING.*gamma.test.sh' ||
   fail "a SKIP seen only in the tree must count as a missing dependency, got: $out"
 
 repo_with_fakes check-tree-not-built
-out=$(GIT_INDEX_FILE="$TMPD/no-such-folder/index" sh "$tests/verify-self-containedness.sh" 2>&1) &&
+out=$(GIT_INDEX_FILE="$TMPD/no-such-folder/index" sh "$tooling/verify-self-containedness.sh" 2>&1) &&
   fail "a tree that could not be built must fail the check, got: $out"
 printf '%s\n' "$out" | grep -q 'TREE NOT BUILT.*gamma.test.sh' ||
   fail "a tree that could not be built must be reported as its own result, got: $out"
 
 default_run() {
-  out=$(cd "$repo" && sh "$tests/run.sh" 2>&1)
+  out=$(cd "$repo" && sh "$tooling/run.sh" 2>&1)
   status=$?
 }
 
@@ -848,11 +850,11 @@ printf '%s\n' "$out" | grep -q 'no new or changed test, so the self-containednes
 
 for scan_file in select.mjs hidden-reads.json; do
   repo_with_fakes "check-every-test-$scan_file"
-  printf '\n' >> "$tests/run.sh"
+  printf '\n' >> "$tooling/run.sh"
   if [ "$scan_file" = select.mjs ]; then
-    printf '\n' >> "$tests/select.mjs"
+    printf '\n' >> "$tooling/select.mjs"
   else
-    printf '{ }\n' > "$tests/hidden-reads.json"
+    printf '{ }\n' > "$tooling/hidden-reads.json"
   fi
   affected
   [ "$status" = 0 ] || fail "a change to $scan_file with complete dependencies must pass, got: $out"
@@ -863,7 +865,7 @@ for scan_file in select.mjs hidden-reads.json; do
 done
 
 repo_with_fakes check-new-test-beside-runner-change
-printf '\n' >> "$tests/run.sh"
+printf '\n' >> "$tooling/run.sh"
 fake_test "$tests" delta 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
 affected
 [ "$status" != 0 ] || fail "a new test with a hidden read beside a runner change must fail the run, got: $out"
@@ -874,7 +876,7 @@ repo_with_fakes check-fails-after-selector-change
 fake_test "$tests" gamma 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
 commit_all "gamma reads a file the scan cannot see"
 quiet_git -C "$repo" branch -f base
-printf '\n' >> "$tests/select.mjs"
+printf '\n' >> "$tooling/select.mjs"
 affected
 [ "$status" != 0 ] || fail "a failing check after a full-suite fallback must fail the run, got: $out"
 printf '%s\n' "$out" | grep -q 'MISSING DEPENDENCY.*gamma.test.sh' ||
@@ -882,7 +884,7 @@ printf '%s\n' "$out" | grep -q 'MISSING DEPENDENCY.*gamma.test.sh' ||
 
 repo_with_fakes check-after-selector-crash
 printf 'other notes\n' > "$repo/README.md"
-out=$(cd "$repo" && NODE_OPTIONS="--require $TMPD/crash.cjs" sh "$tests/run-affected.sh" base 2>&1)
+out=$(cd "$repo" && NODE_OPTIONS="--require $TMPD/crash.cjs" sh "$tooling/run-affected.sh" base 2>&1)
 status=$?
 [ "$status" != 0 ] || fail "a selector crash must fail the run, because the self-containedness check could not run, got: $out"
 printf '%s\n' "$out" | grep -q 'self-containedness check did not run' ||
@@ -904,7 +906,7 @@ repo_with_fakes check-every-test-when-git-cannot-list
 fake_test "$tests" gamma 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
 commit_all "gamma reads a file the scan cannot see"
 quiet_git -C "$repo" branch -f base
-out=$(cd "$repo" && PATH="$failing_diff:$PATH" sh "$tests/run-affected.sh" base 2>&1)
+out=$(cd "$repo" && PATH="$failing_diff:$PATH" sh "$tooling/run-affected.sh" base 2>&1)
 status=$?
 printf '%s\n' "$out" | grep -q 'git could not list the changed files' ||
   fail "a failing git diff must be named as the reason for the full suite, got: $out"
@@ -935,7 +937,7 @@ printf '%s\n' "$out" | grep -q 'selector failed' &&
 ran beta || fail "a dangling test link must not stop the selected test from running, got: $out"
 
 repo_with_fakes check-new-test-beside-manifest-fallback
-printf '{"smith-other/SKILL.md": ["README.md"]}\n' > "$tests/hidden-reads.json"
+printf '{"smith-other/SKILL.md": ["README.md"]}\n' > "$tooling/hidden-reads.json"
 commit_all "a manifest key no test reaches"
 quiet_git -C "$repo" branch -f base
 fake_test "$tests" delta 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
@@ -950,12 +952,12 @@ refusing_git="$(mktemp -d)"
 printf '#!/bin/sh\necho "fatal: detected dubious ownership in repository" >&2\nexit 128\n' > "$refusing_git/git"
 chmod +x "$refusing_git/git"
 repo_with_fakes git-refuses-the-checkout
-out=$(cd "$repo" && PATH="$refusing_git:$PATH" sh "$tests/run-affected.sh" base 2>&1)
+out=$(cd "$repo" && PATH="$refusing_git:$PATH" sh "$tooling/run-affected.sh" base 2>&1)
 printf '%s\n' "$out" | grep -q 'detected dubious ownership' ||
   fail "a git refusal must be shown as the reason, got: $out"
 
 repo_with_fakes no-scratch-folder
-out=$(cd "$repo" && PATH="$failing_mktemp:$PATH" sh "$tests/run-affected.sh" no-such-ref 2>&1)
+out=$(cd "$repo" && PATH="$failing_mktemp:$PATH" sh "$tooling/run-affected.sh" no-such-ref 2>&1)
 [ "$?" = 1 ] || fail "a scratch folder that cannot be made must exit 1, got: $out"
 printf '%s\n' "$out" | grep -q 'could not make a scratch folder' ||
   fail "a scratch folder that cannot be made must be named, got: $out"
@@ -966,13 +968,13 @@ repo_with_two_folders() {
   tooling="$repo/tools/test"
   one="$repo/smith-one/scripts/tests"
   two="$repo/smith-two/scripts/tests"
-  mkdir -p "$tooling/lib" "$one" "$two"
-  cp "$HERE/run.sh" "$HERE/run-affected.sh" "$HERE/select.mjs" "$HERE/list-folders.sh" \
-    "$HERE/verify-self-containedness.sh" "$tooling/" || fail "the fake repository must get every tooling file"
+  mkdir -p "$tooling/helpers" "$one" "$two"
+  cp "$TOOLING/run.sh" "$TOOLING/run-affected.sh" "$TOOLING/select.mjs" \
+    "$TOOLING/verify-self-containedness.sh" "$tooling/" || fail "the fake repository must get every tooling file"
   manifest='{}'
   [ -z "$2" ] || manifest="$2"
   printf '%s\n' "$manifest" > "$tooling/hidden-reads.json"
-  printf 'helper() { :; }\n' > "$tooling/lib/helper.sh"
+  printf 'helper() { :; }\n' > "$tooling/helpers/helper.sh"
   printf '#!/bin/sh\necho one\n' > "$repo/smith-one/scripts/one-hook.sh"
   printf '#!/bin/sh\necho two\n' > "$repo/smith-two/scripts/two-hook.sh"
   printf 'notes\n' > "$repo/README.md"
@@ -1032,7 +1034,28 @@ affected_apart
 printf '%s\n' "$out" | grep -q 'smith-two/scripts/tests/beta.test.sh was deleted' ||
   fail "a test deleted from a second tests folder must be named as deleted, got: $out"
 
-for tooling_file in run.sh run-affected.sh select.mjs list-folders.sh hidden-reads.json lib/helper.sh; do
+repo_with_two_folders deleted-last-test-in-folder
+set_aside "$one/alpha.test.sh"
+quiet_git -C "$repo" add -A
+affected_apart
+[ "$status" = 0 ] || fail "the only test of a folder, deleted, must exit zero, got: $out"
+printf '%s\n' "$out" | grep -q 'smith-one/scripts/tests/alpha.test.sh was deleted' ||
+  fail "the last test deleted from a folder must be named as deleted, got: $out"
+
+repo_with_two_folders deleted-last-test-under-tests
+mkdir -p "$repo/tests/smith-one/scripts"
+printf '#!/bin/sh\n:\n' > "$repo/tests/smith-one/scripts/one-hook.sh"
+quiet_git -C "$repo" add -A
+quiet_git -C "$repo" commit -qm "add a test under tests"
+quiet_git -C "$repo" branch -f base
+set_aside "$repo/tests/smith-one/scripts/one-hook.sh"
+quiet_git -C "$repo" add -A
+affected_apart
+[ "$status" = 0 ] || fail "the only test under tests/ deleted must exit zero, got: $out"
+printf '%s\n' "$out" | grep -q 'tests/smith-one/scripts/one-hook.sh was deleted' ||
+  fail "the last test deleted from tests/ must be named as deleted, got: $out"
+
+for tooling_file in run.sh run-affected.sh select.mjs hidden-reads.json helpers/helper.sh; do
   repo_with_two_folders "tooling-apart-$(printf '%s' "$tooling_file" | tr '/.' '--')"
   printf '\n' >> "$tooling/$tooling_file"
   affected_apart
@@ -1065,6 +1088,16 @@ for checked in smith-one/scripts/tests/alpha.test.sh smith-two/scripts/tests/alp
     fail "the self-containedness check with no argument must cover $checked, got: $out"
 done
 
+repo_with_two_folders mjs-test-checked
+mkdir -p "$repo/tests/smith-one/scripts"
+printf 'export const one = 1;\n' > "$repo/smith-one/scripts/unit.mjs"
+printf 'import { one } from "../../../smith-one/scripts/unit.mjs";\nif (one !== 1) process.exit(1);\n' > "$repo/tests/smith-one/scripts/unit.mjs"
+quiet_git -C "$repo" add -A
+out=$(sh "$tooling/verify-self-containedness.sh" "$repo/tests/smith-one/scripts/unit.mjs" 2>&1) ||
+  fail "the self-containedness check must run a .mjs test with node, got: $out"
+printf '%s\n' "$out" | grep -q 'PASS: tests/smith-one/scripts/unit.mjs' ||
+  fail "the self-containedness check must report a passing .mjs test, got: $out"
+
 repo_with_two_folders files-command
 out=$(node "$tooling/select.mjs" files "$repo" "$two/alpha.test.sh" 2>&1) ||
   fail "the files command must take a root and a test, got: $out"
@@ -1096,17 +1129,19 @@ cp "$tooling/select.mjs" "$tooling/hidden-reads.json" "$TMPD/outside-tooling/" |
   fail "the selector must be copied outside the repository"
 printf 'README.md\0' > "$TMPD/outside-changed"
 out=$(node "$TMPD/outside-tooling/select.mjs" tests "$repo" "$TMPD/outside-changed" \
-  "$TMPD/outside-selected" "$TMPD/outside-check" "$one" "$two" 2>&1)
+  "$TMPD/outside-selected" "$TMPD/outside-check" "$one/alpha.test.sh" "$two/alpha.test.sh" 2>&1)
 [ "$?" = 3 ] ||
   fail "a selector outside the repository cannot see edits to itself, so it must ask for the full suite, got: $out"
 
-repo_with_two_folders no-tests-folder
-printf 'README.md\0' > "$TMPD/no-folder-changed"
-out=$(node "$tooling/select.mjs" tests "$repo" "$TMPD/no-folder-changed" \
-  "$TMPD/no-folder-selected" "$TMPD/no-folder-check" 2>&1)
-[ "$?" = 3 ] || fail "a selector given no tests folder must ask for the full suite, got: $out"
-printf '%s\n' "$out" | grep -q 'no tests folder was given' ||
-  fail "a selector given no tests folder must say so, got: $out"
+repo_with_two_folders no-test
+set_aside "$one" "$two"
+quiet_git -C "$repo" add -A
+printf 'README.md\0' > "$TMPD/no-test-changed"
+out=$(node "$tooling/select.mjs" tests "$repo" "$TMPD/no-test-changed" \
+  "$TMPD/no-test-selected" "$TMPD/no-test-check" 2>&1)
+[ "$?" = 3 ] || fail "a selector that finds no test must ask for the full suite, got: $out"
+printf '%s\n' "$out" | grep -q 'no test was found' ||
+  fail "a selector that finds no test must say so, got: $out"
 
 repo_with_two_folders test-outside-the-repository
 mkdir -p "$TMPD/outside-tests"
@@ -1177,16 +1212,6 @@ out=$(cd "$repo" && GIT_DIR=.git sh "$tooling/run.sh" --all 2>&1) &&
   fail "--all must still reach every tests folder when GIT_DIR is a relative path, got: $out"
 printf '%s\n' "$out" | grep -q 'FAIL: smith-two/scripts/tests/beta.test.sh' ||
   fail "a relative GIT_DIR must not hide a failing test of another tests folder, got: $out"
-
-mkdir -p "$TMPD/plain
-folder"
-cp "$HERE/list-folders.sh" "$TMPD/plain
-folder/"
-out=$(sh "$TMPD/plain
-folder/list-folders.sh" 2>&1) &&
-  fail "a tooling folder outside a checkout whose path holds a line break must be refused, got: $out"
-printf '%s\n' "$out" | grep -q 'holds a line break' ||
-  fail "a tooling folder whose path holds a line break must be named, got: $out"
 
 repo_with_two_folders checkout-hidden-from-git
 out=$(cd "$repo" && GIT_CEILING_DIRECTORIES="$(pwd -P)" sh "$tooling/run.sh" --all 2>&1) &&

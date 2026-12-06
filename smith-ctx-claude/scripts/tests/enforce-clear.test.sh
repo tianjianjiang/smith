@@ -4,7 +4,7 @@
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../enforce-clear.sh"
-source "$HERE/lib/set-aside.sh"
+source "$HERE/../../../tools/test/helpers/set-aside.sh"
 
 readonly DEFAULT_CRITICAL_PCT=60
 readonly SONNET_4_CONTEXT_TOKENS=200000
@@ -179,7 +179,7 @@ pass "inside an Orca terminal the block is unchanged and orca is not called"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../enforce-clear.sh"
 source "$HERE/../lib-plan.sh"
-source "$HERE/lib/set-aside.sh"
+source "$HERE/../../../tools/test/helpers/set-aside.sh"
 
 readonly DEFAULT_CRITICAL_PCT=60
 readonly SONNET_4_CONTEXT_TOKENS=200000

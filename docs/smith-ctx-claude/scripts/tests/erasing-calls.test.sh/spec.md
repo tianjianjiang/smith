@@ -3,9 +3,9 @@
 > The why is in `intent.md`; the decisions are in `adr/`. The code under
 > test is the pattern and the judge in
 > `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` and
-> `smith-ctx-claude/scripts/tests/lib/move-aside.mjs`. The cases are rows of
+> `tools/test/helpers/move-aside.mjs`. The cases are rows of
 > `smith-ctx-claude/scripts/tests/fixtures/erasing-calls/planted.tsv`, the
-> other files of that folder, and `smith-ctx-claude/scripts/tests/move-aside.test.sh`.
+> other files of that folder, and `tests/tools/test/helpers/move-aside.sh`.
 
 ## §checkout-force-scanned
 

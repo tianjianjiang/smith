@@ -369,13 +369,17 @@ behaviour of a skill.
 
 1. This layer: `intent.md`, `spec.md` and this plan, with the decisions in
    `adr/`.
-2. Layer 2, test first: the cases of `run.test.sh` and
-   `run-affected.test.sh` for §runner-rejects-subjectless,
+2. Layer 2, test first: the cases of `tests/tools/test/run.sh` and
+   `tests/tools/test/run-affected.sh` for §runner-rejects-subjectless,
    §runner-finds-every-test and §deleted-test-reported fail on the old
    runner, then the runner changes. The runner takes its tests from
    `tests/` and from every `*.test.sh` that git lists, which is what
    `list-folders.sh` did through a list of folders, so the tests that
-   no layer has moved yet still run, and the file is removed here.
+   no layer has moved yet still run, and the file is removed here. The
+   runner alone lists tests (`run.sh --list`), so a selector that fails
+   cannot stop the full suite; `run-affected.sh` and
+   `verify-self-containedness.sh` ask it, and `select.mjs tests` takes the
+   tests as arguments in place of tests folders.
 3. Layers 3 to 5: `git mv` per test, then repoint the paths that the test
    builds from `HERE`: the subject, the data and the repository root. A
    test keeps every case and every assertion.
@@ -432,5 +436,6 @@ subject.
   `Results:` line as on the default branch before the step, and each Stop
   hook fixture sets aside its arming file as §unrun-script-still-works says.
   Tests 23 to 31 of that script fail on the default branch already, and
-  this step neither fixes nor changes that.
+  this step neither fixes nor changes that: before and after layer 2 it
+  prints `Results: 211/220 passed, 9 failed`.
 

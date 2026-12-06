@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-. "$HERE/lib/json-inputs.sh"
+. "$HERE/../../../../tools/test/helpers/json-inputs.sh"
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
 

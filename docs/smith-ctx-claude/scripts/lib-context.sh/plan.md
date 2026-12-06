@@ -32,12 +32,12 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-ctx-claude/scripts/tests/lib-context.test.sh`
+- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/lib-context.test.sh`
   prints one `PASS` line per requirement and exits 0; before the change it
   fails at `state-key-per-session`.
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-checkpoint/scripts/tests/write-checkpoint.test.sh`
+- `sh tools/test/run.sh smith-checkpoint/scripts/tests/write-checkpoint.test.sh`
   exits 0.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
 
@@ -73,7 +73,7 @@ reports `GO`.
 - Before the change, `bash smith-ctx-claude/scripts/tests/lib-context.test.sh`
   fails at `session-key-silent-when-hash-command-fails` with
   `printf: Broken pipe`; after it, the file ends with `PASS: lib-context`.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## 2026-12-06: the move-aside helpers, their report and their tests
 
@@ -108,4 +108,4 @@ reports `GO`.
 - `bash smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh` prints
   `PASS: inject-plan-sweeps`; with the `.model-*` sweep line of
   `inject-plan.sh` commented out it fails at `.model-sweep-old`.
-- `sh smith-ctx-claude/scripts/tests/run.sh --all` prints `ALL PASS`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.

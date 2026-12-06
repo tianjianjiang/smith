@@ -1019,7 +1019,7 @@ prompt's own examples and two of its six elaboration cases paraphrase
 the prompt's elaboration examples, so only the remaining ten cases are
 unseen phrasings. It needs the `claude` CLI and network, so it is
 skipped unless `SMITH_LIVE_CLASSIFIER_EVAL=1` and is not part of
-`smith-ctx-claude/scripts/tests/run.sh`.
+`tools/test/run.sh`.
 
 An earlier attempt at this (pull request #250, superseded) classified every
 incoming message from a `UserPromptSubmit` hook using a keyword regex and a
@@ -1347,20 +1347,21 @@ read the prior model, and each session leaves a small
 ## Test runners
 
 Each ships a self-check (fixture JSON → stdin, assert exit code + stdout):
-`smith-ctx-claude` hooks under `smith-ctx-claude/scripts/tests/run.sh`,
+`smith-ctx-claude` hooks under `tools/test/run.sh`,
 `smith-standards` hooks under `smith-standards/scripts/tests/run-all.sh`.
-`sh smith-ctx-claude/scripts/tests/run.sh` with no arguments runs only the
+`sh tools/test/run.sh` with no arguments runs only the
 tests that changes since `origin/main` reach, through `run-affected.sh`
-below; `--all` runs every `*.test.sh` in every tests folder, a test file
-given as an argument runs exactly that test, and a folder given as an
-argument runs every `*.test.sh` in it. `list-folders.sh` prints the tests
-folders: every `«skill»/scripts/tests` of the checkout that holds a
-`*.test.sh`, or the folder of the tooling alone when git finds no
-repository and no folder above the tooling holds a `.git`;
-it fails when git cannot name the checkout for any other reason, when a
-`«skill»`, `«skill»/scripts` or `«skill»/scripts/tests` folder cannot be
-read, or when the path of a tests folder holds a line break. A `«skill»`
-folder whose name starts with a dot is not listed. It ignores `GIT_DIR`,
+below; `--all` runs every file under `tests/` and every `*.test.sh` that git
+lists, a test file given as an argument runs exactly that test, and a folder
+given as an argument runs every `*.test.sh` in it. `--list` prints those
+tests, one per line. A file under `tests/` is a test only at
+`tests/«folder»/«name».sh` or `.mjs` with a subject, a file
+`«folder»/«name».«extension»` of the checkout; any other file there makes
+the run fail and names it before any test runs. The runner takes its tests from git
+and, when git finds no repository and no folder above the tooling holds a
+`.git`, from the folder of the tooling alone. It fails when git cannot name
+the checkout for any other reason, when a folder that holds a test cannot be
+read, or when the path of a test holds a line break. It ignores `GIT_DIR`,
 `GIT_WORK_TREE` and `GIT_COMMON_DIR` from the environment, so a git hook
 that sets them cannot hide the checkout.
 `run.sh` runs the chosen tests at the same time, up to the CPU count or
@@ -1368,10 +1369,10 @@ that sets them cannot hide the checkout.
 a failing test by its path from the repository root, or by its full path
 when it lies outside the repository. `--all` fails when it finds no test,
 so adding a test means adding the file; with no arguments and no changed
-file, the run says no test ran and passes. `run.test.sh` checks that
+file, the run says no test ran and passes. `tests/tools/test/run.sh` checks that
 behaviour.
 
-`sh smith-ctx-claude/scripts/tests/run-affected.sh «base-ref»` runs only
+`sh tools/test/run-affected.sh «base-ref»` runs only
 the tests a change reaches: it takes the files changed since the merge base
 with `«base-ref»`, committed, staged, unstaged and untracked, and follows
 each test's references by text patterns: shell paths after `$(dirname "$0")`
@@ -1389,12 +1390,11 @@ caller, and a reached script in a language other than shell or JavaScript
 each become a dependency on the whole repository; a sourced file with no
 extension is scanned as shell; `basename "$0"` and an `import.meta.url ===` guard of
 a module's main entry are exempt. It adds the data files and globs that
-`tests/hidden-reads.json` declares for a file, prints every chosen test with
+`tools/test/hidden-reads.json` declares for a file, prints every chosen test with
 the chain that reached it, and hands the list to `run.sh`. It runs
 `run.sh --all` when the set cannot be known for certain: the runner,
-`list-folders.sh`, the manifest or the `lib` folder beside the tooling
-changed; the tooling sits outside the repository; no tests folder was
-found; the manifest is missing or malformed, lists a file that does not
+the manifest or the `helpers` folder beside the tooling
+changed; the tooling sits outside the repository; no test was found; the manifest is missing or malformed, lists a file that does not
 exist or a glob that matches nothing, or declares a key no test reaches;
 the selector itself fails; or git cannot
 name the changes. A path built without any anchor, for example from

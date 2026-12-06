@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-LIB="$HERE/lib/move-aside.mjs"
+LIB="$HERE/../../../../tools/test/helpers/move-aside.mjs"
 TMPD="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
 [ -f "$LIB" ] || { echo "FAIL: the helper under test does not exist: $LIB"; exit 1; }
 

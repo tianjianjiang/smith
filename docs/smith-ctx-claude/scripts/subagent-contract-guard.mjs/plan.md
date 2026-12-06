@@ -39,7 +39,7 @@
 - `rg -n 'SPAWN_TOOLS =' smith-ctx-claude/scripts/subagent-contract-guard.mjs`
   prints `new Set(["Agent", "Task"])` (§guard-unchanged).
 - `sh smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh` prints
-  `PASS: subagent-contract-guard`; `sh smith-ctx-claude/scripts/tests/run.sh`
+  `PASS: subagent-contract-guard`; `sh tools/test/run.sh`
   exits 0.
 
 ## Definition of done

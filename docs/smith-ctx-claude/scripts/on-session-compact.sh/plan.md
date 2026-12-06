@@ -24,10 +24,10 @@ this file is corrected in the same commit.
 
 ## Proof
 
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-ctx-claude/scripts/tests/hooks-registration.test.sh`
+- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/hooks-registration.test.sh`
   prints a `PASS` line per requirement and exits 0; before the `HOOKS.md` edit
   it fails at `block-registers-compact-reminder`.
-- `sh smith-ctx-claude/scripts/tests/run.sh smith-ctx-claude/scripts/tests/on-session-compact.test.sh`
+- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/on-session-compact.test.sh`
   exits 0.
 
 ## Definition of done

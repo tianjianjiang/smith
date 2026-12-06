@@ -2,7 +2,7 @@
 
 > The why is in `intent.md`; the decisions are in `adr/`. The code under test
 > is the test files themselves, in `smith-ctx-claude/scripts/tests/`, and
-> `smith-ctx-claude/scripts/tests/run.sh`.
+> `tools/test/run.sh`.
 
 ## §fixture-root-checked
 
@@ -87,7 +87,7 @@ with `SKIP`, `run.sh` shall print a `SKIPPED:` line that names the test before
 - Then the output holds `SKIPPED:` and the second test's file name, none for
   the first, and `ALL PASS`; the exit status is 0
 
-The tests are the files named above and `smith-ctx-claude/scripts/tests/run.test.sh`.
+The tests are the files named above and `tests/tools/test/run.sh`.
 The decisions are `adr/2026-12-06-reset-hook-scanned-file.md` and
 `adr/2026-12-06-name-skipped-tests.md`.
 

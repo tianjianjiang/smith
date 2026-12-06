@@ -9,8 +9,8 @@ silent_count=0
 fail() { echo "FAIL: $1"; exit 1; }
 run() { printf '%s' "$1" | node "$HOOK"; }
 asks() { run "$2" | grep -q '"permissionDecision":"ask"' || fail "$1: expected ask"; }
-. "$HERE/lib/json-string.sh"
-. "$HERE/lib/json-inputs.sh"
+. "$HERE/../../../tools/test/helpers/json-string.sh"
+. "$HERE/../../../tools/test/helpers/json-inputs.sh"
 silent() {
   if [ "$1" = "malformed stdin" ]; then
     out=$(run "$2") || fail "$1: hook crashed"

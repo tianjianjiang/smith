@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../subagent-contract-guard.mjs"
 SKILL="$HERE/../../../smith-subagents/SKILL.md"
-. "$HERE/lib/set-aside.sh"
+. "$HERE/../../../tools/test/helpers/set-aside.sh"
 
 TMP=$(mktemp -d)
 CLAUDE_CONFIG_DIR="$TMP/config"
