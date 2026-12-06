@@ -127,7 +127,9 @@ passed in the spawn is still yours, so the personal-data sentence is required
 in every one. A second guard,
 `smith-ctx-claude/scripts/personal-data-guard.mjs`, blocks a tool call that
 spells out one of the user's protected strings; the rest of the sentence is
-instruction only. See `smith-ctx-claude/references/HOOKS.md`.
+instruction only. The guard does not see an agent the `Workflow` tool
+spawns: paste the block into every `agent()` prompt of a `Workflow` script.
+See `smith-ctx-claude/references/HOOKS.md`.
 
 **Editing this section is a code change.** The required contract text is
 hardcoded in `smith-ctx-claude/scripts/lib/contract-template.mjs` as
