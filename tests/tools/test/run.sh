@@ -220,4 +220,13 @@ out=$(sh "$repo/tools/test/run.sh" --all 2>&1) || fail "a suite of three passing
 printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a passing repository must report ALL PASS, got: $out"
 [ ! -e "$TOOLING/list-folders.sh" ] || fail "list-folders.sh must not exist"
 
+ROOT="$(cd "$HERE/../../.." && pwd)"
+listed="$(git -C "$ROOT" ls-files)"
+printf '%s\n' "$listed" | grep -E '(^|/)\.claude-plugin/plugin\.json$' | grep -E '^(tools/test|tests)/' &&
+  fail "neither tools/test nor tests may hold .claude-plugin/plugin.json"
+printf '%s\n' "$listed" | grep -E '(^|/)(list-folders|run-all)\.sh$' &&
+  fail "list-folders.sh and every run-all.sh must be gone, because the one runner lists and runs every test"
+printf '%s\n' "$listed" | grep -E '^smith-[^/]*/scripts/tests/lib/' &&
+  fail "no test helper may stay in a lib folder of a skill's tests"
+
 echo "PASS: run"

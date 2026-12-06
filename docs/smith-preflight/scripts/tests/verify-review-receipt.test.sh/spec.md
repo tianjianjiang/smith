@@ -1,7 +1,7 @@
 # smith-preflight verify-review-receipt test — Spec
 
 > The why is in `intent.md`; the order of work is in `plan.md`. The test is
-> `smith-preflight/scripts/tests/verify-review-receipt.test.sh`.
+> `tests/smith-preflight/scripts/verify-review-receipt.sh`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
 

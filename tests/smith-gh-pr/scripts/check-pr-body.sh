@@ -93,7 +93,7 @@ grep -q -F -- 'PR Body Format' "$STACKS" \
   || fail "smith-gh-pr/references/STACKS.md does not point to 'PR Body Format'"
 
 CHECKER="$ROOT/smith-gh-pr/scripts/check-pr-body.sh"
-FIXTURES="$HERE/fixtures"
+FIXTURES="$HERE/../../../tools/test/fixtures/smith-gh-pr/scripts"
 expect_accept() {
   sh "$CHECKER" "$FIXTURES/$1" > /dev/null 2>&1 \
     || fail "the body checker rejects fixtures/$1"

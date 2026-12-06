@@ -2,7 +2,7 @@
 
 ## Problem
 
-`smith-preflight/scripts/tests/verify-review-receipt.test.sh` builds its
+`tests/smith-preflight/scripts/verify-review-receipt.sh` builds its
 fixture repository with git commands whose failure is not checked
 (`git init`, `remote add`, `add`, `commit`, `push`, `remote set-head`,
 `switch`). A failed step leaves the later cases running against a wrong

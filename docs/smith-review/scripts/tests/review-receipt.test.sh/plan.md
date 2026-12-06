@@ -5,9 +5,9 @@
 
 ## Files that change
 
-- `smith-review/scripts/tests/review-receipt.test.sh`: `expect_fail` takes a
+- `tests/smith-review/scripts/review-receipt.sh`: `expect_fail` takes a
   reason; fixture git steps end in `|| fail`.
-- `docs/smith-review/scripts/tests/review-receipt.test.sh/`: these documents.
+- `docs/tests/smith-review/scripts/review-receipt.sh/`: these documents.
 
 ## Order of work
 
@@ -22,7 +22,7 @@
 
 ## Proof
 
-- `sh smith-review/scripts/tests/review-receipt.test.sh` prints
+- `sh tests/smith-review/scripts/review-receipt.sh` prints
   `PASS: review-receipt`.
 - With a copy of the test that dirties the tree before the tampered-receipt
   cases, it prints `FAIL: expected a FAIL line for 'receipt missing', got:

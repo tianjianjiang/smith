@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CHECK="$HERE/../verify-anchors.sh"
+CHECK="$HERE/../../../smith-axiom-identifier/scripts/verify-anchors.sh"
 WORK="$(mktemp -d)"
 FAILURES=0
 
@@ -390,7 +390,7 @@ printf '%s\n' '# Notes' '' "$NOTICE" > "$repo/notes.md"
 track "$repo"
 expect_pass "a pointer notice in a file without pointers is allowed" "$repo"
 
-SKILL_FILE="$HERE/../../SKILL.md"
+SKILL_FILE="$HERE/../../../smith-axiom-identifier/SKILL.md"
 script_notice="$(sed -n "s/^POINTER_NOTICE='\(.*\)'$/\1/p" "$CHECK")"
 if [ "$script_notice" = "$NOTICE" ] && grep -qF "$NOTICE" "$SKILL_FILE"; then
   pass "the check and the skill state the same pointer notice"

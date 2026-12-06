@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SCRIPT="$HERE/../anchor-signatures.sh"
+SCRIPT="$HERE/../../../smith-preflight/scripts/anchor-signatures.sh"
 WORK="$(mktemp -d)"
 FAILURES=0
 
@@ -77,7 +77,7 @@ case "$out" in
   *) fail "outside a git checkout: exit $status: $out" ;;
 esac
 
-PREFLIGHT="$HERE/../../SKILL.md"
+PREFLIGHT="$HERE/../../../smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/anchor-signatures.sh'
 GRANT="Bash(sh *$PROBE_MARK*)"
 if [ ! -r "$PREFLIGHT" ]; then

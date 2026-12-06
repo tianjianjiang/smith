@@ -1,7 +1,7 @@
 # smith-preflight anchor-signatures probe grant — Spec
 
 > The why is in `intent.md`; the order of work is in `plan.md`. The test is
-> `smith-preflight/scripts/tests/anchor-signatures.test.sh`; the grants are
+> `tests/smith-preflight/scripts/anchor-signatures.sh`; the grants are
 > the `allowed-tools` line of `smith-preflight/SKILL.md`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.

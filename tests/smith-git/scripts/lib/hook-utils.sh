@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-LIB="$HERE/../lib/hook-utils.mjs"
+LIB="$HERE/../../../../smith-git/scripts/lib/hook-utils.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
 

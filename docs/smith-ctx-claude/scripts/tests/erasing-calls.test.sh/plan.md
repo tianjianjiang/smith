@@ -13,7 +13,7 @@
 - `smith-ctx-claude/scripts/tests/fixtures/erasing-calls/`: new rows in
   `planted.tsv`, new lines in `malformed.allowlist`, a new file `one-call`.
 - `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`: the changed
-  pattern line and two lines of `smith-git/scripts/tests/branch-name-guard.test.sh`.
+  pattern line and two lines of `tests/smith-git/scripts/hooks/branch-name-guard.sh`.
 - `tools/test/helpers/move-aside.mjs` and
   `tests/tools/test/helpers/move-aside.sh`: the `EXDEV` retry and
   its cases.

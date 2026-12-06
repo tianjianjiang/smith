@@ -383,9 +383,10 @@ behaviour of a skill.
 3. Layers 3 to 5: `git mv` per test, then repoint the paths that the test
    builds from `HERE`: the subject, the data and the repository root. A
    test keeps every case and every assertion.
-4. After layer 5, `smith-ctx-claude/scripts/tests/`,
-   `smith-*/scripts/tests/` and `smith-*/scripts/tests/lib/` hold no test and
-   no helper.
+4. After layer 5, `smith-*/scripts/tests/` holds only the twelve tests
+   below, the evaluations with their records and fixtures, and
+   `erasing-calls.allowlist`, which is the data of one of the twelve, and no
+   `lib/` folder holds a test helper.
 
 ### Tests that keep their path
 

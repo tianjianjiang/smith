@@ -7,7 +7,7 @@
 - `smith-git/scripts/lib/hook-utils.mjs`: the wrong-shape check.
 - `smith-ctx-claude/scripts/askuserquestion-arity.mjs`: import the shared
   function in place of the private copy.
-- `smith-git/scripts/tests/hook-utils.test.sh`: new test for HI-1 to HI-3.
+- `tests/smith-git/scripts/lib/hook-utils.sh`: new test for HI-1 to HI-3.
 - `tests/smith-ctx-claude/scripts/askuserquestion-arity.sh`: one case
   for HI-4.
 - `tests/smith-ctx-claude/scripts/erase-guard.sh`: JSON `null` input
@@ -29,7 +29,7 @@
 
 ## Proof
 
-- `bash smith-git/scripts/tests/hook-utils.test.sh` ends with `PASS: hook-utils`;
+- `bash tests/smith-git/scripts/lib/hook-utils.sh` ends with `PASS: hook-utils`;
   against `origin/main` it prints `FAIL:` for the wrong-shape case.
 - `sh tests/smith-ctx-claude/scripts/askuserquestion-arity.sh` ends with
   `PASS: askuserquestion-arity`.

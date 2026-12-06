@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-TOOL="$HERE/../review-receipt.mjs"
+TOOL="$HERE/../../../smith-review/scripts/review-receipt.mjs"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }

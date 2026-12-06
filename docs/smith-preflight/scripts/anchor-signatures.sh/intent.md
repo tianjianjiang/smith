@@ -24,7 +24,7 @@ at all.
 - Anyone who runs `/smith-preflight` in Claude Code: a missing grant aborts
   the whole invocation, not only one probe.
 - `smith-preflight/SKILL.md` and
-  `smith-preflight/scripts/tests/anchor-signatures.test.sh`.
+  `tests/smith-preflight/scripts/anchor-signatures.sh`.
 
 ## Constraints
 

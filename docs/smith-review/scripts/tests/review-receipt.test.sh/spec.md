@@ -1,7 +1,7 @@
 # smith-review review-receipt test — Spec
 
 > The why is in `intent.md`; the order of work is in `plan.md`. The test is
-> `smith-review/scripts/tests/review-receipt.test.sh`; the tool is
+> `tests/smith-review/scripts/review-receipt.sh`; the tool is
 > `smith-review/scripts/review-receipt.mjs`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.

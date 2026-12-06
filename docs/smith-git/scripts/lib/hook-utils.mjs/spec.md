@@ -2,7 +2,7 @@
 
 Decision: [2026-12-06-wrong-shape-fails-open](adr/2026-12-06-wrong-shape-fails-open.md).
 Authoritative code: `smith-git/scripts/lib/hook-utils.mjs` (`readHookInput`).
-Test: `smith-git/scripts/tests/hook-utils.test.sh`.
+Test: `tests/smith-git/scripts/lib/hook-utils.sh`.
 
 ## Requirements
 

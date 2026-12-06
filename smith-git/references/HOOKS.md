@@ -31,7 +31,7 @@ resolved against Serena's project root (`smith-git/scripts/lib/serena-root.mjs`,
 derived from `CLAUDE_PROJECT_DIR`), so after `EnterWorktree` an unprefixed
 Serena path, or a Serena call without a path, is checked against the branch of
 the checkout the session was launched in. The session cwd is used when that root cannot be
-determined. Tests: `smith-git/scripts/tests/branch-guard.test.sh`, run by hand.
+determined. Tests: `tests/smith-git/scripts/hooks/branch-guard.sh`, run by hand.
 
 ## worktree-dirty-guard
 

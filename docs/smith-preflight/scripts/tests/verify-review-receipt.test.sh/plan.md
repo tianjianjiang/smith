@@ -5,9 +5,9 @@
 
 ## Files that change
 
-- `smith-preflight/scripts/tests/verify-review-receipt.test.sh`: fixture git
+- `tests/smith-preflight/scripts/verify-review-receipt.sh`: fixture git
   steps end in `|| fail`.
-- `docs/smith-preflight/scripts/tests/verify-review-receipt.test.sh/`: these
+- `docs/tests/smith-preflight/scripts/verify-review-receipt.sh/`: these
   documents.
 
 ## Order of work
@@ -21,7 +21,7 @@
 
 ## Proof
 
-- `sh smith-preflight/scripts/tests/verify-review-receipt.test.sh` prints
+- `sh tests/smith-preflight/scripts/verify-review-receipt.sh` prints
   `PASS: verify-review-receipt`.
 - With `git` failing on `remote add` (an existing remote of that name), the
   test prints `FAIL: verify-review-receipt: could not add the origin remote`.
