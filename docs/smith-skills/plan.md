@@ -40,3 +40,33 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## Description rule (2026-12-06)
+
+### Files that change
+
+- `smith-skills/SKILL.md`: the first half of the `description` bullet.
+- `docs/smith-skills/`: these documents and
+  `adr/2026-12-06-description-rule.md`.
+
+### Order of work
+
+1. `docs(smith-skills): add the description rule documents`.
+2. `docs(skills): tighten the description rule`: the rule text.
+
+### Risks
+
+- The new text and the listing-budget lines that follow it must not
+  contradict; the later lines are kept as they are.
+- No wording test exists; the Proof commands are the check until the
+  verify tool of `docs/test-tooling/layout/plan.md` lands.
+
+### Proof
+
+- `grep -c "coherent, concise and precise" smith-skills/SKILL.md` prints
+  `1`.
+- `grep -c "starts with a noun phrase" smith-skills/SKILL.md` prints `0`.
+- `grep -c "Put the key use case first" smith-skills/SKILL.md` prints `1`.
+- `sh smith-skills/scripts/tests/run-all.sh` prints `ALL PASS`.
+
+The definition of done above applies unchanged.
