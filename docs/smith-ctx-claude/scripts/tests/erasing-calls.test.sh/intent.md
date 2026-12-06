@@ -6,7 +6,7 @@ Status: proposed on 2026-12-06.
 
 `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` scans the tracked
 code of the repository for calls that erase, so that no script or test
-erases a file without a recorded reason (`smith-undoable/SKILL.md`). Four
+erases a file without a recorded reason (`smith-removal/SKILL.md`). Four
 things are missing or unproven:
 
 - The scan misses three git forms that lose work or a ref the same way as
@@ -50,7 +50,7 @@ things are missing or unproven:
 
 ## Constraints
 
-- No erasing command is used to build or test this (`smith-undoable/SKILL.md`).
+- No erasing command is used to build or test this (`smith-removal/SKILL.md`).
 - The scan does not name as erasing the three forms that
   `docs/smith-ctx-claude/scripts/erase-guard.mjs/intent.md` leaves open
   (pull request 430, `d3f9a67d`): a redirect that overwrites or empties a

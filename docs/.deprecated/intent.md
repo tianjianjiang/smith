@@ -41,8 +41,8 @@ follows these pointers lands on a skill that is no longer maintained.
 
 - `smith-ctx-claude-mode-auto`. It is also marked for retirement, but its
   pre-approval rules move into `smith-removal` and its model-safeguard fallback
-  into `smith-ctx-claude`, and `smith-removal` does not exist at `origin/main`
-  (`smith-undoable` is still separate). It stays where it is.
+  into `smith-ctx-claude`, and `smith-removal` does not exist at `origin/main`.
+  It stays where it is.
 - Threshold values in `smith-ctx/SKILL.md` and `AGENTS.md`, apart from deleting
   the Cursor and Kiro rows and lines that name the retired skills.
 - The Kiro and Cursor lines of `AGENTS.md` that name no retired skill (the

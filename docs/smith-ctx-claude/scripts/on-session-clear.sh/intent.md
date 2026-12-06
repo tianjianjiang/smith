@@ -15,7 +15,7 @@ command cannot work in two cases:
   script). When the real path is longer or holds such characters, the
   printed path names no existing folder, so the command moves nothing.
 - `/usr/bin/trash` exists on macOS 15 and later only
-  (`smith-undoable/SKILL.md`, "Limits"). Elsewhere the command fails.
+  (`smith-removal/SKILL.md`, "Limits"). Elsewhere the command fails.
 
 The flag then stays in the plans folder, and the agent has no working way
 to remove it.
@@ -27,7 +27,7 @@ to remove it.
 - Where the path cannot be printed in full, the hint gives no command and
   asks for the flag to be moved out of the plans folder.
 - Where `/usr/bin/trash` is absent, the hint gives a move into a scratch
-  folder made with `mktemp -d`, the fallback `smith-undoable/SKILL.md`
+  folder made with `mktemp -d`, the fallback `smith-removal/SKILL.md`
   names.
 
 ## Affected users and systems
@@ -40,7 +40,7 @@ to remove it.
 ## Constraints
 
 - No erasing command: a flag is moved or sent to the Trash
-  (`smith-undoable/SKILL.md`).
+  (`smith-removal/SKILL.md`).
 - A move must not overwrite (`mv -n`).
 - The wording of the hint stays one line of the existing directive.
 - Only the hint changes; flag scanning, offering and consumption stay as

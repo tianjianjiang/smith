@@ -405,7 +405,7 @@ Rule: `smith-guidance/SKILL.md:67-74`, "Make every operation undoable",
    Settled on 2026-11-25 as proposed, awaiting the owner's review: the
    hook denies rather than asks, because an approval prompt mid-build
    blocks parallel sessions (`smith-sdlc/SKILL.md` Stage 3).
-3. **The procedure skill.** Done in 731bda29 (#411). `smith-undoable`,
+3. **The procedure skill.** Done in 731bda29 (#411). `smith-removal`,
    holding the rule's current wording, its trigger ("Use when a command,
    script, hook or test would delete, overwrite or truncate a file"), and
    the hook's limits. Name and description settled on 2026-11-25 as

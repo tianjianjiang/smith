@@ -1152,7 +1152,7 @@ above (`` X=$(git commit --amend) ``) — permanent, not tracked-fixable.
 
 **erase-guard** (`smith-ctx-claude/scripts/erase-guard.mjs`, reading the
 command through `smith-ctx-claude/scripts/lib/shell-scan.mjs`) — PreToolUse
-guard (matcher `Bash`) that enforces `smith-undoable/SKILL.md` on the
+guard (matcher `Bash`) that enforces `smith-removal/SKILL.md` on the
 agent's own commands. It denies, with a reason that names a move into a
 `mktemp -d` folder or `/usr/bin/trash`:
 

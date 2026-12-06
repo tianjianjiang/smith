@@ -8,7 +8,7 @@ Status: proposed on 2026-12-06.
 files: `rm`, `unlink`, `shred`, `find -delete`, `git rm -f`, `git clean -f`
 and `claude rm` with a discarding flag. The repository's rule is that every
 operation must be undoable and that only a move or `/usr/bin/trash` erases
-(`smith-undoable/SKILL.md`). Four git commands and one program lose work
+(`smith-removal/SKILL.md`). Four git commands and one program lose work
 the same way and pass the hook:
 
 - `git reset --hard` discards uncommitted changes.
@@ -38,7 +38,7 @@ the same way and pass the hook:
 
 ## Constraints
 
-- No erasing command is used to build or test this (`smith-undoable/SKILL.md`).
+- No erasing command is used to build or test this (`smith-removal/SKILL.md`).
 - The shared tokenizer `smith-git/scripts/lib/git-command-tokenizer.mjs`
   stays as it is.
 - Registration of the hook in `settings.json` is a separate matter and is

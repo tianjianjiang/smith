@@ -69,7 +69,7 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
   any push to a shared or default branch, or changing a shared system's
   state
 - Before a command, script, hook or test deletes, overwrites or truncates
-  a file, folder, branch or worktree, follow `@smith-undoable/SKILL.md`:
+  a file, folder, branch or worktree, follow `@smith-removal/SKILL.md`:
   move or Trash what cannot be rebuilt, never erase it
 - Commit, push, open a PR, merge or write externally only on the user's
   explicit instruction for that action; asking to ship covers its whole
