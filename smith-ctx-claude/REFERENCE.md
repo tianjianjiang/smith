@@ -320,9 +320,7 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-axiom-identifier" description="Reference format, locators, hash-verified anchors and pointers, and their check">@smith-axiom-identifier/SKILL.md</skill>
 
 <!-- Context (platform-specific) -->
-<skill name="smith-ctx-kiro" description="Kiro-specific rules">`@smith-ctx-kiro/SKILL.md`</skill>
 <skill name="smith-ctx-claude" description="Claude Code context, hooks, permissions, agents, model routing">`@smith-ctx-claude/SKILL.md`</skill>
-<skill name="smith-ctx-cursor" description="Cursor rules">`@smith-ctx-cursor/SKILL.md`</skill>
 <skill name="smith-ctx-claude-mode-auto" description="Auto-mode classifier denial recovery">`@smith-ctx-claude-mode-auto/SKILL.md`</skill>
 <skill name="smith-settings" description="settings.json scope/precedence + convention-validator hook recipe">`@smith-settings/SKILL.md`</skill>
 <skill name="smith-serena" description="Serena MCP integration">`@smith-serena/SKILL.md`</skill>
@@ -459,10 +457,6 @@ documentation and router-trigger design.
 **smith-ctx**: Universal context-management foundation. Always active. Use when context usage grows, when deciding how much of a file or directory to read, or when choosing what to keep or discard across a context reset.
 
 **smith-ctx-claude**: Claude Code context management. Use when context passes the warning threshold in Claude Code, a context hook fires, or choosing between /clear and /compact.
-
-**smith-ctx-cursor**: Cursor context management. Use when working in Cursor and context grows large, or choosing how to pull files into a Cursor chat.
-
-**smith-ctx-kiro**: Kiro platform constraints. Use first in every Kiro session, and when running terminal commands or file operations in Kiro.
 
 ### Git & GitHub
 

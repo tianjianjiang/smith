@@ -1,0 +1,10 @@
+# Retired skills
+
+Skills moved here whole by `git mv`. Neither Claude Code nor pi loads a folder
+whose name starts with a dot. The decision is in
+[`docs/.deprecated/adr/2026-11-29-retired-skills-folder.md`](../docs/.deprecated/adr/2026-11-29-retired-skills-folder.md).
+
+| Skill | Retired | Reason | Replacement |
+|-------|---------|--------|-------------|
+| `smith-ctx-cursor` | 2026-12-06 | Cursor is no longer a supported platform | none |
+| `smith-ctx-kiro` | 2026-12-06 | Kiro is no longer a supported platform | none |

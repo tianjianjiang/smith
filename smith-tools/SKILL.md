@@ -67,8 +67,6 @@ MCP (Model Context Protocol) tools provide enhanced capabilities for specific sc
 - Configuration: use the browser the operator chose; with none recorded, both default to Chrome's stable channel. Playwright MCP selects with `--browser` or `PLAYWRIGHT_MCP_BROWSER`; chrome-devtools-mcp supports Chrome and Chrome for Testing only — see `@smith-mcp-browser/SKILL.md`
 - Avoid: pointing an executable path (`--executablePath`, `--executable-path`, `PLAYWRIGHT_MCP_EXECUTABLE_PATH`) at a browser upstream does not support
 
-**For MCP server configuration in Kiro**: See `@smith-ctx-kiro/SKILL.md#critical-serena-mcp-is-mandatory`
-
 ## MCP Server Lifecycle
 
 **Installation:**

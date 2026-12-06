@@ -115,7 +115,7 @@ smith/
 |----------|--------|
 | **Core** | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-axiom-identifier` |
 | **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
-| **Context** | `smith-ctx`, `smith-ctx-claude`, `smith-ctx-kiro`, `smith-ctx-cursor`, `smith-serena` |
+| **Context** | `smith-ctx`, `smith-ctx-claude`, `smith-serena` |
 | **Reasoning** | `smith-analysis`, `smith-clarity`, `smith-design`, `smith-validation`, `smith-postmortem`, `smith-dialectic` |
 | **Languages** | `smith-python`, `smith-typescript`, `smith-nuxt` |
 | **Testing** | `smith-tests`, `smith-playwright`, `smith-mcp-browser`, `smith-maintainability`, `smith-maintainability-rework` |

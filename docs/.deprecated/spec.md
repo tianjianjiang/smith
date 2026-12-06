@@ -1,0 +1,72 @@
+# Retire smith-ctx-cursor and smith-ctx-kiro — Spec (the contract)
+
+> The why is in `intent.md`; the order of work and the Proof commands are in
+> `plan.md`. Decisions: `adr/`. Each scenario names the Proof command of
+> `plan.md` that carries it out.
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+
+## §moved-whole
+
+**EARS**: The repository shall hold `smith-ctx-cursor` and `smith-ctx-kiro` only
+as `.deprecated/smith-ctx-cursor/SKILL.md` and
+`.deprecated/smith-ctx-kiro/SKILL.md`, moved by `git mv` with their content
+unchanged, and shall hold no such folder at the repository root.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 1 lists the root folders and the moved files
+- Then no root folder has either name, both `SKILL.md` files are under
+  `.deprecated/`, and `git diff -M --stat origin/main` shows them as renames
+
+## §readme-rows
+
+**EARS**: `.deprecated/README.md` shall hold one table row per retired skill,
+with its name, date, reason and replacement, and exactly two rows.
+
+**GWT**:
+- Given `.deprecated/README.md`
+- When Proof command 2 counts the rows that name a retired skill
+- Then it prints 2
+
+## §no-live-pointer
+
+**EARS**: No live file shall name `smith-ctx-cursor` or `smith-ctx-kiro`; the
+files under `docs/` dated before the change, the ADRs, the result files under
+`smith-ctx-claude/references/` and `.deprecated/` are not live.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 3 searches the tracked files outside those paths
+- Then it prints nothing
+
+## §platform-reference
+
+**EARS**: "Platform Reference" of `smith-ctx/SKILL.md` shall list the Claude
+Code row only, and the platform detection of `AGENTS.md` shall list no Cursor
+or Kiro step.
+
+**GWT**:
+- Given the two files
+- When Proof command 4 searches them for the removed rows and steps
+- Then it prints nothing, and the Claude Code row is still present
+
+## §eval-files
+
+**EARS**: `smith-ctx-claude/evals/skill-trigger/` shall hold no file for the two
+retired skills, and `.deprecated/«name»/skill-trigger.json` shall hold each one,
+unchanged.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 5 lists both places
+- Then the two files are under `.deprecated/` and not under `evals/`
+
+## §tests-pass
+
+**EARS**: The test runners of the touched files shall pass.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 6 runs them
+- Then each exits 0
