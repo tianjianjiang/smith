@@ -10,7 +10,8 @@ command -v jq >/dev/null 2>&1 || { echo "SKIP: worktree-path-guard - jq not inst
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_CEILING_DIRECTORIES
 
-TMP=$(cd "$(mktemp -d)" && pwd -P)
+TMP=$(mktemp -d) || fail "fixture root: mktemp failed"
+TMP=$(cd "$TMP" && pwd -P) || fail "fixture root: cannot enter $TMP"
 
 commit_all() {
     git -C "$1" add -A
@@ -101,8 +102,10 @@ expect_block "find_symbol with a blank path"
 expect_stderr "find_symbol with a blank path" "relative_path=\"$prefix\""
 run_hook "$repo" "$wt" mcp__serena__replace_in_files '{"needle":"a","repl":"b"}'
 expect_block "replace_in_files without a path"
+expect_stderr "replace_in_files without a path" "relative_path=\"$prefix\""
 run_hook "$repo" "$wt" mcp__serena__replace_in_files '{"needle":"a","repl":"b","relative_path":null}'
 expect_block "replace_in_files with a null path"
+expect_stderr "replace_in_files with a null path" "relative_path=\"$prefix\""
 run_hook "$repo" "$wt" mcp__serena__search_for_pattern '{"substring_pattern":"a"}'
 expect_block "search_for_pattern without a path"
 expect_stderr "search_for_pattern without a path" "relative_path=\"$prefix\""
@@ -356,12 +359,12 @@ expect_silent "Serena rooted in a subdirectory, path outside the checkout"
 below_other=$(new_worktree "$below" other) || fail "fixture worktree outside Serena's root"
 run_hook "$below/src" "$below/src/wt" mcp__serena__replace_in_files \
     "{\"relative_path\":\"$below_other/src\",\"paths_include_glob\":\"**/*.md\"}"
-expect_block "path into a worktree outside Serena's root"
+expect_built_in_only "path into a worktree outside Serena's root"
 [[ "$ERR" != *'glob="..'* ]] || fail "a glob prefix that leaves Serena's root was suggested: $ERR"
 pass "the corrected path is relative to the top of Serena's checkout"
 
 gone=$(new_worktree "$repo" gone) || fail "fixture worktree gone"
-mv "$gone" "$(mktemp -d)"
+mv "$gone" "$(mktemp -d)" || fail "fixture: worktree directory could not be moved away"
 run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":".claude/worktrees/gone/src/alpha.md"}'
 expect_built_in_only "path into a worktree whose directory is gone"
 pass "a registered worktree whose directory is gone does not count"
