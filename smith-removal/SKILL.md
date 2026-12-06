@@ -1,6 +1,6 @@
 ---
-name: smith-undoable
-description: Use when a command, script, hook or test would delete, overwrite or truncate a file.
+name: smith-removal
+description: Irreversible and shared-state actions. Use for anything that cannot be rebuilt, before erasing or overwriting it, such as uncommitted or untracked work; for shared state, before changing it, such as a remote or default branch, a pull request merge, a deployment, permissions or shared infrastructure; for a standing authorization of such an action, such as an allow rule, alias or script; for a guard that blocks one; and for Chesterton's fence, before removing code, configuration or a rule.
 ---
 
 # Undoable Operations

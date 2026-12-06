@@ -13,8 +13,8 @@ Unit 1 (rename):
   `origin/main` (`smith-guidance/SKILL.md`, `README.md`,
   `smith-ctx-claude/REFERENCE.md`, `smith-ctx-claude/references/HOOKS.md`,
   `smith-ctx-claude/skill-triggers.json`,
-  `smith-ctx-claude/scripts/erase-guard.mjs`, and dated documents under
-  `docs/`). Their wording is changed only where it names the skill.
+  `smith-ctx-claude/scripts/erase-guard.mjs`, and documents under
+  `docs/`, except ADRs merged before the change, which keep their text). Their wording is changed only where it names the skill.
 - `docs/smith-removal/`: these documents.
 
 Units 2 to 4 are added to this plan when their units are built.
@@ -40,7 +40,7 @@ Run in the repository root. Commands 1 to 4 show the old state at
 
 1. `ls -d smith-undoable smith-removal` prints "No such file" for the first
    and the folder for the second.
-2. `git grep -l smith-undoable -- . ':!docs/smith-removal'` prints nothing.
+2. `git grep -l smith-undoable -- . ':!docs/smith-removal' ':(exclude,glob)**/adr/*.md'` prints nothing; the four ADRs merged before the change keep the old name.
 3. `sed -n 1,4p smith-removal/SKILL.md` prints the name and the recorded
    description.
 4. `git grep -n -e smith-removal -e smith-undoable -- smith-guidance/SKILL.md smith-ctx-claude/skill-triggers.json`

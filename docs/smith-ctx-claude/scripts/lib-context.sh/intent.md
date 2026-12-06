@@ -44,7 +44,7 @@ script `write-checkpoint.sh`.
   a session then falls back to the guess of `newest_adoptable_plan`, which
   already refuses plans another state file claims.
 - Nothing the owner has not asked for is added: no new file, flag or setting.
-- Files are moved aside, never erased (`smith-undoable`).
+- Files are moved aside, never erased (`smith-removal`).
 
 ## Open questions
 
@@ -142,7 +142,7 @@ where `mktemp -d` fails. The hooks that source `lib-context.sh`.
 
 ### Constraints
 
-- Nothing is erased; files are moved or renamed (`smith-undoable`).
+- Nothing is erased; files are moved or renamed (`smith-removal`).
 - No new file, flag or setting is added.
 
 ### Open questions

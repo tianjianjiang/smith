@@ -43,7 +43,7 @@ Whoever changes `smith-ctx-claude` and relies on its tests, and CI, which runs
 
 - Test files stay where they are; the move to `tools/test/` has not happened.
 - `enforce-clear*.test.sh` are not touched; another change owns them.
-- Nothing is erased: files are moved aside (`smith-undoable`).
+- Nothing is erased: files are moved aside (`smith-removal`).
 
 ## Open questions
 

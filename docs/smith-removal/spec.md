@@ -33,12 +33,13 @@ smith-removal` and the description recorded in
 
 ### §no-old-name
 
-**EARS**: No tracked file outside `docs/smith-removal/` shall name
-`smith-undoable`.
+**EARS**: No living file shall name `smith-undoable`. The folder
+`docs/smith-removal/` and the ADRs merged before the change are not living
+files.
 
 **GWT**:
 - Given the branch after the change
-- When Proof command 2 searches the tracked files
+- When Proof command 2 searches the tracked files outside those paths
 - Then it prints nothing
 
 ### §pointer-target
