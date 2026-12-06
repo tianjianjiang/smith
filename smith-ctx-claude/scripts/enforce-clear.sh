@@ -167,8 +167,11 @@ context_still_critical_or_say_why() {
     local cwd_key="$1" pending_reload="$2" attempt_marker="$3" percentage verdict
     percentage=$(resolve_context_percentage "$TRANSCRIPT_PATH" "$cwd_key")
     [[ "$percentage" =~ ^[0-9]+$ ]] || percentage=0
-    [[ $percentage -ge $CRITICAL_PCT ]] && return 0
     verdict=$(latest_stop_batch_verdict)
+    if [[ $percentage -ge $CRITICAL_PCT ]]; then
+        [[ "$verdict" == other ]] && return 1
+        return 0
+    fi
     if [[ "$verdict" == unknown ]] && unhandled_block_of_this_session "$pending_reload" "$attempt_marker"; then
         stopped_without_successor SMITH_CTX_TRANSCRIPT_FORMAT_UNKNOWN "the transcript ${TRANSCRIPT_PATH} holds no stop hook record in a known format, and .pending-reload-${cwd_key} ${UNHANDLED_BLOCK_CLAUSE}"
         return 1
