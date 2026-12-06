@@ -2,7 +2,7 @@
 
 > The why is in `intent.md`; the decisions are in `adr/`. The code is
 > `smith-ctx-claude/scripts/external-write-guard.mjs`; the tests are
-> `smith-ctx-claude/scripts/tests/external-write-guard.test.sh`.
+> `tests/smith-ctx-claude/scripts/external-write-guard.sh`.
 > The shared tokenizer is `smith-git/scripts/lib/git-command-tokenizer.mjs`.
 
 ## §reason-one-message

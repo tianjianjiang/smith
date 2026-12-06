@@ -11,7 +11,7 @@ and this file is corrected in the same commit.
   the key with `plan_state_key` and the Claude process id.
 - `smith-mode-plan-claude/references/HOOKS.md`: the two sentences that say
   every session in a directory shares one state file.
-- Tests: `smith-ctx-claude/scripts/tests/lib-context.test.sh` (new) and
+- Tests: `tests/smith-ctx-claude/scripts/lib-context.sh` (new) and
   `smith-checkpoint/scripts/tests/write-checkpoint.test.sh`.
 - This folder.
 
@@ -32,7 +32,7 @@ and this file is corrected in the same commit.
 
 ## Proof
 
-- `sh tools/test/run.sh smith-ctx-claude/scripts/tests/lib-context.test.sh`
+- `sh tools/test/run.sh tests/smith-ctx-claude/scripts/lib-context.sh`
   prints one `PASS` line per requirement and exits 0; before the change it
   fails at `state-key-per-session`.
 - `sh tools/test/run.sh smith-checkpoint/scripts/tests/write-checkpoint.test.sh`
@@ -52,7 +52,7 @@ reports `GO`.
 
 - `smith-ctx-claude/scripts/lib-context.sh`: the `printf` of each hash
   pipeline in `session_key` writes its errors to `/dev/null`.
-- `smith-ctx-claude/scripts/tests/lib-context.test.sh`: the case of
+- `tests/smith-ctx-claude/scripts/lib-context.sh`: the case of
   `§session-key-silent`.
 - This folder.
 
@@ -70,7 +70,7 @@ reports `GO`.
 
 ### Proof
 
-- Before the change, `bash smith-ctx-claude/scripts/tests/lib-context.test.sh`
+- Before the change, `bash tests/smith-ctx-claude/scripts/lib-context.sh`
   fails at `session-key-silent-when-hash-command-fails` with
   `printf: Broken pipe`; after it, the file ends with `PASS: lib-context`.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.

@@ -4,7 +4,7 @@
   ],
   "smith-axiom-identifier/scripts/verify-anchors.sh": ["**/*.md"],
   "smith-ctx-claude/scripts/correction-census.mjs": ["*/SKILL.md"],
-  "smith-ctx-claude/scripts/tests/ctx-reset-state.test.sh": [
+  "tests/smith-ctx-claude/scripts/ctx-reset-state.sh": [
     "smith-checkpoint/SKILL.md"
   ],
   "smith-ctx-claude/scripts/tests/erasing-calls.test.sh": ["**"],

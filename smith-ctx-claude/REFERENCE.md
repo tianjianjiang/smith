@@ -72,7 +72,7 @@ keeping full output in context.
 
 **Registration**: Add to `~/.claude/settings.json` (user-global) or
 `.claude/settings.json` (project-specific). Self-check:
-`smith-ctx-claude/scripts/tests/tool-output-hygiene.test.sh` (run via
+`tests/smith-ctx-claude/scripts/tool-output-hygiene.sh` (run via
 `tools/test/run.sh`).
 
 ## Hooks Reference

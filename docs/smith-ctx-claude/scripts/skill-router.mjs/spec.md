@@ -20,7 +20,7 @@ The system shall leave the router hook and its table in place.
 - Given `smith-ctx-claude/scripts/skill-router.mjs` and
   `smith-ctx-claude/skill-triggers.json`
 - When the change is applied
-- Then both files exist and `smith-ctx-claude/scripts/tests/skill-router.test.sh`
+- Then both files exist and `tests/smith-ctx-claude/scripts/skill-router.sh`
   still passes
 
 Carried by the second and third Proof commands in `plan.md`.

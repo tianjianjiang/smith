@@ -42,7 +42,7 @@ request, `SMITH_LIVE_CONTEXT_RESET_EVAL=1`), and the maintainers of
 
 ## Constraints
 
-- The existing cases of `smith-ctx-claude/scripts/tests/eval-profile-rules.test.sh`
+- The existing cases of `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`
   keep their answers.
 - Nothing the owner has not asked for is added: no new file, flag or setting.
 - Files are moved aside, never erased.

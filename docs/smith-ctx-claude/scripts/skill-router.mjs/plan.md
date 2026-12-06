@@ -22,7 +22,7 @@
 - `git grep -n "safety net" AGENTS.md`: no output, exit 1 (SR-1).
 - `git ls-files smith-ctx-claude/scripts/skill-router.mjs smith-ctx-claude/skill-triggers.json`:
   lists both files (SR-2).
-- `bash smith-ctx-claude/scripts/tests/skill-router.test.sh`: last line
+- `bash tests/smith-ctx-claude/scripts/skill-router.sh`: last line
   `PASS: skill-router` (SR-2).
 
 ## Definition of done

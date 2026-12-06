@@ -5,12 +5,12 @@ and this file is corrected in the same commit.
 
 ## Files that change
 
-- `smith-ctx-claude/scripts/tests/checkout-provenance.test.sh`,
+- `tests/smith-ctx-claude/scripts/lib/checkout-provenance.sh`,
   `context-warning.test.sh`, `on-session-compact.test.sh`: the `mktemp -d`
   check; the positive check of the fable case.
-- `smith-ctx-claude/scripts/tests/spawn-ledger-report.test.sh`: the detached
+- `tests/smith-ctx-claude/scripts/spawn-ledger-report.sh`: the detached
   HEAD case.
-- `smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh`: the
+- `tests/smith-ctx-claude/scripts/subagent-contract-guard.sh`: the
   absent-config case.
 - `tests/tools/test/run-affected.sh`: `quiet_git`, a case
   for it, four status checks.

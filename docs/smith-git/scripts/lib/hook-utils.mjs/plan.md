@@ -8,9 +8,9 @@
 - `smith-ctx-claude/scripts/askuserquestion-arity.mjs`: import the shared
   function in place of the private copy.
 - `smith-git/scripts/tests/hook-utils.test.sh`: new test for HI-1 to HI-3.
-- `smith-ctx-claude/scripts/tests/askuserquestion-arity.test.sh`: one case
+- `tests/smith-ctx-claude/scripts/askuserquestion-arity.sh`: one case
   for HI-4.
-- `smith-ctx-claude/scripts/tests/erase-guard.test.sh`: JSON `null` input
+- `tests/smith-ctx-claude/scripts/erase-guard.sh`: JSON `null` input
   moves from the silent cases to the reported ones (HI-1).
 - `docs/smith-git/scripts/lib/hook-utils.mjs/`: these documents.
 
@@ -31,10 +31,10 @@
 
 - `bash smith-git/scripts/tests/hook-utils.test.sh` ends with `PASS: hook-utils`;
   against `origin/main` it prints `FAIL:` for the wrong-shape case.
-- `sh smith-ctx-claude/scripts/tests/askuserquestion-arity.test.sh` ends with
+- `sh tests/smith-ctx-claude/scripts/askuserquestion-arity.sh` ends with
   `PASS: askuserquestion-arity`.
-- `sh smith-ctx-claude/scripts/tests/gh-stack-guard.test.sh`,
-  `sh smith-ctx-claude/scripts/tests/erase-guard.test.sh` and
+- `sh tests/smith-ctx-claude/scripts/gh-stack-guard.sh`,
+  `sh tests/smith-ctx-claude/scripts/erase-guard.sh` and
   `bash smith-serena/scripts/tests/worktree-path-guard.test.sh` still pass.
 - `grep -n "function readHookInput" -r smith-*/scripts` prints only
   `smith-git/scripts/lib/hook-utils.mjs`.

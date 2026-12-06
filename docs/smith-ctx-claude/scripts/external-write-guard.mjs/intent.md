@@ -43,7 +43,7 @@ unseen. Both matter.
 - Agents that run Bash and MCP writes under Claude Code with this hook
   registered, and the people who read its deny and ask reasons.
 - `smith-ctx-claude/scripts/external-write-guard.mjs`, its test
-  `smith-ctx-claude/scripts/tests/external-write-guard.test.sh`, and the
+  `tests/smith-ctx-claude/scripts/external-write-guard.sh`, and the
   hook reference `smith-ctx-claude/references/HOOKS.md`.
 
 ## Constraints
@@ -71,7 +71,7 @@ unseen. Both matter.
   deleted. It is the only copy; this change does not touch it.
 - Whether tokenizer tests that assert behaviour real shells lack stay
   (`git status ;; git branch`, `time -f`, `((git branch bad_name))` in
-  `smith-ctx-claude/scripts/tests/git-command-tokenizer.test.sh`).
+  `tests/smith-git/scripts/lib/git-command-tokenizer.sh`).
 - Whether a shfmt migration is wanted, with its threat model (accidental
   mistakes against evasion), the zsh against bash reading and where oracle
   fixtures come from.

@@ -138,7 +138,7 @@ hardcoded in `smith-ctx-claude/scripts/lib/contract-template.mjs` as
 blockquote above requires updating those constants in sync. The guard
 extracts the full blockquote for display in refusals, but enforces only
 against the hardcoded text.
-`smith-ctx-claude/scripts/tests/subagent-contract-guard.test.sh` asserts the
+`tests/smith-ctx-claude/scripts/subagent-contract-guard.sh` asserts the
 extracted blockquote still matches the enforced constant, so run it after any
 edit here; that assertion is the deliberate second copy, and it exists to make
 a mis-edit fail loudly instead of silently narrowing what is enforced.

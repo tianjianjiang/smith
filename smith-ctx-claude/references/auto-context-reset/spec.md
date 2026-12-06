@@ -337,7 +337,7 @@ carry such a prefix.
   script is reported and does not fail the checkpoint
 - `smith-ctx-claude/scripts/inject-plan.sh` and
   `smith-ctx-claude/scripts/on-session-clear.sh` send nothing
-- Tests: `smith-ctx-claude/scripts/tests/ctx-reset-state.test.sh`,
+- Tests: `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
   `enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh`
   in the same folder, and
   `smith-checkpoint/scripts/tests/write-checkpoint-state.test.sh`
