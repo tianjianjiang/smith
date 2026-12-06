@@ -13,14 +13,16 @@ These hooks work together to manage plan execution across context boundaries:
 | `enforce-clear.sh` | Stop | Agent stop | Allow, block or dispatch a continuation as the session's checkpoint state answers; block at high context whether or not tasks are pending |
 | `on-plan-exit.sh` | PostToolUse (ExitPlanMode) | Plan mode exit | Create reload flag for auto-load after `/clear` |
 | `on-session-clear.sh` | SessionStart (`clear`) | After `/clear` | Scan checkpoint flags, restore this session's, report the rest |
+| `on-session-compact.sh` | SessionStart (`compact`) | After `/compact` | Remind this session of its own pending checkpoint flag; never consume it |
 | `mark-session-restart.sh` | SessionStart (`clear`, `compact`) | After `/clear` or `/compact` | Record that a restart actually happened, and which one |
 
 ## Installation
 
 ### 1. Copy the Skills
 
-The five hook scripts below (`inject-plan.sh`, `enforce-clear.sh`,
-`on-plan-exit.sh`, `on-session-clear.sh`, `mark-session-restart.sh`) live
+The six hook scripts below (`inject-plan.sh`, `enforce-clear.sh`,
+`on-plan-exit.sh`, `on-session-clear.sh`, `on-session-compact.sh`,
+`mark-session-restart.sh`) live
 in `smith-ctx-claude/scripts/`, not this skill's own `scripts/` (which
 holds only the `list-plans.sh`/`load-plan.sh`/`plan-status.sh` CLI
 utilities) — both skills must be installed:
@@ -100,6 +102,11 @@ path points at the wrong install under a non-default profile:
           {
             "type": "command",
             "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/mark-session-restart.sh",
+            "timeout": 5000
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/on-session-compact.sh",
             "timeout": 5000
           }
         ]
