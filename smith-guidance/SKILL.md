@@ -64,13 +64,10 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
   with the evidence URL of the search that found it; when the search finds
   no owner or purpose, the reply asks the user instead of proposing the
   change. Access to a resource does not make it changeable
-- Ask before any destructive or hard-to-reverse action: deleting or
-  overwriting files, data, records or branches, a bare `--force` push,
-  any push to a shared or default branch, or changing a shared system's
-  state
-- Before a command, script, hook or test deletes, overwrites or truncates
-  a file, folder, branch or worktree, follow `@smith-removal/SKILL.md`:
-  move or Trash what cannot be rebuilt, never erase it
+- Before a destructive or hard-to-reverse action, or before a command,
+  script, hook or test deletes, overwrites or truncates a file, folder,
+  branch or worktree, follow `@smith-removal/SKILL.md`: ask first; move or
+  Trash what cannot be rebuilt, never erase it
 - Commit, push, open a PR, merge or write externally only on the user's
   explicit instruction for that action; asking to ship covers its whole
   pipeline. Listing, reviewing or finishing work, a plan that names a

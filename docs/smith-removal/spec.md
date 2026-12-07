@@ -119,3 +119,43 @@ the moved rules shall add a parenthetical example list.
   parentheses of the added rules
 - Then the count is below 1,000 and the only parenthesis is the name
   "(Chesterton's fence)", not a list of examples
+
+## Unit 3: always loaded
+
+### §always-loaded-line
+
+**EARS**: The "Always loaded" line of `AGENTS.md` and the "Core (always
+load)" block of the skill catalog in `smith-ctx-claude/REFERENCE.md` shall
+both list `smith-removal`, and `smith-removal` shall be under no other block
+of the catalog.
+
+**GWT**:
+- Given `AGENTS.md` and `smith-ctx-claude/REFERENCE.md`
+- When Proof command 12 lists the entries of the "Always loaded" line and the
+  entries of the "Core (always load)" block
+- Then both lists hold `smith-removal` in the same order, the catalog holds one
+  `<skill name="smith-removal"` line, and
+  `smith-axiom-identifier/scripts/verify-anchors.sh` exits 0
+
+### §core-row
+
+**EARS**: The "Core" row of the skill table in `README.md` shall list
+`smith-removal`, and no other row shall.
+
+**GWT**:
+- Given `README.md`
+- When Proof command 13 searches it for `smith-removal`
+- Then the one table row that names it is the "Core" row
+
+### §no-copies
+
+**EARS**: `smith-guidance/SKILL.md`, `smith-principles/SKILL.md` and
+`smith-git/SKILL.md` shall not repeat the rules that `smith-removal/SKILL.md`
+holds (ask first, Chesterton's fence, let git hooks run); `smith-guidance/SKILL.md`
+shall point to `@smith-removal/SKILL.md` for them.
+
+**GWT**:
+- Given the three files
+- When Proof command 14 searches them for the three sentences
+- Then it prints nothing, and `smith-guidance/SKILL.md` holds one pointer to
+  `@smith-removal/SKILL.md`

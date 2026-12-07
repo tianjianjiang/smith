@@ -52,8 +52,6 @@ limit, a Not line.
   - Check: of the explanations that fit the evidence equally well, the
     one reported makes the fewest assumptions
   - Not a claim that the simpler explanation is more likely true
-  - Before removing something, state its purpose and why that purpose no
-    longer holds (Chesterton's fence)
 - Say what a thing is not when a positive claim would overreach (via
   negativa)
   - Check: a statement broader than its evidence is narrowed by naming
