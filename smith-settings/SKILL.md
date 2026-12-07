@@ -8,7 +8,7 @@ description: Claude Code settings files and scopes. Use when editing settings.js
 **Scope:** Settings file layout + scope precedence, and a convention-validator
 hook recipe. NOT a hooks or permissions deep-dive — those live elsewhere.
 **Prerequisites:** `@smith-ctx-claude/SKILL.md` (hooks + permission-mode
-deep-dive), `@smith-ctx-claude-mode-auto/SKILL.md` (permissions, `$defaults`, classifier)
+deep-dive)
 **Authoritative source:** [Claude Code settings](https://code.claude.com/docs/en/settings), [hooks](https://code.claude.com/docs/en/hooks)
 
 ## CRITICAL: One Key, One Scope
@@ -20,7 +20,7 @@ deep-dive), `@smith-ctx-claude-mode-auto/SKILL.md` (permissions, `$defaults`, cl
   omitting it leaves the lower value in place (keys merge, they don't wipe).
 - `permissions.defaultMode: "auto"` is honored ONLY in `~/.claude/settings.json`
   — it is ignored in project/local settings, so a repo can't grant itself auto.
-- Cross-reference `@smith-ctx-claude/SKILL.md` and `@smith-ctx-claude-mode-auto/SKILL.md`
+- Cross-reference `@smith-ctx-claude/SKILL.md`
   for hook events/handlers or permission rules instead of re-documenting them
   here (DRY).
 - Keep secrets and personal `defaultMode` overrides in `.local.json` —
@@ -98,7 +98,6 @@ format. For richer control than `exit 2`, a PreToolUse hook can return
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - Hook events/handlers, permission modes (deep-dive)
-- `@smith-ctx-claude-mode-auto/SKILL.md` - Permissions rules, `$defaults`, classifier lists
 - `@smith-dev/SKILL.md` - Pre-commit checks this hook can enforce
 - `@smith-git/SKILL.md` - The protected-branch rule the recipe enforces
 

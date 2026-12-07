@@ -67,8 +67,6 @@ done
 
 suggests "narrowed pattern: git commit" "write the git commit message" "$NOTHING_LOADED" smith-git
 suggests "narrowed pattern: fix the bug" "please fix the bug in the parser" "$NOTHING_LOADED" smith-validation
-suggests "narrowed pattern: permission denied" "I got permission denied again" "$NOTHING_LOADED" smith-ctx-claude-mode-auto
-suggests "narrowed pattern: denied by the hook" "it was denied by the hook" "$NOTHING_LOADED" smith-ctx-claude-mode-auto
 suggests "narrowed pattern: subagents" "use subagents for this" "$NOTHING_LOADED" smith-subagents
 suggests "narrowed pattern: software architecture" "sketch the software architecture" "$NOTHING_LOADED" smith-design
 suggests "narrowed pattern: poll for" "poll for the result" "$NOTHING_LOADED" smith-automation

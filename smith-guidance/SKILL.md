@@ -93,7 +93,8 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Anything else is a new transaction needing a new yes: a changed payload,
   an action the instruction did not name, or undoing what landed (closing
   a PR, deleting a pushed branch or a sent message). Silence or your own
-  confidence is not a yes
+  confidence is not a yes, and a boundary the user set is lifted only by
+  the user's own message, not by a judgment that its condition is met
 - If a write fails and did not land, retry once with the same payload,
   then stop and report; a preflight NO-GO aborts
 
