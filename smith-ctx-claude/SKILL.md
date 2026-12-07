@@ -242,7 +242,7 @@ platform-specific patterns.
 
 - `smith-ctx-claude/REFERENCE.md` - Hooks, permission modes, agent features, model routing, moved trigger table + skill catalog (Layer-3 dumps)
 - @smith-ctx/SKILL.md - Universal context strategies
-- `@smith-ctx-claude-mode-auto/SKILL.md` - Auto-mode classifier denial recovery
+- https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode - Auto mode, official documentation
 - `@smith-worktree/SKILL.md` - EnterWorktree/ExitWorktree, bgIsolation guard
 
 ## Before You Finish

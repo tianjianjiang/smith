@@ -143,7 +143,7 @@ Cross-ref: `@smith-mode-plan-claude/SKILL.md` for plan-specific hooks.
 - `default` — approve each tool call individually
 - `acceptEdits` — auto-approves file edits/writes + common filesystem Bash (mkdir, touch, rm, mv, cp, sed) inside the working directory; other Bash still prompts
 - `plan` — read-only; agent plans but cannot execute
-- `auto` — classifier auto-handles prompts; safe runs uninterrupted, destructive routes to classifier deny. Built-in starting mode from v2.1.283; available on all plans, with a supported model (Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or a Fable model on the Anthropic API; newer ones on Bedrock, Agent Platform and Foundry); administrators can turn it off with `permissions.disableAutoMode`. `defaultMode: "auto"` is honored only in `~/.claude/settings.json` (ignored in `.claude/settings.json` and `.claude/settings.local.json`). Source: https://code.claude.com/docs/en/permission-modes.md. See `@smith-ctx-claude-mode-auto/SKILL.md` for the denial-recovery protocol.
+- `auto` — classifier auto-handles prompts; safe runs uninterrupted, destructive routes to classifier deny. Built-in starting mode from v2.1.283; available on all plans, with a supported model (Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or a Fable model on the Anthropic API; newer ones on Bedrock, Agent Platform and Foundry); administrators can turn it off with `permissions.disableAutoMode`. `defaultMode: "auto"` is honored only in `~/.claude/settings.json` (ignored in `.claude/settings.json` and `.claude/settings.local.json`). Source: https://code.claude.com/docs/en/permission-modes.md.
 - `dontAsk` — auto-denies prompts; only pre-approved `allow` rules + read-only Bash execute
 - `bypassPermissions` — `--dangerously-skip-permissions` flag; skips all checks including protected paths
 
@@ -313,6 +313,23 @@ Requires accepted trust dialog; unavailable when `disableAllHooks` or `allowMana
 - Haiku for repetitive/mechanical subtasks
 - Match model to task complexity, not habit
 
+## Model Safeguard Fallback
+
+A request flagged by the model safeguard is re-run on a fallback model for its
+category, and the transcript shows a notice. It is not a permission denial.
+
+- Observed, not documented: the transcript records the swap as a `system`
+  entry with `subtype: model_refusal_fallback`, an `apiRefusalCategory` and a
+  `fallbackModel`.
+- The session continues on the fallback model until `/model` returns to the
+  original one. Say in the reply, when it happens, that this and later turns
+  are from the fallback model: `Assisted-by:` trailers name the model that ran.
+- Recovery order: state the fallback; finish or park the current step with the
+  safe tool; let the user decide whether to switch back with `/model`. Pressing
+  Esc twice or `/rewind` steps back to a checkpoint before the flagged turn, to
+  take a different approach. A fallback does not permit continuing the flagged
+  approach on the other model.
+
 ## Tool Search Tool
 
 Substantial token reduction (vendor-cited ~85%) — tools loaded on-demand, not upfront.
@@ -390,7 +407,6 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 
 <!-- Context (platform-specific) -->
 <skill name="smith-ctx-claude" description="Claude Code context, hooks, permissions, agents, model routing">`@smith-ctx-claude/SKILL.md`</skill>
-<skill name="smith-ctx-claude-mode-auto" description="Auto-mode classifier denial recovery">`@smith-ctx-claude-mode-auto/SKILL.md`</skill>
 <skill name="smith-settings" description="settings.json scope/precedence + convention-validator hook recipe">`@smith-settings/SKILL.md`</skill>
 <skill name="smith-serena" description="Serena MCP integration">`@smith-serena/SKILL.md`</skill>
 
@@ -479,9 +495,7 @@ skill via the Skill tool:
   Inline review comments / committable `suggestion` blocks → `@smith-gh-pr/SKILL.md` (router also emits: a mechanical fix MUST carry the block, not prose describing the edit)
   Running or interpreting a CodeRabbit review, GitHub App or `coderabbit` command line → `@smith-gh-pr/SKILL.md` + `@smith-review/SKILL.md` (router also emits: a review that did not run looks identical to a clean one — check status, not the finding count)
 **Claude Code**: Claude Code hooks (hook event/matcher/script, `PreToolUse`, `Stop hook` …) → `@smith-ctx-claude/SKILL.md` + `@smith-settings/SKILL.md`,
-  MCP setup/lifecycle → `@smith-tools/SKILL.md` + `@smith-research/SKILL.md` + `@smith-validation/SKILL.md`,
-  "auto-mode", `hard_deny`, "force push" → `@smith-ctx-claude-mode-auto/SKILL.md`,
-  Permission denial wording ("permission denied", "denied by the classifier/auto-mode/hook", "blocked by auto-mode/classifier") → `@smith-ctx-claude-mode-auto/SKILL.md` (router also emits: do not silently retry a denied action)
+  MCP setup/lifecycle → `@smith-tools/SKILL.md` + `@smith-research/SKILL.md` + `@smith-validation/SKILL.md`
 **Settings**: editing settings.json/.claude config, which scope a key belongs in, OR building a convention-validator/enforcement hook → `@smith-settings/SKILL.md` + `@smith-ctx-claude/SKILL.md`
 **Skill authoring**: `SKILL.md`, `AGENTS.md`, progressive disclosure, "write a skill" → `@smith-skills/SKILL.md`
 **External-dependency recommendation** (proposing any integration/config/tooling mechanism whose success depends on external system behavior — MCP, OAuth/auth flow, provider API, CLI flag, feature/version support): MUST load `@smith-research/SKILL.md` + `@smith-validation/SKILL.md` and verify the mechanism works (official docs + issue tracker) BEFORE proposing it. A proposed mechanism is a claim; claims need evidence.
@@ -514,7 +528,7 @@ SKILL.md keeps only the compact list of event names plus the core rule
 - **Background subagent completion** — a background `Agent` run ended; its
   report is inside the notification, marked as an automated event
 - **Date change** — local date rolled over
-- **Auto mode active** — session is in auto mode (see `@smith-ctx-claude-mode-auto/SKILL.md`)
+- **Auto mode active** — session is in auto mode
 - **bg-isolation guard refusal** — first edit in a bg session without a worktree (see `@smith-worktree/SKILL.md`)
 ## Skill Descriptions (Full Reference)
 
@@ -635,8 +649,6 @@ documentation and router-trigger design.
 ### System & Configuration
 
 **smith-settings**: Claude Code settings files and scopes. Use when editing settings.json or .claude config, choosing the scope for a key, or building a hook that enforces a convention.
-
-**smith-ctx-claude-mode-auto**: Claude Code auto mode classifier. Use when an auto-mode denial appeared, before a classifier-sensitive action (force push, production deploy), or when the user mentions auto mode.
 
 **smith-checkpoint**: Memory checkpoint to Serena and Basic-Memory. Use when the user runs /smith-checkpoint, asks to save or hand off session state, and before recommending /clear.
 
