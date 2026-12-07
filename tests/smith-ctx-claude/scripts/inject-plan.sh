@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# test-inject-plan.sh - Tests for inject-plan.sh, enforce-clear.sh, and on-session-clear.sh
+# tests/smith-ctx-claude/scripts/inject-plan.sh - Tests for inject-plan.sh, enforce-clear.sh, and on-session-clear.sh
 #
 # The scenario count lives in TOTAL below, never in this prose. Covers:
 #   1. Flag reload -> directive with "POST-CLEAR RESUME"
@@ -25,7 +25,7 @@
 #  20. Same CWD + different session_id -> flag found (validates /clear fix)
 #  21. Different CWDs -> independent flags (validates worktree isolation)
 #  22. Ralph active + context < 50% -> no interference, state unchanged
-#  23. Ralph active + context 50% -> advisory output, resume file created
+#  23. (SKIP, see the guard before Test 23) Ralph active + context 50% -> advisory output, resume file created
 #  24. Ralph active + context 60% -> critical output, resume file, max_iterations = iteration
 #  25. enforce-clear + Ralph state file active -> exit 0 (no block)
 #  26. enforce-clear + Ralph resume file only -> exit 0 (no block)
@@ -51,7 +51,7 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")/../../../smith-ctx-claude" && pwd)"
 INJECT_SCRIPT="$SCRIPT_DIR/scripts/inject-plan.sh"
 ENFORCE_SCRIPT="$SCRIPT_DIR/../smith-ctx-claude/scripts/enforce-clear.sh"
 PLAN_EXIT_SCRIPT="$SCRIPT_DIR/scripts/on-plan-exit.sh"
@@ -67,6 +67,10 @@ TEST_DIR=$(mktemp -d -t smith-mode-plan-claude-tests.XXXXXX)
 # how a suite that passes by hand fails from inside a rebase. scope_key() scrubs the
 # same three names per call, for the same reason.
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
+# Test 8 expects no output on a continuing stop; enforce-clear.sh prints a
+# SMITH_CTX_NO_CHECKPOINT message there when this variable is set, so the result
+# must not depend on the host that runs the test.
+unset CLAUDE_JOB_DIR
 
 PLANS_DIR="$TEST_DIR/plans"
 mkdir -p "$PLANS_DIR"
@@ -89,7 +93,7 @@ export _SMITH_PPID=$$
 
 PASS=0
 FAIL=0
-TOTAL=220
+TOTAL=211
 
 # Two keys, deliberately different -- mirroring lib-context.sh.
 # .plan-state-* files are keyed by CWD alone (plan_state_key), so every session
@@ -930,6 +934,12 @@ else
     FAIL=$((FAIL + 1))
 fi
 
+# Tests 23-31 test Ralph behaviour whose production functions were removed in
+# f6fd825; restoring it is deferred. They are kept unchanged for that restore,
+# which sets RALPH_HOOKS_RESTORED=true. Until then they do not run, and TOTAL
+# leaves them out. The SKIP line below is the one the runner reports.
+RALPH_HOOKS_RESTORED=false
+if [[ "$RALPH_HOOKS_RESTORED" == "true" ]]; then
 # --- Test 23: Ralph active + context 50% -> advisory, resume file created ---
 echo "Test 23: Ralph active + context 50% -> advisory output, resume file created"
 create_test_plan
@@ -1401,6 +1411,10 @@ if [[ "$T31_PASS" == "true" ]]; then
 else
     echo "  FAIL"
     FAIL=$((FAIL + 1))
+fi
+
+else
+    echo "SKIP Tests 23-31: Ralph hooks were removed in f6fd825 and their restore is deferred; the cases stay in this file for that restore"
 fi
 
 # ============================================================================
@@ -3721,7 +3735,19 @@ REAL_MV_110=$(command -v mv)
 printf '#!/bin/sh\n%s -- "$1" "$(mktemp -d)"\nexit 1\n' "$REAL_MV_110" > "$TEST_DIR/shim-110/mv"
 chmod +x "$TEST_DIR/shim-110/mv"
 OUTPUT=$(echo '{"cwd":"'"$CWD_110"'"}' | PATH="$TEST_DIR/shim-110:$PATH" bash "$TEST_DIR/on-session-clear.sh" 2>/dev/null)
-if assert_not_contains "110" "$OUTPUT" "removed as older than 7 days"; then
+# The race happened (the stand-in took the flag, so it is gone from the flags folder),
+# and the same sweep with no stand-in does report the removal it performed. Without
+# these two, the absence asserted below also holds when nothing was swept at all.
+FLAG_LEFT_110=false
+[[ -e "$MR_FLAG_110" ]] && FLAG_LEFT_110=true
+set_aside "$PLANS_DIR"/.pending-memory-restore-*
+MR_CONTROL_110="$PLANS_DIR/.pending-memory-restore-20260816T000110-11002"
+printf '%s\n%s\n%s\n%s\n' "sess_110" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$TEST_DIR/elsewhere-110" "checkpoint-110" > "$MR_CONTROL_110"
+touch -t "$(date -v-8d +%Y%m%d%H%M 2>/dev/null || date -d '8 days ago' +%Y%m%d%H%M)" "$MR_CONTROL_110"
+OUTPUT_CONTROL_110=$(echo '{"cwd":"'"$CWD_110"'"}' | bash "$TEST_DIR/on-session-clear.sh" 2>/dev/null)
+if [[ "$FLAG_LEFT_110" == "false" ]] && \
+   assert_contains "110" "$OUTPUT_CONTROL_110" "1 removed as older than 7 days" && \
+   assert_not_contains "110" "$OUTPUT" "removed as older than 7 days"; then
     echo "  PASS"
     PASS=$((PASS + 1))
 else

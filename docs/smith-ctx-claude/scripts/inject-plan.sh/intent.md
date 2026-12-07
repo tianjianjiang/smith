@@ -1,0 +1,64 @@
+# Intent: run the plan-injection tests and the Stop hook fixtures in the runner
+
+## Problem
+
+`smith-ctx-claude/scripts/test-inject-plan.sh` is the largest test of the
+context hooks (`inject-plan.sh`, `enforce-clear.sh`, `on-session-clear.sh`).
+It sits outside any tests folder, and no runner runs it, so a change that
+breaks it is found only by a reader who remembers it. On `origin/main` it
+ends with `Results: 211/220 passed, 9 failed`; the nine failures are Tests 23
+to 31, which check Ralph behaviour whose production functions were removed in
+commit `f6fd825`. Putting the file under the runner as it is would turn CI red
+on every pull request.
+
+Three smaller defects sit with it:
+
+- Test 8 passes only when the host sets no `CLAUDE_JOB_DIR`. With it set,
+  `enforce-clear.sh` prints a `SMITH_CTX_NO_CHECKPOINT` message on a
+  continuing stop, and the test, which expects no output, fails (210/220).
+- Test 110 asserts only that the text `removed as older than 7 days` is
+  absent. It passes as well when the flag was never swept, so it does not
+  show that a sweep lost to a concurrent hook is left uncounted.
+- The two fixtures `smith-ctx-claude/scripts/tests/fixtures/dispatch-background-session-on-stop.sh`
+  and `orca-stop-hook-clear.sh` have no test; only the live evaluations run
+  them.
+
+## Proposed outcome
+
+- The plan-injection test runs in `tools/test/run.sh`, at the mirrored path
+  of the first script it names, and ends green.
+- Tests 23 to 31 are kept unchanged, do not run, and the run says so in one
+  line.
+- Test 8 gives the same result on every host.
+- Test 110 fails when no sweep was lost to a concurrent hook, and when the
+  sweep reports a removal it did not perform.
+- Each Stop hook fixture has a test that fails when the fixture stops
+  consuming its arm file or sends the wrong command.
+
+## Affected users and systems
+
+Maintainers who run `tools/test/run.sh`; CI; `erasing-calls.allowlist`, whose
+entries name the file by path.
+
+## Constraints
+
+- No case of Tests 23 to 31 is deleted or rewritten.
+- `enforce-clear.sh` and the other scripts under test are not changed.
+- No new environment variable.
+- Tests do not use the real `claude` or `orca` commands.
+
+## Open questions
+
+- Whether the Ralph guarantees of Tests 23 to 31 come back (for example, that
+  the Stop hook does not block while a Ralph loop runs) is a product
+  decision that no record settles. Until it is taken, the cases stay guarded.
+
+## Out of scope
+
+- Splitting the file into one test per script
+  (`adr/2026-12-07-test-at-first-subject.md`).
+- Restoring or removing the Ralph hooks.
+- The live evaluations that use the fixtures, and the move of the fixtures.
+- Test 8 as a failure of the hook: with `CLAUDE_JOB_DIR` set, the message of
+  `enforce-clear.sh` is the intended behaviour of a background session; the
+  test is what depended on the host.
