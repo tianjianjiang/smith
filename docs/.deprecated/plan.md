@@ -74,3 +74,67 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+# 2026-12-07: Retire smith-ctx-claude-mode-auto
+
+## Files that change
+
+- `git mv smith-ctx-claude-mode-auto .deprecated/smith-ctx-claude-mode-auto` and
+  `git mv smith-ctx-claude/evals/skill-trigger/smith-ctx-claude-mode-auto.json .deprecated/smith-ctx-claude-mode-auto/skill-trigger.json`.
+- `.deprecated/README.md`: one row.
+- `README.md`: the name leaves the "Other" row.
+- `smith-ctx-claude/SKILL.md`: the "Related" line becomes the URL line.
+- `smith-ctx-claude/REFERENCE.md`: the catalog line, the two trigger-table
+  entries, the pointer in the system-reminder list and the description entry
+  go; the model-safeguard fallback section is added after "Model Routing".
+- `smith-ctx-claude/skill-triggers.json`: the two entries of the retired skill.
+- The router test of the trigger file: the two cases that expect the retired
+  skill.
+- `smith-guidance/SKILL.md`: one clause on a boundary the user set, added to
+  the sentence "Silence or your own confidence is not a yes".
+- `smith-settings/SKILL.md`: the three pointers go.
+- `smith-worktree/SKILL.md`: the `git branch -D` fact.
+- Left alone: the three result files under
+  `smith-ctx-claude/references/instruction-enforcement/skill-trigger/`, and the
+  documents under `docs/` dated before this change.
+
+## Order of work
+
+1. `docs(.deprecated): specify the retirement of smith-ctx-claude-mode-auto`.
+2. `refactor(.deprecated): retire smith-ctx-claude-mode-auto`.
+
+## Risks
+
+- A test that lists skill folders or eval files fails once they move; the
+  full runner catches it.
+- The router test cases that expect the retired skill must go with the trigger
+  entries, or the test fails.
+
+## Proof
+
+Run in the repository root.
+
+7. `ls -d smith-ctx-claude-mode-auto` prints "No such file";
+   `ls .deprecated/smith-ctx-claude-mode-auto` prints `SKILL.md` and
+   `skill-trigger.json`; ``grep -c '^| `smith-ctx-claude-mode-auto`' .deprecated/README.md``
+   prints 1.
+8. `git grep -l smith-ctx-claude-mode-auto -- . ':!docs' ':!smith-ctx-claude/references/instruction-enforcement' ':!.deprecated'`
+   prints nothing.
+9. `git grep -c 'code.claude.com/docs/en/permission-modes' -- smith-ctx-claude/SKILL.md`
+   prints 1; `git grep -n 'Model Safeguard Fallback' -- smith-ctx-claude/REFERENCE.md`
+   prints one line; `git grep -n 'git worktree prune' -- smith-worktree/SKILL.md`
+   prints the fact.
+10. `sh tools/test/run.sh tests/smith-ctx-claude/scripts/skill-router.sh` passes and
+    `git grep -n mode-auto -- smith-ctx-claude/skill-triggers.json` prints nothing.
+11. `sh tools/test/run.sh --all` ends with no failure;
+    `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0;
+    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+    prints `anchor-signatures PASS`.
+
+12. `git grep -n -A2 'is not a yes' -- smith-guidance/SKILL.md` prints the
+    sentence with the clause "lifted only by the user's own message"; at
+    `origin/main` the clause is absent.
+
+## Definition of done
+
+As in the first section of this plan.

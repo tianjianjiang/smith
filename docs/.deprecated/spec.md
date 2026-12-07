@@ -70,3 +70,63 @@ unchanged.
 - Given the branch after the change
 - When Proof command 6 runs them
 - Then each exits 0
+
+# 2026-12-07: Retire smith-ctx-claude-mode-auto
+
+## §mode-auto-moved
+
+**EARS**: The repository shall hold `smith-ctx-claude-mode-auto` only as
+`.deprecated/smith-ctx-claude-mode-auto/SKILL.md`, moved by `git mv`, with its
+skill-trigger eval file at `.deprecated/smith-ctx-claude-mode-auto/skill-trigger.json`,
+and `.deprecated/README.md` shall hold one row for it.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 7 lists the root folder, the moved files and the table row
+- Then no root folder has the name, both files are under `.deprecated/`, and the
+  table has the row
+
+## §mode-auto-no-live-pointer
+
+**EARS**: No live file shall name `smith-ctx-claude-mode-auto`; the ADRs,
+`docs/`, the result files under `smith-ctx-claude/references/instruction-enforcement/`
+and `.deprecated/` are not live.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 8 searches the tracked files outside those paths
+- Then it prints nothing
+
+## §mode-auto-kept
+
+**EARS**: `smith-ctx-claude/SKILL.md` shall hold one line with the URL of the
+official auto-mode documentation; `smith-ctx-claude/REFERENCE.md` shall hold the
+model-safeguard fallback section; `smith-worktree/SKILL.md` shall state that git
+refuses `git branch -D` of a branch still checked out in a trashed worktree
+until `git worktree prune` runs.
+
+**GWT**:
+- Given the three files
+- When Proof command 9 searches them
+- Then each statement is found once
+
+## §mode-auto-boundary
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a boundary the user set is
+lifted only by the user's own message, not by a judgment that its condition is
+met, in the sentence that says silence or confidence is not a yes.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 12 searches it for the clause
+- Then the clause is found once, in the same bullet as "is not a yes"
+
+## §mode-auto-router
+
+**EARS**: `smith-ctx-claude/skill-triggers.json` shall hold no entry for the
+retired skill, and the trigger-router test shall expect no suggestion of it.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 10 runs the router test
+- Then it passes and the trigger file names no retired skill
