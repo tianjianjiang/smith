@@ -15,6 +15,13 @@ fake_test() {
   printf '#!/bin/sh\necho ran >> "$(dirname "$0")/%s.ran"\nexit %s\n' "$2" "$3" > "$1/$2.test.sh"
 }
 
+dir=$(suite jobs-count)
+out=$(SMITH_TEST_JOBS=3 sh "$dir/run.sh" --jobs 2>&1) || fail "--jobs must succeed for a valid SMITH_TEST_JOBS, got: $out"
+[ "$out" = 3 ] || fail "--jobs must print the validated job count and nothing else, got: $out"
+out=$(SMITH_TEST_JOBS=0 sh "$dir/run.sh" --jobs 2>&1) && fail "--jobs must reject SMITH_TEST_JOBS=0, got: $out"
+printf '%s\n' "$out" | grep -q 'SMITH_TEST_JOBS must be a positive whole number' ||
+  fail "--jobs must report an invalid SMITH_TEST_JOBS as the cause, got: $out"
+
 dir=$(suite discovered)
 fake_test "$dir" alpha-new 0
 fake_test "$dir" beta-new 0

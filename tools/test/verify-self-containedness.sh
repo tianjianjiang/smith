@@ -1,6 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-JOBS="${SMITH_TEST_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+JOBS="$(sh "$HERE/run.sh" --jobs)" || {
+  echo "$JOBS"
+  exit 1
+}
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null)" || {
   echo "verify-self-containedness: $HERE is not inside a git checkout"
   exit 1

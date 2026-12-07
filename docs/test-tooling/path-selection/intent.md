@@ -142,3 +142,81 @@ is inferred, not measured per test.
 - Which changes `docs/test-tooling/layout/spec.md` and
   `docs/test-tooling/layout/plan.md` need, agreed with the work those
   files order.
+
+## Gaps left by the move, 2026-12-07
+
+The move of the tooling to `tools/test/` and of the tests to `tests/`
+(pull requests 486 to 491, `origin/main` 1be0499b) left problems that
+`docs/test-tooling/layout/plan.md` "Problems recorded for later stacks" and
+this folder name. This section sorts them by whether they depend on path
+selection becoming the default selector. The owner deferred that ruling, as
+the body of pull request 406 says, so only the problems that do not depend
+on it are solved here.
+
+### Problem
+
+- `tools/test/run.sh` names `origin/main` as the base of a run with no
+  argument (`DEFAULT_BASE=origin/main`). A clone whose default branch has
+  another name selects against a ref that does not exist, and so runs the
+  full suite every time.
+- `RUNNER_FILES` in `tools/test/select.mjs` lists `run.sh`,
+  `run-affected.sh`, `select.mjs` and `hidden-reads.json`, not
+  `verify-self-containedness.sh`. An edit to the checker selects only the
+  tests that the edit reaches, though the checker decides whether every
+  other test passes alone.
+- `tools/test/run.sh` and `tools/test/verify-self-containedness.sh` each
+  read `SMITH_TEST_JOBS`, and only the runner rejects a value that is not a
+  positive whole number.
+
+### Proposed outcome
+
+- A run with no argument selects against the default branch of `origin`,
+  and against `origin/main` where git records none.
+- An edit to the checker runs the full suite, as an edit to the runner
+  does.
+- The job count is read and checked in one place, and both tools reject an
+  invalid value with the same message.
+
+### Affected users and systems
+
+- The repository owner and every session that runs `tools/test/run.sh`.
+- `tools/test/run.sh`, `tools/test/select.mjs` and
+  `tools/test/verify-self-containedness.sh`, with their tests
+  `tests/tools/test/run.sh` and `tests/tools/test/run-affected.sh`.
+
+### Constraints
+
+- Path selection does not become the default selector in this change
+  (see Open questions).
+- No test only greps a document.
+- Files of other owners and of `smith-ctx-claude/scripts/test-inject-plan.sh`
+  stay as they are.
+
+### Open questions
+
+Each depends on the ruling that path selection becomes the default, or on
+the retirement of `select.mjs` that follows it:
+- Whether the hand-written entries of `tools/test/hidden-reads.json` are
+  removed or each justified (`docs/test-tooling/layout/plan.md` first
+  problem). `spec.md` §live-reads-stay-with-their-owner resolves them when
+  path selection holds.
+- How `tests/tools/test/run-affected.sh` runs the tooling where it lives,
+  with no copy. `run.sh`, `run-affected.sh` and `select.mjs` each find the
+  checkout from the folder they sit in, so a test that needs a repository
+  with known changes copies the tools into one. Running in place means
+  changing all three to take the checkout from the working folder, in a
+  selector that path selection retires.
+- The items of the list that `docs/test-tooling/layout/plan.md` and
+  `spec.md` §Changes to `docs/test-tooling/layout/` keep for path
+  selection (the live-repository-reads item, the fake-repository item and
+  the seam-gap risks), and the inventory of cross-owner uses that
+  `plan.md` of this folder makes for the move to shared paths; it is not
+  made here.
+
+### Out of scope
+
+- Latent scan gaps of `select.mjs`: `Not doing` above rules out fixing the
+  scan, and the repository lists no gap by name (`grep -rn 'latent\|round 7'
+  docs/test-tooling` finds nothing).
+- Making path selection the default, and retiring `select.mjs`.
+- `smith-ctx-claude/scripts/test-inject-plan.sh` and its tests.

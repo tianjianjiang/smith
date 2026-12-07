@@ -254,6 +254,13 @@ Each is a problem to plan, not a chosen fix.
   records. Done when every evaluation runs from one entry point and
   its records have a decided home.
 
+### Problems solved on 2026-12-07
+
+- The job count: `tools/test/run.sh` is the only place that reads
+  `SMITH_TEST_JOBS`; `tools/test/verify-self-containedness.sh` takes the
+  validated count from `run.sh --jobs`. Contract:
+  `docs/test-tooling/path-selection/spec.md` §one-job-count.
+
 ## Tracking
 
 The task list of the working session and this file track the steps. A step

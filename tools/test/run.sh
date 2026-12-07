@@ -7,16 +7,23 @@ case "$JOBS" in
     exit 1
     ;;
 esac
-DEFAULT_BASE=origin/main
+DEFAULT_BASE="$(git -C "$HERE" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" || DEFAULT_BASE=
+[ -n "$DEFAULT_BASE" ] || DEFAULT_BASE=origin/main
 usage() {
   echo "usage: sh run.sh [--all | --list | TEST_FILE_OR_FOLDER...]"
   echo "  no arguments   run the tests that changes since $DEFAULT_BASE reach, through run-affected.sh"
   echo "  --all          run every file under tests/ and every *.test.sh that git lists"
+  echo "  --jobs         print the number of tests run at the same time, from SMITH_TEST_JOBS"
   echo "  --list         print the path of each of those tests, and fail on a file under tests/ that is not one"
   echo "  TEST_FILE      run exactly that test"
   echo "  FOLDER         run every *.test.sh in that folder"
   exit 2
 }
+if [ "$1" = --jobs ]; then
+  [ "$#" = 1 ] || usage
+  echo "$JOBS"
+  exit 0
+fi
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
 LOGS="$(mktemp -d)"
 below_a_git_folder() {

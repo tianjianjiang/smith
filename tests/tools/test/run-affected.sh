@@ -129,7 +129,7 @@ printf '%s\n' "$out" | grep -qi 'no test' ||
 printf '%s\n' "$out" | grep -q 'self-containedness check did not run' ||
   fail "a change no test reaches must say the self-containedness check did not run, got: $out"
 
-for runner_file in run.sh run-affected.sh select.mjs hidden-reads.json helpers/helper.sh; do
+for runner_file in run.sh run-affected.sh select.mjs hidden-reads.json verify-self-containedness.sh helpers/helper.sh; do
   name="runner-$(printf '%s' "$runner_file" | tr '/.' '--')"
   repo_with_fakes "$name"
   printf '\n' >> "$tooling/$runner_file"
@@ -823,6 +823,25 @@ ran alpha && ran beta && ran gamma ||
   fail "run.sh with no arguments and no origin/main must run the full suite, got: $out"
 printf '%s\n' "$out" | grep -qi 'full suite' ||
   fail "run.sh with no arguments and no origin/main must say it runs the full suite, got: $out"
+
+repo_with_fakes default-base-trunk
+quiet_git -C "$repo" update-ref refs/remotes/origin/trunk base
+quiet_git -C "$repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
+printf '#!/bin/sh\necho changed\n' > "$scripts/beta-hook.sh"
+default_run
+[ "$status" = 0 ] || fail "run.sh with no arguments must select against the default branch of origin and pass, got: $out"
+printf '%s\n' "$out" | grep -q 'origin/trunk' ||
+  fail "run.sh with no arguments must name origin/trunk as the base when origin/HEAD points there, got: $out"
+ran beta || fail "run.sh with no arguments must run the test a change reaches against origin/trunk, got: $out"
+ran alpha && fail "run.sh with no arguments must not run a test the change does not reach against origin/trunk, got: $out"
+
+for jobs in 0 many -1; do
+  repo_with_fakes "checker-jobs-$jobs"
+  out=$(SMITH_TEST_JOBS=$jobs sh "$tooling/verify-self-containedness.sh" 2>&1) &&
+    fail "the checker must reject SMITH_TEST_JOBS=$jobs, got: $out"
+  printf '%s\n' "$out" | grep -q 'SMITH_TEST_JOBS must be a positive whole number' ||
+    fail "the checker must report SMITH_TEST_JOBS=$jobs as the cause, got: $out"
+done
 
 repo_with_fakes check-new-test-hidden-read
 fake_test "$tests" delta 'f="$(git rev-parse --show-toplevel)/smith-other/SKILL.md"; grep -q skill "$f" || exit 1'
