@@ -108,7 +108,13 @@ For multi-part work that should ship as a dependent stack of PRs. Also load
 the stack) and `@smith-worktree`.
 
 - **Decompose first** — split into logically AND semantically atomic units,
-  each one branch/PR. Present the numbered decomposition and get scope
+  each one branch/PR. A unit of about 400 changed lines or more is split;
+  changed lines are the added plus deleted lines that
+  `git diff --numstat «base»` reports, tests included. Source: Cohen,
+  *Best Kept Secrets of Peer Code Review* (SmartBear, 2006), "Code Review at
+  Cisco Systems", pp. 80-81
+  (https://static1.smartbear.co/support/media/resources/cc/book/best-kept-secrets-of-peer-code-review.pdf).
+  Present the numbered decomposition and get scope
   approval BEFORE any branch exists (`@smith-guidance` Operating Discipline;
   this is a distinct, earlier gate than the existing-branch scope
   verification in `@smith-gh-pr` Stacked PRs).
