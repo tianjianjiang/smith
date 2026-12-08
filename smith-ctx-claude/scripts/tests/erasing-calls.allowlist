@@ -40,7 +40,7 @@ tests/tools/test/helpers/set-aside.sh	grep -nwE 'rm|unlink|rmdir' "$LIB"	mention
 tests/smith-ctx-claude/scripts/skill-trigger-eval.sh	grep -nE -e 'rmSync|unlinkSync|rmdirSync' "$EVAL"	mention	a grep pattern that checks skill-trigger-eval.mjs erases nothing
 smith-ctx-claude/scripts/tests/stop-transcript-tool-calls.live-eval.mjs	claude(["rm", backgroundId]);	rebuildable	claude rm without --discard-unpushed or --force-remove-worktree keeps the conversation for claude --resume
 smith-git/scripts/hooks/branch-name-guard.mjs	"--delete": "listing",	mention	the name of a git branch flag the guard classifies
-tests/smith-maintainability-rework/scripts/rework-census.sh	git_in rm -q calc.py	rebuildable	inside the test's own scratch repository, whose earlier commits still hold calc.py (owner, 2026-11-25: keep it)
+tests/smith-szz/scripts/rework-census.sh	git_in rm -q calc.py	rebuildable	inside the test's own scratch repository, whose earlier commits still hold calc.py (owner, 2026-11-25: keep it)
 tests/smith-review/scripts/review-receipt.sh	repo_git reset -q --hard HEAD~1	rebuildable	drops, in the test's own mktemp scratch repository, a commit the test made from a literal two lines above; the object store still holds it
 smith-serena/scripts/link-worktree-memories.sh	! rmdir "$_lwm_link"	rebuildable	an empty folder; mkdir rebuilds it: rmdir refuses a folder that is not empty
 tests/smith-serena/scripts/link-worktree-memories.sh	git -C "$repo" worktree remove --force "$repo/.claude/worktrees/missing"	rebuildable	a worktree of the test's own mktemp scratch repository: its files come from that repository's commits, and its .serena link points at memories the next line asserts survive

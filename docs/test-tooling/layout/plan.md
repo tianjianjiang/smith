@@ -372,7 +372,7 @@ behaviour of a skill.
   layer that moves its last test; the documents that name them follow.
 - Layer 5: the tests of `smith-gh-pr`, `smith-git`, `smith-preflight`,
   `smith-review`, `smith-style`, `smith-axiom-identifier` and
-  `smith-maintainability-rework`; the data of `smith-gh-pr`
+  `smith-szz`; the data of `smith-gh-pr`
   (`fixtures/`) to `tools/test/fixtures/smith-gh-pr/scripts/`; the
   `run-all.sh` of `smith-gh-pr` and `smith-review`.
 - Layer 6: the tests that other changes added at today's paths while the

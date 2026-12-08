@@ -2,7 +2,7 @@
 
 ## Problem
 
-When the census fails during `tests/smith-maintainability-rework/scripts/rework-census.sh`,
+When the census fails during `tests/smith-szz/scripts/rework-census.sh`,
 the reader does not see the test's own `FAIL:` line that names the failing
 arguments. The reader sees the census's own error and then a later
 `expected ... got` message about an empty result, which does not say which
@@ -16,7 +16,7 @@ the failing arguments where the reader sees it.
 ## Affected users and systems
 
 - Maintainers who run the test and read its output.
-- `tests/smith-maintainability-rework/scripts/rework-census.sh` only.
+- `tests/smith-szz/scripts/rework-census.sh` only.
 
 ## Constraints
 
@@ -29,6 +29,6 @@ None.
 
 ## Out of scope
 
-- The census itself (`smith-maintainability-rework/scripts/rework-census.mjs`).
+- The census itself (`smith-szz/scripts/rework-census.mjs`).
 - Making the whole test stop at the first census failure; it already counts
   and reports each failed check.

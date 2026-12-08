@@ -5,7 +5,7 @@
 The rework census finds fix commits by matching their subject against
 `--fix-pattern`. A repository whose fix subjects do not match the pattern
 yields fewer fixes, so `share` can be lower than the rework the history holds.
-`smith-maintainability-rework/SKILL.md` does not say this, so a reader can take
+`smith-szz/SKILL.md` does not say this, so a reader can take
 a low `share` as low rework.
 
 Evidence from one repository, McBopomofo
@@ -34,13 +34,13 @@ matches only subjects in the Conventional Commits form.
 
 ## Proposed outcome
 
-`smith-maintainability-rework/SKILL.md` states, in one general sentence under
+`smith-szz/SKILL.md` states, in one general sentence under
 "Definition", that a fix whose subject does not match `--fix-pattern` is not
 found and that `share` can then be lower than the rework.
 
 ## Affected users and systems
 
-- Readers of `smith-maintainability-rework/SKILL.md`.
+- Readers of `smith-szz/SKILL.md`.
 - No script, test or default changes.
 
 ## Constraints
@@ -60,3 +60,53 @@ None.
   that a fix rewrote). The owner has not ruled on it.
 - Changing the default `--fix-pattern`.
 - Any threshold.
+
+# Intent (2026-12-08): the skill is named smith-szz
+
+## Problem
+
+The skill is named `smith-maintainability-rework`. The name places it in the
+`smith-maintainability` family, whose root groups signals that are judged
+against an outcome, while the census is that outcome. The name also uses
+"rework", the term DORA gives to a different metric, which the skill text has
+to disclaim. The skill already calls itself an SZZ variant, after the
+algorithm of Śliwerski, Zimmermann and Zeller (2005).
+
+## Proposed outcome
+
+The skill is named `smith-szz`: its folder, its `name` field and its slash
+command. The root `smith-maintainability` has no member skill and stays the
+skill of shared rules for signals; the census is listed there under
+"Related". Every current pointer to the old name follows. The meaning of every
+rule stays.
+
+## Affected users and systems
+
+- Users of the slash command, which changes from
+  `/smith-maintainability-rework` to `/smith-szz`.
+- `smith-szz/`, `smith-maintainability/SKILL.md`, `smith-sdlc/SKILL.md`,
+  `README.md`, `smith-ctx-claude/REFERENCE.md`,
+  `smith-ctx-claude/skill-triggers.json`, the allowlist
+  `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`,
+  `tests/smith-szz/`, `docs/smith-szz/` and `docs/test-tooling/layout/plan.md`.
+
+## Constraints
+
+- The files `rework-census.mjs` and `rework-census.sh` keep their names: the
+  census still reports a rework share.
+- Dated history lines that record what happened under the old name stay as
+  written: the commit subjects listed in `plan.md`.
+- The scope line of `smith-maintainability/SKILL.md` about future
+  `smith-maintainability-*` members stays.
+
+## Open questions
+
+None.
+
+## Out of scope
+
+- Updating the status of the naming records
+  `docs/smith-skills/adr/2026-12-03-hierarchical-names.md` and
+  `docs/smith-skills/adr/2026-12-06-family-roots-and-scope.md`.
+- Renaming the census script or its test.
+- Any change to what the census measures or reports.
