@@ -24,6 +24,9 @@ rewrites (SZZ, Śliwerski et al. 2005), not DORA's deployment rework rate.
 - This is an SZZ variant: it finds fixes by commit subject instead of
   issue-tracker links, and applies no bug-report date filter, so its
   numbers are not comparable with published SZZ results
+- A fix whose subject does not match `--fix-pattern` is not found, so
+  `share` can be lower than the rework when the fix subjects of a repository
+  differ from the pattern
 - DORA defines its deployment rework rate over unplanned deployments,
   which a repository without deployments cannot measure
   (https://dora.dev/guides/dora-metrics/history/)
