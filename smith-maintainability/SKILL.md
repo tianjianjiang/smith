@@ -1,6 +1,6 @@
 ---
 name: smith-maintainability
-description: Shared rules for deterministic maintainability signals; its members so far measure rework. Use when choosing, placing or reading a code-quality signal, or when setting a repository's quality bar.
+description: Shared rules for deterministic maintainability signals. Use when choosing, placing or reading a code-quality signal, or when setting a repository's quality bar.
 ---
 
 # Maintainability Signals
@@ -72,11 +72,6 @@ levels, size, blocking versus warning, placement and baselines
   default, 5 seconds its build-phase budget, both stated without a source;
   measure each check on the repository before placing it
 
-## Members
-
-- `@smith-maintainability-rework/SKILL.md` - Share of commits a later fix
-  rewrites; the outcome every other signal is judged against
-
 ## Related
 
 - @smith-principles/SKILL.md - MECE and Occam's razor behind the evidence levels
@@ -84,6 +79,8 @@ levels, size, blocking versus warning, placement and baselines
 - `@smith-sdlc/SKILL.md` - the control bands of "Stage 6: Maintain" watch
   one such metric
 - `@smith-tests/SKILL.md` - Test-first work that coverage measures
+- `@smith-szz/SKILL.md` - Share of commits a later fix rewrites; the
+  outcome every other signal is judged against
 
 ## Before You Finish
 

@@ -1,5 +1,5 @@
 ---
-name: smith-maintainability-rework
+name: smith-szz
 description: Rework census, the share of commits whose added lines a later fix rewrites (the SZZ algorithm of Śliwerski, Zimmermann and Zeller). Use when measuring whether quality measures cut fix-ups, setting a repository's rework baseline, or tracking rework as a control-band metric.
 ---
 
@@ -34,7 +34,7 @@ rewrites (SZZ, Śliwerski et al. 2005), not DORA's deployment rework rate.
 ## Critical Rules
 
 - Measure rework before adding any other signal: it is the outcome the
-  other `smith-maintainability-*` members are judged against
+  maintainability signals are judged against
 - Report it descriptively; compare equal-length windows of the same
   repository, never two repositories
 - Leave out the newest commits when comparing windows: a commit counts as
@@ -49,7 +49,7 @@ Run it from any repository; the script ships with the skill:
 
 ```shell
 SKILLS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
-node "$SKILLS/smith-maintainability-rework/scripts/rework-census.mjs" \
+node "$SKILLS/smith-szz/scripts/rework-census.mjs" \
   --ext .py
 ```
 
@@ -92,7 +92,7 @@ node "$SKILLS/smith-maintainability-rework/scripts/rework-census.mjs" \
 ## Related
 
 - `@smith-maintainability/SKILL.md` - Evidence levels and placement rules
-  this member follows
+  this skill follows
 - `@smith-sdlc/SKILL.md` - the control bands of "Stage 6: Maintain" can
   watch `share`
 

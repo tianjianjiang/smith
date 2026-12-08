@@ -5,9 +5,9 @@
 
 ## Files that change
 
-- `tests/smith-maintainability-rework/scripts/rework-census.sh`: `run()`
+- `tests/smith-szz/scripts/rework-census.sh`: `run()`
   writes its `FAIL:` line to standard error; one new check of that.
-- `docs/tests/smith-maintainability-rework/scripts/rework-census.sh/`: these documents.
+- `docs/smith-szz/scripts/tests/rework-census.test.sh/`: these documents.
 
 ## Order of work
 
@@ -25,7 +25,7 @@
 
 ## Proof
 
-- `sh tests/smith-maintainability-rework/scripts/rework-census.sh`
+- `sh tests/smith-szz/scripts/rework-census.sh`
   ends with its usual pass line and exit 0.
 - Before the fix, the new check prints a `FAIL:` line and exits non-zero.
 

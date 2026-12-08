@@ -1,7 +1,7 @@
 # Spec: rework-census test failure line
 
-Authoritative code: `tests/smith-maintainability-rework/scripts/rework-census.sh`,
-`smith-maintainability-rework/scripts/rework-census.mjs`.
+Authoritative code: `tests/smith-szz/scripts/rework-census.sh`,
+`smith-szz/scripts/rework-census.mjs`.
 
 ## §fail-line-visible
 
@@ -15,5 +15,5 @@ error, not into the captured census output.
 - Then the `FAIL: census exited non-zero for: --bogus 1` line is still on
   standard error
 
-The test `tests/smith-maintainability-rework/scripts/rework-census.sh`
+The test `tests/smith-szz/scripts/rework-census.sh`
 carries this out with the rejected option `--bogus`.

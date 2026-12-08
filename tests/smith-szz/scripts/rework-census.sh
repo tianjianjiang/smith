@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CENSUS="$HERE/../../../smith-maintainability-rework/scripts/rework-census.mjs"
+CENSUS="$HERE/../../../smith-szz/scripts/rework-census.mjs"
 REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
 
 failures=0
