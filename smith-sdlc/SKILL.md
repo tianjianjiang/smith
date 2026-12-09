@@ -74,9 +74,9 @@ the intent home, so the two steps do not conflict: the originator
 proposes, the product owner accepts. `intent.md` states the problem, the
 outcome and their limits in the words of the people affected; it names no
 file, code, command or mechanism. Evidence goes to a regression test or an
-evaluation; design goes to `spec.md`. Home: an `intent/` folder in the
-product repo for a single product; a directory in a monorepo; a dedicated
-intent repo only when intent spans many repositories.
+evaluation; design goes to `spec.md`. Home: `docs/«mirrored path»/`, the
+subject's repository path mirrored under `docs/`, which also holds the
+subject's `spec.md`, `plan.md` and `adr/`.
 
 **Measure:** time from first conversation to committed `intent.md`
 (leading); the survival rate of intents accepted into Design vs. closed,

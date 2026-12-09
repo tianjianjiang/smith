@@ -60,7 +60,7 @@ Checked for every change of this repository:
 
 ### Order of work
 
-1. `docs(smith-sdlc): add intent, spec, ADR and plan for the intent home`.
+1. `docs: add intent, spec, ADR and plan for the intent.md home`.
 2. `fix(smith-sdlc): give intent.md the mirrored path as its home`.
 
 ### Risks
