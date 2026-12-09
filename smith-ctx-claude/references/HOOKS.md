@@ -953,10 +953,13 @@ next transcript event, so a clean call still cannot self-block. All of
 these cases are covered by dedicated tests. Sidechain (subagent) transcript events are skipped
 entirely — a subagent's own text-only response can never satisfy the
 main thread's elaboration requirement. Fails open on a missing/unreadable
-transcript or malformed hook input, distinguishing (stderr-only, never
-blocking either way) an expected missing-file case from an unexpected
-internal error, so a future logic bug is less likely to masquerade as
-intended fail-open silence.
+transcript, distinguishing (stderr-only, never blocking either way) an
+expected missing-file case from an unexpected internal error, so a future
+logic bug is less likely to masquerade as intended fail-open silence.
+Hook input that is unreadable or not a JSON object ends the hook with
+status 1, a non-blocking error, as it does for every guard that reads its
+input through `readHookInput`
+(`docs/smith-git/scripts/lib/hook-utils.mjs/spec.md`).
 
 **Approval detection by model classification** (added 2026-09-04):
 The reported failure mode is a plan the user approves in chat rather than
@@ -1324,7 +1327,8 @@ prints nothing, so no line can come from the recipe and a write that carries
 text is blocked. A
 guard that fails internally exits 2 and blocks the call; `attribution-guard.sh`
 turns any other non-zero exit of the node module (a failed import or an
-unreadable registry) into 2 as well. The guard is a
+unreadable registry) into 2 as well, except status 1 with the note
+`hook input unreadable:` for input the reader rejects, which stays 1. The guard is a
 safety net for an agent that follows the recipe but may drift, not a sandbox: a
 script that runs git or gh, a gh or git alias (also one defined with `-c`
 in the same command), git configuration set through environment variables

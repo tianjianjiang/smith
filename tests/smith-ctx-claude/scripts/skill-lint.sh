@@ -6,6 +6,14 @@ REPO="$(cd "$HERE/../../.." && pwd)"
 TMPD="$(mktemp -d)"
 trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$LINT" --hook 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 raw_skill() {
   directory="$1"
@@ -194,8 +202,8 @@ mkdir -p "$TMPD/broken/iso-date/references"
 printf '%s\n' 'Verified 2026-05-21 in PR #1.' > "$TMPD/broken/iso-date/references/NOTES.md"
 silent "reference document" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$TMPD/broken/iso-date/references/NOTES.md\"}}"
 silent "missing file" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$TMPD/absent/SKILL.md\"}}"
-silent "malformed input" 'not json'
-silent "json null" 'null'
+unreadable "malformed input" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "json null" 'null' 'not a JSON object after reading 4 characters'
 
 SERENA_ROOT="$TMPD/serena-root"
 mkdir -p "$SERENA_ROOT/.git" "$TMPD/elsewhere"

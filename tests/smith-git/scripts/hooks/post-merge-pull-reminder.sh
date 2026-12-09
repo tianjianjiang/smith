@@ -3,6 +3,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../../../../smith-git/scripts/hooks/post-merge-pull-reminder.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 run() { printf '%s' "$2" | node "$HOOK"; }
 advises() {
@@ -82,9 +90,9 @@ silent "unrelated command is silent" \
   '{"tool_name":"Bash","tool_input":{"command":"ls -la"}}'
 silent "non-Bash tool is silent" \
   '{"tool_name":"Read","tool_input":{"file_path":"/x"}}'
-silent "malformed stdin is silent" 'not json'
-silent "valid JSON null is silent" 'null'
-silent "valid JSON non-object is silent" '5'
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "valid JSON null" 'null' 'not a JSON object after reading 4 characters'
+unreadable "valid JSON non-object" '5' 'not a JSON object after reading 1 characters'
 silent "missing command is silent" \
   '{"tool_name":"Bash","tool_input":{}}'
 

@@ -5,6 +5,14 @@ TABLE="$HERE/../../../smith-ctx-claude/skill-triggers.json"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 NOTHING_LOADED="$TMPD/nothing-loaded.jsonl"
 printf '%s\n' '{"type":"user","message":{"content":"go"}}' > "$NOTHING_LOADED"
@@ -103,7 +111,7 @@ out=$(route_copy "$GH_PR_LOADED") || fail "mixed-case table: hook crashed"
 [ -z "$out" ] || fail "a loaded skill named in another case should not be suggested, got: $out"
 
 silent "empty prompt" "   " "$NOTHING_LOADED"
-out=$(printf 'not json' | node "$HOOK") || fail "malformed stdin: hook crashed"
-[ -z "$out" ] || fail "malformed stdin should be silent"
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "wrong-shape stdin" '[]' 'not a JSON object after reading 2 characters'
 
 echo "PASS: skill-router"

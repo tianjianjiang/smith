@@ -4,6 +4,14 @@ HOOK="$HERE/../../../smith-ctx-claude/scripts/skill-claim-lint.mjs"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 run() {
   printf '{"last_assistant_message":%s,"transcript_path":"%s"%s}' "$2" "$3" "$4" | node "$HOOK"
@@ -154,7 +162,7 @@ echo "$both" | grep -q '"decision":"block"' || fail "two claims: expected a refu
 echo "$both" | grep -q '@smith-validation' || fail "two claims: first not named"
 echo "$both" | grep -q '@smith-clarity' || fail "two claims: second skill on the same line not named"
 
-out=$(printf 'not json' | node "$HOOK") || fail "malformed stdin: hook crashed"
-[ -z "$out" ] || fail "malformed stdin should be silent"
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "wrong-shape stdin" '[]' 'not a JSON object after reading 2 characters'
 
 echo "PASS: skill-claim-lint"

@@ -64,9 +64,10 @@ HI-1, HI-3 to HI-6 as changed or added.
 - `smith-ctx-claude/references/HOOKS.md`: the sentence on malformed input of
   `exit-plan-mode-guard`.
 - `tests/smith-git/scripts/lib/hook-utils.sh`: HI-1 and HI-3 expect status 1.
-- The tests of the 21 guards that read through `readHookInput`: the case of
-  malformed input expects status 1 and the note (HI-5), where a guard had
-  none, a case is added; `tests/smith-ctx-claude/scripts/attribution-guard.sh`
+- The tests of the guards that read through `readHookInput` (every one of
+  the 21 except `worktree-dirty-guard`, which has none): the case of
+  malformed input expects status 1 and the note (HI-5); where a guard had no
+  such case, one is added. `tests/smith-ctx-claude/scripts/attribution-guard.sh`
   adds HI-6.
 - `docs/smith-git/scripts/lib/hook-utils.mjs/`: these documents and the ADR.
 
@@ -91,7 +92,9 @@ HI-1, HI-3 to HI-6 as changed or added.
   `PASS: hook-utils`; against `origin/main` it prints `FAIL:` at HI-1.
 - Each guard's test ends with its `PASS:` line.
 - `git grep -n "hook input unreadable"` outside `docs/`, `tests/` and
-  `hook-utils.mjs` prints only `attribution-guard.sh`.
+  `hook-utils.mjs` prints only `attribution-guard.sh` and `HOOKS.md`.
+- `sh tools/test/run.sh` ends with `EVERY TEST PASSES WITH ITS DEPENDENCIES
+  ALONE`.
 
 ### Definition of done
 

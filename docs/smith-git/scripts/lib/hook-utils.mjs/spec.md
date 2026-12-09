@@ -71,8 +71,14 @@ SubagentStop, SessionEnd and UserPromptSubmit.
 - Then it exits 1, standard output is empty and standard error holds the
   HI-1 or HI-3 note.
 
-Carried out by the tests of each guard under `tests/smith-ctx-claude/scripts/`,
-`tests/smith-git/scripts/hooks/` and `tests/smith-serena/scripts/`.
+Carried out by the test of every guard that has one, under
+`tests/smith-ctx-claude/scripts/`, `tests/smith-git/scripts/hooks/` and
+`tests/smith-serena/scripts/`, which covers each event: PreToolUse
+(`gh-stack-guard`), PostToolUse (`post-merge-pull-reminder`), Stop
+(`skill-claim-lint`; `volatile-artifact-guard` is the same script for
+SubagentStop and SessionEnd) and UserPromptSubmit (`skill-router`).
+`worktree-dirty-guard` has no test of its own; HI-1 and HI-3 cover the
+shared reader it calls.
 
 ### HI-6
 

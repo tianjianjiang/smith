@@ -209,9 +209,13 @@ pass "a launch directory or cwd that cannot be related fails open"
 
 OUT=$(printf 'not json' | CLAUDE_PROJECT_DIR="$repo" node "$HOOK" 2>"$TMP/stderr"); STATUS=$?
 ERR=$(cat "$TMP/stderr")
-expect_allow "malformed stdin"
+[[ "$STATUS" == 1 ]] || fail "malformed stdin: expected exit 1, got $STATUS ($ERR)"
 [[ -z "$OUT" ]] || fail "malformed stdin: expected no output, got out=[$OUT]"
-expect_stderr "malformed stdin" "hook input unreadable: SyntaxError after reading 8 characters"
+[[ "$ERR" == "hook input unreadable: SyntaxError after reading 8 characters" ]] || fail "malformed stdin: expected only the note, got: $ERR"
+OUT=$(printf '[]' | CLAUDE_PROJECT_DIR="$repo" node "$HOOK" 2>"$TMP/stderr"); STATUS=$?
+ERR=$(cat "$TMP/stderr")
+[[ "$STATUS" == 1 && -z "$OUT" ]] || fail "wrong-shape stdin: expected exit 1 and no output, got $STATUS out=[$OUT]"
+[[ "$ERR" == "hook input unreadable: not a JSON object after reading 2 characters" ]] || fail "wrong-shape stdin: expected only the note, got: $ERR"
 run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":42}'
 expect_silent "numeric relative_path"
 run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":null}'

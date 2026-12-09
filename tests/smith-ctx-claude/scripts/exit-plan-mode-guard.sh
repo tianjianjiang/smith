@@ -5,6 +5,14 @@ HOOK="$HERE/../../../smith-ctx-claude/scripts/exit-plan-mode-guard.mjs"
 TMPD="$(mktemp -d)"
 export CLAUDE_CONFIG_DIR="$TMPD"
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 make_stub() {
   cat > "$TMPD/$1" <<STUB
@@ -364,7 +372,7 @@ allows "$TMPD/does-not-exist.jsonl" \
 out=$(printf '{}' | node "$HOOK") || fail "missing transcript_path: hook crashed"
 [ -z "$out" ] || fail "missing transcript_path should fail open, got: $out"
 
-out=$(printf 'not json' | node "$HOOK") || fail "malformed stdin: hook crashed"
-[ -z "$out" ] || fail "malformed stdin should fail open, got: $out"
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "wrong-shape stdin" '[]' 'not a JSON object after reading 2 characters'
 
 echo "PASS: exit-plan-mode-guard"

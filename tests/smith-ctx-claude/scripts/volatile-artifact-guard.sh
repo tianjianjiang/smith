@@ -4,6 +4,14 @@ HOOK="$HERE/../../../smith-ctx-claude/scripts/volatile-artifact-guard.mjs"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 run() { printf '{"transcript_path":"%s"}' "$2" | node "$HOOK"; }
 
 write_transcript() {
@@ -62,6 +70,9 @@ write_transcript "$bash_copy_to_downloads" '{"message":{"content":[{"type":"tool
 expect_lists "downloads copy listed" "$bash_copy_to_downloads" 'Downloads/'
 
 expect_silent "missing transcript is silent" "$TMPD/does-not-exist.jsonl"
+
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "wrong-shape stdin" '[]' 'not a JSON object after reading 2 characters'
 
 out=$(printf '{}' | node "$HOOK") || fail "no transcript_path: hook crashed"
 [ -z "$out" ] || fail "no transcript_path should be silent"
