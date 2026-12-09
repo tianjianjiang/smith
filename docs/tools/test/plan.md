@@ -1,6 +1,6 @@
 # Plan: test tooling layout (from intent.md 2026-11-22)
 
-> How `spec.md` is made to hold; why, in `../design.md` ADR-001. Where this
+> How `spec.md` is made to hold; why, in `adr/2026-11-23-tools-and-tests-trees.md`. Where this
 > plan and `spec.md` disagree, `spec.md` wins and this file is corrected in
 > the same commit.
 
@@ -198,7 +198,7 @@ Provisional.
    move and must end with the same last line as before it. The step
    retires `smith-ctx-claude/scripts/tests/list-folders.sh`, since listing
    `tests/` then finds every test, and edits every tracked file that names
-   it outside `docs/test-tooling/`: on 3cd2f68, `run.sh:14` and `:32`,
+   it outside `docs/tools/test/`: on 3cd2f68, `run.sh:14` and `:32`,
    `run-affected.sh:12`, `verify-self-containedness.sh:17`, `select.mjs:9`,
    `run.test.sh:9` and `run-affected.test.sh:27`, `:948`, `:1013`, `:1161`
    and `:1164`, all under `smith-ctx-claude/scripts/tests/`, and
@@ -263,7 +263,7 @@ Each is a problem to plan, not a chosen fix.
 - The job count: `tools/test/run.sh` is the only place that reads
   `SMITH_TEST_JOBS`; `tools/test/verify-self-containedness.sh` takes the
   validated count from `run.sh --jobs`. Contract:
-  `docs/test-tooling/path-selection/spec.md` §one-job-count.
+  `docs/tools/test/select.mjs/spec.md` §one-job-count.
 
 ## Tracking
 
@@ -334,7 +334,7 @@ Checked for every change of this repository:
   `enforce-clear-dispatch.test.sh` at the commit before the merge, and of
   `enforce-clear.test.sh` after it, are the same set of cases in equal
   number, and the merged file ends with `PASS: enforce-clear`.
-- A search of tracked files, leaving out `docs/test-tooling/`, for
+- A search of tracked files, leaving out `docs/tools/test/`, for
   `pr-body-template`, `attribution-core`, `checkpoint-label.test`,
   `preflight-probe` and `enforce-clear-dispatch.test`, with the
   control term `check-pr-body` known to hit, finds the control term and
@@ -439,7 +439,7 @@ subject.
   name.
 - A reader of a document that names an old path follows a dead path. Every
   old path is searched, with a control term known to hit, leaving out
-  `docs/test-tooling/` and every `fixtures/` folder.
+  `docs/tools/test/` and every `fixtures/` folder.
 - A search for places that read one tests folder (§references-resolve of
   layer 2) is scripted once for the whole step: `git grep` for
   `list-folders`, `scripts/tests`, `TESTS`, `SHARED_HELPER_FOLDER` and
@@ -453,7 +453,7 @@ subject.
   skipped variant of §suite-stays-green.
 - `git ls-files tools tests | grep -c 'plugin.json'` prints `0`.
 - `git ls-files | grep -c list-folders` prints `0`, and a search of tracked
-  files for `list-folders`, leaving out `docs/test-tooling/`, finds nothing.
+  files for `list-folders`, leaving out `docs/tools/test/`, finds nothing.
 - `bash smith-ctx-claude/scripts/test-inject-plan.sh` ends with the same
   `Results:` line as on the default branch before the step, and each Stop
   hook fixture sets aside its arming file as §unrun-script-still-works says.
@@ -461,3 +461,58 @@ subject.
   this step neither fixes nor changes that: before and after layer 2 it
   prints `Results: 211/220 passed, 9 failed`.
 
+
+## Move of the documents, planned 2026-12-09
+
+Spec: `spec.md` "Move of the documents, 2026-12-09". Intent: `intent.md`
+"Move of these documents (2026-12-09)". The pull request is one move, made
+with `git mv`.
+
+### Files that change
+
+- `docs/test-tooling/layout/{intent,spec,plan}.md` to
+  `docs/tools/test/`, and `docs/test-tooling/layout/adr/` to
+  `docs/tools/test/adr/`.
+- `docs/test-tooling/path-selection/` to `docs/tools/test/select.mjs/`,
+  which documents `tools/test/select.mjs`; its record `one-job-count`, whose
+  subject is `run.sh` and `verify-self-containedness.sh` in `tools/test/`,
+  goes to `docs/tools/test/adr/`, and its `adr/` folder and README are not
+  kept.
+- `docs/test-tooling/design.md` to
+  `docs/tools/test/adr/2026-11-23-tools-and-tests-trees.md` (ADR-001), with
+  ADR-002 as the new `docs/tools/test/adr/2026-12-06-attribution-test-home.md`
+  and the new `docs/tools/test/adr/2026-12-09-docs-mirror-tools-test.md`.
+- The documents that cite the old folder:
+  `docs/skill-atomization/plan.md`, `docs/smith-ctx/intent.md`,
+  `docs/smith-gh-pr/references/REVIEW-WORKFLOW.md/intent.md`,
+  `docs/smith-skills/intent.md`, `docs/smith-skills/plan.md`,
+  `docs/smith-szz/intent.md`, `docs/smith-szz/plan.md`,
+  `docs/smith-ctx-claude/scripts/inject-plan.sh/plan.md` and its
+  `adr/2026-12-07-test-at-first-subject.md`.
+
+### Order of work
+
+1. Commit the extended intent, spec and plan, moved to their new path.
+2. Commit the move of the rest, the decision records and the references.
+3. Run the proof, then ship.
+
+### Risks
+
+- A reference missed: `git grep` after the move finds it.
+- A decision record body changed by the move: `git diff -M` shows only
+  its status line and, for the former `design.md`, its restructuring.
+- A link that breaks between the two folders: the `README.md` of each
+  `adr/` folder holds a relative link to the conventions file, which the
+  move rewrites.
+
+### Proof
+
+- `git ls-files docs/test-tooling` prints nothing.
+- `git grep -n 'docs/test-tooling'` prints only dated history lines,
+  commit-pinned links and the documents of this move.
+- `git log --follow --oneline -- docs/tools/test/intent.md` reaches the
+  commit that created `docs/test-tooling/layout/intent.md`; the same for
+  each moved file.
+- `grep -H '^status:' docs/tools/test/adr/*.md` prints the statuses that
+  `spec.md` §status-accepted names.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
