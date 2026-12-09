@@ -65,6 +65,9 @@ The section says what to do after an MCP restart: check which project
 Serena has active, and treat a worktree as active exactly like a session
 started in a worktree.
 
+Decided 2026-12-08: no setting of Serena chooses the primary checkout as the
+project root, so the rule text, the hook and the restart stay the design.
+
 ### Constraints
 
 Wording only, inside the existing section. No hook or script: a hook cannot
@@ -78,8 +81,6 @@ call an MCP tool, and the root fix stays the one of
   "Known limits" in `smith-serena/references/HOOKS.md`.
 - Whether a Serena option can stop it treating a `.git` file as a project
   root: not checked; none is built.
-- Whether the root should be resolved to the primary checkout by design, not
-  only by rule text, is a question for the owner and has not been decided.
 
 ### Out of scope
 

@@ -34,6 +34,10 @@ goes unseen.
 - The cleanup ignores only the refusal for a folder that is not empty and
   reports every other error.
 
+Decided 2026-12-08: the rule "never run a live eval against the user's own
+configuration" is not written into a skill; the code that prepares a live
+evaluation refuses the user's own configuration.
+
 ## Affected users and systems
 
 Whoever runs the live evals of automatic context reset (they run only on
@@ -49,12 +53,6 @@ request, `SMITH_LIVE_CONTEXT_RESET_EVAL=1`), and the maintainers of
 
 ## Open questions
 
-- Draft rule: never run a live eval against the user's own configuration.
-  It came out of the work on the live evals (the plan progress entry
-  "Iteration 25" of that work) and is not adopted in any skill at
-  `origin/main`. The owner has not ruled on it, so it is recorded here and not
-  written into a skill. The code already refuses an evaluation profile that is
-  the home folder or the default profile (`evalConfigFolderIsUsable`).
 - The fix reads the arguments of `echo` and `printf` as printed text unless they
   run a command (`adr/2026-12-06-printed-text-ignored.md`). Whether a
   wider reading of quoted text is wanted is open.
