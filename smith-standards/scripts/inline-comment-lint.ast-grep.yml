@@ -1,0 +1,33 @@
+id: no-comments-js
+language: JavaScript
+severity: error
+message: comment not allowed
+rule:
+  kind: comment
+  not:
+    regex: '^(#!|//\s*eslint|/\*\s*eslint)'
+---
+id: no-comments-py
+language: Python
+severity: error
+message: comment not allowed
+rule:
+  kind: comment
+  not:
+    regex: '^#(!|\s*(noqa|type:|pragma|pyright:|ruff:|fmt:))'
+---
+id: no-comments-sh
+language: Bash
+severity: error
+message: comment not allowed
+rule:
+  kind: comment
+  not:
+    regex: '^#(!|\s*shellcheck)'
+---
+id: no-comments-yaml
+language: Yaml
+severity: error
+message: comment not allowed
+rule:
+  kind: comment

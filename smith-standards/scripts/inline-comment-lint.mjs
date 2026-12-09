@@ -33,8 +33,8 @@ const CONTENT_FIELD_BY_TOOL = {
 
 const STANDARDS_REMINDER =
   "@smith-standards (Inline Comments section): NEVER add inline comments to code. " +
-  "Code that would need an inline comment is changed by naming or extraction instead. " +
-  "When neither works, the reply asks the user how to make the code self-explanatory. " +
+  "A flagged block is regenerated without the comment, with the information it carried moved into names or extracted functions. " +
+  "When the block is still flagged after 2 regenerations, the reply shows the flagged comment and asks the user what to do with its information. " +
   "Allowed exceptions: config file value documentation (.env).";
 
 function addedContent(input) {
