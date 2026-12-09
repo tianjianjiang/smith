@@ -260,7 +260,7 @@ See `references/TECHNIQUES.md` for:
 
 - **silent-failure-hunter agent**: Detects silent failures, inadequate error handling
 - Analyzes catch blocks, fallback behavior, missing logging
-- Trigger: "Check for silent failures" or use Task tool
+- Trigger: "Check for silent failures" or use Agent tool
 
 ## Ralph Loop Integration
 

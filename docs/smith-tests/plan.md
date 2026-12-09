@@ -62,8 +62,8 @@ Checked for every change of this repository:
 
 ### Order of work
 
-1. `docs(smith-tests): add intent, spec and plan for the Agent tool name`.
-2. `fix(smith-tests): name the subagent tool Agent`.
+1. `docs: add intent, spec and plan for the Agent tool name`.
+2. `fix: name the subagent tool Agent in four skill files`.
 
 ### Risks
 
@@ -72,7 +72,7 @@ The word "Task" also names a task list or an ordinary task; only the tool name c
 ### Proof
 
 - `git grep -c 'Task tool' -- smith-tests/SKILL.md` prints nothing and exits 1 (§subagent-tool-name).
-- `git grep -c 'Agent tool' -- smith-tests/SKILL.md` prints `1`.
+- `git grep -c 'Agent tool' -- smith-tests/SKILL.md` prints `smith-tests/SKILL.md:1`.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ### Definition of done

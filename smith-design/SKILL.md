@@ -23,7 +23,7 @@ description: Architecture and type design principles. Use when designing or revi
   - Invariant expression
   - Usefulness
   - Enforcement
-- Trigger: "Review the «TypeName» type design" or use Task tool
+- Trigger: "Review the «TypeName» type design" or use Agent tool
 
 ## Related
 

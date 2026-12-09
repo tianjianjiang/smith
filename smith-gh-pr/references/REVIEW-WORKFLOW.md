@@ -337,7 +337,7 @@ Source: https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-req
 - **`pr-review-toolkit:review-pr`**: the SINGLE entry point for multi-agent
   review — it orchestrates its own 6 subagents. NEVER hand-pick or invoke the
   individual agents (`code-reviewer`, `silent-failure-hunter`,
-  `pr-test-analyzer`, etc.) directly via the Task tool. A HIGH finding from one
+  `pr-test-analyzer`, etc.) directly via the Agent tool. A HIGH finding from one
   agent needs >=2-of-6 corroboration; a solo HIGH downgrades to
   medium-for-user-review.
 
