@@ -20,14 +20,12 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 
 **Inline Comments**:
 - Add no inline comments to code
-- Code that would need an inline comment is changed by naming or extraction instead
-- When neither works, the reply asks the user how to make the code self-explanatory
+- Each finished block of generated code, saved to a file or not, is checked for comments. A flagged block is regenerated without the comment, with the information it carried moved into names or extracted functions. When the block is still flagged after 2 regenerations, the reply shows the flagged comment and asks the user what to do with its information.
 - Allowed exceptions (not inline comments): Config file value documentation (.env)
 
 **File Format**:
 - Have exactly one newline at the end of every file
 - Use language-appropriate formatters before commits
-- Names follow the naming conventions of their language and state what the named thing holds or does
 
 ## Acronym and Shorthand Expansion
 
