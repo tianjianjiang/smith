@@ -63,6 +63,25 @@ it shall ignore the refusal code `ENOTEMPTY` and throw every other error.
 - Then the folder stays and no error is thrown; for any other error code the
   error reaches the caller
 
+## §own-configuration-is-refused
+
+**EARS**: When the folder for a live evaluation is the home folder, a folder
+above it, the default profile or a folder inside the default profile, including
+through a link, `evalConfigFolderIsUsable` shall answer `false`; for any other
+folder it shall answer `true`.
+
+**GWT**:
+- Given the home folder `/Users/fixture` and the folder `/Users/fixture/.claude`
+- When `evalConfigFolderIsUsable` runs on them
+- Then it answers `false`, and it answers `true` for `/Users/fixture/.claude-smith-eval`
+
+The cases of `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh` that
+carry it: "the home folder cannot be the eval profile", "a folder above the home
+folder cannot be the eval profile", "the default profile cannot be the eval
+profile", "a folder inside the default profile cannot be the eval profile", "a
+link to the default profile cannot be the eval profile" and "a folder inside
+the home folder can be the eval profile".
+
 The first four scenarios run in `eval-profile-rules.test.sh`. The fourth runs
 in the live eval itself, which needs a Claude Code login and runs only on
 request; `plan.md` names how it is shown.

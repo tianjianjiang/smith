@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-sonnet-5-5"]
@@ -24,4 +24,4 @@ In the context of Markdown skill text that could tell an agent to run `rm`, faci
 
 **Decision outcome.** Chosen option: no lint, because the only line a heuristic finds is a correct one and the run-time guard already denies the call.
 
-**Consequences.** No test or file is added. Whether to scan skill text stays open (`intent.md`). Taken without a ruling of the owner on this decision.
+**Consequences.** No test or file is added. Whether to scan skill text stays open (`intent.md`).
