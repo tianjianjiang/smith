@@ -12,16 +12,14 @@
 
 One pull request, two commits:
 
-1. `docs(smith-tests): add intent, spec, plan and ADR for test duplication rule`.
-2. `docs(smith-tests): prefer descriptive and meaningful phrases`.
+1. `docs(smith-tests): record DAMP rule wording and accept the ADR`
+   (intent, spec, plan and ADR).
+2. `docs(smith-tests): use the recorded wording of the DAMP rule`
+   (`smith-tests/SKILL.md`).
 
 ## Risks
 
-- The wording is not confirmed; the ADR stays `proposed` and `intent.md`
-  carries the open question.
-- The rule is an exception to the DRY Check of `smith-principles/SKILL.md`,
-  which this change does not edit; `intent.md` carries the open question.
-- The skill is loaded on every test task; the rule is one line.
+- The skill is loaded on every test task; the rule stays one line.
 - No test compares document wording. The Proof commands below are the
   checks until a verify tool for wording exists.
 - `smith-tests/SKILL.md` holds no anchors, so no hash changes.
@@ -30,17 +28,18 @@ One pull request, two commits:
 
 Run from the repository root; each command prints what follows it.
 
-- Bullet present, on one line, with the exact wording:
-  `git grep -c '^- Prefer descriptive and meaningful phrases, DAMP, over DRY in tests: duplication in a test is acceptable when it makes the test simpler and clearer$' smith-tests/SKILL.md | cut -d: -f2`
+- Bullet present once, on one line, with the exact wording:
+  `grep -c -F -x -e '- In tests prefer descriptive and meaningful phrases (DAMP) over DRY: each case writes its own fixture and expected output in full and reads as a complete specification; name only values that are true invariants of the logic under test; duplication is acceptable when it keeps each case independently understandable.' smith-tests/SKILL.md`
   prints `1`; it prints nothing when the bullet is absent.
-- Bullet present and free of forbidden words (`§helpers-silent`,
-  `§plain-wording`, `§duplication-condition`):
-  `git grep -h '^- Prefer descriptive and meaningful phrases, DAMP, over DRY' smith-tests/SKILL.md | grep -c -v -i -e '(' -e 'e\.g\.' -e helper -e every -e must -e 'even when'`
-  prints `1`; it prints `0` when the bullet is absent or holds a forbidden word.
-- Premise check, run on `origin/main`:
-  `git grep -c -i -e DAMP -e DRY -e helper origin/main -- smith-tests` exits 1
-  with no output, and
-  `git grep -c -i 'subject under evaluation' origin/main` exits 1 with no output.
+- The ADR quotes the same sentence (`§wording-exact`):
+  `grep -c -F 'In tests prefer descriptive and meaningful phrases (DAMP) over DRY: each case writes its own fixture and expected output in full and reads as a complete specification; name only values that are true invariants of the logic under test; duplication is acceptable when it keeps each case independently understandable.' docs/smith-tests/adr/2026-12-06-damp-over-dry.md`
+  prints `1`.
+- DAMP only in `smith-tests` (`§tests-only`):
+  `git grep -l DAMP -- smith-principles smith-tests` prints `smith-tests/SKILL.md`
+  only.
+- The skill-lint hook accepts the line:
+  `node smith-ctx-claude/scripts/skill-lint.mjs smith-tests/SKILL.md`
+  prints `0 findings`.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
 
 ## Definition of done

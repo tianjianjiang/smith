@@ -10,42 +10,33 @@ EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
 ## §damp-rule
 
 **EARS**: The "CRITICAL" list of `smith-tests/SKILL.md` shall hold one
-bullet, on one line, that begins `Prefer descriptive and meaningful
-phrases, DAMP, over DRY in tests`.
+bullet, on one line, that begins `In tests prefer descriptive and
+meaningful phrases (DAMP) over DRY:` and is worded exactly as the
+decision outcome of `adr/2026-12-06-damp-over-dry.md`.
 
 **GWT**:
 - Given `smith-tests/SKILL.md`
-- When the lines of "CRITICAL" that begin `- Prefer descriptive and
-  meaningful phrases, DAMP, over DRY in tests` are counted
+- When the lines that begin `- In tests prefer descriptive and meaningful
+  phrases (DAMP) over DRY:` are counted
 - Then the count is 1
 
-## §duplication-condition
+## §wording-exact
 
-**EARS**: The DAMP bullet shall say that duplication in a test is
-acceptable when it makes the test simpler and clearer, and no more.
-
-**GWT**:
-- Given the DAMP bullet
-- When it is read
-- Then it ends with "duplication in a test is acceptable when it makes the
-  test simpler and clearer" and holds no word of "every", "must", "even
-  when"
-
-## §helpers-silent
-
-**EARS**: The DAMP bullet shall not mention helpers.
+**EARS**: The DAMP bullet shall equal the wording of the ADR decision
+outcome, with DAMP expanded at its first use.
 
 **GWT**:
-- Given the DAMP bullet
-- When it is searched for "helper"
-- Then there is no match, so the helpers of `tools/test/helpers/` stay
-  allowed
+- Given the DAMP bullet and the quoted rule in the ADR
+- When the two are compared
+- Then they are the same sentence
 
-## §plain-wording
+## §tests-only
 
-**EARS**: The DAMP bullet shall hold no parenthesis and no "e.g.".
+**EARS**: The exception shall live in `smith-tests/SKILL.md` only, and the
+skill shall not cover evaluations.
 
 **GWT**:
-- Given the DAMP bullet
-- When it is searched for `(` and `e.g.`
-- Then neither is found
+- Given `smith-principles/SKILL.md` and `smith-tests/SKILL.md`
+- When they are searched for DAMP
+- Then only `smith-tests/SKILL.md` matches, and the DAMP bullet holds no
+  word "evaluation" or "eval"
