@@ -8,6 +8,9 @@ UNAVAILABLE='subagent-contract PROBE-UNAVAILABLE — this profile has no guard i
 
 fail() { echo "FAIL: verify-spawn-ledger: $1"; exit 1; }
 
+# A caller inside a git hook or worktree command must not steer the fixture git calls.
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
+
 [ -r "$PREFLIGHT" ] || fail "cannot read smith-preflight/SKILL.md"
 case "$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" in
   0) fail "smith-preflight/SKILL.md no longer runs $PROBE_MARK" ;;
