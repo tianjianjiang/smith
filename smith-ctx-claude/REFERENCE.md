@@ -393,7 +393,7 @@ Two complementary tools for analyzing this Claude Code instance:
 
 The live skill list is injected by the harness every session. This is the
 curated, categorized catalog kept for reference (descriptions used to seed
-frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
+frontmatter / triggers).
 
 ```xml
 <available_skills>
@@ -468,44 +468,6 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 </available_skills>
 ```
 
-## Semantic Activation Trigger Table (moved from AGENTS.md)
-
-Human-readable mirror of `@smith-ctx-claude/skill-triggers.json` (the
-skill-router hook's table — keep the two in sync). On a task match, invoke the
-skill via the Skill tool:
-
-**Languages**: Python → `@smith-python/SKILL.md`, TypeScript → `@smith-typescript/SKILL.md`, Nuxt → `@smith-nuxt/SKILL.md`
-**Testing**: Tests/TDD → `@smith-tests/SKILL.md`,
-  Playwright → `@smith-playwright/SKILL.md` + `@smith-mcp-browser/SKILL.md`
-**Maintainability**: maintainability, a quality bar, or code-quality metrics, signals or gates → `@smith-maintainability/SKILL.md`;
-  rework rate, share or census, fix-inducing commits, or SZZ (Śliwerski-Zimmermann-Zeller) → `@smith-szz/SKILL.md`
-**Browser MCP**: chrome-devtools-mcp / @playwright/mcp invocation, browser MCP launch failure, OR browser login / interactive auth (login/sign-in near browser/site/portal wording) → `@smith-mcp-browser/SKILL.md`
-**Workflow**: Ralph Loop → `@smith-ralph/SKILL.md`,
-  Dev-initiation phrases (add a feature/option/flag/command/skill/test/support, new feature, make a change, start the task/work/implementation) → `@smith-dev/SKILL.md` + `@smith-git/SKILL.md` + `@smith-worktree/SKILL.md` (router also emits the branch-first note: dedicated branch+worktree BEFORE the first edit)
-**Undoable operations**: "undoable", `rm` with `-r` or `-f`, deleting, erasing, overwriting or truncating a file or folder, moving or sending it to the Trash, `/usr/bin/trash` → `@smith-removal/SKILL.md`
-**Plan**: "execute/load/run/implement the plan", "plan mode" → `@smith-mode-plan/SKILL.md` + `@smith-mode-plan-claude/SKILL.md` (one rule, both skills)
-**SDLC (software development lifecycle)**: `intent.md`/`spec.md`/`design.md`, AI-native or agentic software development lifecycle, the SDLC playbook, an ADR (Architecture Decision Record), Given-When-Then acceptance scenarios, or EARS (Easy Approach to Requirements Syntax) followed by one of `syntax`/`notation`/`form(s)`/`format`/`requirement(s)` — bare `EARS` deliberately does not trigger, because the router matches case-insensitively and would fire on the English word "ears" → `@smith-sdlc/SKILL.md`
-**Automation**: `/loop`, `/schedule`, `ScheduleWakeup`, `cron`, "poll for", "every N minutes/hours" → `@smith-automation/SKILL.md`
-**Subagents**: "subagent"/"sub-agent", "parallel agents", "fan out" (the spawn itself is enforced by `skill-load-gate`) → `@smith-subagents/SKILL.md`
-**Git/GitHub**: `git commit`/`git stash`, rebase, cherry-pick, branch naming (the commit and the push are enforced by `skill-load-gate`; the push and `gh pr create` also need `@smith-ship`) → `@smith-git/SKILL.md` + `@smith-style/SKILL.md`,
-  Worktrees (raw git) → `@smith-git/SKILL.md`,
-  Worktrees (Claude Code tools: EnterWorktree/ExitWorktree, bgIsolation, squash-merge sync) → `@smith-worktree/SKILL.md`,
-  "pull request"/"PR", "code review", `gh pr` → `@smith-gh-pr/SKILL.md` + `@smith-gh-cli/SKILL.md` + `@smith-style/SKILL.md`,
-  Reviewing or approving a PR/diff/change (`/smith-review`, `/review-pr`) → `@smith-review/SKILL.md` + `@smith-gh-pr/SKILL.md` (router also emits the suggestion-block note below),
-  Inline review comments / committable `suggestion` blocks → `@smith-gh-pr/SKILL.md` (router also emits: a mechanical fix MUST carry the block, not prose describing the edit)
-  Running or interpreting a CodeRabbit review, GitHub App or `coderabbit` command line → `@smith-gh-pr/SKILL.md` + `@smith-review/SKILL.md` (router also emits: a review that did not run looks identical to a clean one — check status, not the finding count)
-**Claude Code**: Claude Code hooks (hook event/matcher/script, `PreToolUse`, `Stop hook` …) → `@smith-ctx-claude/SKILL.md` + `@smith-settings/SKILL.md`,
-  MCP setup/lifecycle → `@smith-tools/SKILL.md` + `@smith-research/SKILL.md` + `@smith-validation/SKILL.md`
-**Settings**: editing settings.json/.claude config, which scope a key belongs in, OR building a convention-validator/enforcement hook → `@smith-settings/SKILL.md` + `@smith-ctx-claude/SKILL.md`
-**Skill authoring**: `SKILL.md`, `AGENTS.md`, progressive disclosure, "write a skill" → `@smith-skills/SKILL.md`
-**External-dependency recommendation** (proposing any integration/config/tooling mechanism whose success depends on external system behavior — MCP, OAuth/auth flow, provider API, CLI flag, feature/version support): MUST load `@smith-research/SKILL.md` + `@smith-validation/SKILL.md` and verify the mechanism works (official docs + issue tracker) BEFORE proposing it. A proposed mechanism is a claim; claims need evidence.
-**Reasoning**: Analysis → `@smith-analysis/SKILL.md` (no router rule), "design pattern"/"SOLID principles"/"software architecture"/"architecture review or decision" → `@smith-design/SKILL.md`, "root cause"/"repro"/"bug fix"/"stack trace" → `@smith-validation/SKILL.md`,
-  Dialectic/grill/stress-test plan → `@smith-dialectic/SKILL.md` + `@smith-validation/SKILL.md`,
-  Investigation / adversarial verification ("investigate X", "verify whether/that/if", "is this true", "prove me wrong", red-team, null hypothesis, refute, disprove, fact-check, falsify) → `@smith-validation/SKILL.md` + `@smith-clarity/SKILL.md` (router also emits: try to disprove a finding before reporting it, carry a durable locator for every claim, and add a separate skeptic when it contradicts a rule or drives an external write, which reporting it is not)
-**Slack**: drafting/replying in Slack, any `slack_send_message*` / `slack_*` MCP tool, OR a `/slack:*` command → `@smith-slack/SKILL.md`
-**Other**: Prompts → `@smith-prompts/SKILL.md`, XML → `@smith-xml/SKILL.md`
-**Commands** (user types `/smith-X`, or auto-trigger on task match): ship a change end-to-end (also "commit and push", "open/create a PR") → `@smith-ship/SKILL.md`; review-to-convergence only → `@smith-review/SKILL.md`; gate a change against the invariants before shipping → `@smith-preflight/SKILL.md`; stacked branches/PRs → `@smith-ship/SKILL.md` stacked mode (`/smith-ship stack`) + `@smith-gh-pr/SKILL.md` Stacked PRs; save all 3 memories → `@smith-checkpoint/SKILL.md`; guided multi-source investigation → `@smith-recon/SKILL.md`; Jira tickets by convention → `@smith-tickets/SKILL.md`
-
 ## JSONL State Recall (moved from SKILL.md `/clear` section)
 
 **JSONL state recall (recovery when no memory was saved):** the transcript is
@@ -534,7 +496,7 @@ SKILL.md keeps only the compact list of event names plus the core rule
 
 Complete skill descriptions archived from frontmatter compression (Task 4.4).
 Frontmatter now carries <50-char essence only; full descriptions below for
-documentation and router-trigger design.
+documentation and trigger design.
 
 ### Context Management
 

@@ -44,3 +44,50 @@ in sync. The hook, the table and their registration stay as they are.
   `Another Claude session`). The list it was compared with no longer exists
   in `smith-ctx-claude/scripts/ctx-reset-state.sh`, so there is nothing to
   align.
+
+## 2026-12-09: removal of the router
+
+### Problem
+
+The hook, its table and the text around them still exist although no skill
+relies on them. The open question above is answered: they are removed. Until
+they are, a maintainer reads two trigger mechanisms, one of which must be kept
+in step with every new skill by hand, and a new skill's plan tells its author
+to register a trigger there.
+
+### Proposed outcome
+
+- Skills trigger by their `description` alone, and the repository holds no hook,
+  table, test or document text that says otherwise.
+- The records of the two decisions stay: this folder keeps the earlier
+  documents and the removal decision.
+- The skill-trigger evaluation, which measures descriptions, stays.
+
+### Affected users and systems
+
+- Agents that load `AGENTS.md` and `smith-ctx-claude/REFERENCE.md`.
+- Maintainers who add a skill and read the hook documentation.
+- The owner, whose profiles still register the hook.
+
+### Constraints
+
+- Tracked files go by `git rm`; history keeps them.
+- Merged documents of earlier changes keep their text.
+- The registration in each profile's settings is removed by the owner, not by
+  this change; this change merges after the owner says it is removed.
+- The seven rule notes of the table are checked against the skills before the
+  table goes; no sentence is added to a skill to carry a note unless the owner
+  approves its wording.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- The skill-trigger evaluation and its cases: another change moves them.
+- The registration in the profiles.
+- Text in `AGENTS.md` and `README.md` that does not name the router, the table
+  or the trigger table.
+- The correction census, which reads past session transcripts and counts the
+  advisory lines the hook wrote into them.
