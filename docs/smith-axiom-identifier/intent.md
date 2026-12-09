@@ -104,3 +104,39 @@ and other skills use "anchor" and "pointer" in several senses.
   agent's mechanism is unverified.
 - Migration of the existing positional and heading-text pointers, outside
   this first slice.
+
+## 2026-12-10: the check leaves its scratch folder alone
+
+### Problem
+
+`smith-axiom-identifier/scripts/verify-anchors.sh` makes its scratch folder
+with `mktemp` and then erases it with `rm -rf` in an exit trap. The repository
+allows no erasing command, not even in a trap; temporary paths are left to the
+operating system, as the merged changes #364 (stop deleting test scratch
+folders on exit) and #365 (let mktemp choose the temporary folder) did for the
+tests and the other scripts. This script's trap is the one still left, and an
+entry in `smith-ctx-claude/scripts/tests/erasing-calls.allowlist` excuses it.
+
+### Proposed outcome
+
+The check no longer erases anything. Its scratch folder stays in the
+operating system's temporary area. The allowlist holds no entry for the
+check or for its tests.
+
+### Affected users and systems
+
+Everyone who runs the check by hand, in CI or in preflight; the erasing-calls
+scan; the check's test, `tests/smith-axiom-identifier/scripts/verify-anchors.sh`.
+
+### Constraints
+
+The verdicts and exit codes of the check do not change. The interrupt trap
+(`HUP INT TERM`, exit 2) stays.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+Erasing calls in other scripts.

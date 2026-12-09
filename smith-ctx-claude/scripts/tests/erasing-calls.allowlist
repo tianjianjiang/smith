@@ -54,8 +54,5 @@ tests/smith-skills/scripts/behaviour-eval.sh	grep -qxF "docker rm -f skilled-lef
 tests/smith-skills/scripts/behaviour-eval.sh	log_has "docker rm -f unrelated-new-box"	mention	an assertion on the fake docker's log
 tests/smith-skills/scripts/behaviour-eval.sh	removal_line=$(first_line '^docker rm -f skilled-leftover')	mention	a lookup in the fake docker's log
 tests/smith-skills/scripts/behaviour-eval.sh	log_has '^docker rm' && fail "a container that existed before the run	mention	an assertion on the fake docker's log
-smith-axiom-identifier/scripts/verify-anchors.sh	trap 'rm -rf "$WORK"' EXIT	rebuildable	the check's own mktemp folder of derived scan files, which every run rebuilds
-tests/smith-axiom-identifier/scripts/verify-anchors.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort sha256sum shasum perl rm mv; do	mention	a list of programs linked into a PATH without gpg; rm is linked so the check can clean its own temp folder
-tests/smith-axiom-identifier/scripts/verify-anchors.sh	for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort rm mv; do	mention	a list of programs linked into a PATH with a failing SHA-256 tool; rm is linked so the check can clean its own temp folder
 tests/smith-git/scripts/hooks/branch-name-guard.sh	git checkout -f main	mention	a command the branch-name hook is fed, to check it stays silent
 tests/smith-git/scripts/hooks/branch-name-guard.sh	git checkout -fb feat/user_bad	mention	a command the branch-name hook is fed, to check it denies the branch name

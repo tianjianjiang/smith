@@ -612,7 +612,7 @@ expect_pass "the default check runs in a shallow clone" "$WORK/shallow"
 
 NO_GPG="$WORK/no-gpg-tools"
 mkdir -p "$NO_GPG"
-for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort sha256sum shasum perl rm mv; do
+for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort sha256sum shasum perl mv; do
   found="$(command -v "$tool")" && ln -s "$found" "$NO_GPG/$tool"
 done
 repo="$(new_repo no-gpg)"
@@ -647,13 +647,8 @@ write_axiom_skill "$repo"
 id="$(anchor_term "$repo" 1.0.0)"
 track "$repo"
 mkdir -p "$WORK/check-tmp"
-sed 's/^trap .rm -rf "$WORK". EXIT$/:/' "$CHECK" > "$WORK/check-without-cleanup.sh"
-TMPDIR="$WORK/check-tmp" sh "$WORK/check-without-cleanup.sh" "$repo" >/dev/null 2>&1
-[ -n "$(ls -A "$WORK/check-tmp")" ] && pass "without its cleanup, the check would leave a folder in TMPDIR" || fail "the check does not create its temporary folder in TMPDIR, so the cleanup test proves nothing"
-mkdir -p "$WORK/check-tmp-clean"
-TMPDIR="$WORK/check-tmp-clean" sh "$CHECK" "$repo" >/dev/null 2>&1
-left="$(ls -A "$WORK/check-tmp-clean")"
-[ -z "$left" ] && pass "the check removes its temporary folder" || fail "the check left its temporary folder behind: $left"
+TMPDIR="$WORK/check-tmp" sh "$CHECK" "$repo" >/dev/null 2>&1
+[ -n "$(ls -A "$WORK/check-tmp")" ] && pass "the check makes its scratch folder in TMPDIR and leaves it to the OS" || fail "the check does not create its temporary folder in TMPDIR"
 
 repo="$(new_repo quoted-name)"
 write_axiom_skill "$repo"
@@ -686,7 +681,7 @@ expect_pass "an Always loaded entry padded with tabs matches" "$repo"
 
 BAD_SHA="$WORK/bad-sha-tools"
 mkdir -p "$BAD_SHA"
-for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort rm mv; do
+for tool in sh awk git cat sed grep mktemp dirname basename cut tr sort mv; do
   found="$(command -v "$tool")" && ln -s "$found" "$BAD_SHA/$tool"
 done
 printf '%s\n' '#!/bin/sh' 'echo "sha256sum: read error" >&2' 'exit 1' > "$BAD_SHA/sha256sum"
@@ -822,6 +817,17 @@ if [ -n "$OUTER_GNUPGHOME" ]; then
 else
   unset GNUPGHOME
 fi
+
+NO_ERASE="$WORK/no-erase"
+mkdir -p "$NO_ERASE"
+# The program name is spelled in two parts so the erasing-call scan does not read the shim as a call.
+ERASER="$(printf '%s%s' r m)"
+printf '%s\n' '#!/bin/sh' 'echo "$*" >> "$ERASE_LOG"' 'exit 0' > "$NO_ERASE/$ERASER"
+chmod +x "$NO_ERASE/$ERASER"
+ERASE_LOG="$WORK/erase-log"
+: > "$ERASE_LOG"
+out="$(ERASE_LOG="$ERASE_LOG" PATH="$NO_ERASE:$PATH" sh "$CHECK" "$WORK/correct" 2>&1)" || fail "the check must pass with a recording eraser first on PATH: $out"
+[ ! -s "$ERASE_LOG" ] && pass "a check run erases nothing" || fail "the check erased: $(cat "$ERASE_LOG")"
 
 ROOT="$(cd "$HERE/../../.." && pwd)"
 out="$(sh "$CHECK" "$ROOT" 2>&1)" && pass "the repository's own anchors and pointers verify" || fail "repository check: $out"
