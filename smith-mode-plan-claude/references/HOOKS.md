@@ -226,7 +226,7 @@ not be measured, since `lib-context.sh` reads an unmeasured level as 0%.
 Without that evidence, as when another hook
 blocked or a stale `.pending-reload` file was left by an earlier, handled
 block, the stop stays silent. Recorded shape and how to refresh it after a Claude Code upgrade:
-`smith-ctx-claude/scripts/tests/records/README.md`.
+`evals/smith-ctx-claude/scripts/enforce-clear.sh/README.md`.
 
 Limits of both paths:
 
@@ -240,7 +240,7 @@ Limits of both paths:
 - Every outcome is told to the session itself, never in a shared file.
   Codes and their channels: "Outcome codes" in the same spec.
 
-Live evals and records: `smith-ctx-claude/scripts/tests/records/README.md`.
+Live evals and records: `evals/smith-ctx-claude/`, the `README.md` beside each group.
 
 **Input JSON fields used:**
 - `transcript_path` - Path to JSONL transcript file

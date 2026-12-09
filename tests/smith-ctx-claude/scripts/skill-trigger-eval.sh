@@ -1,7 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 EVAL="$HERE/../../../smith-ctx-claude/scripts/skill-trigger-eval.mjs"
-PROMPTS="$HERE/../../../smith-ctx-claude/evals/skill-trigger/smith-nuxt.json"
+PROMPTS="$HERE/../../../evals/smith-nuxt/SKILL.md/skill-trigger.json"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
@@ -160,9 +160,9 @@ FAKE_CLAUDE=none node "$EVAL" run --source HEAD --out "$TMPD/from-ref.jsonl" --o
 grep -q '"source":"[0-9a-f]\{40\}"' "$TMPD/from-ref.jsonl" || fail "a git ref must be recorded as its commit"
 
 COPY="$TMPD/copy"
-mkdir -p "$COPY/smith-ctx-claude/scripts" "$COPY/smith-ctx-claude/evals/skill-trigger" "$COPY/smith-nuxt"
+mkdir -p "$COPY/smith-ctx-claude/scripts" "$COPY/evals/smith-nuxt/SKILL.md" "$COPY/smith-nuxt"
 cp "$EVAL" "$COPY/smith-ctx-claude/scripts/"
-cp "$PROMPTS" "$COPY/smith-ctx-claude/evals/skill-trigger/"
+cp "$PROMPTS" "$COPY/evals/smith-nuxt/SKILL.md/"
 printf -- '---\nname: smith-nuxt\ndescription: Committed words. Use when testing.\n---\n' > "$COPY/smith-nuxt/SKILL.md"
 git -C "$COPY" init -q
 git -C "$COPY" add -A

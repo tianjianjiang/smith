@@ -70,7 +70,7 @@ section that corrects them.
   behaviour today and no change is asked for; whether it should end some
   other way is not decided.
 - What makes the reset in Orca "too fragile", so that the reset falls back
-  to T3 Code (`smith-ctx-claude/scripts/tests/records/README.md`, "Fresh
+  to T3 Code (`evals/smith-ctx-claude/references/auto-context-reset/README.md`, "Fresh
   context in a T3 Code thread"), is not agreed.
 - Whether to remove the older path of `smith-ctx-claude/scripts/enforce-clear.sh`
   (the file-time comparison of `.pending-reload-«key»` and

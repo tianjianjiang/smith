@@ -256,7 +256,8 @@ Each is a problem to plan, not a chosen fix.
   records they write under `records/` go with them, at a path not yet
   decided, and `enforce-clear.test.sh` reads one of those
   records. Done when every evaluation runs from one entry point and
-  its records have a decided home.
+  its records have a decided home. Done 2026-12-09: the evaluations, their
+  records and `tools/eval/` are in `docs/tools/eval/`.
 
 ### Problems solved on 2026-12-07
 

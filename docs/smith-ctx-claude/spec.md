@@ -35,7 +35,7 @@ state table `smith-ctx-claude/references/auto-context-reset/spec.md`
 ## §eval-query-truthful
 
 **EARS**: The queries of
-`smith-ctx-claude/evals/skill-trigger/smith-checkpoint.json` shall not say
+`evals/smith-checkpoint/SKILL.md/skill-trigger.json` shall not say
 that the stop hook handed over a label, and the one about the stop hook
 shall still name the stop hook.
 

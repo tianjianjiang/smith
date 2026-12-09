@@ -3,7 +3,7 @@
 Authoritative code: `tests/smith-ctx-claude/scripts/inject-plan.sh`,
 `tools/test/run.sh`, `smith-ctx-claude/scripts/enforce-clear.sh`,
 `smith-ctx-claude/scripts/on-session-clear.sh`, and the fixtures
-`smith-ctx-claude/scripts/tests/fixtures/dispatch-background-session-on-stop.sh`
+`evals/smith-ctx-claude/references/auto-context-reset/dispatch-background-session-on-stop.sh`
 and `orca-stop-hook-clear.sh`.
 
 ## IP-1 The runner runs the file

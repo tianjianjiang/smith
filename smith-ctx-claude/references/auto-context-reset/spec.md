@@ -263,7 +263,7 @@ carry such a prefix.
   turn's last tool call with a timestamp, records
   `stop-transcript-tool-calls.background.json` and
   `stop-transcript-tool-calls.print.json` in
-  `smith-ctx-claude/scripts/tests/records/`. Approved by the owner on
+  `evals/smith-ctx-claude/scripts/enforce-clear.sh/`. Approved by the owner on
   2026-11-22; it replaces the decision of 2026-11-19 that only a typed
   prompt supersedes a checkpoint.
 - **One table defines every blinded role.** The table of who is given what,
@@ -376,10 +376,10 @@ carry such a prefix.
   audit and dispatches once; `08061499` dispatches on the stop after its
   write.
 - Live probes, each a script with a saved record in
-  `smith-ctx-claude/scripts/tests/records/`, listed in its `README.md`:
+  `evals/smith-ctx-claude/`, listed in the `README.md` beside each:
   done for the personal profile; still open: one real round's duration under
   the runner, and the other profiles.
-  `smith-ctx-claude/scripts/tests/stop-transcript-tool-calls.live-eval.mjs`,
+  `evals/smith-ctx-claude/scripts/enforce-clear.sh/stop-transcript-tool-calls.live-eval.mjs`,
   records `stop-transcript-tool-calls.background.json` and
   `stop-transcript-tool-calls.print.json`, five sessions each.
 

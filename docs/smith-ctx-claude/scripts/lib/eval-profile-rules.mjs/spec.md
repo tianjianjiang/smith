@@ -2,8 +2,8 @@
 
 Authoritative code: `smith-ctx-claude/scripts/lib/eval-profile-rules.mjs`
 (`namesAnInstalledCopy`), used by
-`smith-ctx-claude/scripts/tests/auto-context-reset-conditions.live-eval.mjs`,
-and `smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
+`evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset-conditions.live-eval.mjs`,
+and `evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset.live-eval.mjs`
 (`removeMemoryFile`). The test is
 `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`. The decision is
 `adr/2026-12-06-printed-text-ignored.md`.

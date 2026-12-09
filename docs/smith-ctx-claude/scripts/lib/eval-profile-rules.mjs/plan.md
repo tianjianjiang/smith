@@ -9,7 +9,7 @@ and this file is corrected in the same commit.
   of `CLAUDE_CONFIG_DIR` skips the arguments of `echo` and `printf` unless they run a command.
 - `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`: cases for the
   first four requirements.
-- `smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`: the
+- `evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset.live-eval.mjs`: the
   `catch` in `removeMemoryFile` ignores only `ENOTEMPTY`.
 - This folder, with `adr/`.
 
@@ -31,7 +31,7 @@ and this file is corrected in the same commit.
 
 - `sh tools/test/run.sh tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh`
   exits 0; before the change it fails at the printed-name case.
-- `node --check smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`
+- `node --check evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset.live-eval.mjs`
   exits 0.
 - `node -e` on a non-empty folder with the same `try`/`catch` shape ignores
   `ENOTEMPTY` and throws `ENOTDIR` for a file path.

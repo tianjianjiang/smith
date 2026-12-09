@@ -22,7 +22,7 @@ New, in this repository:
   and pull-request, issue, commit and ticket references
   (§skill-file-holds-no-point-in-time-content).
 - `smith-ctx-claude/scripts/skill-trigger-eval.mjs` and its test, with the
-  prompt sets under `smith-ctx-claude/evals/skill-trigger/` (one file per
+  prompt sets under `evals/«skill»/SKILL.md/skill-trigger.json` (one file per
   skill, ten prompts that should trigger it and ten near misses that should
   not): runs each prompt through a headless session that lists only the 48
   skills, from their frontmatter at a git ref or in the working tree, and

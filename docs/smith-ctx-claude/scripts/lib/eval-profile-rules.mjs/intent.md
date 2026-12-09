@@ -5,7 +5,7 @@
 The live evals of automatic context reset run Claude Code against a separate
 evaluation profile, so that the user's own configuration stays untouched
 (`smith-ctx-claude/references/auto-context-reset/spec.md`). The conditions
-eval, `smith-ctx-claude/scripts/tests/auto-context-reset-conditions.live-eval.mjs`,
+eval, `evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset-conditions.live-eval.mjs`,
 fails a run when a command of the transcript names the installed copy, the
 user's own `~/.claude` or `~/.smith`. It asks `namesAnInstalledCopy` in
 `smith-ctx-claude/scripts/lib/eval-profile-rules.mjs`.
@@ -20,7 +20,7 @@ Whether the model happens to print the name decides whether the eval fails,
 so the eval fails at random.
 
 A second, smaller defect sits in the cleanup of the context-reset live eval,
-`smith-ctx-claude/scripts/tests/auto-context-reset.live-eval.mjs`. It removes
+`evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset.live-eval.mjs`. It removes
 the empty `.serena` folders the run created with `rmdirSync` inside an empty
 `catch {}`. A folder that is not empty is the expected refusal; any other
 error (permission, a path that is not a folder) is swallowed and the leftover
