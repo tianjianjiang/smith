@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants
@@ -31,7 +31,7 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Authenticated login: !`gh api user --jq .login 2>/dev/null | head -1`
 - Subagent spawn ledger (written by `subagent-contract-guard`; see
   subagent-contract below):
-  !`node -e 'const configDir=process.env.CLAUDE_CONFIG_DIR||process.env.HOME+"/.claude";import(configDir+"/skills/smith-ctx-claude/scripts/spawn-ledger-report.mjs").catch(()=>{process.exitCode=1})' 2>/dev/null || echo "subagent-contract PROBE-UNAVAILABLE — this profile has no guard installed at its skills path"`
+  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-spawn-ledger.sh" 2>&1 || true`
 - Review receipt (written by `/smith-review` step 6; see review-converged
   below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-review-receipt.sh" 2>&1 || true`
