@@ -65,9 +65,8 @@ them, often only for part of the rule.
 - Hooks under `smith-ctx-claude/scripts/`, `smith-git/scripts/hooks/` and
   `smith-standards/scripts/`, registered in `~/.claude/settings.json` and
   listed in `README.md` "Hooks (manual registration)"; their tests under each skill's `scripts/tests/`.
-- The skill-router trigger table `smith-ctx-claude/skill-triggers.json`
-  and `smith-ctx-claude/REFERENCE.md`, which must learn each new skill's
-  trigger.
+- `smith-ctx-claude/REFERENCE.md`, whose skill catalog lists each new
+  skill.
 
 ## Constraints
 

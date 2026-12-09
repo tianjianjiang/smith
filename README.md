@@ -51,7 +51,6 @@ self-check under `tests/`, at the path of its script.
 
 | Hook | Event (matcher) | Script | Blocks / Advisory | Detail |
 |---|---|---|---|---|
-| `skill-router` | UserPromptSubmit | `smith-ctx-claude/scripts/skill-router.mjs` | Advisory: on a prompt the owner typed, surfaces candidate skills that are not loaded yet | ctx-claude |
 | `branch-guard` | PreToolUse (`Edit\|Write\|NotebookEdit`+) | `smith-git/scripts/hooks/branch-guard.mjs` | Blocks edits on the default branch | git |
 | `worktree-dirty-guard` | PreToolUse (`EnterWorktree`) | `smith-git/scripts/hooks/worktree-dirty-guard.mjs` | Blocks entering a worktree with uncommitted changes | git |
 | `external-write-guard` | PreToolUse (`mcp__.*`, `Bash`) | `smith-ctx-claude/scripts/external-write-guard.mjs` | Puts the external writes it matches (listed in `smith-ctx-claude/references/HOOKS.md`) to the host's confirmation dialog with the payload in it, or denies where the host answers dialogs by itself | ctx-claude |
