@@ -66,9 +66,9 @@ scan shall not count it.
 
 ## §restore-scanned
 
-**EARS**: When tracked code holds `git restore` without `--staged` or
-`git checkout HEAD` followed by a path, the scan shall count the line as an
-erasing call.
+**EARS**: When tracked code holds `git restore` (with any option, so a call
+that only unstages needs an allowlist entry) or `git checkout HEAD` followed
+by a path, the scan shall count the line as an erasing call.
 
 **GWT**:
 - Given planted lines `git restore a` and `git checkout HEAD notes.txt`

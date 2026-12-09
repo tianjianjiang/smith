@@ -29,7 +29,7 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 | `exit-plan-mode-guard.mjs` | PreToolUse (`ExitPlanMode`) | Blocks `ExitPlanMode` without a prior plain-text elaboration turn |
 | `stack-merge-guard.mjs` | PreToolUse (`Bash`) | Asks before `gh pr merge --delete-branch` orphans an open child PR |
 | `amend-shared-commit-guard.mjs` | PreToolUse (`Bash`) | Asks before `git commit --amend` rewrites a parent branch's tip |
-| `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `truncate`, `find -delete`, `git clean -f`, `git rm -f`, `git reset --hard`, `git checkout --`, `git stash drop`, `git stash clear`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
+| `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `truncate`, `find -delete`, `git clean -f`, `git rm -f`, `git reset --hard`, `git checkout --`, `git checkout HEAD «path»`, `git restore` unless it only unstages, `git stash drop`, `git stash clear`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
 | `attribution-model-stamp.sh` | PreToolUse (`Bash`) | Refreshes the model-id file the Claude model source reads for `Assisted-by:` trailers |
 | `attribution-guard.sh` | PreToolUse (`Bash\|mcp__.*`) | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a declared write signature and its text passes the attribution rule |
 
@@ -1177,11 +1177,15 @@ agent's own commands. It denies, with a reason that names a move into a
   swallow or undo it (`git clean -en -f` and
   `git clean --exclude -n -f` delete); such a dry run is denied too;
 - `git reset --hard`; `git checkout` with a path after `--`, with `.` or
-  with `-f` or `--force`; `git stash drop` and `git stash clear`; `truncate`.
-  A branch switch, a soft or mixed reset and the other `git stash`
+  with `-f` or `--force`, and `git checkout HEAD «path»` with or without
+  `--`; `git restore`, unless it is given `--staged` (`-S`) without
+  `--worktree` (`-W`), which only unstages; `git stash drop` and
+  `git stash clear`; `truncate`.
+  A branch switch, `git checkout HEAD` alone, a soft or mixed reset,
+  `git restore --staged` and the other `git stash`
   subcommands stay allowed, and an option that takes a value before the
   subcommand (`git -C «dir» reset --hard`) does not hide the form. The
-  reason for these four forms says to commit or stash first and to apply a
+  reason for these git forms says to commit or stash first and to apply a
   stash entry, not to move a path;
 - `claude rm` with `--discard-unpushed` or `--force-remove-worktree`;
 - a command wrapped too deeply to scan whose text names one of those words.
@@ -1213,8 +1217,7 @@ without `-f` under `git -c clean.requireForce=false` or the matching
 `GIT_CONFIG_*` variables, or a git alias (`git -c alias.x="clean -fdx" x`).
 Its note on an internal error goes to standard error only, with exit
 code 0 and no decision, so the command runs as if this hook were not
-registered. It allows `git restore`, which discards work like
-`git checkout --`, a redirect that empties a file (`: > notes.txt`) and a
+registered. It allows a redirect that empties a file (`: > notes.txt`) and a
 `mv` across file systems, which copies and then erases the source. It
 over-denies a
 `find` whose arguments hold the word `-delete` anywhere, such as
@@ -1225,7 +1228,13 @@ denied, because the shared tokenizer
 builtin before the hook sees it; the same lookup after `if`, `then`, `do`,
 `while`, `!` or `{` is allowed, and the denial names `type «name»` or
 `which «name»` for a lookup. Tracked code is
-guarded separately by `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`.
+guarded separately by `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`,
+which fails on any erasing call in a tracked script that
+`smith-ctx-claude/scripts/tests/erasing-calls.allowlist` does not cover,
+including a tracked `git restore` or `git checkout HEAD «path»` call. Each
+allowlist entry marks its line `mention` (text, not a call) or
+`rebuildable` (undoable under the rule of `smith-removal/SKILL.md`) and
+says why.
 Test: `tests/smith-ctx-claude/scripts/erase-guard.sh`, with every
 denied and allowed form in `tests/fixtures/erase-guard/commands.tsv`.
 
