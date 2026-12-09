@@ -365,3 +365,16 @@ line shall name the new path, and every moved file shall keep its history.
 - When `grep -H '^status:' docs/tools/test/adr/*.md` runs
 - Then four records read `accepted`, and `2026-11-23-tools-and-tests-trees`
   and `2026-12-06-subjectless-tests-stay` read `proposed`
+
+## §caller-git-variables
+
+**EARS**: The test `tests/tools/test/run-affected.sh` shall give the same
+result whatever git variables its caller exports, and shall never write to a
+repository other than its own fixtures.
+
+**GWT**:
+- Given a second, empty repository and the variables `GIT_DIR`,
+  `GIT_WORK_TREE`, `GIT_COMMON_DIR` and `GIT_INDEX_FILE` all pointing at it
+- When the test runs under those variables
+- Then it prints `PASS: run-affected`, and the second repository still has no
+  commit.

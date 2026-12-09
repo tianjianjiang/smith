@@ -179,3 +179,39 @@ read documents (the full suite runs them).
 Every moved file keeps its history. Decision records keep their body; only
 their status changes. Dated history lines and commit-pinned links keep
 their text.
+
+## 2026-12-10: the affected-test run ignores the caller's git variables
+
+### Problem
+
+`tests/tools/test/run-affected.sh` builds fake repositories and runs the
+change-based entry point against them. A caller that exports `GIT_DIR`,
+`GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE`, as a git hook or a
+worktree command does, steers those git calls to the caller's own repository.
+Run with `GIT_DIR` set, the test committed into and reset the checkout that
+ran it. The test already ignored three of the four variables for its
+fixture commits; the entry point and the other fixture calls were not covered.
+`tests/smith-preflight/scripts/verify-spawn-ledger.sh` already unsets all four.
+
+### Proposed outcome
+
+The test unsets the four variables before it builds or runs anything, so its
+result does not depend on the caller.
+
+### Affected users and systems
+
+Anyone who runs the test from a hook, from `git worktree` commands or with
+the variables set; the test `tests/tools/test/run-affected.sh`.
+
+### Constraints
+
+The test's other cases and the entry point itself do not change.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+`tools/test/run-affected.sh`, whose caller `tools/test/run.sh` already
+unsets three of them.

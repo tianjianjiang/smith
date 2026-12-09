@@ -5,6 +5,21 @@ TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
 . "$TOOLING/helpers/set-aside.sh"
 
+# A caller inside a git hook or worktree command must not steer the fixture git calls.
+if [ -z "$RUN_AFFECTED_UNDER_GIT_VARIABLES" ]; then
+  decoy="$TMPD/git-variable-decoy"
+  mkdir "$decoy" || fail "the decoy repository folder could not be made"
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_COMMON_DIR -u GIT_INDEX_FILE git -C "$decoy" init -q ||
+    fail "the decoy repository could not be made"
+  out=$(RUN_AFFECTED_UNDER_GIT_VARIABLES=1 GIT_DIR="$decoy/.git" GIT_WORK_TREE="$decoy" \
+    GIT_COMMON_DIR="$decoy/.git" GIT_INDEX_FILE="$decoy/.git/index" sh "$0" 2>&1) ||
+    fail "this test must pass when the caller exports git variables, got: $out"
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_COMMON_DIR -u GIT_INDEX_FILE \
+    git -C "$decoy" rev-parse -q --verify HEAD > /dev/null 2>&1 &&
+    fail "the git variables of the caller must not let the fixtures commit into another repository"
+fi
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
+
 quiet_git() {
   env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
     git -c user.name=fake -c user.email=fake@example.invalid \

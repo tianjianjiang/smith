@@ -517,3 +517,34 @@ with `git mv`.
 - `grep -H '^status:' docs/tools/test/adr/*.md` prints the statuses that
   `spec.md` §status-accepted names.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+## Caller git variables, planned 2026-12-10
+
+### Files that change
+
+- `tests/tools/test/run-affected.sh`
+- this folder
+
+### Order of work
+
+1. The test re-runs itself under the four variables pointed at an empty
+   repository; with the unset line left out it fails with `fatal: not a git
+   repository`.
+2. The unset line goes in, after that case, as in
+   `tests/smith-preflight/scripts/verify-spawn-ledger.sh`.
+
+### Risks
+
+- The case runs the whole test twice, about three seconds more.
+
+### Proof
+
+- `sh tests/tools/test/run-affected.sh`: prints `PASS: run-affected`.
+- The same file with its unset line replaced by `:` prints `FAIL: this test
+  must pass when the caller exports git variables`.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.
