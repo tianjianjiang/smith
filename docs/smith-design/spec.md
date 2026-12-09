@@ -40,3 +40,14 @@ again.
 - Given the repository at the change
 - When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs
 - Then it exits 0
+
+## 2026-12-10: the subagent tool is named Agent
+
+### §subagent-tool-name
+
+**EARS**: `smith-design/SKILL.md` shall name the tool that spawns a subagent `Agent` and shall not name it `Task`.
+
+**GWT**:
+- Given `smith-design/SKILL.md`
+- When it is searched for the phrase "Task tool"
+- Then none is found, and the line that named the tool now says "Agent tool"

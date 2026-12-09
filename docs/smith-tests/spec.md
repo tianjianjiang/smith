@@ -40,3 +40,14 @@ skill shall not cover evaluations.
 - When they are searched for DAMP
 - Then only `smith-tests/SKILL.md` matches, and the DAMP bullet holds no
   word "evaluation" or "eval"
+
+## 2026-12-10: the subagent tool is named Agent
+
+### §subagent-tool-name
+
+**EARS**: `smith-tests/SKILL.md` shall name the tool that spawns a subagent `Agent` and shall not name it `Task`.
+
+**GWT**:
+- Given `smith-tests/SKILL.md`
+- When it is searched for the phrase "Task tool"
+- Then none is found, and the line that named the tool now says "Agent tool"
