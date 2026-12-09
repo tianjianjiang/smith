@@ -19,7 +19,7 @@ Three smaller defects sit with it:
 - Test 110 asserts only that the text `removed as older than 7 days` is
   absent. It passes as well when the flag was never swept, so it does not
   show that a sweep lost to a concurrent hook is left uncounted.
-- The two fixtures `smith-ctx-claude/scripts/tests/fixtures/dispatch-background-session-on-stop.sh`
+- The two fixtures `evals/smith-ctx-claude/references/auto-context-reset/dispatch-background-session-on-stop.sh`
   and `orca-stop-hook-clear.sh` have no test; only the live evaluations run
   them.
 

@@ -63,7 +63,7 @@ record. It answers the one unknown the design rests on.
 
 - Acceptance: the copy holds the `tool_use` entry of the turn's last tool
   call; each `tool_use` entry carries a timestamp; the record and its probe
-  script are in `smith-ctx-claude/scripts/tests/records/` with a SHA-256 and
+  script are in `evals/smith-ctx-claude/scripts/enforce-clear.sh/` with a SHA-256 and
   a line in that folder's `README.md`.
 - Verification: `shasum -a 256 -c` on the record.
 - Dependencies: none. Size: small, 3 files.
@@ -214,7 +214,7 @@ push and the pull request.
 - Completed: tasks 1 to 6. Both runners printed ALL PASS after task 6.
 - Task 1 ran in two session modes, five sessions each: background, the
   kind the automatic continuation runs in, and print. Records:
-  `smith-ctx-claude/scripts/tests/records/stop-transcript-tool-calls.background.json`
+  `evals/smith-ctx-claude/scripts/enforce-clear.sh/stop-transcript-tool-calls.background.json`
   and `stop-transcript-tool-calls.print.json`.
 - Table rows refined while writing the tests: a continuation stop in `idle`
   stays with the older path, so its notices are those of `daf6c36`; a
@@ -276,7 +276,7 @@ push and the pull request.
 - Review round 8 then found the same facts stated in several documents,
   three of them stale. Reconciled again: this plan's Design decisions and
   Overview refer to `spec.md`; `HOOKS.md`, `smith-ctx-claude/SKILL.md` and
-  `smith-ctx-claude/scripts/tests/records/README.md` lost what `spec.md`
+  `evals/smith-ctx-claude/scripts/enforce-clear.sh/README.md` lost what `spec.md`
   already says. The owner asked on 2026-11-23 for no further review round.
 - Next: the commit message for the owner's yes. Done: pull request 385
   merged it as `8a8c337c`.

@@ -94,7 +94,7 @@ subagents or orchestrate workers in Claude Code.
 - Renaming `Task` to `Agent` in other skill files. Those are
   `smith-design/SKILL.md`, `smith-gh-pr/references/REVIEW-WORKFLOW.md`,
   `smith-ralph/SKILL.md`, `smith-tests/SKILL.md`, `smith-validation/SKILL.md`
-  and the eval prompt `smith-ctx-claude/evals/skill-trigger/smith-skills.json`;
+  and the eval prompt `evals/smith-skills/SKILL.md/skill-trigger.json`;
   each needs a check of whether the sentence means the subagent tool or the
   task list, and is another change.
 - The body of pull request 327, another pull request, which describes a

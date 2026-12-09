@@ -35,7 +35,8 @@ moved evaluation; `smith-ctx-claude/scripts/skill-trigger-eval.mjs`
 `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`;
 `tests/smith-ctx-claude/scripts/enforce-clear.sh` and
 `tests/smith-ctx-claude/scripts/skill-trigger-eval.sh` (paths);
-the documents that name a moved path (`git grep` finds them).
+the documents that name a moved path (`git grep` finds them), and the
+note of `docs/tools/test/plan.md` that records the decided home.
 
 New: `tools/eval/run.sh`, its test `tests/tools/eval/run.sh`.
 
@@ -69,9 +70,9 @@ New: `tools/eval/run.sh`, its test `tests/tools/eval/run.sh`.
 - `sh tools/eval/run.sh --list` prints eleven live evaluations, one
   classifier evaluation and the skill-trigger case files.
 - `sh tools/eval/run.sh --check` exits 0 (every `SHA256SUMS` verifies).
-- `sh tools/test/run.sh --list | grep -c evals/` prints only the fixture
+- `sh tools/test/run.sh --list | grep evals/` prints only the fixture
   tests under `tests/evals/`, none of an evaluation.
-- `git grep -n 'scripts/tests/records\|smith-ctx-claude/evals'` finds nothing.
+- `git grep -n 'scripts/tests/records\|smith-ctx-claude/evals'` finds nothing outside the files `spec.md` EV-9 names.
 - `sh tools/test/run.sh --all` passes.
 
 ## Definition of done

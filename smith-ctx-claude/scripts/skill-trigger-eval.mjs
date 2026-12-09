@@ -15,8 +15,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PROMPT_DIRECTORY = join(REPOSITORY_ROOT, "smith-ctx-claude", "evals", "skill-trigger");
+const EVALUATIONS_DIRECTORY = join(REPOSITORY_ROOT, "evals");
 const SKILL_FILE_NAME = "SKILL.md";
+const PROMPT_FILE = join(SKILL_FILE_NAME, "skill-trigger.json");
 const SKILL_FILE_AT_TOP_LEVEL = /^([^/]+)\/SKILL\.md$/;
 const SKILL_TOOL = "Skill";
 const WORKING_TREE = "worktree";
@@ -110,10 +111,11 @@ function recordedSource(source, frontmatters) {
 }
 
 function promptCases() {
-  return readdirSync(PROMPT_DIRECTORY)
-    .filter((name) => name.endsWith(".json"))
+  return readdirSync(EVALUATIONS_DIRECTORY)
     .sort()
-    .map((name) => JSON.parse(readFileSync(join(PROMPT_DIRECTORY, name), "utf-8")))
+    .map((skill) => join(EVALUATIONS_DIRECTORY, skill, PROMPT_FILE))
+    .filter((file) => existsSync(file))
+    .map((file) => JSON.parse(readFileSync(file, "utf-8")))
     .flatMap((set) =>
       [
         ["trigger", true, set.should_trigger],

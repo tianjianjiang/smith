@@ -921,7 +921,7 @@ STATUS=$?
 expect_no_dispatch "a coded summary of another hook event" "$OUT" "$STATUS"
 pass "several errors, another hook's additional context and summaries of other hook events are read correctly"
 
-readonly CLAUDE_CODE_SAMPLE="$HERE/../../../smith-ctx-claude/scripts/tests/records/stop-hook-summary.claude-code-2.1.325.jsonl"
+readonly CLAUDE_CODE_SAMPLE="$HERE/../../../evals/smith-ctx-claude/scripts/enforce-clear.sh/stop-hook-summary.claude-code-2.1.325.jsonl"
 [ "$(jq -r '.subtype' "$CLAUDE_CODE_SAMPLE")" = stop_hook_summary ] || fail "the recorded Claude Code sample should be a stop hook summary"
 reset_state
 jq -c --arg error "$BLOCK_REASON" '.hookErrors = [$error]' "$CLAUDE_CODE_SAMPLE" >> "$TMP/transcript.jsonl"
@@ -939,7 +939,7 @@ STATUS=$?
 expect_no_dispatch "the recorded sample with its uncoded reason" "$OUT" "$STATUS"
 pass "the uncoded reason of the recorded sample does not count as this hook's block"
 
-readonly CLAUDE_CODE_ATTACHMENT_SAMPLE="$HERE/../../../smith-ctx-claude/scripts/tests/records/hook-blocking-error.claude-code-2.1.325.jsonl"
+readonly CLAUDE_CODE_ATTACHMENT_SAMPLE="$HERE/../../../evals/smith-ctx-claude/scripts/enforce-clear.sh/hook-blocking-error.claude-code-2.1.325.jsonl"
 [ "$(jq -r '.attachment.type' "$CLAUDE_CODE_ATTACHMENT_SAMPLE")" = hook_blocking_error ] || fail "the recorded attachment sample should be a blocking error"
 reset_state
 jq -c --arg error "$BLOCK_REASON" '.attachment.blockingError.blockingError = $error' "$CLAUDE_CODE_ATTACHMENT_SAMPLE" >> "$TMP/transcript.jsonl"

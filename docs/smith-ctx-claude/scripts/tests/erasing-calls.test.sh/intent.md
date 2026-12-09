@@ -76,7 +76,7 @@ These stay undecided here, as they are in pull request 430 (`d3f9a67d`):
   `hooks*.json` or `settings*.json` beyond an evaluation data file; the
   `"command"` keys of `smith-ctx-claude/skill-gate.json` name git
   subcommands, not shell commands). The JSON lines that match the erasing
-  pattern are prose in `smith-ctx-claude/evals/skill-trigger/*.json` and
+  pattern are prose in `evals/*/SKILL.md/skill-trigger.json` and
   `smith-ctx-claude/skill-triggers.json`, and Markdown holds examples; scanning
   them would need an allowlist line for each. The existing planted case
   `markdown` keeps Markdown ignored.

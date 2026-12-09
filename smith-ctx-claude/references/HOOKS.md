@@ -1013,7 +1013,7 @@ flag. The mechanism is not established; a likely reading is that with
 tools present an imperative reply reads as a task for the classifier.
 
 The stubbed tests cannot see the model, so
-`smith-ctx-claude/scripts/tests/exit-plan-mode-guard.classifier-eval.sh`
+`evals/smith-ctx-claude/scripts/exit-plan-mode-guard.mjs/exit-plan-mode-guard.classifier-eval.sh`
 runs the real guard end to end against the real classifier, five runs per
 case
 (`SMITH_LIVE_CLASSIFIER_EVAL_RUNS`), and fails if any run misclassifies or

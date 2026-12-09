@@ -95,11 +95,12 @@ without starting a model.
 
 ## EV-9 No stale path
 
-**EARS**: No tracked file outside dated history shall name
-`smith-ctx-claude/scripts/tests/records/`, a `*.live-eval.mjs` under
-`smith-ctx-claude/scripts/tests/`, or `smith-ctx-claude/evals/`.
+**EARS**: No tracked file shall name `smith-ctx-claude/scripts/tests/records/`
+or `smith-ctx-claude/evals/`, except the documents of this folder, the dated
+documents of `docs/tools/test/`, and the plans of finished changes
+`docs/.deprecated/`, `docs/smith-ctx-claude/plan.md` and
+`docs/skill-atomization/plan.md`.
 
 - Given the tree at this change
-- When `git grep` searches for those three paths
-- Then it finds nothing except dated lines that a plan or spec keeps as
-  history.
+- When `git grep` searches for those two paths outside the files named above
+- Then it finds nothing.

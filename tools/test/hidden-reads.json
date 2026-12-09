@@ -12,6 +12,6 @@
   "smith-ctx-claude/scripts/skill-lint.mjs": ["*/SKILL.md"],
   "smith-ctx-claude/scripts/skill-trigger-eval.mjs": [
     "*/SKILL.md",
-    "smith-ctx-claude/evals/skill-trigger/*.json"
+    "evals/*/SKILL.md/skill-trigger.json"
   ]
 }

@@ -10,7 +10,7 @@ Source: `intent.md` and `spec.md` in this folder.
   line around Tests 23 to 31, `TOTAL`, Test 110 and two header lines.
 - `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`: the entries that
   name the file follow it.
-- New: `tests/smith-ctx-claude/scripts/tests/fixtures/dispatch-background-session-on-stop.sh`
+- New: `tests/evals/smith-ctx-claude/references/auto-context-reset/dispatch-background-session-on-stop.sh`
   and `orca-stop-hook-clear.sh`.
 - `docs/tools/test/plan.md`: a dated line in the stack five section.
 - this folder.

@@ -1,0 +1,6 @@
+2f6d8dcad3c9fa8bdb8196974254b7cbabc37c45c97acda02b7e0d9960116a70  auto-context-reset-conditions.json
+728a6ed5a9b3d7a88366324a7624d947000c202d1861232f3793c3a641a9149d  auto-context-reset.json
+4cfe15f7308910c8d971c840eda8cfa55e271c413393c46259c3b3c2a07429af  stop-transcript-tool-calls.background.json
+d251dd037a0dffdd2b5e6f47eee4ae3194153500131fd95bfcbe0ebbcb4c3db6  stop-transcript-tool-calls.print.json
+ba4ec5d81dc3d80d591aac5fba08025702e4e72bdd051ec8b58fe5cd0c049a02  hook-blocking-error.claude-code-2.1.325.jsonl
+88f52666093aafa5fa14ac7a7834c77b21da51490d4917b2ca890ddf1ebafa5b  stop-hook-summary.claude-code-2.1.325.jsonl
