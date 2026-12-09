@@ -260,7 +260,7 @@ Checked for every change of this repository:
 
 ### Order of work
 
-1. `docs(smith-standards): add intent, spec and plan for the comment citation`.
+1. `docs: add intent, spec and plan for the comment citation`.
 2. `fix(smith-standards): cite the comment rule by section in HOOKS.md`.
 
 ### Risks
