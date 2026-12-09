@@ -16,10 +16,19 @@ description: Browser MCP reliability (chrome-devtools-mcp, Playwright MCP). Use 
   profile or project. With no choice recorded, each server's default
   applies: Google Chrome's stable channel for both.
 - **Playwright MCP** selects with `--browser` or the environment variable
-  `PLAYWRIGHT_MCP_BROWSER`, values `chrome`, `msedge`, `firefox`, `webkit`.
+  `PLAYWRIGHT_MCP_BROWSER`, values `chrome`, `msedge`, `firefox`, `webkit`, `moz-firefox`.
   Precedence rises from config file to environment variable to command
   line, so a `--browser` flag beats the variable.
   - `chrome` and `msedge` drive the browser installed on the host.
+  - `moz-firefox` drives the installed Firefox over WebDriver BiDi, unlike
+    `firefox`, which drives Playwright's patched build. It is not in the
+    Playwright MCP documentation, and the project treats the Firefox BiDi
+    path as non-public, so it can change without notice. Its source in
+    `@playwright/mcp` 0.0.86 is
+    https://github.com/microsoft/playwright/blob/01d957d00167a1b8c6f43c90299e804747facca1/packages/playwright-core/src/tools/mcp/config.ts
+    (lines 316-319 map it, lines 605-606 note "Firefox supports the
+    `moz-firefox*` channels via WebDriver BiDi"). Dates, checks and the open
+    issue are in `references/SOURCES.md`.
   - `firefox` and `webkit` drive Playwright's own patched builds, not an
     installed app, and need the build matching the server version. Run
     `install-browser` with the package spec the server itself runs, such
@@ -67,17 +76,22 @@ description: Browser MCP reliability (chrome-devtools-mcp, Playwright MCP). Use 
 
 ## MCP Configuration Locations (Pre-flight Scope)
 
-A browser selection can live in any of the four files below, in the
+A browser selection can live in either of the two files below, in the
 places listed after the table, or in a plugin that registers the
 server. Registrations in `~/.claude.json` are the easiest to miss:
 
 | # | Location | Set by | How to inspect |
 | --- | --- | --- | --- |
-| 1 | `~/.claude/settings.json#mcpServers` | hand-edit / `/config` | `jq '.mcpServers // {}\|map_values({type,command,args})' ~/.claude/settings.json` |
-| 2 | Project `.mcp.json` | hand-edit | `jq '.mcpServers // {}\|map_values({type,command,args})' «project»/.mcp.json` |
-| 3 | Project `.claude/settings.json#mcpServers` | hand-edit / `/config` | `jq '.mcpServers // {}\|map_values({type,command,args})' «project»/.claude/settings.json` |
-| 4 | `~/.claude.json#mcpServers` | `claude mcp add … -s user` | `jq '.mcpServers // {}\|map_values({type,command,args})' ~/.claude.json` |
-| — | live composite of 1–4, per-project entries and plugin-installed | — | `claude mcp list` |
+| 1 | Project `.mcp.json` | hand-edit | `jq '.mcpServers // {}\|map_values({type,command,args})' «project»/.mcp.json` |
+| 2 | `~/.claude.json#mcpServers` | `claude mcp add … -s user` | `jq '.mcpServers // {}\|map_values({type,command,args})' ~/.claude.json` |
+| — | live composite of 1–2, per-project entries and plugin-installed | — | `claude mcp list` |
+
+Claude Code loads `mcpServers` from these files only: its documentation
+puts local and user scope in `~/.claude.json` and project scope in
+`.mcp.json` (https://code.claude.com/docs/en/mcp.md, "MCP installation
+scopes"), and a block in a project `.claude/settings.json` was not loaded when
+measured, so `settings.json` is no place for a registration. The dated
+measurement is in `references/SOURCES.md`.
 
 Project only `type`, `command` and `args` as above. A bare `jq '.mcpServers'`
 dumps `env` and `headers` too, which is where MCP servers keep API keys — and
@@ -114,7 +128,7 @@ servers — but not for selections made through `env` or a config file.
 The file-by-file checks
 tell you WHERE to apply the fix once a mismatch is found; the fix may
 remove a selection or add one. An entry that `claude mcp list` shows but
-neither the four files nor the per-project entries contain is
+neither the two files nor the per-project entries contain is
 plugin-installed: change its selection
 through the `env` block or at the plugin that registers it, then confirm
 the launched browser process.
