@@ -158,6 +158,13 @@ Full descriptions (with the relevant skill cross-refs) in
 `smith-ctx-claude/REFERENCE.md`
 "System-Reminder Event Taxonomy".
 
+## Skill Listing Budget
+
+Claude Code caps each skill listing entry (`description` and `when_to_use`
+together) at 1,536 characters. Once the listing exceeds its budget, it drops
+whole descriptions, least-invoked skills first. Source and retrieval date:
+`references/SOURCES.md`.
+
 ## Active Plugin Side-Effects
 
 Some plugins inject SessionStart hooks that alter behavior for the whole
