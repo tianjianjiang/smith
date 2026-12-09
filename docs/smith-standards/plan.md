@@ -248,3 +248,42 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-10: the comment-rule citation in HOOKS.md names a section
+
+### Files that change
+
+- `smith-standards/references/HOOKS.md`: the citation in the
+  `inline-comment-lint` entry.
+- `docs/smith-standards/`: these documents. No ADR: the pointer form is
+  decided in `docs/smith-axiom-identifier/adr/`.
+
+### Order of work
+
+1. `docs(smith-standards): add intent, spec and plan for the comment citation`.
+2. `fix(smith-standards): cite the comment rule by section in HOOKS.md`.
+
+### Risks
+
+- A renamed section breaks the citation as a line range would; the section
+  name is a prose label, not a selector the identifier skill defines.
+
+### Proof
+
+- `git grep -n 'SKILL.md:[0-9]' -- smith-standards/references/HOOKS.md`
+  prints nothing and exits 1 (§citation-by-section).
+- `git grep -c 'Inline Comments' -- smith-standards/references/HOOKS.md`
+  prints `smith-standards/references/HOOKS.md:1`.
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
