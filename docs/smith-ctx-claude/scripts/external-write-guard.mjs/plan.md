@@ -83,6 +83,9 @@ What the repository requires of every change:
   `tests/smith-guidance/scripts/lib/external-write.sh` (new).
 - `smith-ctx-claude/references/HOOKS.md`: the `external-write-guard`
   section, and the registration of the new PostToolUse hook.
+- `smith-ctx-claude/SKILL.md` (the section "External Writes") and
+  `README.md` (the hook table): the sentences that named the transcript
+  reply check. `smith-guidance/SKILL.md` names no mechanism and stays.
 - `docs/smith-ctx-claude/scripts/external-write-guard.mjs/`: these documents.
 
 ### Order of work

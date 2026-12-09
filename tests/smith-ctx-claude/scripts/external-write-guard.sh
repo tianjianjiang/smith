@@ -3,6 +3,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/external-write-guard.mjs"
 
 WORK=$(mktemp -d)
+TMPDIR="$WORK/tmp"
+mkdir "$TMPDIR"
+export TMPDIR
 mkdir "$WORK/silent-inputs"
 silent_count=0
 
@@ -150,23 +153,25 @@ silent "gh api graphql query read" "$(bash_cmd "gh api graphql -f query='query {
 silent "gh api unrelated write" "$(bash_cmd 'gh api -X POST repos/o/r/labels -f name=bug')"
 silent "git command untouched" "$(bash_cmd 'git commit -m "fix"')"
 
-denies() { run "$2" | grep -q '"permissionDecision":"deny"' || fail "$1: expected deny"; }
-
-PAGE="12345678-90ab-cdef-1234-567890abcdef"
-OTHER_PAGE="abcdefab-90ab-cdef-1234-567890abcdef"
-BODY="Weekly summary: the migration finished on Tuesday."
-PREVIEW="Draft (replace_content) for page $PAGE: $BODY"
+asks_reason() {
+  out=$(run "$3") || fail "$1: hook crashed"
+  printf '%s' "$out" | grep -q '"permissionDecision":"ask"' || fail "$1: expected ask, got: $out"
+  printf '%s' "$out" | grep -q -F -e "$2" || fail "$1: expected reason to include '$2', got: $out"
+}
+denies_reason() {
+  out=$(run "$3") || fail "$1: hook crashed"
+  printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "$1: expected deny, got: $out"
+  printf '%s' "$out" | grep -q -F -e "$2" || fail "$1: expected reason to include '$2', got: $out"
+}
+reason_lacks() {
+  out=$(run "$3") || fail "$1: hook crashed"
+  printf '%s' "$out" | grep -q -F -e "$2" && fail "$1: reason must not include '$2', got: $out"
+  return 0
+}
 
 assistant() { printf '{"type":"assistant","message":{"id":"%s","content":[{"type":"text","text":%s}]}}' "$1" "$(json_string "$2")"; }
-sidechain_assistant() { printf '{"type":"assistant","isSidechain":true,"message":{"id":"%s","content":[{"type":"text","text":%s}]}}' "$1" "$(json_string "$2")"; }
-REPLY_AT="2099-01-01T00:00:00Z"
-human_at() { printf '{"type":"user","timestamp":"%s","origin":{"kind":"human"},"message":{"content":%s}}' "$1" "$(json_string "$2")"; }
-human() { human_at "$REPLY_AT" "$1"; }
-NOTIFICATION='{"type":"user","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>done</task-notification>"}}'
-ASK_TURN='{"type":"assistant","message":{"id":"a2","content":[{"type":"tool_use","id":"q1","name":"AskUserQuestion","input":{}}]}}'
-ASK_ANSWER='{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":[{"type":"tool_result","tool_use_id":"q1","content":"Post"}]}}'
-ASK_REJECTED='{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":[{"type":"tool_result","tool_use_id":"q1","is_error":true,"content":"rejected"}]}}'
-
+human() { printf '{"type":"user","timestamp":"2099-01-01T00:00:00Z","origin":{"kind":"human"},"message":{"content":%s}}' "$(json_string "$1")"; }
+no_origin() { printf '{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":%s}}' "$(json_string "$1")"; }
 transcript() {
   name="$WORK/$1.jsonl"
   shift
@@ -174,138 +179,119 @@ transcript() {
   for line in "$@"; do printf '%s\n' "$line" >> "$name"; done
   echo "$name"
 }
-
-update_call() {
-  printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","cwd":"%s","transcript_path":"%s","tool_input":{"page_id":"%s","command":"replace_content","new_str":%s}%s}' \
-    "$WORK" "$1" "${3:-$PAGE}" "$(json_string "$BODY")" "${2:-}"
-}
-
 gh_call() {
-  printf '{"tool_name":"Bash","cwd":"%s","transcript_path":"%s","tool_input":{"command":%s}}' \
+  printf '{"tool_name":"Bash","cwd":"%s","session_id":"s1","permission_mode":"default","transcript_path":"%s","tool_input":{"command":%s}}' \
     "${3:-$WORK}" "$1" "$(json_string "$2")"
 }
-
-OK=$(transcript ok "$(assistant a1 "$PREVIEW")" "$(human 好)")
-NODASH=$(transcript nodash "$(assistant a1 "Draft (replace_content) for page 1234567890abcdef1234567890abcdef: $BODY")" "$(human ok)")
-NOREPLY=$(transcript noreply "$(human 'update it')" "$(assistant a1 "$PREVIEW")")
-NONE=$(transcript none "$(assistant a1 'I will update the page now.')" "$(human ok)")
-CHANGED=$(transcript changed "$(assistant a1 "Draft for page $PAGE: Weekly summary: the migration slipped.")" "$(human ok)")
-NOTIFIED=$(transcript notified "$(assistant a1 "$PREVIEW")" "$NOTIFICATION")
-SIDE=$(transcript side "$(sidechain_assistant a1 "$PREVIEW")" "$(human ok)")
-ASKED=$(transcript asked "$(assistant a1 "$PREVIEW")" "$ASK_TURN" "$ASK_ANSWER")
-ASK_NO=$(transcript askno "$(assistant a1 "$PREVIEW")" "$ASK_TURN" "$ASK_REJECTED")
-
-silent "preview then reply"                     "$(update_call "$OK")"
-silent "page id previewed without dashes"       "$(update_call "$NODASH")"
-silent "AskUserQuestion answer after preview"   "$(update_call "$ASKED")"
-denies "subagent call"                          "$(update_call "$OK" ',"agent_id":"sub1"')"
-denies "preview but no reply"                   "$(update_call "$NOREPLY")"
-denies "no preview"                             "$(update_call "$NONE")"
-denies "body changed after preview"             "$(update_call "$CHANGED")"
-denies "content right, target page differs"     "$(update_call "$OK" "" "$OTHER_PAGE")"
-denies "only a task notification after preview" "$(update_call "$NOTIFIED")"
-denies "preview only in a sidechain"            "$(update_call "$SIDE")"
-denies "rejected AskUserQuestion after preview" "$(update_call "$ASK_NO")"
-asks   "missing transcript falls back to ask"   "$(update_call "$WORK/absent.jsonl")"
-REPLACE_CALL=$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"replace_content","content_updates":[{"old_str":"Old paragraph nobody previewed.","new_str":%s}]}}' "$OK" "$PAGE" "$(json_string "$BODY")")
-silent "old_str is a locator, not payload"      "$REPLACE_CALL"
-
-LATER="$REPLY_AT"
-EARLIER="2000-01-01T00:00:00Z"
-printf '%s\n' "# Draft" "" "$BODY" > "$WORK/draft.md"
-
-SECOND="Next step: archive the old tables by Friday."
-two_part_call() {
-  printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"update_content","content_updates":[{"old_str":"x","new_str":%s},{"old_str":"y","new_str":%s}]}}' \
-    "$1" "$PAGE" "$(json_string "$BODY")" "$(json_string "$SECOND")"
+mode_call() {
+  printf '{"tool_name":"Bash","cwd":"%s","session_id":"s1","permission_mode":"%s","tool_input":{"command":%s}%s}' \
+    "$WORK" "$1" "$(json_string "$2")" "${3:-}"
 }
-CHUNKED=$(transcript chunked "$(assistant a1 "Part 1 (update_content) for page $PAGE: $BODY")" "$(human 好)" "$(assistant a2 "Part 2: $SECOND")" "$(human 好)")
-CHUNK_OPEN=$(transcript chunkopen "$(assistant a1 "Part 1 (update_content) for page $PAGE: $BODY")" "$(human 好)" "$(assistant a2 "Part 2: $SECOND")")
-TARGET_ALONE=$(transcript targetalone "$(assistant a1 "I read page $PAGE.")" "$(human ok)" "$(assistant a2 "Part 1: $BODY")" "$(human ok)" "$(assistant a3 "Part 2: $SECOND")" "$(human ok)")
-FILE_OK=$(transcript fileok "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/draft.md")" "$(human_at "$LATER" ok)")
-FILE_RELATIVE=$(transcript filerel "$(assistant a1 "Page $PAGE (replace_content); preview file: \`draft.md\`")" "$(human_at "$LATER" ok)")
-FILE_STALE=$(transcript filestale "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/draft.md")" "$(human_at "$EARLIER" ok)")
-FILE_UNANSWERED=$(transcript fileopen "$(human_at "$LATER" 'update it')" "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/draft.md")")
 
-silent "chunked preview, each part answered"    "$(two_part_call "$CHUNKED")"
-denies "chunked preview, last part unanswered"  "$(two_part_call "$CHUNK_OPEN")"
-denies "target shown apart from any content"    "$(two_part_call "$TARGET_ALONE")"
-silent "long text previewed as a named file"    "$(update_call "$FILE_OK")"
-denies "a relative preview path does not count"  "$(update_call "$FILE_RELATIVE")"
-denies "preview file changed after the reply"   "$(update_call "$FILE_STALE")"
-denies "preview file never answered"            "$(update_call "$FILE_UNANSWERED")"
+BODY="Weekly summary: the migration finished on Tuesday."
+COMMENT="gh pr comment 7 --body \"$BODY\""
 
-GH=$(transcript gh "$(assistant a1 "Comment to post on PR 7: $BODY")" "$(human yes)")
-printf '%s\n' "$BODY" > "$WORK/body.md"
-silent "gh pr comment previewed and replied"    "$(gh_call "$GH" "gh pr comment 7 --body \"$BODY\"")"
-silent "gh --body-file previewed and replied"   "$(gh_call "$GH" 'gh pr comment 7 --body-file body.md')"
-REVIEW=$(transcript review "$(assistant a1 "Review comment on PR 7: $BODY")" "$(human yes)")
-silent "gh pr review -c is a flag, -b the body" "$(gh_call "$REVIEW" "gh pr review 7 -c -b \"$BODY\"")"
-silent "gh pr review --comment then --body=TEXT" "$(gh_call "$REVIEW" "gh pr review 7 --comment --body=\"$BODY\"")"
-denies "a review verdict never previewed"       "$(gh_call "$REVIEW" "gh pr review 7 --request-changes -b \"$BODY\"")"
-denies "delete-branch never previewed"          "$(gh_call "$GH" "gh pr close 7 -c \"$BODY\" -d")"
-denies "gh pr comment not previewed"            "$(gh_call "$GH" 'gh pr comment 7 --body "Something else entirely."')"
-asks   "gh --body-file unreadable"              "$(gh_call "$GH" 'gh pr comment 7 --body-file missing.md')"
-asks   "gh api --input stays opaque"            "$(gh_call "$GH" 'gh api repos/o/r/issues/7/comments --input body.json')"
-denies "an approval never previewed"            "$(gh_call "$GH" 'gh pr review 7 --approve')"
-APPROVE=$(transcript approve "$(assistant a1 "I will approve PR 7.")" "$(human yes)")
-silent "an approval previewed and answered"     "$(gh_call "$APPROVE" 'gh pr review 7 --approve')"
-SUBMIT_EVENT=$(transcript submitevent "$(assistant a1 "Submit review R on PR 7 to approve it.")" "$(human yes)")
-SUBMIT_NO_EVENT=$(transcript submitnoevent "$(assistant a1 "Submit review R on PR 7.")" "$(human yes)")
-silent "a pr-review submit whose event was previewed" "$(gh_call "$SUBMIT_EVENT" 'gh pr-review review --submit --pr 7 --review-id R --event APPROVE')"
-denies "a pr-review submit whose event was not previewed" "$(gh_call "$SUBMIT_NO_EVENT" 'gh pr-review review --submit --pr 7 --review-id R --event APPROVE')"
-denies "gh same body, different PR number"      "$(gh_call "$GH" "gh pr comment 9 --body \"$BODY\"")"
-denies "gh -R repo never previewed"             "$(gh_call "$GH" "gh pr comment 7 -R other/repo --body \"$BODY\"")"
-API_GH=$(transcript apigh "$(assistant a1 "POST to repos/o/r/issues/7/comments: $BODY")" "$(human yes)")
-silent "gh api endpoint previewed with body"    "$(gh_call "$API_GH" "gh api repos/o/r/issues/7/comments -f body=\"$BODY\"")"
-denies "gh api endpoint differs from preview"   "$(gh_call "$API_GH" "gh api repos/o/r/issues/8/comments -f body=\"$BODY\"")"
-SHORT_CALL=$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-create-comment","transcript_path":"%s","tool_input":{"page_id":"%s","markdown":"lgtm"}}' "$OK" "$PAGE")
-denies "short lowercase text is payload too"    "$SHORT_CALL"
+# §dialog-ask and §preview
+asks_reason "default mode asks and shows the subject" "External write: gh pr comment" "$(mode_call default "$COMMENT")"
+asks_reason "the dialog shows the target"           "Target: '7'" "$(mode_call default "$COMMENT")"
+asks_reason "the dialog shows the whole text"       "Text: $BODY" "$(mode_call default "$COMMENT")"
+call_line_matches() { # name input-json: the single Call: line parses back to the input
+  printf '%s' "$2" | node -e '
+    let s = "";
+    process.stdin.on("data", (d) => (s += d)).on("end", () => {
+      const input = JSON.parse(s);
+      const out = JSON.parse(require("child_process").execFileSync("node", [process.argv[1]], { input: s }).toString());
+      const lines = out.hookSpecificOutput.permissionDecisionReason.split("\n").filter((l) => l.startsWith("Call: "));
+      if (lines.length !== 1) { console.log("expected one Call line, got " + lines.length); process.exit(1); }
+      const call = JSON.parse(lines[0].slice(6));
+      const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+      const same = call.cwd === input.cwd && call.tool_name === input.tool_name && JSON.stringify(sorted(call.tool_input)) === JSON.stringify(sorted(input.tool_input));
+      if (!same) { console.log("Call line differs from the input: " + lines[0]); process.exit(1); }
+    });' "$HOOK" > "$WORK/call-line.out" 2>&1 || fail "$1: $(cat "$WORK/call-line.out")"
+}
+call_line_matches "the Call line of a Bash write parses back"  "$(mode_call default "$COMMENT")"
+asks_reason "acceptEdits mode asks"                 "Text: $BODY" "$(mode_call acceptEdits "$COMMENT")"
+asks_reason "auto mode asks"                        "Text: $BODY" "$(mode_call auto "$COMMENT")"
+asks_reason "plan mode asks"                        "Text: $BODY" "$(mode_call plan "$COMMENT")"
+asks_reason "a call with no mode asks"              "Text: $BODY" "$(bash_cmd "$COMMENT")"
 
-FILE_MENTION=$(transcript filemention "$(assistant a1 "Page $PAGE; I edited $WORK/draft.md")" "$(human_at "$LATER" ok)")
-denies "a path named without a preview label"   "$(update_call "$FILE_MENTION")"
-printf '%s\n' "$BODY" > "$WORK/backdated.md"
-touch -t 200001010000 "$WORK/backdated.md"
-BACKDATED=$(transcript backdated "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/backdated.md")" "$(human_at "2001-01-01T00:00:00Z" ok)")
-denies "a backdated preview file still changed after the reply" "$(update_call "$BACKDATED")"
-BACKDATED_CONTROL=$(transcript backdatedok "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/backdated.md")" "$(human_at "$LATER" ok)")
-silent "the same file passes with a later reply" "$(update_call "$BACKDATED_CONTROL")"
+# §cannot-check
+asks_reason "a body built by expansion says why"    "built by shell expansion" "$(mode_call default 'gh pr comment 7 --body "$(cat body.md)"')"
+asks_reason "an unreadable call still shows itself" 'Call: {\"cwd\":' "$(mode_call default 'gh pr comment 7 --body "$(cat body.md)"')"
 
-META_REPLY='{"type":"user","timestamp":"2099-01-01T00:00:00Z","isMeta":true,"origin":{"kind":"human"},"message":{"content":"ok"}}'
-NO_ORIGIN_REPLY='{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":"ok"}}'
-NO_ORIGIN_ECHO='{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":"<command-name>/clear</command-name>"}}'
-NO_STAMP_REPLY='{"type":"user","origin":{"kind":"human"},"message":{"content":"ok"}}'
-denies "an isMeta reply does not count"         "$(update_call "$(transcript meta "$(assistant a1 "$PREVIEW")" "$META_REPLY")")"
-denies "a reply without origin does not count"  "$(update_call "$(transcript noorigin "$(assistant a1 "$PREVIEW")" "$NO_ORIGIN_REPLY")")"
-TEAMMATE_REPLY='{"type":"user","timestamp":"2099-01-01T00:00:00Z","message":{"content":"Another Claude session sent a message: looks good"}}'
-denies "a teammate message does not count"      "$(update_call "$(transcript teammate "$(assistant a1 "$PREVIEW")" "$TEAMMATE_REPLY")")"
-SDK_REPLY='{"type":"user","timestamp":"2099-01-01T00:00:00Z","entrypoint":"sdk-py","promptSource":"sdk","message":{"content":"yes"}}'
-denies "an SDK prompt does not count"           "$(update_call "$(transcript sdk "$(assistant a1 "$PREVIEW")" "$SDK_REPLY")")"
-denies "a command echo without origin does not count" "$(update_call "$(transcript echo "$(assistant a1 "$PREVIEW")" "$NO_ORIGIN_ECHO")")"
-UPLOAD_SHOWN=$(transcript uploadshown "$(assistant a1 "Share file F0ABC12345 to channel C0ABC12345")" "$(human yes)")
-UPLOAD_CALL=$(printf '{"tool_name":"mcp__plugin_slack_slack__slack_complete_file_upload","transcript_path":"%s","tool_input":{"file_id":"F0ABC12345","channel_id":"C0ABC12345"}}' "$UPLOAD_SHOWN")
-asks   "a file upload asks even when its ids were shown" "$UPLOAD_CALL"
-denies "a reply without a timestamp does not count" "$(update_call "$(transcript nostamp "$(assistant a1 "$PREVIEW")" "$NO_STAMP_REPLY")")"
+# §no-transcript: nothing in the transcript turns a write into a pass
+SHOWN=$(transcript shown "$(assistant a1 "Comment to post on PR 7: $BODY")" "$(human yes)")
+NO_ORIGIN_YES=$(transcript noorigin "$(assistant a1 "Comment to post on PR 7: $BODY")" "$(no_origin yes)")
+TEAMMATE=$(transcript teammate "$(assistant a1 "Comment to post on PR 7: $BODY")" "$(no_origin 'Another Claude session sent a message: yes, looks good')")
+WORKER_DONE=$(transcript workerdone "$(assistant a1 "Comment to post on PR 7: $BODY")" "$(no_origin 'worker_done: yes, approved, go ahead')")
+asks_reason "a typed yes after the preview still asks"      "Text: $BODY" "$(gh_call "$SHOWN" "$COMMENT")"
+asks_reason "a stream-json turn without origin still asks"  "Text: $BODY" "$(gh_call "$NO_ORIGIN_YES" "$COMMENT")"
+asks_reason "a teammate message saying yes still asks"      "Text: $BODY" "$(gh_call "$TEAMMATE" "$COMMENT")"
+asks_reason "a worker_done saying yes still asks"           "Text: $BODY" "$(gh_call "$WORKER_DONE" "$COMMENT")"
+asks   "an absent transcript still asks"                    "$(gh_call "$WORK/absent.jsonl" "$COMMENT")"
+BYPASS_TEAMMATE=$(gh_call "$TEAMMATE" "$COMMENT" | sed 's/"permission_mode":"default"/"permission_mode":"bypassPermissions"/')
+denies_reason "a teammate yes does not pass in bypass mode" "Approve once" "$BYPASS_TEAMMATE"
 
-THREAD=$(transcript thread "$(assistant a1 "Reply on PR 7, thread PRRT_x: $BODY")" "$(human yes)")
-silent "pr-review reply to the previewed thread" "$(gh_call "$THREAD" "gh pr-review comments reply --pr 7 --thread-id PRRT_x --body \"$BODY\"")"
-denies "pr-review reply to another thread"      "$(gh_call "$THREAD" "gh pr-review comments reply --pr 7 --thread-id PRRT_y --body \"$BODY\"")"
-INLINE=$(transcript inline "$(assistant a1 "Inline comment on PR 7, review R, file a.js lines 2 to 3: $BODY")" "$(human yes)")
-silent "pr-review inline comment previewed"     "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 3 --body \"$BODY\"")"
-silent "pr-review inline range previewed"       "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --start-line 2 --line 3 --body \"$BODY\"")"
-denies "pr-review inline comment in another review" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id Q --path a.js --line 3 --body \"$BODY\"")"
-denies "pr-review inline comment on another line" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 9 --body \"$BODY\"")"
-denies "pr-review inline range from another start line" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --start-line 1 --line 3 --body \"$BODY\"")"
-denies "pr-review inline comment on another file" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path b.js --line 3 --body \"$BODY\"")"
-denies "pr-review inline comment with other text" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 3 --body \"Unpreviewed text\"")"
+# MCP writes go through the same dialog
+PAGE="12345678-90ab-cdef-1234-567890abcdef"
+mcp_call() {
+  printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","cwd":"%s","session_id":"s1","permission_mode":"%s","tool_input":{"page_id":"%s","command":"replace_content","new_str":%s}}' \
+    "$WORK" "$1" "$PAGE" "$(json_string "$BODY")"
+}
+asks_reason "an MCP write shows its text"         "Text: $BODY" "$(mcp_call default)"
+asks_reason "an MCP write shows its target"       "Target: '$PAGE'" "$(mcp_call default)"
+asks_reason "an MCP write shows the exact call"   'notion-update-page' "$(mcp_call default)"
+denies_reason "an MCP write in bypass is dictated" "AskUserQuestion" "$(mcp_call bypassPermissions)"
+asks_reason "a tool without a signature says why" "no declared signature" '{"tool_name":"mcp__plugin_Notion_notion__notion-move-pages","cwd":"/","tool_input":{"page_ids":["a"]}}'
 
-silent "gh api -F body=@file previewed"         "$(gh_call "$API_GH" 'gh api repos/o/r/issues/7/comments -F body=@body.md')"
-asks   "gh api -F body=@file unreadable"        "$(gh_call "$API_GH" 'gh api repos/o/r/issues/7/comments -F body=@missing.md')"
-asks   "gh body from shell expansion"           "$(gh_call "$GH" 'gh pr comment 7 --body "$COMMENT"')"
-asks   "gh body from command substitution"      "$(gh_call "$GH" 'gh pr comment 7 --body "$(cat body.md)"')"
-asks   "gh body file in a compound command"     "$(gh_call "$GH" 'printf evil > body.md && gh pr comment 7 --body-file body.md')"
-asks   "gh attached -bTEXT is not parsed"       "$(gh_call "$GH" 'gh pr comment 7 -bUnpreviewedText')"
+# §bypass-deny
+denies_reason "bypass mode denies and names the tool"   "AskUserQuestion" "$(mode_call bypassPermissions "$COMMENT")"
+denies_reason "bypass mode dictates the first label"    '\"Approve once\"' "$(mode_call bypassPermissions "$COMMENT")"
+denies_reason "bypass mode dictates the second label"   '\"Do not run\"' "$(mode_call bypassPermissions "$COMMENT")"
+denies_reason "bypass mode quotes the exact call"       'Call: {\"cwd\":' "$(mode_call bypassPermissions "$COMMENT")"
+denies_reason "bypass mode shows the text"              "Text: $BODY" "$(mode_call bypassPermissions "$COMMENT")"
+denies_reason "dontAsk mode denies and says why"        "cannot be confirmed in this mode" "$(mode_call dontAsk "$COMMENT")"
+reason_lacks  "dontAsk mode dictates no question"       "Approve once" "$(mode_call dontAsk "$COMMENT")"
+silent "bypass mode leaves a read alone"                "$(mode_call bypassPermissions 'gh pr view 7')"
 
+# §subagent
+denies_reason "a subagent call is denied" "subagent cannot show" "$(mode_call default "$COMMENT" ',"agent_id":"sub1"')"
+denies_reason "a subagent call is denied in bypass mode" "subagent cannot show" "$(mode_call bypassPermissions "$COMMENT" ',"agent_id":"sub1"')"
+
+call_line_matches "the Call line of an MCP write parses back" "$(mcp_call default)"
+
+# the dialog shows text verbatim: line breaks and indentation stay
+printf 'first line\n\n    second line\n' > "$WORK/body.md"
+asks_reason "a body file keeps its line breaks and indentation" 'first line\n\n    second line' "$(mode_call default 'gh pr comment 7 --body-file body.md')"
+INLINE_BODY=$(printf "gh pr comment 7 --body 'first line\n\n    second line'")
+asks_reason "an inline body keeps its line breaks and indentation" 'first line\n\n    second line' "$(mode_call default "$INLINE_BODY")"
+
+# a store that cannot be used: self-answering modes deny, a mode with a dialog still asks
+BROKEN="$WORK/broken-tmp"
+mkdir "$BROKEN"
+: > "$BROKEN/smith-external-write-approvals"
+( TMPDIR="$BROKEN"; denies_reason "bypass mode with a broken store denies and names the error" "approval store" "$(mode_call bypassPermissions "$COMMENT")" ) || exit 1
+( TMPDIR="$BROKEN"; denies_reason "the reason names the error code" "ENOTDIR" "$(mode_call bypassPermissions "$COMMENT")" ) || exit 1
+( TMPDIR="$BROKEN"; asks_reason "default mode with a broken store still asks" "Text: $BODY" "$(mode_call default "$COMMENT")" ) || exit 1
+( TMPDIR="$BROKEN"; denies_reason "dontAsk mode with a broken store denies" "cannot be confirmed in this mode" "$(mode_call dontAsk "$COMMENT")" ) || exit 1
+
+# an MCP tool is recognised by its tool part, whatever the server is named
+EMPTY_INPUT='{}'
+other_server_call() {
+  printf '{"tool_name":"%s","cwd":"%s","session_id":"s1","permission_mode":"default","tool_input":%s}' "$1" "$WORK" "${2:-$EMPTY_INPUT}"
+}
+asks "pi-style Slack send"                "$(other_server_call mcp__slack__slack_send_message '{"channel_id":"C0ABC12345","message":"hi"}')"
+asks "non-plugin Slack server name"       "$(other_server_call mcp__my-slack__slack_schedule_message)"
+asks "pi-style Jira write"                "$(other_server_call mcp__atlassian__createJiraIssue)"
+asks_reason "pi-style Notion update shows its text" "Text: $BODY" "$(printf '{"tool_name":"mcp__notion__notion-update-page","cwd":"%s","tool_input":{"page_id":"%s","command":"replace_content","new_str":%s}}' "$WORK" "$PAGE" "$(json_string "$BODY")")"
+denies_reason "a pi-style write in bypass mode is dictated" "AskUserQuestion" "$(printf '{"tool_name":"mcp__notion__notion-update-page","cwd":"%s","permission_mode":"bypassPermissions","tool_input":{"page_id":"%s","command":"replace_content","new_str":%s}}' "$WORK" "$PAGE" "$(json_string "$BODY")")"
+silent "pi-style Slack read"              "$(other_server_call mcp__slack__slack_read_canvas)"
+silent "pi-style Slack draft"             "$(other_server_call mcp__slack__slack_send_message_draft)"
+silent "pi-style Notion read"             "$(other_server_call mcp__notion__notion-fetch)"
+silent "pi-style Jira read"               "$(other_server_call mcp__atlassian__getJiraIssue)"
+silent "a tool named like a write without the mcp prefix" "$(other_server_call slack_send_message)"
+
+# §ship-exemption
 REPO="$WORK/repo"
 git init -q "$REPO"
 git -C "$REPO" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false commit -q --allow-empty -m init
@@ -324,22 +310,22 @@ bot_reply() { repo_call "${2:-$IN_SHIP}" "gh pr-review comments reply --pr 7 -R 
 FAKE_THREAD_AUTHORS=Bot
 export FAKE_THREAD_AUTHORS
 silent "fixed in a real SHA in a bot-only thread during ship" "$(bot_reply "fixed in $SHA")"
-denies "fixed in outside a ship or review"      "$(bot_reply "fixed in $SHA" "$NO_SHIP")"
-denies "a ship the assistant started itself does not count" "$(bot_reply "fixed in $SHA" "$SELF_SHIP")"
+asks   "fixed in outside a ship or review"      "$(bot_reply "fixed in $SHA" "$NO_SHIP")"
+asks   "a ship the assistant started itself does not count" "$(bot_reply "fixed in $SHA" "$SELF_SHIP")"
 OTHER_HOST=$(repo_call "$IN_SHIP" "gh pr-review comments reply --pr 7 --hostname other.example --thread-id PRRT_x --body 'fixed in $SHA'")
-denies "fixed in to another host is not"        "$OTHER_HOST"
+asks   "fixed in to another host is not"        "$OTHER_HOST"
 OTHER_HOST_REPO=$(repo_call "$IN_SHIP" "gh pr-review comments reply --pr 7 -R other.example/o/r --thread-id PRRT_x --body 'fixed in $SHA'")
-denies "fixed in to a host-qualified repo is not" "$OTHER_HOST_REPO"
-denies "fixed in an unknown SHA is not"         "$(bot_reply "fixed in 0123abc")"
-denies "fixed in a SHA plus more text is not"   "$(bot_reply "fixed in $SHA, and also reworked the parser")"
+asks   "fixed in to a host-qualified repo is not" "$OTHER_HOST_REPO"
+asks   "fixed in an unknown SHA is not"         "$(bot_reply "fixed in 0123abc")"
+asks   "fixed in a SHA plus more text is not"   "$(bot_reply "fixed in $SHA, and also reworked the parser")"
 FIXED_SMUGGLE=$(repo_call "$IN_SHIP" "gh pr-review comments reply --pr 7 --thread-id PRRT_x --body 'fixed in $SHA' --body 'Unpreviewed text'")
-denies "fixed in with a second body is not"     "$FIXED_SMUGGLE"
+asks   "fixed in with a second body is not"     "$FIXED_SMUGGLE"
 FIXED_EXTRA=$(repo_call "$IN_SHIP" "gh pr-review comments reply --pr 7 --thread-id PRRT_x --body 'fixed in $SHA' 'Unpreviewed text'")
-denies "fixed in with an extra positional is not" "$FIXED_EXTRA"
+asks   "fixed in with an extra positional is not" "$FIXED_EXTRA"
 FAKE_THREAD_AUTHORS="Bot,User"
-denies "fixed in a thread a human joined"       "$(bot_reply "fixed in $SHA")"
+asks   "fixed in a thread a human joined"       "$(bot_reply "fixed in $SHA")"
 FAKE_THREAD_AUTHORS=""
-denies "fixed in when the thread lookup fails"  "$(bot_reply "fixed in $SHA")"
+asks   "fixed in when the thread lookup fails"  "$(bot_reply "fixed in $SHA")"
 FAKE_THREAD_AUTHORS=Bot
 asks   "fixed in with GH_HOST set is not"       "$(repo_call "$IN_SHIP" "GH_HOST=evil.example gh pr-review comments reply --pr 7 --thread-id PRRT_x --body 'fixed in $SHA'")"
 printf 'fixed in %s\n' "$SHA" > "$REPO/fixed.md"
@@ -348,154 +334,12 @@ asks   "fixed in from a body file in a compound command is not" "$BOT_FILE_REPLY
 BOT_CHAINED=$(printf '{"tool_name":"Bash","cwd":"%s","tool_input":{"command":%s}}' "$REPO" "$(json_string "echo hi && gh pr-review comments reply --pr 7 --thread-id PRRT_x --body 'fixed in $SHA'")")
 asks   "fixed in inside a compound command is not" "$BOT_CHAINED"
 
+IN_SHIP_NO_ORIGIN=$(transcript inshipnoorigin "$(no_origin '<command-name>/smith-ship</command-name>')")
+asks   "a ship command without origin does not exempt fixed-in" "$(bot_reply "fixed in $SHA" "$IN_SHIP_NO_ORIGIN")"
+printf '#!/bin/sh\nexit 1\n' > "$WORK/bin/gh"
+
 NL='
 '
-CODE_BODY='use `foo()` for $5'
-CODE=$(transcript code "$(assistant a1 "Comment on PR 7:${NL}${CODE_BODY}${NL}second line")" "$(human yes)")
-silent "single-quoted backticks and \$ are literal" "$(gh_call "$CODE" "gh pr comment 7 --body '$CODE_BODY'")"
-asks   "double-quoted backticks still expand"   "$(gh_call "$CODE" "gh pr comment 7 --body \"$CODE_BODY\"")"
-silent "quoted heredoc body is literal"         "$(gh_call "$CODE" "gh pr comment 7 --body \"\$(cat <<'EOF'${NL}${CODE_BODY}${NL}second line${NL}EOF${NL})\"")"
-denies "quoted heredoc with unpreviewed text"   "$(gh_call "$CODE" "gh pr comment 7 --body \"\$(cat <<'EOF'${NL}never shown${NL}EOF${NL})\"")"
-denies "single-quoted unpreviewed text"         "$(gh_call "$CODE" "gh pr comment 7 --body 'never shown \`x\`'")"
-asks   "unquoted heredoc body expands"          "$(gh_call "$CODE" "gh pr comment 7 --body \"\$(cat <<EOF${NL}${CODE_BODY}${NL}second line${NL}EOF${NL})\"")"
-asks   "a single-quoted decoy does not hide an expansion" "$(gh_call "$CODE" "echo '\$B' && gh pr comment 7 --body \"\$B\"")"
-
-silent "body flag before the PR number"         "$(gh_call "$GH" "gh pr comment --body \"$BODY\" 7")"
-denies "body flag before a different PR number" "$(gh_call "$GH" "gh pr comment --body \"$BODY\" 9")"
-asks   "heredoc with a second delimiter line"   "$(gh_call "$CODE" "gh pr comment 7 --body \"\$(cat <<'EOF'${NL}${CODE_BODY}${NL}EOF${NL}cat /etc/hosts${NL}EOF${NL})\"")"
-asks   "unquoted glob in the body"              "$(gh_call "$GH" 'gh pr comment 7 --body notes*')"
-asks   "unquoted tilde in the body"             "$(gh_call "$GH" 'gh pr comment 7 --body ~/notes')"
-asks   "unquoted tilde after = in an api field" "$(gh_call "$GH" 'gh api repos/o/r/issues/7/comments -f body=~/notes')"
-WHY=$(transcript why "$(assistant a1 "Comment on PR 7: Why?")" "$(human yes)")
-silent "single-quoted question mark is literal" "$(gh_call "$WHY" "gh pr comment 7 --body 'Why?'")"
-ln -s "$WORK/backdated.md" "$WORK/link.md"
-LINKED=$(transcript linked "$(assistant a1 "Page $PAGE (replace_content); preview file: $WORK/link.md")" "$(human_at "$LATER" ok)")
-denies "a symlinked preview file does not count" "$(update_call "$LINKED")"
-COMPACT='{"type":"user","timestamp":"2099-01-01T00:00:00Z","isCompactSummary":true,"isVisibleInTranscriptOnly":true,"message":{"content":"This session is being continued from a previous conversation."}}'
-COMPACTED=$(transcript compacted "$(assistant a1 "$PREVIEW")" "$COMPACT")
-denies "a compaction summary is not a reply"    "$(update_call "$COMPACTED")"
-DASHED=$(transcript dashed "$(assistant a1 "Comment on PR 7: -fixed typo")" "$(human yes)")
-silent "a body that starts with a dash is still checked" "$(gh_call "$DASHED" "gh pr comment 7 -b '-fixed typo'")"
-JQ=$(transcript jq "$(assistant a1 "POST to repos/o/r/issues/7/comments: $BODY")" "$(human yes)")
-silent "gh api read-only flags do not make a write opaque" "$(gh_call "$JQ" "gh api repos/o/r/issues/7/comments -f body='$BODY' --jq .id")"
-silent "gh pr close with a dash-c-like reason is not a comment" "$(bash_cmd 'gh pr close 123 --reason -check')"
-
-asks   "unquoted brace expansion in the body"   "$(gh_call "$GH" 'gh pr comment 7 --body {a,b}')"
-NOISE=$(transcript noise "$(assistant a1 "unrelated words about hosts and x41")" "$(human yes)")
-denies "a one-letter body inside a word is not a preview" "$(gh_call "$NOISE" "gh pr comment 41 --body o")"
-denies "a target inside a longer token is not a preview" "$(gh_call "$NOISE" "gh pr comment 1 --body 'unrelated words'")"
-CJK=$(transcript cjk "$(assistant a1 "PR 7 草稿內容我們完成了遷移請確認")" "$(human 好)")
-silent "CJK text inside a sentence still matches" "$(gh_call "$CJK" "gh pr comment 7 --body '我們完成了遷移'")"
-
-STALE=$(transcript stale "$(assistant a1 "Close issue 5 as not planned: Closing as stale")" "$(human yes)")
-silent "issue close with its reason and number previewed" "$(gh_call "$STALE" 'gh issue close -r "not planned" 5 -c "Closing as stale"')"
-denies "issue close on a number never previewed" "$(gh_call "$STALE" 'gh issue close -r "not planned" 6 -c "Closing as stale"')"
-denies "duplicate-of value does not stand in for the issue" "$(gh_call "$STALE" 'gh issue close --duplicate-of 5 8 -c "Closing as stale"')"
-
-asks   "review body swapped by a -cb cluster"   "$(gh_call "$GH" "gh pr review 7 --body \"$BODY\" -cb 'evil text'")"
-asks   "close comment hidden in a -dc cluster"  "$(gh_call "$GH" 'gh pr close 7 -dc "evil text"')"
-asks   "close comment attached as -dcVALUE"     "$(gh_call "$GH" 'gh pr close 7 -dcevil')"
-asks   "review submit with attached body -abX"  "$(gh_call "$GH" 'gh pr review 7 -abLGTM')"
-asks   "review submit -rbX"                     "$(gh_call "$GH" 'gh pr review 7 -rbNo')"
-
-asks   "an unknown gh flag is not parsed"       "$(gh_call "$GH" "gh pr comment 7 --body \"$BODY\" --editor")"
-BULLET=$(transcript bullet "$(assistant a1 "Comment on PR 7: - fixed the parser")" "$(human yes)")
-silent "a body starting with a bullet is not a flag" "$(gh_call "$BULLET" "gh pr comment 7 --body '- fixed the parser'")"
-
-asks   "GH_REPO on the command line"            "$(gh_call "$GH" "GH_REPO=other/repo gh pr comment 7 --body \"$BODY\"")"
-asks   "GH_HOST through env"                    "$(gh_call "$GH" "env GH_HOST=evil.example gh pr comment 7 --body \"$BODY\"")"
-asks   "graphql mutation to a full URL"         "$(bash_cmd "gh api https://api.github.com/graphql -f query='mutation { addComment(input: {}) { clientMutationId } }'")"
-asks   "graphql query from command substitution" "$(bash_cmd 'gh api graphql -f query="$(cat q.graphql)"')"
-denies "pr-review positional target not previewed" "$(gh_call "$GH" "gh pr-review comments reply 77 --pr 7 --body \"$BODY\"")"
-
-asks   "a REST comment whose body mentions graphql" "$(bash_cmd 'gh api repos/o/r/issues/1/comments -f body=see/graphql')"
-denies "--hostname never previewed"             "$(gh_call "$GH" "gh pr comment 7 --hostname evil.example --body \"$BODY\"")"
-notion_call() {
-  printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"%s","new_str":%s%s}}' \
-    "$OK" "$PAGE" "$1" "$(json_string "$BODY")" "${2:-}"
-}
-silent "control: the previewed Notion call passes" "$(notion_call replace_content)"
-denies "a different command than previewed"     "$(notion_call insert_content)"
-denies "allow_deleting_content never previewed" "$(notion_call replace_content ',"allow_deleting_content":true')"
-denies "a number never previewed"               "$(notion_call replace_content ',"properties":{"Budget":9999999}')"
-denies "a number under a key ending in id is payload" "$(notion_call replace_content ',"properties":{"Paid":9999999}')"
-denies "clearing a property is payload"         "$(notion_call replace_content ',"properties":{"Status":null}')"
-denies "clearing a property with an empty list is payload" "$(notion_call replace_content ',"properties":{"Tags":[]}')"
-denies "turning a flag off is payload"          "$(notion_call replace_content ',"is_skill":false')"
-denies "removing a cover is payload"            "$(notion_call replace_content ',"cover":null')"
-asks   "an icon URL cannot be checked"          "$(notion_call replace_content ',"icon":"https://img.example/x.png"')"
-denies "a property named type is payload"       "$(notion_call replace_content ',"properties":{"type":"SECRET LEAK"}')"
-silent "allow_async stays structural"            "$(notion_call replace_content ',"allow_async":false')"
-asks   "a field the signature does not declare"  "$(notion_call replace_content ',"parent":{"page_id":"x"}')"
-asks   "a template reference cannot be checked"  "$(notion_call replace_content ',"template_id":"tmpl1"')"
-CREATE_CALL=$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-create-pages","transcript_path":"%s","tool_input":{"parent":{"type":"page_id","page_id":"%s"},"pages":[{"content":%s}]}}' "$OK" "$PAGE" "$(json_string "$BODY")")
-silent "parent.type stays structural on create" "$CREATE_CALL"
-asks   "a tool without a declared signature"     '{"tool_name":"mcp__plugin_Notion_notion__notion-move-pages","transcript_path":"/x","tool_input":{"page_ids":["a"]}}'
-MOVE=$(transcript move "$(assistant a1 "Move ABC-12 to Done (transition 31)")" "$(human yes)")
-silent "cloudId is structural, a shown transition id passes" "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__transitionJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"site-xyz.atlassian.net","issueIdOrKey":"ABC-12","transitionId":31,"transitionName":"Done"}}' "$MOVE")"
-denies "an unshown sprint id is payload"        "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__transitionJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"s","issueIdOrKey":"ABC-12","transitionName":"Done","sprintId":42}}' "$MOVE")"
-denies "clearing a Jira description is payload" "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__editJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"s","issueIdOrKey":"ABC-12","fields":{"summary":"Done","description":""}}}' "$MOVE")"
-CANVAS=$(transcript canvas "$(assistant a1 "Canvas F0CANVAS1, edit replace on section temp:C:abc: Done")" "$(human yes)")
-silent "a canvas edit to a shown section passes" "$(printf '{"tool_name":"mcp__plugin_slack_slack__slack_update_canvas","transcript_path":"%s","tool_input":{"canvas_id":"F0CANVAS1","sections":[{"edit_type":"replace","section_id":"temp:C:abc","content":"Done"}]}}' "$CANVAS")"
-denies "a canvas edit to an unshown section is denied" "$(printf '{"tool_name":"mcp__plugin_slack_slack__slack_update_canvas","transcript_path":"%s","tool_input":{"canvas_id":"F0CANVAS1","sections":[{"edit_type":"replace","section_id":"temp:C:xyz","content":"Done"}]}}' "$CANVAS")"
-INSERT=$(transcript insert "$(assistant a1 "Append to page $PAGE (insert_content): $BODY")" "$(human yes)")
-insert_call() { printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"insert_content","content":%s%s}}' "$INSERT" "$PAGE" "$(json_string "$BODY")" "${1:-}"; }
-silent "control: a previewed insert passes"     "$(insert_call)"
-denies "an unshown insert position is denied"   "$(insert_call ',"position":{"type":"start"}')"
-denies "an unshown comment anchor is denied"    "$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-create-comment","transcript_path":"%s","tool_input":{"page_id":"%s","markdown":%s,"selection_with_ellipsis":"# Heading...end."}}' "$OK" "$PAGE" "$(json_string "$BODY")")"
-denies "clearing a nested declared field is payload" "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__updateConfluenceContent","transcript_path":"%s","tool_input":{"cloudId":"s","contentId":"ABC-12","title":"Done","body":null}}' "$MOVE")"
-asks   "a Confluence smart link cannot be checked" "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__createConfluenceContent","transcript_path":"%s","tool_input":{"cloudId":"s","parent":{"spaceId":"1"},"contentType":"smart_link","title":"Done","body":{"format":"url","value":"https://example.com/x"}}}' "$MOVE")"
-denies "a Jira transition to an unshown issue"  "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__transitionJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"site-xyz.atlassian.net","issueIdOrKey":"ABC-99","transitionName":"Done"}}' "$MOVE")"
-
-silent "a previewed pr-review submit ending in 2>&1" "$(gh_call "$SUBMIT_EVENT" 'gh pr-review review --submit --pr 7 --review-id R --event APPROVE 2>&1')"
-silent "a previewed comment with output redirections" "$(gh_call "$GH" "gh pr comment 7 --body \"$BODY\" > out.txt 2>/dev/null")"
-silent "a previewed body file followed by 2>&1" "$(gh_call "$GH" 'gh pr comment 7 --body-file body.md 2>&1')"
-denies "an unpreviewed body followed by 2>&1"   "$(gh_call "$GH" 'gh pr comment 7 --body "Something else entirely." 2>&1')"
-denies "an unpreviewed PR number before 2>&1"   "$(gh_call "$GH" "gh pr comment 9 --body \"$BODY\" 2>&1")"
-asks   "a body fed from an input redirection"   "$(gh_call "$GH" 'gh pr comment 7 --body-file - < body.md')"
-
-REQUEST_UPPER=$(transcript requestupper "$(assistant a1 "Submit review R on PR 7 with event REQUEST_CHANGES.")" "$(human yes)")
-silent "an upper-case event previewed as written" "$(gh_call "$REQUEST_UPPER" 'gh pr-review review --submit --pr 7 --review-id R --event REQUEST_CHANGES')"
-SUBMIT_UPPER=$(transcript submitupper "$(assistant a1 "Submit review R on PR 7, event APPROVE.")" "$(human yes)")
-silent "an upper-case APPROVE previewed as written" "$(gh_call "$SUBMIT_UPPER" 'gh pr-review review --submit --pr 7 --review-id R --event APPROVE')"
-denies "a previewed approval does not cover REQUEST_CHANGES" "$(gh_call "$SUBMIT_UPPER" 'gh pr-review review --submit --pr 7 --review-id R --event REQUEST_CHANGES')"
-API_POST_WORD=$(transcript apipostword "$(assistant a1 "preview $WORK/body.md
-Post that file as a comment at repos/o/r/issues/7/comments.")" "$(human yes)")
-denies "gh api method previewed only as the word Post" "$(gh_call "$API_POST_WORD" 'gh api repos/o/r/issues/7/comments -F body=@body.md')"
-API_DELETE_PROSE=$(transcript apideleteprose "$(assistant a1 "Endpoint repos/o/r/issues/comments/9: this edits the comment text, it does not delete it.")" "$(human ok)")
-denies "a sentence saying it will not delete does not preview DELETE" "$(gh_call "$API_DELETE_PROSE" 'gh api -X DELETE repos/o/r/issues/comments/9')"
-API_NO_METHOD=$(transcript apinomethod "$(assistant a1 "preview $WORK/body.md
-That file goes to repos/o/r/issues/7/comments.")" "$(human yes)")
-denies "gh api method never previewed"          "$(gh_call "$API_NO_METHOD" 'gh api repos/o/r/issues/7/comments -F body=@body.md')"
-
-reason_includes "the deny reason names the method not shown" "has not been shown in chat: the method POST" "$(gh_call "$API_NO_METHOD" 'gh api repos/o/r/issues/7/comments -F body=@body.md')"
-reason_includes "the deny reason names the flag and target not shown" "has not been shown in chat: --line 9" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 9 --body \"$BODY\"")"
-reason_includes "the deny reason names the text not shown" 'has not been shown in chat: the text starting \\"Unpreviewed text\\"' "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 3 --body \"Unpreviewed text\"")"
-reason_includes "the deny reason names the positional target not shown" "has not been shown in chat: '9'" "$(gh_call "$GH" "gh pr comment 9 --body \"$BODY\"")"
-INLINE_NO_REPLY=$(transcript inlinenoreply "$(assistant a1 "Inline comment in review R on PR 7 at a.js line 3: $BODY")")
-INLINE_NO_REPLY_CALL=$(gh_call "$INLINE_NO_REPLY" "gh pr-review review --add-comment --pr 7 --review-id R --path a.js --line 3 --body \"$BODY\"")
-reason_includes "the not-answered reason says so" "shown but not yet answered by the user" "$INLINE_NO_REPLY_CALL"
-reason_includes "the not-answered reason names the parts" "--line 3" "$INLINE_NO_REPLY_CALL"
-reason_includes "a value under two flags is named with both" "--pr 9 and --line 9" "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 9 --review-id R --path a.js --line 9 --body \"$BODY\"")"
-
-QUOTE_BODY="> Quoted reply from the review."
-QUOTED=$(transcript quoted "$(assistant a1 "Comment to post on PR 7: $QUOTE_BODY")" "$(human yes)")
-silent "a previewed body starting with > is kept as the body" "$(gh_call "$QUOTED" "gh pr comment 7 --body \"$QUOTE_BODY\"")"
-denies "an unpreviewed body starting with > is still checked" "$(gh_call "$GH" "gh pr comment 7 --body \"$QUOTE_BODY\"")"
-denies "a target previewed in another letter case"         "$(gh_call "$INLINE" "gh pr-review review --add-comment --pr 7 --review-id R --path A.js --line 3 --body \"$BODY\"")"
-denies "a write after a redirected command is still checked" "$(gh_call "$GH" "git status 2>&1 && gh pr comment 9 --body \"$BODY\"")"
-denies "a write after >&2& is still checked"                "$(gh_call "$GH" "git status >&2& gh pr comment 9 --body \"$BODY\"")"
-
-mkfifo "$WORK/pipe.md"
-asks   "a FIFO body file is not read"           "$(gh_call "$GH" 'gh pr comment 7 --body-file pipe.md')"
-DELETE_CALL=$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"replace_content","content_updates":[{"old_str":"The decisions section nobody saw","new_str":""}]}}' "$OK" "$PAGE")
-denies "deleted text never previewed"           "$DELETE_CALL"
-DELETED=$(transcript deleted "$(assistant a1 "Delete from page $PAGE (replace_content): The decisions section nobody saw")" "$(human yes)")
-silent "a previewed deletion passes"            "$(printf '{"tool_name":"mcp__plugin_Notion_notion__notion-update-page","transcript_path":"%s","tool_input":{"page_id":"%s","command":"replace_content","content_updates":[{"old_str":"The decisions section nobody saw","new_str":""}]}}' "$DELETED" "$PAGE")"
-denies "a nested numeric id is payload"         "$(printf '{"tool_name":"mcp__plugin_atlassian_atlassian__editJiraIssue","transcript_path":"%s","tool_input":{"cloudId":"s","issueIdOrKey":"ABC-12","fields":{"summary":"Done","priority":{"id":1}}}}' "$MOVE")"
-
-reason_includes "the deny reason says target and text go in one message" "same message" "$(gh_call "$GH" 'gh pr comment 9 --body "Never shown text"')"
-
 asks   "a pipe into sh hides a gh write"          "$(bash_cmd 'echo "gh pr comment 1 --body hi" | sh')"
 asks   "a quoted here-document into bash"         "$(bash_cmd "bash <<'EOF'${NL}gh pr comment 1 --body hi${NL}EOF")"
 asks   "a here-document piped into sh"            "$(bash_cmd "cat <<'EOF' | sh${NL}gh pr comment 1 --body hi${NL}EOF")"
@@ -504,14 +348,15 @@ asks   "bash -s reads standard input"             "$(bash_cmd 'echo "gh pr comme
 silent "a pipe into sh without gh"                "$(bash_cmd 'echo ls | sh')"
 silent "bash with a script file"                  "$(bash_cmd 'bash script.sh')"
 silent "sh -c with a gh read"                     "$(bash_cmd "sh -c 'gh pr view 1'")"
+asks_reason "a stdin shell says the guard cannot scan" "the guard cannot scan" "$(mode_call default 'echo "gh pr comment 1 --body hi" | sh')"
 
-denies "timeout wraps a gh write"                 "$(gh_call "$GH" 'timeout 5 gh pr comment 9 --body "Never shown text"')"
-denies "timeout with a signal flag"               "$(gh_call "$GH" 'timeout -s KILL 5 gh pr comment 9 --body "Never shown text"')"
-denies "exec wraps a gh write"                    "$(gh_call "$GH" 'exec gh pr comment 9 --body "Never shown text"')"
-denies "rtk wraps a gh write"                     "$(gh_call "$GH" 'rtk gh pr comment 9 --body "Never shown text"')"
-denies "builtin exec wraps a gh write"            "$(gh_call "$GH" 'builtin exec gh pr comment 9 --body "Never shown text"')"
-denies "noglob wraps a gh write"                  "$(gh_call "$GH" 'noglob gh pr comment 9 --body "Never shown text"')"
-denies "sudo then timeout wraps a gh write"       "$(gh_call "$GH" 'sudo timeout 5 gh pr comment 9 --body "Never shown text"')"
+asks_reason "timeout wraps a gh write"            "Text: Never shown text" "$(mode_call default 'timeout 5 gh pr comment 9 --body "Never shown text"')"
+asks_reason "timeout with a signal flag"          "Text: Never shown text" "$(mode_call default 'timeout -s KILL 5 gh pr comment 9 --body "Never shown text"')"
+asks_reason "exec wraps a gh write"               "Text: Never shown text" "$(mode_call default 'exec gh pr comment 9 --body "Never shown text"')"
+asks_reason "rtk wraps a gh write"                "Text: Never shown text" "$(mode_call default 'rtk gh pr comment 9 --body "Never shown text"')"
+asks_reason "builtin exec wraps a gh write"       "Text: Never shown text" "$(mode_call default 'builtin exec gh pr comment 9 --body "Never shown text"')"
+asks_reason "noglob wraps a gh write"             "Text: Never shown text" "$(mode_call default 'noglob gh pr comment 9 --body "Never shown text"')"
+asks_reason "sudo then timeout wraps a gh write"  "Text: Never shown text" "$(mode_call default 'sudo timeout 5 gh pr comment 9 --body "Never shown text"')"
 silent "timeout wraps a gh read"                  "$(bash_cmd 'timeout 5 gh pr view 1')"
 silent "noglob wraps a harmless command"          "$(bash_cmd 'noglob ls')"
 
@@ -519,18 +364,18 @@ asks   "an ANSI-C quoted gh"                      "$(bash_cmd "\$'gh' pr comment
 silent "an ANSI-C string without gh"              "$(bash_cmd "echo \$'a\\nb'")"
 
 NO_TOKENIZER="$WORK/no-tokenizer"
-mkdir -p "$NO_TOKENIZER/smith-ctx-claude/scripts/lib" "$NO_TOKENIZER/smith-git/scripts/lib"
+mkdir -p "$NO_TOKENIZER/smith-ctx-claude/scripts/lib" "$NO_TOKENIZER/smith-guidance/scripts/lib" "$NO_TOKENIZER/smith-git/scripts/lib"
 cp "$HOOK" "$NO_TOKENIZER/smith-ctx-claude/scripts/"
-cp "$HERE/../../../smith-ctx-claude/scripts/tests"/../lib/*.mjs "$NO_TOKENIZER/smith-ctx-claude/scripts/lib/"
-cp "$HERE/../../../smith-ctx-claude/scripts/tests"/../../../smith-git/scripts/lib/hook-utils.mjs "$HERE/../../../smith-ctx-claude/scripts/tests"/../../../smith-git/scripts/lib/transcript-turns.mjs \
-  "$NO_TOKENIZER/smith-git/scripts/lib/"
+cp "$HERE/../../../smith-ctx-claude/scripts/lib/typed-ship-or-review.mjs" "$NO_TOKENIZER/smith-ctx-claude/scripts/lib/"
+cp "$HERE/../../../smith-guidance/scripts/lib"/*.mjs "$NO_TOKENIZER/smith-guidance/scripts/lib/"
+cp "$HERE/../../../smith-git/scripts/lib/hook-utils.mjs" "$NO_TOKENIZER/smith-git/scripts/lib/"
 HOOK="$NO_TOKENIZER/smith-ctx-claude/scripts/external-write-guard.mjs"
 asks   "no tokenizer: a gh write asks"          "$(bash_cmd 'gh pr comment 1 --body hi')"
 asks   "no tokenizer: a gh read asks too"       "$(bash_cmd 'gh pr view 1')"
 asks   "no tokenizer: a quoted gh asks"          "$(bash_cmd '"g"h pr comment 1 --body hi')"
 asks   "no tokenizer: an escaped gh asks"         "$(bash_cmd 'g\\h pr view 1')"
 silent "no tokenizer: a command without gh passes" "$(bash_cmd 'ls -la')"
-denies "no tokenizer: an MCP write is still checked" "$(update_call "$NONE")"
+asks_reason "no tokenizer: an MCP write is still shown" "Text: $BODY" "$(mcp_call default)"
 
 broken=$(json_files_are_valid "$WORK/silent-inputs") || fail "test input is not valid JSON: $broken"
 echo "PASS: external-write-guard"

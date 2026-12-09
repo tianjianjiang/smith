@@ -3,12 +3,19 @@ export const TARGET = "target";
 export const REFERENCE = "reference";
 export const STRUCTURAL = "structural";
 export const URL_REFERENCE = "reference when a URL";
+const MCP_TOOL_NAME = /^mcp__.+?__(.+)$/;
+
+export function toolPart(toolName) {
+  const match = typeof toolName === "string" ? MCP_TOOL_NAME.exec(toolName) : null;
+  return match ? match[1] : null;
+}
+
 export const ANY_KEY = "*";
 export const SCALAR = "$value";
 
-const NOTION = "mcp__plugin_Notion_notion__notion-";
-const ATLASSIAN = "mcp__plugin_atlassian_atlassian__";
-const SLACK = "mcp__plugin_slack_slack__slack_";
+const NOTION = "notion-";
+const ATLASSIAN = "";
+const SLACK = "slack_";
 
 const NOTION_PROPERTIES = {
   [ANY_KEY]: { [SCALAR]: CONTENT, type: STRUCTURAL, file_upload: REFERENCE },

@@ -1,9 +1,8 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ghNonBodyValueFlags, isCloseOrReopen, nonFlagTokensAfterGh } from "./gh-command.mjs";
-import { ANY_KEY, CONTENT, REFERENCE, SCALAR, STRUCTURAL, TARGET, URL_REFERENCE, WRITE_SIGNATURES } from "./write-signatures.mjs";
+import { ANY_KEY, CONTENT, REFERENCE, SCALAR, STRUCTURAL, TARGET, URL_REFERENCE, WRITE_SIGNATURES, toolPart } from "./write-signatures.mjs";
 
-const UUID_SHAPE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 const URL_SHAPE = /^[a-z][a-z0-9+.-]*:\/\/\S+$/i;
 
 const BODY_VALUE_FLAGS = new Set(["--body", "-b"]);
@@ -13,7 +12,6 @@ const API_FIELD_FLAGS = new Set(["-f", "--raw-field", "-F", "--field"]);
 const API_FILE_FIELD_FLAGS = new Set(["-F", "--field"]);
 const SHELL_EXPANSION = /[$`*?[~{]/;
 const UNQUOTED_GLOB = new Set(["*", "?", "[", "{"]);
-const ASCII_WORD_CHAR = /[A-Za-z0-9]/;
 const QUOTED_HEREDOC_SUBSTITUTION = /^\$\(cat <<(-?)(['"])(\w+)\2\n([\s\S]*?)\n\3\s*\)$/;
 
 export function contentLeaves(leaves, targets) {
@@ -22,28 +20,6 @@ export function contentLeaves(leaves, targets) {
 
 export function normalizeText(text) {
   return text.replace(/\s+/g, " ").trim();
-}
-
-function compactUuid(text) {
-  return text.toLowerCase().replace(/-/g, "");
-}
-
-function includesAsWhole(text, part) {
-  const guardStart = ASCII_WORD_CHAR.test(part[0]);
-  const guardEnd = ASCII_WORD_CHAR.test(part[part.length - 1]);
-  for (let index = text.indexOf(part); index !== -1; index = text.indexOf(part, index + 1)) {
-    const before = text[index - 1];
-    const after = text[index + part.length];
-    const startsClean = !guardStart || before === undefined || !ASCII_WORD_CHAR.test(before);
-    const endsClean = !guardEnd || after === undefined || !ASCII_WORD_CHAR.test(after);
-    if (startsClean && endsClean) return true;
-  }
-  return false;
-}
-
-export function previewIncludes(previewText, leaf) {
-  if (includesAsWhole(previewText, leaf)) return true;
-  return UUID_SHAPE.test(leaf) && includesAsWhole(compactUuid(previewText), compactUuid(leaf));
 }
 
 function deletesText(value) {
@@ -57,14 +33,17 @@ function clearsValue(value) {
   return value === null || value === false || blankText || emptyList;
 }
 
-function collectStringLeaves(value, leaves, key) {
+function collectStringLeaves(value, leaves, key, raw) {
   if (clearsValue(value)) {
     if (key !== undefined) leaves.push(key);
     return;
   }
   if (typeof value === "string") {
     const text = normalizeText(value);
-    if (text) leaves.push(text);
+    if (text) {
+      leaves.push(text);
+      if (!raw.has(text)) raw.set(text, value.trimEnd());
+    }
     return;
   }
   if (typeof value === "number") {
@@ -76,15 +55,15 @@ function collectStringLeaves(value, leaves, key) {
     return;
   }
   if (Array.isArray(value)) {
-    for (const item of value) collectStringLeaves(item, leaves, key);
+    for (const item of value) collectStringLeaves(item, leaves, key, raw);
     return;
   }
   if (value && typeof value === "object") {
     const deletion = deletesText(value);
-    if (deletion) collectStringLeaves(value.old_str, leaves, "old_str");
+    if (deletion) collectStringLeaves(value.old_str, leaves, "old_str", raw);
     for (const [childKey, item] of Object.entries(value)) {
       const locator = childKey === "old_str" || (deletion && childKey === "new_str");
-      if (!locator) collectStringLeaves(item, leaves, childKey);
+      if (!locator) collectStringLeaves(item, leaves, childKey, raw);
     }
   }
 }
@@ -101,7 +80,7 @@ function collectByRole(value, role, payload, path, key) {
     return;
   }
   const leaves = [];
-  collectStringLeaves(value, leaves, key);
+  collectStringLeaves(value, leaves, key, payload.raw);
   payload.leaves.push(...leaves);
   if (role === TARGET) leaves.forEach((leaf) => payload.targets.add(leaf));
 }
@@ -136,8 +115,8 @@ function collectBySignature(value, spec, payload, path, key) {
 }
 
 export function mcpPayload(toolName, toolInput) {
-  const payload = { leaves: [], targets: new Set(), opaque: null };
-  const signature = WRITE_SIGNATURES[toolName];
+  const payload = { leaves: [], targets: new Set(), raw: new Map(), opaque: null };
+  const signature = WRITE_SIGNATURES[toolPart(toolName)];
   if (!signature) {
     payload.opaque = "the guard has no declared signature for this tool";
     return payload;
@@ -158,7 +137,10 @@ function readBodyFile(path, cwd) {
 
 function addBody(payload, text) {
   const normalized = normalizeText(text);
-  if (normalized) payload.leaves.push(normalized);
+  if (normalized) {
+    payload.leaves.push(normalized);
+    if (!payload.raw.has(normalized)) payload.raw.set(normalized, text.trimEnd());
+  }
 }
 
 export function commandExpands(command) {
@@ -269,7 +251,7 @@ function collectBodyFlags(tokens, payload, cwd) {
 }
 
 export function ghPayload(tokens, cwd, targets, expands) {
-  const payload = { leaves: [], opaque: null, expands };
+  const payload = { leaves: [], raw: new Map(), opaque: null, expands };
   if (nonFlagTokensAfterGh(tokens)[0] === "api") {
     collectApiFields(tokens, payload, cwd);
   } else {

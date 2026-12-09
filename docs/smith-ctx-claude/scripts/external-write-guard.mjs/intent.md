@@ -62,7 +62,7 @@ unseen. Both matter.
   command nests too deeply to unwrap (`UNWRAP_DEPTH_EXCEEDED`). Both return
   `false` today. No ruling names the case.
 - Whether a `gh api` call that writes pull request text (the case
-  `ghApiPrTextAction` in `smith-ctx-claude/scripts/lib/gh-command.mjs`
+  `ghApiPrTextAction` in `smith-guidance/scripts/lib/gh-command.mjs`
   already recognises for `attribution-guard.mjs`) is denied at once with the
   hint of `smith-style/scripts/attribution-signatures.json`, instead of
   asking for a preview. A fix was proposed and not approved.
