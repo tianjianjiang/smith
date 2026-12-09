@@ -70,3 +70,35 @@ Checked for every change of this repository:
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 The definition of done above applies unchanged.
+
+## Description rule, second half (2026-12-10)
+
+### Files that change
+
+- `smith-skills/SKILL.md`: the `description` bullet loses the Claude Code
+  reason after "Put the key use case first".
+- `smith-ctx-claude/SKILL.md`: new section "Skill Listing Budget".
+- `smith-ctx-claude/references/SOURCES.md`: the source and its retrieval date.
+- `docs/smith-skills/`: `adr/2026-12-06-description-rule.md` set to
+  `accepted`, `spec.md` and `intent.md`.
+
+### Order of work
+
+1. `docs(smith-skills): record the description rule second half`.
+2. `docs(skills): move the listing budget fact to smith-ctx-claude`.
+
+### Risks
+
+- The `skill-lint.mjs` sentence stays and must stay in the bullet.
+- The fact is re-checked on the official page on the day of the build.
+
+### Proof
+
+- `grep -c "1,536\|least-invoked" smith-skills/SKILL.md` prints `0`.
+- `grep -c "Put the key use case first" smith-skills/SKILL.md` prints `1`.
+- `grep -c "Skill Listing Budget" smith-ctx-claude/SKILL.md` prints `1`.
+- `grep -c "retrieved 2026-12-10" smith-ctx-claude/references/SOURCES.md`
+  prints `1`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+The definition of done above applies unchanged.

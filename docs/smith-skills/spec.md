@@ -118,12 +118,27 @@ phrase that says what the skill is.
 - When a reader searches for "starts with a noun phrase"
 - Then nothing is found
 
-### §listing-budget-kept
+### §key-use-case-bare
 
-**EARS**: The `description` bullet shall keep the guidance to put the key
-use case first because of the 1,536-character listing cap.
+**EARS**: The `description` bullet shall keep the sentence "Put the key use
+case first" without a reason that is specific to one agent.
 
 **GWT**:
 - Given the `description` bullet
 - When a reader looks for the listing guidance
-- Then it holds "Put the key use case first" and "1,536 characters"
+- Then it holds "Put the key use case first" and neither "1,536" nor
+  "least-invoked"
+
+### §listing-budget-in-ctx-claude
+
+**EARS**: `smith-ctx-claude/SKILL.md` shall state that Claude Code caps each
+skill listing entry at 1,536 characters and drops whole descriptions,
+least-invoked skills first, once the listing exceeds its budget, and shall
+cite its source with the retrieval date in
+`smith-ctx-claude/references/SOURCES.md`.
+
+**GWT**:
+- Given `smith-ctx-claude/SKILL.md` and `smith-ctx-claude/references/SOURCES.md`
+- When a reader opens the section "Skill Listing Budget"
+- Then it holds "1,536 characters" and "least-invoked", and the sources file
+  holds https://code.claude.com/docs/en/skills.md with "retrieved 2026-12-10"
