@@ -9,6 +9,10 @@ function noteOnStandardError(message) {
   }
 }
 
+// Ends the process with status 1 for input it cannot use: Claude Code reads
+// that as a non-blocking error, so the call proceeds and the transcript shows
+// the hook as failed with the note under it. Status 0 would hide the note and
+// status 2 would block the call.
 export function readHookInput() {
   let text = "";
   try {
@@ -16,11 +20,10 @@ export function readHookInput() {
     const input = JSON.parse(text);
     if (input !== null && typeof input === "object" && !Array.isArray(input)) return input;
     noteOnStandardError(`hook input unreadable: not a JSON object after reading ${text.length} characters`);
-    return null;
   } catch (error) {
     noteOnStandardError(`hook input unreadable: ${error.code ?? error.name} after reading ${text.length} characters`);
-    return null;
   }
+  process.exit(1);
 }
 
 export function blockWithError(message) {

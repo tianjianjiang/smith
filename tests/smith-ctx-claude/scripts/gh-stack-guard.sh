@@ -87,7 +87,6 @@ GH_STACK_INSTALLED=1 silent "unrelated command is silent" \
   '{"tool_name":"Bash","tool_input":{"command":"ls -la"}}'
 GH_STACK_INSTALLED=1 silent "non-Bash tool is silent" \
   '{"tool_name":"Read","tool_input":{"file_path":"/x"}}'
-GH_STACK_INSTALLED=1 silent "malformed stdin gives no decision" 'not json'
 GH_STACK_INSTALLED=1 GIT_NO_DEFAULT=1 silent "unresolvable default branch stays silent" \
   '{"tool_name":"Bash","tool_input":{"command":"gh pr create --base feature-x"}}'
 unset GIT_NO_DEFAULT
@@ -99,22 +98,27 @@ out=$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"gh pr create --b
   | PATH="$GIT_ONLY" "$NODE" "$HOOK") || fail "gh missing: hook crashed"
 [ -z "$out" ] || fail "gh missing (ENOENT) should stay silent, got: $out"
 
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with no decision on standard output.
 unreadable() {
-  out=$(run "$1" "$2" 2>"$SHIM/stderr") || fail "$1: hook crashed"
+  out=$(run "$1" "$2" 2>"$SHIM/stderr"); status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
   [ -z "$out" ] || fail "$1: expected no output, got: $out"
   [ "$(cat "$SHIM/stderr")" = "hook input unreadable: $3" ] ||
     fail "$1: standard error must name the reason, got: $(cat "$SHIM/stderr")"
 }
 unreadable "malformed input says why on standard error" 'not json' 'SyntaxError after reading 8 characters'
 unreadable "empty input says why on standard error" '' 'SyntaxError after reading 0 characters'
+unreadable "wrong-shape input says why on standard error" '[]' 'not a JSON object after reading 2 characters'
 
-out=$(node "$HOOK" < "$SHIM" 2>"$SHIM/stderr") || fail "input that cannot be read: hook crashed"
+out=$(node "$HOOK" < "$SHIM" 2>"$SHIM/stderr"); status=$?
+[ "$status" = 1 ] || fail "input that cannot be read: expected exit status 1, got $status"
 [ -z "$out" ] || fail "input that cannot be read: expected no output, got: $out"
 [ "$(cat "$SHIM/stderr")" = "hook input unreadable: EISDIR after reading 0 characters" ] ||
   fail "input that cannot be read must name the system error, got: $(cat "$SHIM/stderr")"
 
 (printf 'not json' | node "$HOOK" 2>&1 >/dev/null; echo "$?" > "$SHIM/status") | true
-[ "$(cat "$SHIM/status")" = 0 ] ||
-  fail "unreadable input with nobody reading standard error must still exit 0, got: $(cat "$SHIM/status")"
+[ "$(cat "$SHIM/status")" = 1 ] ||
+  fail "unreadable input with nobody reading standard error must still exit 1, got: $(cat "$SHIM/status")"
 
 echo "PASS: gh-stack-guard"

@@ -1,4 +1,4 @@
-# Plan: hook input of the wrong shape is reported
+# Plan: unreadable or wrong-shape hook input ends the hook with status 1
 
 > What and why: [intent.md](intent.md). Requirements: [spec.md](spec.md).
 
@@ -49,3 +49,53 @@ checks, not this plan:
 - `smith-review/SKILL.md`: review converged, receipt written.
 - `smith-secret-guard-local/SKILL.md`: scan of the diff, commit messages,
   branch name and pull request title is clean.
+
+## Amendment of 2026-12-09: exit status 1
+
+The first part of this plan is done at `origin/main`. This part covers
+HI-1, HI-3 to HI-6 as changed or added.
+
+### Files that change
+
+- `smith-git/scripts/lib/hook-utils.mjs`: `readHookInput` ends the process
+  with status 1 after the note.
+- `smith-ctx-claude/scripts/attribution-guard.sh`: passes status 1 through
+  when the module reports unreadable input.
+- `smith-ctx-claude/references/HOOKS.md`: the sentence on malformed input of
+  `exit-plan-mode-guard`.
+- `tests/smith-git/scripts/lib/hook-utils.sh`: HI-1 and HI-3 expect status 1.
+- The tests of the guards that read through `readHookInput` (every one of
+  the 21 except `worktree-dirty-guard`, which has none): the case of
+  malformed input expects status 1 and the note (HI-5); where a guard had no
+  such case, one is added. `tests/smith-ctx-claude/scripts/attribution-guard.sh`
+  adds HI-6.
+- `docs/smith-git/scripts/lib/hook-utils.mjs/`: these documents and the ADR.
+
+### Order of work
+
+1. Documents (this folder), one commit.
+2. Tests red against `origin/main`, then `readHookInput` and
+   `attribution-guard.sh`, green, one commit.
+
+### Risks
+
+- A guard registered with `onFailure: "block"` would block on status 1; none
+  is registered in this repository.
+- A caller that read `null` for more than a silent allow: none; each of the
+  21 callers returns without output on `null`.
+- `attribution-guard.sh` cannot tell a failed import from an unreadable
+  input by status alone; it reads the note on standard error.
+
+### Proof
+
+- `bash tests/smith-git/scripts/lib/hook-utils.sh` ends with
+  `PASS: hook-utils`; against `origin/main` it prints `FAIL:` at HI-1.
+- Each guard's test ends with its `PASS:` line.
+- `git grep -n "hook input unreadable"` outside `docs/`, `tests/` and
+  `hook-utils.mjs` prints only `attribution-guard.sh` and `HOOKS.md`.
+- `sh tools/test/run.sh` ends with `EVERY TEST PASSES WITH ITS DEPENDENCIES
+  ALONE`.
+
+### Definition of done
+
+Unchanged: the list above.

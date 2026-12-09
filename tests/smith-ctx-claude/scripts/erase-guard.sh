@@ -12,10 +12,13 @@ fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
 
 decide_on() {
   printf '%s' "$1" > "$WORK/input" || { echo "FAIL: setup: could not record the hook input"; exit 2; }
-  out=$(node "$HOOK" < "$WORK/input" 2> "$WORK/stderr") || fail "$2: the hook exited non-zero"
+  out=$(node "$HOOK" < "$WORK/input" 2> "$WORK/stderr"); status=$?
   if [ "$3" = notes-unreadable-input ]; then
+    [ "$status" = 1 ] || fail "$2: the hook must exit with status 1, got $status"
     grep -q '^hook input unreadable' "$WORK/stderr" || fail "$2: the hook must note that it could not read the input, got: $(cat "$WORK/stderr")"
     grep -v '^hook input unreadable' "$WORK/stderr" | grep -q . && fail "$2: the hook wrote more than the unreadable-input note: $(cat "$WORK/stderr")"
+  elif [ "$status" != 0 ]; then
+    fail "$2: the hook exited with status $status"
   elif [ -s "$WORK/stderr" ]; then
     fail "$2: the hook wrote to standard error, so it did not check the command: $(cat "$WORK/stderr")"
   fi

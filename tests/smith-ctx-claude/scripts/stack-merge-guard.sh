@@ -4,6 +4,14 @@ HOOK="$HERE/../../../smith-ctx-claude/scripts/stack-merge-guard.mjs"
 
 SHIM="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 cat > "$SHIM/gh" <<'EOF'
 #!/bin/sh
@@ -250,7 +258,7 @@ GH_STUB_CHILDREN=1 assert_asks \
   "excessively nested eval fails closed" \
   "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":$(node -e 'console.log(JSON.stringify("eval \"".repeat(9) + "gh pr merge 42 --delete-branch" + "\"".repeat(9)))')}}"
 
-assert_silent "malformed stdin allowed" 'not json'
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
 assert_silent "non-Bash tool allowed" '{"tool_name":"Read","tool_input":{"file_path":"/x"}}'
 
 echo "PASS: stack-merge-guard"

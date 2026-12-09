@@ -193,5 +193,13 @@ cp "$HOOK" "$TMP/lone/attribution-guard.sh"
 bash_json s "git status" | "$TMP/lone/attribution-guard.sh" >/dev/null 2>&1
 [ "$?" = 2 ] || { echo "FAIL: a missing guard module blocks the call"; FAILURES=$((FAILURES + 1)); }
 
+echo "--- input the reader rejects ends the hook with status 1, not 2"
+for bad in 'not json:SyntaxError after reading 8 characters' '[]:not a JSON object after reading 2 characters' ':SyntaxError after reading 0 characters'; do
+  got=$(printf '%s' "${bad%%:*}" | "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || { echo "FAIL: input [${bad%%:*}] expected exit 1, got $status"; FAILURES=$((FAILURES + 1)); }
+  [ "$got" = "hook input unreadable: ${bad#*:}" ] || { echo "FAIL: input [${bad%%:*}] expected only the unreadable-input note, got: $got"; FAILURES=$((FAILURES + 1)); }
+done
+
 [ "$FAILURES" = 0 ] || fail "attribution-guard ($FAILURES case(s))"
 echo "PASS: attribution-guard"

@@ -3,6 +3,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../../../../smith-git/scripts/hooks/branch-name-guard.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 
 assert_exit() {
   printf '%s' "$2" | node "$HOOK" >/dev/null 2>&1
@@ -119,8 +127,8 @@ assert_exit "echoed git command is not a real invocation" \
   '{"tool_name":"Bash","tool_input":{"command":"echo git checkout -b feat/user_bad"}}' 0
 assert_exit "non-Bash tool allowed" \
   '{"tool_name":"Read","tool_input":{"file_path":"/x"}}' 0
-assert_exit "malformed stdin allowed" 'not json' 0
-assert_exit "null stdin allowed" 'null' 0
+unreadable "malformed stdin" 'not json' 'SyntaxError after reading 8 characters'
+unreadable "null stdin" 'null' 'not a JSON object after reading 4 characters'
 
 assert_exit "-umain upstream flag is not mistaken for a rename" \
   '{"tool_name":"Bash","tool_input":{"command":"git branch -umain feature-x"}}' 0

@@ -7,19 +7,23 @@ mkdir "$WORK/silent-inputs"
 silent_count=0
 
 fail() { echo "FAIL: $1"; exit 1; }
+# HI-5: input the shared reader rejects ends the hook with status 1 (a
+# non-blocking error), with the reader's note as the only output.
+unreadable() {
+  got=$(printf '%s' "$2" | node "$HOOK" 2>&1)
+  status=$?
+  [ "$status" = 1 ] || fail "$1: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: $3" ] || fail "$1: expected only the unreadable-input note, got: $got"
+}
 run() { printf '%s' "$1" | node "$HOOK"; }
 asks() { run "$2" | grep -q '"permissionDecision":"ask"' || fail "$1: expected ask"; }
 . "$HERE/../../../tools/test/helpers/json-string.sh"
 . "$HERE/../../../tools/test/helpers/json-inputs.sh"
 silent() {
-  if [ "$1" = "malformed stdin" ]; then
-    out=$(run "$2") || fail "$1: hook crashed"
-  else
-    silent_count=$((silent_count + 1))
-    input_file="$WORK/silent-inputs/$silent_count-$(printf '%s' "$1" | tr '/' '_')"
-    printf '%s' "$2" > "$input_file" || fail "$1: could not record the test input"
-    out=$(node "$HOOK" < "$input_file") || fail "$1: hook crashed"
-  fi
+  silent_count=$((silent_count + 1))
+  input_file="$WORK/silent-inputs/$silent_count-$(printf '%s' "$1" | tr '/' '_')"
+  printf '%s' "$2" > "$input_file" || fail "$1: could not record the test input"
+  out=$(node "$HOOK" < "$input_file") || fail "$1: hook crashed"
   [ -z "$out" ] || fail "$1: expected silent, got: $out"
 }
 reason_includes() {
@@ -61,7 +65,8 @@ silent "executeRead"          '{"tool_name":"mcp__plugin_atlassian_atlassian__ex
 silent "slack read canvas"    '{"tool_name":"mcp__plugin_slack_slack__slack_read_canvas","tool_input":{}}'
 silent "notion download read" '{"tool_name":"mcp__plugin_Notion_notion__notion-download-attachment","tool_input":{}}'
 silent "unrelated tool"       '{"tool_name":"Read","tool_input":{"file_path":"/x"}}'
-silent "malformed stdin"      'not json at all'
+unreadable "malformed stdin"  'not json at all' 'SyntaxError after reading 15 characters'
+unreadable "wrong-shape stdin" '[]' 'not a JSON object after reading 2 characters'
 
 bash_cmd() {
   printf '{"tool_name":"Bash","tool_input":{"command":%s}}' "$(json_string "$1")"

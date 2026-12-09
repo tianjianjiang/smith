@@ -108,3 +108,10 @@ touch "$repo/.claude/branch-guard.disabled"
 run_hook "$repo" "$repo" "$SERENA" '{"relative_path":"src/alpha.txt"}'
 expect_allow "opt-out marker"
 pass "the per-repo opt-out marker is honoured"
+
+for bad in 'not json:SyntaxError after reading 8 characters' '[]:not a JSON object after reading 2 characters'; do
+  got=$(printf '%s' "${bad%%:*}" | node "$HOOK" 2>&1); status=$?
+  [ "$status" = 1 ] || fail "input ${bad%%:*}: expected exit status 1, got $status"
+  [ "$got" = "hook input unreadable: ${bad#*:}" ] || fail "input ${bad%%:*}: expected only the unreadable-input note, got: $got"
+done
+pass "input the reader rejects ends the hook with status 1"
