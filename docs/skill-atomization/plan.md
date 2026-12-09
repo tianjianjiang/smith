@@ -20,7 +20,7 @@
 - **Stack**: a series of at most four pull requests that land in order,
   managed with `gh stack`, the GitHub command-line extension for stacked
   pull requests that `smith-gh-pr/SKILL.md` "Stacked PRs" describes, as
-  in `docs/test-tooling/layout/plan.md` §Rules for cutting the work.
+  in `docs/tools/test/plan.md` §Rules for cutting the work.
 - Principle names in the `smith-principles` rows, each defined in
   `smith-principles/SKILL.md`: DRY (Don't Repeat Yourself), KISS (Keep It
   Simple, Stupid), YAGNI (You Aren't Gonna Need It), MECE (Mutually

@@ -86,7 +86,7 @@ costs triggering precision.
 
 - Rewriting any existing skill's `description`.
 - A check on description wording, which waits for the verify tool of
-  `docs/test-tooling/layout/plan.md`.
+  `docs/tools/test/plan.md`.
 - Whether the skill listing cuts the descriptions of `smith-tools` and
   `smith-typescript`: at `origin/main` both descriptions are one sentence
   of about 120 characters, far under the 1,536-character cap per entry that

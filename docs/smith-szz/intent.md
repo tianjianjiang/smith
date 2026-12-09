@@ -88,7 +88,7 @@ rule stays.
   `README.md`, `smith-ctx-claude/REFERENCE.md`,
   `smith-ctx-claude/skill-triggers.json`, the allowlist
   `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`,
-  `tests/smith-szz/`, `docs/smith-szz/` and `docs/test-tooling/layout/plan.md`.
+  `tests/smith-szz/`, `docs/smith-szz/` and `docs/tools/test/plan.md`.
 
 ## Constraints
 

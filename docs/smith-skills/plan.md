@@ -59,7 +59,7 @@ Checked for every change of this repository:
 - The new text and the listing-budget lines that follow it must not
   contradict; the later lines are kept as they are.
 - No wording test exists; the Proof commands are the check until the
-  verify tool of `docs/test-tooling/layout/plan.md` lands.
+  verify tool of `docs/tools/test/plan.md` lands.
 
 ### Proof
 

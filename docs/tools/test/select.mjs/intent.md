@@ -36,7 +36,7 @@ is inferred, not measured per test.
 
 - Paths are the only declaration of which tests a change selects. A test
   at the mirrored path of its subject, as
-  `docs/test-tooling/layout/spec.md` §tooling-outside-tests requires,
+  `docs/tools/test/spec.md` §tooling-outside-tests requires,
   names by its path its subject and its owner, the skill folder that holds
   the subject, as `tests/«owner»/…` in that section. Code that more than
   one owner uses sits at a path that marks it as shared. The default
@@ -60,9 +60,9 @@ is inferred, not measured per test.
   clean-tree checker `verify-self-containedness.sh`, which takes each
   test's files from `select.mjs files` and needs another source once the
   selector leaves.
-- `docs/test-tooling/layout/spec.md`, whose §names-say-what lists the
+- `docs/tools/test/spec.md`, whose §names-say-what lists the
   selector and whose §suite-stays-green relies on the clean-tree checker,
-  and the work that `docs/test-tooling/layout/plan.md` orders.
+  and the work that `docs/tools/test/plan.md` orders.
 - Files that more than one owner uses, which move to a shared path once
   it is decided; the move is the declaration, and how a missed file is
   noticed is an open question below.
@@ -73,11 +73,11 @@ is inferred, not measured per test.
 ## Constraints
 
 - Path selection starts after stack four step 1 of
-  `docs/test-tooling/layout/plan.md`, which moves every test to its
+  `docs/tools/test/plan.md`, which moves every test to its
   mirrored path, and after every file that more than one owner uses sits at
   a shared path; until then `select.mjs` stays the default.
 - Skills still share code at run time, as
-  `docs/test-tooling/layout/intent.md` states, and making them independent
+  `docs/tools/test/intent.md` states, and making them independent
   is future work outside this intent. Marking shared code by its path is
   not future work: path selection needs it. For example,
   `smith-git/scripts/lib/hook-utils.mjs` serves hooks of other skills, and
@@ -128,7 +128,7 @@ is inferred, not measured per test.
   alone: tests that read the live repository, such as
   `skill-lint.test.sh` linting every real `SKILL.md`. Selecting by the
   changed file's owner alone, a change to another skill's `SKILL.md`
-  would skip it with no signal. `docs/test-tooling/layout/plan.md` records
+  would skip it with no signal. `docs/tools/test/plan.md` records
   these reads among the problems for later stacks.
 - How a file that a second owner uses but that sits outside a shared path
   is noticed without a scan or a list.
@@ -139,15 +139,15 @@ is inferred, not measured per test.
 - The unstable branch: its name, who keeps it rebased, and when it is
   retired.
 - What replaces `select.mjs files` for `verify-self-containedness.sh`.
-- Which changes `docs/test-tooling/layout/spec.md` and
-  `docs/test-tooling/layout/plan.md` need, agreed with the work those
+- Which changes `docs/tools/test/spec.md` and
+  `docs/tools/test/plan.md` need, agreed with the work those
   files order.
 
 ## Gaps left by the move, 2026-12-07
 
 The move of the tooling to `tools/test/` and of the tests to `tests/`
 (pull requests 486 to 491, `origin/main` 1be0499b) left problems that
-`docs/test-tooling/layout/plan.md` "Problems recorded for later stacks" and
+`docs/tools/test/plan.md` "Problems recorded for later stacks" and
 this folder name. This section sorts them by whether they depend on path
 selection becoming the default selector. The owner deferred that ruling, as
 the body of pull request 406 says, so only the problems that do not depend
@@ -197,7 +197,7 @@ on it are solved here.
 Each depends on the ruling that path selection becomes the default, or on
 the retirement of `select.mjs` that follows it:
 - Whether the hand-written entries of `tools/test/hidden-reads.json` are
-  removed or each justified (`docs/test-tooling/layout/plan.md` first
+  removed or each justified (`docs/tools/test/plan.md` first
   problem). `spec.md` §live-reads-stay-with-their-owner resolves them when
   path selection holds.
 - How `tests/tools/test/run-affected.sh` runs the tooling where it lives,
@@ -206,8 +206,8 @@ the retirement of `select.mjs` that follows it:
   with known changes copies the tools into one. Running in place means
   changing all three to take the checkout from the working folder, in a
   selector that path selection retires.
-- The items of the list that `docs/test-tooling/layout/plan.md` and
-  `spec.md` §Changes to `docs/test-tooling/layout/` keep for path
+- The items of the list that `docs/tools/test/plan.md` and
+  `spec.md` §Changes to `docs/tools/test/` keep for path
   selection (the live-repository-reads item, the fake-repository item and
   the seam-gap risks), and the inventory of cross-owner uses that
   `plan.md` of this folder makes for the move to shared paths; it is not
@@ -217,6 +217,6 @@ the retirement of `select.mjs` that follows it:
 
 - Latent scan gaps of `select.mjs`: `Not doing` above rules out fixing the
   scan, and the repository lists no gap by name (`grep -rn 'latent\|round 7'
-  docs/test-tooling` finds nothing).
+  docs/tools/test` finds nothing).
 - Making path selection the default, and retiring `select.mjs`.
 - `smith-ctx-claude/scripts/test-inject-plan.sh` and its tests.

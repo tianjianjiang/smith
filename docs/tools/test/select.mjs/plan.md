@@ -1,7 +1,7 @@
 # Plan: gaps left by the move, 2026-12-07
 
-Intent: `docs/test-tooling/path-selection/intent.md` "Gaps left by the move".
-Contract: `docs/test-tooling/path-selection/spec.md` "Requirements added
+Intent: `docs/tools/test/select.mjs/intent.md` "Gaps left by the move".
+Contract: `docs/tools/test/select.mjs/spec.md` "Requirements added
 2026-12-07". This file plans only that change. The plan for path selection
 itself, which `spec.md` defers to this file, is not written: it waits for
 the owner's ruling that path selection becomes the default.
@@ -14,9 +14,9 @@ the owner's ruling that path selection becomes the default.
   `run.sh --jobs`.
 - `tests/tools/test/run.sh`, `tests/tools/test/run-affected.sh`: one
   case per requirement.
-- `docs/test-tooling/path-selection/` (with
-  `adr/2026-12-07-one-job-count.md`) and
-  `docs/test-tooling/layout/plan.md`.
+- `docs/tools/test/select.mjs/` and
+  `docs/tools/test/adr/2026-12-07-one-job-count.md`, and
+  `docs/tools/test/plan.md`.
 
 ## Order of work
 

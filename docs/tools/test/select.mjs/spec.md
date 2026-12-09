@@ -3,14 +3,14 @@
 Status: draft, begun on 2026-11-24 and last changed on 2026-11-25, for the
 repository owner's review.
 
-> The *why* lives in `docs/test-tooling/path-selection/intent.md`. This
+> The *why* lives in `docs/tools/test/select.mjs/intent.md`. This
 > file states what must hold; how and in which order it is made to hold
-> belongs in a later `docs/test-tooling/path-selection/plan.md`. Each
+> belongs in a later `docs/tools/test/select.mjs/plan.md`. Each
 > requirement is written in EARS (Easy Approach to Requirements Syntax)
 > with GWT (Given-When-Then) acceptance scenarios, as in
-> `docs/test-tooling/layout/spec.md`.
+> `docs/tools/test/spec.md`.
 
-Vocabulary, on top of `docs/test-tooling/layout/spec.md`:
+Vocabulary, on top of `docs/tools/test/spec.md`:
 - Owner: the top-level folder that holds a file, such as `smith-git/`; a
   test's owner is the first folder under `tests/`, as `tests/«owner»/…`.
 - Shared path: the root folder `lib/`, which belongs to no skill; a file
@@ -54,7 +54,7 @@ Vocabulary, on top of `docs/test-tooling/layout/spec.md`:
   given; selection lives in `run-affected.sh`.
 - Change: the files that differ between the working tree, its untracked,
   not ignored, files included, and its merge base with the default branch,
-  as `docs/test-tooling/layout/spec.md` §names-say-what has the runner use
+  as `docs/tools/test/spec.md` §names-say-what has the runner use
   "the changes against the default branch"; a renamed file counts as both
   its old and its new path.
 - macOS host: the Mac with 10 processors and a third-party endpoint security
@@ -127,7 +127,7 @@ rule and the owner rule apply to every file outside `tests/«owner»/`,
   of which selected nothing, and runs the full suite
 
 **GWT**:
-- Given a change that touches only `docs/test-tooling/layout/spec.md`, whose
+- Given a change that touches only `docs/tools/test/spec.md`, whose
   owner `docs` has no folder under `tests/`
 - When the runner runs with no tests given
 - Then it prints that file with the mirror rule and the owner rule, each of
@@ -152,7 +152,7 @@ and every test use by design, are outside this rule.
 The checker measures only uses that some test exercises. A use by code that
 no test runs cannot make selection skip a test, since no test depends on it,
 but it still breaks this requirement; the inventory for the move, in
-`docs/test-tooling/path-selection/plan.md`, is what finds it. Uses on
+`docs/tools/test/select.mjs/plan.md`, is what finds it. Uses on
 3cd2f68 that the move must cover include
 `smith-git/scripts/lib/hook-utils.mjs`, which hooks of `smith-ctx-claude`
 import; `smith-ctx-claude/scripts/write-reload-flag.sh` and
@@ -171,7 +171,7 @@ reading `smith-subagents/SKILL.md`, falls under
 so it is no skill and the naming rule of the Agent Skills specification, the
 published format of a skill folder, https://agentskills.io/specification
 (read on 2026-11-24), quoted in
-`docs/test-tooling/path-selection/intent.md`, does not reach it. Claude Code
+`docs/tools/test/select.mjs/intent.md`, does not reach it. Claude Code
 finds skills one level deep only, `~/.claude/skills/<skill-name>/SKILL.md`
 in https://code.claude.com/docs/en/skills.md, read on 2026-11-24, and a
 trial with Claude Code 2.1.331 on that date loaded no skill from a folder
@@ -277,7 +277,7 @@ the tests of every owner run is used by more than one owner;
 §shared-code-has-a-path puts it under `lib/`, its own cases, against
 fixtures, move to its mirrored path under `tests/lib/`, and a change to it
 runs the full suite. The name of the test that checks a `SKILL.md` is open:
-by `docs/test-tooling/layout/spec.md` §names-say-what a test carries its
+by `docs/tools/test/spec.md` §names-say-what a test carries its
 subject's name, which here is `SKILL.md`.
 
 ## §inference-leaves-default
@@ -298,8 +298,8 @@ them names `select.mjs`.
 **GWT**:
 - Given the default branch after that change
 - When tracked files are searched for `select.mjs`, alongside a control term
-  known to hit, leaving out `docs/test-tooling/` and every `fixtures/`
-  folder, as `docs/test-tooling/layout/spec.md` §references-resolve does
+  known to hit, leaving out `docs/tools/test/` and every `fixtures/`
+  folder, as `docs/tools/test/spec.md` §references-resolve does
 - Then `select.mjs` is found nowhere and the control term is found; and `git
   ls-tree -r --name-only feat/select-tests-by-inference` lists files named
   `select.mjs`, `run-affected.test.sh`, `hidden-reads.json` and
@@ -312,20 +312,20 @@ them names `select.mjs`.
 
 **EARS**: The repository shall keep the name of
 `smith-ctx-claude/scripts/tests/list-folders.sh` until it is retired in the
-step of `docs/test-tooling/layout/plan.md` that moves every test to
+step of `docs/tools/test/plan.md` that moves every test to
 `tests/«owner»/`, and shall retire it in that step, since listing `tests/`
 then reads the folder of every owner; the places that name it are listed in
-the section "Changes to `docs/test-tooling/layout/`".
+the section "Changes to `docs/tools/test/`".
 
 **GWT**:
 - Given the default branch after that step
 - When tracked files are searched for `list-folders.sh`, alongside a control
-  term known to hit, leaving out `docs/test-tooling/` and every `fixtures/`
+  term known to hit, leaving out `docs/tools/test/` and every `fixtures/`
   folder
 - Then `list-folders.sh` is found nowhere and the control term is found
 
 Path selection becomes the default only after the step of
-`docs/test-tooling/layout/plan.md` that will "Move the test tooling to
+`docs/tools/test/plan.md` that will "Move the test tooling to
 `tools/test/` and every test to its mirrored path under `tests/`" has landed
 and §shared-code-has-a-path holds, as `intent.md` Constraints require.
 
@@ -386,9 +386,9 @@ trustd(8). The waiting therefore goes with the endpoint security extension,
 not with the macOS checkers; proving cause would need a run with that
 extension excluded, which this spec does not ask for. Before any change for
 speed, the `node` starts of each of the 10 slowest tests are counted; the
-counts go into `docs/test-tooling/path-selection/plan.md`, not here.
+counts go into `docs/tools/test/select.mjs/plan.md`, not here.
 
-## Changes to `docs/test-tooling/layout/`
+## Changes to `docs/tools/test/`
 
 Agreed with the work those files order, not made by this spec:
 - `spec.md` §tooling-outside-tests: `tests/lib/` mirrors the root `lib/`.
@@ -433,7 +433,7 @@ Agreed with the work those files order, not made by this spec:
 - [`docs/test-tooling/layout/plan.md:148`](https://github.com/tianjianjiang/smith/blob/3cd2f680a13d85ce7f1711087b53adb013c9cd08/docs/test-tooling/layout/plan.md?plain=1#L148), the step that moves every test:
   it retires `smith-ctx-claude/scripts/tests/list-folders.sh`, by
   §inference-leaves-default, and edits every tracked file that names it
-  outside `docs/test-tooling/` on 3cd2f68: under
+  outside `docs/tools/test/` on 3cd2f68: under
   `smith-ctx-claude/scripts/tests/`, `run.sh:14`, `:32`,
   `run-affected.sh:12`, `verify-self-containedness.sh:17`, `select.mjs:9`,
   `run.test.sh:9` and `run-affected.test.sh:27`, `:948`, `:1013`, `:1161`,
@@ -465,7 +465,7 @@ Decided:
    rebase are the count that `intent.md` Assumptions to validate asks for
    (repository owner, 2026-11-24).
 6. `feat/select-tests-by-inference` is frozen, no longer rebased and never
-   deleted, once every stack of `docs/test-tooling/layout/plan.md` has
+   deleted, once every stack of `docs/tools/test/plan.md` has
    landed and the clean-tree checker of §owner-tree-proves-selection has
    found no test that path selection skipped while it was the default
    (repository owner, 2026-11-24).
@@ -485,13 +485,13 @@ Decided:
    change to one runs the full suite by the shared rule (repository owner,
    2026-11-25).
 10. `smith-ctx-claude/scripts/tests/list-folders.sh` keeps its name, though
-    `docs/test-tooling/layout/spec.md` §names-say-what makes a tool's name
+    `docs/tools/test/spec.md` §names-say-what makes a tool's name
     a verb from `run`, `select`, `verify` and `validate`, until it is
-    retired in the step of `docs/test-tooling/layout/plan.md` that moves
+    retired in the step of `docs/tools/test/plan.md` that moves
     every test to `tests/«owner»/` (repository owner, 2026-11-25).
 
 No owner decision is open in this spec. The name of the test whose subject
-is a `SKILL.md` is settled with the work of `docs/test-tooling/layout/`, as
+is a `SKILL.md` is settled with the work of `docs/tools/test/`, as
 listed above.
 
 ## Open questions
@@ -505,7 +505,7 @@ require rather than patched with a list, a scan or a count:
   §live-reads-stay-with-their-owner forbids it, and no check finds it.
 - A use by code of another owner's file that no test runs breaks
   §shared-code-has-a-path without failing any test. The inventory that
-  `docs/test-tooling/path-selection/plan.md` makes for the move finds such
+  `docs/tools/test/select.mjs/plan.md` makes for the move finds such
   uses once, as an aid to the move; it is never an input to selection, so it
   is not the list or scan that `intent.md` Not doing rejects, and a use
   added after the move is found only by a test that exercises it.

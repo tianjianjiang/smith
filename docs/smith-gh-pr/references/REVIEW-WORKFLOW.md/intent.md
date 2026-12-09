@@ -33,5 +33,5 @@ None.
 
 None of the three items was already done: at `origin/main` the line "CodeRabbit finding is Info/Nitpick" is present, the auto-address workflow has no pre-existing exclusion, and the section "/ultrareview — Cloud Deep-Review" documents the command as separate.
 
-- A wording test of the three rules waits for the `verify-` tool of `docs/test-tooling/layout/plan.md`, stack three, step 6; a grep test of Markdown is not added meanwhile. The checks are Proof commands in `plan.md`.
+- A wording test of the three rules waits for the `verify-` tool of `docs/tools/test/plan.md`, stack three, step 6; a grep test of Markdown is not added meanwhile. The checks are Proof commands in `plan.md`.
 - Found and not changed in this change, outside the three items: other facts in the ultrareview section differ from the retrieved page: the page says a review takes 5 to 15 minutes (the section says 5–10), the cost is "typically $5 to $25" (the section says ~$5–$20), the Ultra plan also has 3 free runs, and posting findings to a pull request is available from v2.1.227. They are outside the three reported items and are left unchanged.
