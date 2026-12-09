@@ -105,7 +105,7 @@ documents of this folder.
    no output, exit 1 (SR-5).
 4. `git grep -n -i "skill-router" -- smith-ctx-claude/references/HOOKS.md README.md`:
    no output, exit 1; the numbered steps of "Verification" in `HOOKS.md` run
-   1 to 20 (SR-6).
+   1 to 27 (SR-6).
 5. `git ls-files smith-ctx-claude/scripts/skill-trigger-eval.mjs smith-ctx-claude/evals/skill-trigger`
    lists them, and `sh tools/test/run.sh tests/smith-ctx-claude/scripts/skill-trigger-eval.sh`
    ends `PASS: skill-trigger-eval` (SR-7).

@@ -10,7 +10,6 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 
 | Hook | Event (matcher) | Blocks / Advisory |
 |---|---|---|
-| `skill-router.mjs` | UserPromptSubmit | Advisory: on a prompt the owner typed, surfaces candidate skills that are not loaded yet |
 | `external-write-guard.mjs` | PreToolUse (`mcp__.*`, `Bash`) | Denies the external writes it matches (see its section) until their payload was previewed in chat and the user replied |
 | `askuserquestion-arity.mjs` | PreToolUse (`AskUserQuestion`) | Blocks a multi-question call |
 | `volatile-artifact-guard.mjs` | Stop / SubagentStop / SessionEnd | Advisory: lists files written under volatile paths |
@@ -32,32 +31,6 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 | `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `truncate`, `find -delete`, `git clean -f`, `git rm -f`, `git reset --hard`, `git checkout --`, `git stash drop`, `git stash clear`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
 | `attribution-model-stamp.sh` | PreToolUse (`Bash`) | Refreshes the model-id file the Claude model source reads for `Assisted-by:` trailers |
 | `attribution-guard.sh` | PreToolUse (`Bash\|mcp__.*`) | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a declared write signature and its text passes the attribution rule |
-
-## skill-router
-
-**skill-router** (`smith-ctx-claude/scripts/skill-router.mjs`) — advisory
-UserPromptSubmit router that surfaces candidate smith skills per prompt from
-`skill-triggers.json`. It is a hint; `skill-load-gate` is the enforcement.
-
-- **Owner-typed prompts only.** The event also fires for a background
-  task's notification and for a message from another session. The hook
-  input carries only the prompt text, so the router stays silent when the
-  text opens with `<task-notification` or `Another Claude session`.
-- **No skill that is already loaded.** It scans `transcript_path` with
-  `scripts/lib/skills-invoked.mjs` and drops every skill loaded in the
-  session or listed under `alwaysLoaded` in `skill-gate.json`, as well as
-  a skill the prompt itself names. A rule's `note` is still emitted when
-  all of its skills are dropped. With a transcript it cannot read it
-  treats no skill as loaded.
-- **No everyday word that is common outside the skill's subject.** Words
-  such as `fix`, `merge`, `commit`, `improve` or `denied` on their own
-  match no rule. A single word stays when it names a tool or is a term
-  of the skill's subject (`rebase`, `investigate`, `grill`, `slack`).
-- The footer says to load with the Skill tool and no longer offers
-  reading the `SKILL.md`.
-
-**Known limitation**: the prompt of a scheduled wakeup or a loop tick has
-no marker in its text, so the router treats it as owner-typed.
 
 ## external-write-guard
 
@@ -1454,7 +1427,6 @@ mkdir -p "$HOME/.claude" && ${EDITOR:-nano} "$HOME/.claude/settings.json"
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/skill-router.mjs\"" },
           { "type": "command", "command": "bash \"$HOME/.claude/skills/smith-ctx-claude/scripts/context-warning.sh\"" }
         ]
       }
@@ -1597,16 +1569,12 @@ don't assume registration worked just because the JSON parses). Hook
 definitions load at session start, so start a new `claude` session first,
 then:
 
-1. **skill-router** — in a new session, send a prompt that matches a known
-   trigger (e.g. mention "pull request"); confirm a skill-router advisory
-   listing candidate skills appears. Load one of them with the Skill tool
-   and send the prompt again; confirm that skill is no longer listed.
-2. **branch-guard** — on a repo's default branch, attempt an `Edit`/`Write`;
+1. **branch-guard** — on a repo's default branch, attempt an `Edit`/`Write`;
    confirm Claude Code blocks it citing branch-guard. Then create a
    branch/worktree and confirm the same edit proceeds normally.
-3. **worktree-dirty-guard** — with uncommitted changes present, invoke
+2. **worktree-dirty-guard** — with uncommitted changes present, invoke
    `EnterWorktree`; confirm it's blocked citing the dirty checkout.
-4. **external-write-guard** — trigger a payload-carrying MCP write (e.g. edit a
+3. **external-write-guard** — trigger a payload-carrying MCP write (e.g. edit a
    Jira issue); confirm a permission prompt appears citing the external-write
    rule. If your settings already `allow` that MCP tool, the `ask` should
    still prompt per the "Resolved" note below; if it doesn't, that note's
@@ -1620,66 +1588,66 @@ then:
    `threadId` makes the request itself fail harmlessly server-side — nothing
    real gets resolved — while still confirming the guard doesn't intercept
    it).
-5. **askuserquestion-arity** — send a 2-question `AskUserQuestion`; confirm it
+4. **askuserquestion-arity** — send a 2-question `AskUserQuestion`; confirm it
    is blocked. A single question proceeds.
-6. **volatile-artifact-guard** — write a file under `/tmp`, then stop; confirm
+5. **volatile-artifact-guard** — write a file under `/tmp`, then stop; confirm
    the advisory lists it.
-7. **branch-rename-open-pr** — on a branch with an open PR, attempt
+6. **branch-rename-open-pr** — on a branch with an open PR, attempt
    `git branch -m`; confirm it is blocked.
-8. **branch-name-guard** — attempt `git checkout -b feat/bad_name`; confirm
+7. **branch-name-guard** — attempt `git checkout -b feat/bad_name`; confirm
    it is blocked with a suggested fix (`feat/bad-name`). Attempt
    `git checkout -b wip/no-type-prefix`; confirm it is blocked (no
    suggestion offered — `wip` isn't a fixable typo of a known type). Then
    `git checkout -b feat/good-name`; confirm it proceeds.
-9. **inline-comment-lint** — write a code file with 1+ full-line comments
+8. **inline-comment-lint** — write a code file with 1+ full-line comments
    (any full-line comment triggers); confirm the advisory reminder appears. The
    write still proceeds (advisory only).
    Test suite: `tools/test/run.sh`
-10. **coined-shorthand-lint** — write a file introducing two or more `[A-Z][0-9]`
+9. **coined-shorthand-lint** — write a file introducing two or more `[A-Z][0-9]`
     labels (e.g. `T1`, `T2`); confirm the advisory appears.
-11. **review-orchestration-guard** — spawn a `pr-review-toolkit:*` subagent;
+10. **review-orchestration-guard** — spawn a `pr-review-toolkit:*` subagent;
     confirm the advisory points you to `/review-pr` / `/smith-review`.
-12. **skill-read-substitution-guard** — Read a `SKILL.md` under a skills root;
+11. **skill-read-substitution-guard** — Read a `SKILL.md` under a skills root;
     confirm the advisory points you to the Skill tool.
-13. **skill-claim-lint** — end a turn whose message says `using
+12. **skill-claim-lint** — end a turn whose message says `using
     @smith-clarity` without loading that skill with the Skill tool; confirm
     the turn is refused once and continues. The hook does not refuse the
     continued turn a second time. A claim of a name that is no skill of
     this repository gets an advisory and no refusal.
-14. **gh-stack-guard** — with the `gh stack` extension installed,
+13. **gh-stack-guard** — with the `gh stack` extension installed,
     run `gh pr create --base <a-non-default-branch>`; confirm the advisory points
     you to `gh stack`. Then run `git rebase --onto x y` as a Bash tool call;
     confirm a permission prompt whose reason names `gh stack checkout` and
     `gh stack sync`. Without the extension both stay silent.
-15. **attribution-model-stamp** — run any Bash command, then confirm
+14. **attribution-model-stamp** — run any Bash command, then confirm
     `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plans/.assisted-model-*` holds the current
     model id, and that `smith-style/scripts/attribution.sh` prints
     `Assisted-by: Claude:<model>`. The Bash call is never blocked or altered.
-16. **exit-plan-mode-guard** — in plan mode, call `ExitPlanMode` in the same
+15. **exit-plan-mode-guard** — in plan mode, call `ExitPlanMode` in the same
     message as the plan explanation (or with no prior elaboration turn at
     all); confirm it is blocked. Then send the explanation as its own
     plain-text turn first, and call `ExitPlanMode` with no accompanying
     text in a later turn; confirm it proceeds. If the call is rejected with
     feedback, confirm a bare retry (no fresh elaboration turn) is blocked,
     and that sending fresh elaboration before the retry proceeds.
-17. **stack-merge-guard** — with an open PR whose base is a branch that has
+16. **stack-merge-guard** — with an open PR whose base is a branch that has
     its own open PR, run `gh pr merge <the-base-PR> --delete-branch`; confirm
     it prompts naming the still-open child PR, then **deny** the prompt (a
     real merge would otherwise delete the base branch out from under the
     child). Confirm `gh pr merge <either-PR>` without `--delete-branch` does
     NOT prompt.
-18. **amend-shared-commit-guard** — create a branch off another branch's tip
+17. **amend-shared-commit-guard** — create a branch off another branch's tip
     with no commit of your own yet (`git switch -c scratch/probe`), then run
     `git commit --amend`; confirm it prompts naming the other branch, then
     **deny** the prompt (a real amend would otherwise rewrite the parent
     branch's commit). Make a real commit on `scratch/probe`, then run
     `git commit --amend --no-edit`; confirm it proceeds without prompting.
-19. **rtk-find-symlink-guard** — with rtk older than 0.46.0 installed, run `find -L . -type f`
+18. **rtk-find-symlink-guard** — with rtk older than 0.46.0 installed, run `find -L . -type f`
     (or `rtk find -L . -type f`); confirm the advisory appears pointing to
     `test -f` / `rtk proxy find`. Confirm `rtk proxy find -L . -type f` and a
     plain `find . -type f` (no `-L`) stay silent. With rtk 0.46.0 or later
     installed, confirm `find -L . -type f` also stays silent.
-20. **subagent-contract-guard** — spawn a `general-purpose` subagent with a
+19. **subagent-contract-guard** — spawn a `general-purpose` subagent with a
     prompt that describes read-only investigation in your own words; confirm it
     is blocked and that the refusal contains the block to paste. Paste that
     block verbatim above your instructions and re-issue; confirm it proceeds.
@@ -1691,28 +1659,28 @@ then:
     and carries the personal-data sentence proceeds, that the same spawn
     without the sentence is blocked, and that a `pr-review-toolkit:*` spawn
     that carries the sentence is not blocked while one without it is (step
-    11's orchestration advisory still fires on it — that is a different
+    10's orchestration advisory still fires on it — that is a different
     hook).
     Then run a `Workflow` call whose script lacks the contract sentence;
     confirm the guard neither blocks it nor adds a ledger line.
-21. **post-merge-pull-reminder** — merge a real pull request with
+20. **post-merge-pull-reminder** — merge a real pull request with
     `gh pr merge <PR> --squash`; confirm the advisory appears reminding you to
     fast-forward-only pull the default branch. Confirm `gh pr merge <PR> --auto`,
     `gh pr merge <PR> --help`, and a non-merge command (`gh pr view <PR>`) stay
     silent.
-22. **coderabbit-status-check** — run `coderabbit review --agent` or
+21. **coderabbit-status-check** — run `coderabbit review --agent` or
     `cr review --agent`; confirm the advisory appears reminding you to check
     `"status":"review_completed"` and non-empty `reviewedFiles`. Confirm
     `coderabbit review` (no `--agent`), `coderabbit --help`, and
     `coderabbit auth status` stay silent.
-23. **attribution-guard, commits** — attempt `git commit -m "x"` and confirm
+22. **attribution-guard, commits** — attempt `git commit -m "x"` and confirm
     it blocks with the recipe; confirm that `git commit -F` naming an absolute
     draft the line was appended to with `attribution.sh >> «file»` lands, that
     a draft without the line, a relative draft path, `git add -A && git commit
     -F «file»`, a `git merge` with the generated message and a `git revert`
     without `--no-commit` are blocked, and that `git status`/`git log` stay
     silent.
-24. **attribution-guard, pull-request text and Slack drafts** — attempt `gh pr
+23. **attribution-guard, pull-request text and Slack drafts** — attempt `gh pr
     create --body "x"` and confirm it blocks as literal text even with a
     correct line; attempt `gh pr-review comments reply --body 'x'` and a Slack
     draft with no `Assisted-by:` line and confirm both block with the recipe.
@@ -1721,14 +1689,14 @@ then:
     `gh api` POST to a comments endpoint are blocked, that "on behalf of" in
     the body blocks even with a correct line present, and that `gh pr view`
     and other MCP tools stay silent.
-25. **personal-data-guard** — yourself, not through an agent, pipe a payload
+24. **personal-data-guard** — yourself, not through an agent, pipe a payload
     that carries a string you listed in `personal-data-guard.json` into the
     hook, for example
     `{"tool_name":"Bash","tool_input":{"command":"echo «listed string»"}}`;
     confirm it exits 2 and that the refusal does not print the string.
     Confirm `git commit -m "x"` and a `curl` with no personal data are not
     blocked by this hook.
-26. **worktree-path-guard** — launch the session inside a scratch repository
+25. **worktree-path-guard** — launch the session inside a scratch repository
     that has a commit and no `.gitignore` rule covering `.claude/worktrees/`
     (with such a rule, read tools pass with a note and write tools are sent to
     the built-in `Edit`/`Write`). `EnterWorktree`, then call Serena
@@ -1736,12 +1704,12 @@ then:
     confirm it is blocked and the message names the same path under
     `.claude/worktrees/«name»/`. Re-issue with that path; confirm it proceeds.
     Confirm `list_memories` is not blocked.
-27. **skill-load-gate** — in a new session that has loaded no skill, run
+26. **skill-load-gate** — in a new session that has loaded no skill, run
     `git commit --allow-empty -m probe` on a scratch branch; confirm it is
     refused and the refusal names `@smith-git`. Load `smith-git` with the
     Skill tool and run it again; confirm this hook no longer refuses it.
     Confirm `git status` is never refused.
-28. **erase-guard** — in a scratch folder, run `rm probe.txt` as a Bash tool
+27. **erase-guard** — in a scratch folder, run `rm probe.txt` as a Bash tool
     call; confirm it is denied and the reason names `/usr/bin/trash` and a
     move into a `mktemp -d` folder. Confirm `rmdir` of an empty folder and
     `/usr/bin/trash probe.txt` proceed.
@@ -1771,7 +1739,7 @@ silently. Before v2.1.211, the classifier could approve a Bash command
 running outside the sandbox without showing the prompt the hook requested
 [...]; a hook `\"deny\"` was always honored" — that narrower pre-v2.1.211
 exception is fixed upstream (this machine runs 2.1.245). Manually confirm
-(step 4 above) on your own install/version regardless, since this is
+(step 3 above) on your own install/version regardless, since this is
 verified from docs, not from an empirical test on a standing `allow` rule.
 Separately, unrelated to `permissions.allow`: a `PermissionRequest` hook can
 resolve a permission prompt "on behalf of the user" (confirmed in the docs)

@@ -344,9 +344,8 @@ own pull requests:
 - `smith-guidance/SKILL.md`, `smith-ctx/SKILL.md`: a rule replaced by its
   pointer. `smith-standards/SKILL.md` keeps its text; a new lint backs
   three of its preferences (rank 5).
-- One new `smith-«name»/SKILL.md` per procedure skill, and its trigger in
-  `smith-ctx-claude/skill-triggers.json` and
-  `smith-ctx-claude/REFERENCE.md`.
+- One new `smith-«name»/SKILL.md` per procedure skill, and its entry in the
+  skill catalog of `smith-ctx-claude/REFERENCE.md`.
 - New hooks under `smith-ctx-claude/scripts/`, and the rank 5 lint under
   `smith-standards/scripts/` beside `inline-comment-lint.mjs`, each listed
   in `README.md` "Hooks (manual registration)" and in its own skill's
@@ -505,7 +504,6 @@ the rank 5 preferences, has a hook or test behind it.
 
 - A pointer is weaker than the rule it replaces: on Cursor and Kiro no
   hook runs, and the agent must follow the pointer to read the procedure.
-  The skill-router trigger table is the safety net on Claude Code only.
 - A hook that judges command names refuses rebuildable cases and misses
   erasures by other means, such as a redirection that truncates a file or
   a `mv` over an existing file. Each hook names what it cannot see.

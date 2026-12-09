@@ -6,7 +6,7 @@ description: Claude Code context management. Use when context passes the warning
 # Claude Code Context Management
 
 **Prerequisites:** @smith-ctx/SKILL.md
-**Companion (Layer 3, read on demand):** `smith-ctx-claude/REFERENCE.md` — hooks, linting hooks, permission modes, agent features + dispatch, /goal, model routing, tool search, plugin and bundled-skill discovery, session analytics, moved trigger table + skill catalog. Read only when configuring those surfaces.
+**Companion (Layer 3, read on demand):** `smith-ctx-claude/REFERENCE.md` — hooks, linting hooks, permission modes, agent features + dispatch, /goal, model routing, tool search, plugin and bundled-skill discovery, session analytics, moved skill catalog. Read only when configuring those surfaces.
 
 ## CRITICAL: Context Commands
 
@@ -240,7 +240,7 @@ platform-specific patterns.
 
 ## Related
 
-- `smith-ctx-claude/REFERENCE.md` - Hooks, permission modes, agent features, model routing, moved trigger table + skill catalog (Layer-3 dumps)
+- `smith-ctx-claude/REFERENCE.md` - Hooks, permission modes, agent features, model routing, moved skill catalog (Layer-3 dumps)
 - @smith-ctx/SKILL.md - Universal context strategies
 - https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode - Auto mode, official documentation
 - `@smith-worktree/SKILL.md` - EnterWorktree/ExitWorktree, bgIsolation guard
