@@ -29,3 +29,27 @@ replaces it. Shebangs are exempt (scripts only); config, `.md`, and `.json`
 files are out of scope.
 
 Test suite: `tools/test/run.sh`.
+
+## inline-comment-lint.ast-grep.yml (optional)
+
+`smith-standards/scripts/inline-comment-lint.ast-grep.yml` is a set of
+[ast-grep](https://ast-grep.github.io/) rules that flag every comment of a
+code file, in place of the full-line heuristic of the hook above. Run it by
+hand on a block of generated code:
+
+```sh
+ast-grep scan -r smith-standards/scripts/inline-comment-lint.ast-grep.yml «file or folder»
+```
+
+- Version: tested with ast-grep 0.51.0.
+- Languages: JavaScript, Python, Bash and YAML; each rule has its own
+  `language`, so ast-grep picks the rule from the file extension.
+- Allowed, not flagged: a shebang line in JavaScript, Python and Bash; an
+  `eslint` directive in JavaScript; a `noqa`, `type:`, `pragma`,
+  `pyright:`, `ruff:` or `fmt:` directive in Python; a `shellcheck`
+  directive in Bash.
+- Optional: no hook and no CI job runs it, and nothing requires it to be
+  installed. Its test,
+  `tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh`, runs
+  `npx -y -p @ast-grep/cli@0.51.0 ast-grep` when ast-grep is not installed,
+  and fails when neither is available.

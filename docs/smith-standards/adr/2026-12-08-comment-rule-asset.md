@@ -24,4 +24,4 @@ In the context of checking generated code for comments, facing a hook that detec
 
 **Decision outcome.** Chosen option: the optional asset. `smith-standards/scripts/inline-comment-lint.ast-grep.yml` holds one rule per language: JavaScript, Python, Bash and YAML, the four that have a fixture. A shebang is allowed, and so is a directive of the language's own tools (eslint, noqa, type, pragma, pyright, ruff, fmt, shellcheck). No hook and no CI job runs it. The skill text does not name the tool; the asset is found through `smith-standards/scripts/` and `smith-standards/references/HOOKS.md`, which gives the version, the languages and the optional status.
 
-**Consequences.** The rule is tested by `tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh` against fixtures it writes, and the test skips when the tool is absent.
+**Consequences.** The rule is tested by `tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh` against fixtures it writes, and runs the tool through `npx` pinned to the tested version when it is not installed.

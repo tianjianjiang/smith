@@ -205,8 +205,7 @@ Checked for every change of this repository:
 - `smith-standards` is always loaded; the change moves its size from 1078
   to 1094 tokens (cl100k_base), measured with
   `uv run --with tiktoken`.
-- The test needs ast-grep and skips without it, so CI without the tool does
-  not prove the rule file.
+- The test needs ast-grep or npx; it fails when neither is available.
 - No test pins the wording of the skill; the Proof commands are run by hand.
 
 ### Proof
@@ -231,7 +230,7 @@ Run in the repository root.
    `git grep -n -e 'ast-grep 0.51.0' -e 'JavaScript, Python, Bash and YAML' -e 'Optional: no hook' -- smith-standards/references/HOOKS.md`
    prints three lines.
 6. `sh tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh` prints
-   `PASS: inline-comment-lint.ast-grep` (`SKIP` without ast-grep).
+   `PASS: inline-comment-lint.ast-grep`.
 7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
