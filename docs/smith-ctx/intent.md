@@ -62,7 +62,7 @@ tool of one harness, or point the reader elsewhere:
   `smith-subagents/SKILL.md` cite the file.
 - A test of the wording. It checks only document text and waits for the
   verification tool of the test-tooling plan
-  (`docs/test-tooling/layout/plan.md`); the Proof commands of `plan.md`
+  (`docs/tools/test/plan.md`); the Proof commands of `plan.md`
   stand in until then.
 - Lines that still say "Recommend" or name Kiro: the "Agent role" line,
   the closing checklist and the sentence of "Serena MCP Preference" that

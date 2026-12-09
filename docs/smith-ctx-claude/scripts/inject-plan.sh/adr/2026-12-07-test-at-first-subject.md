@@ -12,7 +12,7 @@ superseded-by: []
 
 In the context of putting `smith-ctx-claude/scripts/test-inject-plan.sh` under the runner, facing a file of 211 cases that tests three scripts, `inject-plan.sh`, `enforce-clear.sh` and `on-session-clear.sh`, the decision is to move it unchanged to `tests/smith-ctx-claude/scripts/inject-plan.sh`, and against splitting it into three files and against keeping it where it is under a `.test.sh` name, to achieve a test that the runner finds and whose path names a subject that exists, accepting that the path names one of three subjects.
 
-**Context.** `docs/test-tooling/layout/adr/2026-12-06-tests-mirror-subjects.md` puts a test at the path of its subject. The file's name and its first line name `inject-plan.sh`; no other test of `inject-plan.sh` exists under `tests/`. `tests/smith-ctx-claude/scripts/enforce-clear.sh` already tests `enforce-clear.sh` and cannot take the file's name.
+**Context.** `docs/tools/test/adr/2026-12-06-tests-mirror-subjects.md` puts a test at the path of its subject. The file's name and its first line name `inject-plan.sh`; no other test of `inject-plan.sh` exists under `tests/`. `tests/smith-ctx-claude/scripts/enforce-clear.sh` already tests `enforce-clear.sh` and cannot take the file's name.
 
 **Decision drivers.** The runner must find the file; no new name; the cases stay as they are; the move can be undone.
 

@@ -97,6 +97,16 @@ Added 2026-12-06, for stack four step 1:
   as covering deletion, since `list-folders.sh` is deleted, and searches for
   every path it names. The pull request names this reading.
 
+Added 2026-12-09, for the move of these documents:
+
+- Where do these documents belong? Answered: `docs/tools/test/`, the mirror
+  of `tools/test/`, which stack four created. The documents of the selector
+  `tools/test/select.mjs` sit in `docs/tools/test/select.mjs/`, as the
+  documents of `smith-ctx-claude/scripts/inject-plan.sh` sit in
+  `docs/smith-ctx-claude/scripts/inject-plan.sh/`.
+  [2026-12-09-docs-mirror-tools-test](adr/2026-12-09-docs-mirror-tools-test.md)
+  records the decision.
+
 ## Out of scope
 
 Added 2026-12-06, for stack three:
@@ -129,3 +139,43 @@ Added 2026-12-06, for stack four step 1:
   only keeps its references right, and it is run by hand afterwards.
 - The documents under `docs/«owner»/scripts/tests/` that other changes
   wrote beside the tests they describe. They keep their paths here.
+
+Added 2026-12-09, for the move of these documents:
+
+- `docs/skill-atomization/`: its path waits for the atomization gate.
+- The evaluation tree: a later change builds `evals/` and `tools/eval/`.
+- A change of what any document says beyond its paths and, for three
+  decision records, their status.
+
+## Move of these documents (2026-12-09)
+
+### Problem
+
+The documents of the test tooling sit in `docs/test-tooling/`, a folder that
+mirrors no path of the repository, although the tooling is `tools/test/`.
+A reader who knows a subject's path cannot derive the path of its
+documents. The decision log `docs/test-tooling/design.md` holds two
+decisions in one file, against the rule that one file holds one decision.
+Three decision records still read `proposed` although the repository owner
+ruled on them.
+
+### Proposed outcome
+
+- The documents of the folder `tools/test/` sit in `docs/tools/test/`, and
+  the documents of `tools/test/select.mjs` in `docs/tools/test/select.mjs/`.
+- The two decisions of `design.md` are decision records in
+  `docs/tools/test/adr/`, and `design.md` no longer exists as a file.
+- Every reference to the old folder follows the move.
+- The three records read `accepted`: the test mirrors its subject, the
+  fixtures mirror the tests, and the attribution test sits with its subject.
+
+### Affected users and systems
+
+Readers of these documents; the documents that cite them; the tests that
+read documents (the full suite runs them).
+
+### Constraints
+
+Every moved file keeps its history. Decision records keep their body; only
+their status changes. Dated history lines and commit-pinned links keep
+their text.

@@ -12,7 +12,7 @@ Source: `intent.md` and `spec.md` in this folder.
   name the file follow it.
 - New: `tests/smith-ctx-claude/scripts/tests/fixtures/dispatch-background-session-on-stop.sh`
   and `orca-stop-hook-clear.sh`.
-- `docs/test-tooling/layout/plan.md`: a dated line in the stack five section.
+- `docs/tools/test/plan.md`: a dated line in the stack five section.
 - this folder.
 
 ## Order of work

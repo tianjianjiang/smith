@@ -1,7 +1,7 @@
 # Test tooling layout — Spec (the contract)
 
 > The *why* lives in `intent.md`; the decision and its alternatives in
-> `../design.md` ADR-001. This file states what must hold; how and in which
+> `adr/2026-11-23-tools-and-tests-trees.md`. This file states what must hold; how and in which
 > order it is made to hold belongs in `plan.md`.
 
 Vocabulary: verification asks whether an object meets its stated
@@ -114,11 +114,11 @@ test tooling shall exist.
 **GWT**:
 - Given a change that moves or renames a tooling file
 - When tracked files are searched for the old path, alongside a control
-  term known to hit, leaving out `docs/test-tooling/` and every
+  term known to hit, leaving out `docs/tools/test/` and every
   `fixtures/` folder
 - Then the old path is found nowhere and the control term is found
 
-The documents under `docs/test-tooling/` record the old paths as history,
+The documents under `docs/tools/test/` record the old paths as history,
 and fixtures are test data, such as the pull request bodies in
 `smith-gh-pr/scripts/tests/fixtures/` that quote a runner path; neither is a
 reference a reader follows.
@@ -306,3 +306,62 @@ hook fixture in `smith-ctx-claude/scripts/tests/fixtures/` that sources
   first argument and a stub `claude` first on `PATH`
 - Then both runs of the script end with the same `Results:` line, and after
   each fixture the arming file no longer exists.
+
+## Move of the documents, 2026-12-09
+
+Requirement ids `§docs-mirror-tools-test`, `§one-decision-one-file`,
+`§references-follow-move` and `§status-accepted`. The decision is
+`adr/2026-12-09-docs-mirror-tools-test.md`.
+
+### §docs-mirror-tools-test
+
+**EARS**: The documents about the folder `tools/test/` shall sit in
+`docs/tools/test/`, and the documents about `tools/test/select.mjs` shall
+sit in `docs/tools/test/select.mjs/`; no folder `docs/test-tooling/` shall
+exist.
+
+**GWT**:
+- Given the default branch after this change
+- When `git ls-files docs/test-tooling` runs, and `git ls-files
+  docs/tools/test` runs
+- Then the first prints nothing, and the second lists `intent.md`,
+  `spec.md`, `plan.md` and `adr/` in `docs/tools/test/`, and the same three
+  files in `docs/tools/test/select.mjs/`
+
+### §one-decision-one-file
+
+**EARS**: Each decision of the former `docs/test-tooling/design.md` shall be
+a decision record in `docs/tools/test/adr/`, and `design.md` shall not exist.
+
+**GWT**:
+- Given the default branch after this change
+- When `ls docs/tools/test/adr` runs
+- Then it lists `2026-11-23-tools-and-tests-trees.md` and
+  `2026-12-06-attribution-test-home.md`, and no `design.md` exists under
+  `docs/tools/test/`
+
+### §references-follow-move
+
+**EARS**: Every reference to `docs/test-tooling/` outside a dated history
+line shall name the new path, and every moved file shall keep its history.
+
+**GWT**:
+- Given the default branch after this change
+- When `git grep -n 'docs/test-tooling'` runs, and `git log --follow` runs
+  on each moved file
+- Then the first finds only dated history lines, commit-pinned links and
+  the documents of this move, which name the old folder to record the
+  move, and the second reaches the commit that created the file at its old path
+
+### §status-accepted
+
+**EARS**: The records `2026-12-06-tests-mirror-subjects`,
+`2026-12-06-fixtures-mirror-tests`, `2026-12-06-attribution-test-home` and
+`2026-12-09-docs-mirror-tools-test` shall read `status: accepted`, and
+`2026-12-06-subjectless-tests-stay` shall read `status: proposed`.
+
+**GWT**:
+- Given the default branch after this change
+- When `grep -H '^status:' docs/tools/test/adr/*.md` runs
+- Then four records read `accepted`, and `2026-11-23-tools-and-tests-trees`
+  and `2026-12-06-subjectless-tests-stay` read `proposed`

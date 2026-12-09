@@ -52,7 +52,7 @@ gates, `smith-preflight` GO, and the `smith-review` receipt.
 - `README.md`, `smith-ctx-claude/REFERENCE.md` (3 places),
   `smith-ctx-claude/skill-triggers.json`,
   `smith-ctx-claude/scripts/tests/erasing-calls.allowlist` (the line names
-  the moved test), `smith-sdlc/SKILL.md`, `docs/test-tooling/layout/plan.md`,
+  the moved test), `smith-sdlc/SKILL.md`, `docs/tools/test/plan.md`,
   `tests/smith-szz/scripts/rework-census.sh` (path of the script), and the
   moved documents: current pointers only.
 - `docs/smith-szz/adr/`: `README.md` and `2026-12-08-szz-name.md`.
