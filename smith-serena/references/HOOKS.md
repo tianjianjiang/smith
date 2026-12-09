@@ -145,7 +145,7 @@ different checkouts (the primary checkout or a linked worktree) of one
 repository, in either direction; Serena rooted at a worktree is itself a
 breach of the rule in `smith-serena/SKILL.md` "Worktrees and Serena's
 Root". Paths are compared after resolving symlinks
-and letter case, and a `relative_path` is judged as given, without trimming.
+and letter case, and a `relative_path` is judged as given, without trimming; edge whitespace on a path the hook would act on is blocked (see the table).
 
 The rows are checked top to bottom; the first that applies decides.
 
@@ -156,6 +156,7 @@ The rows are checked top to bottom; the first that applies decides.
 | `cwd` in the checkout Serena is rooted in, `CLAUDE_PROJECT_DIR` unset or in an unrelated repository, not a repository | Passes silently (fail open) |
 | The session's checkout is unreachable (see Reachability) | Write tools blocked and sent to the built-in `Edit`/`Write`; read tools pass with a note naming the checkout that the result describes |
 | Path that resolves outside the checkout Serena is rooted in | Passes; it cannot land in that checkout, so it is outside this hook's concern |
+| `relative_path` with whitespace at either edge that resolves inside the checkout Serena is rooted in | Blocked (exit 2); message names the exact string in quotes and asks for the call again without the edge whitespace, and gives no corrected path. Serena joins the string untrimmed, so it names a different file than the trimmed text |
 | `relative_path` that resolves inside the checkout Serena is rooted in but outside every linked worktree and the session's checkout | Blocked (exit 2); message gives `relative_path="<prefix>/<path>"`, where `<path>` is relative to the top of Serena's checkout (the same file in the session's checkout). When the path lies under `.claude/worktrees/` (a worktree whose directory is gone), the message names no corrected path and sends the call to the built-in `Edit`/`Write` with absolute paths inside the session's checkout |
 | `find_symbol`, `replace_in_files` or `search_for_pattern` with an absent, `null` or blank path (whole project) | Blocked like the row above, with Serena's root as the path: `relative_path="<prefix>"` when that root is the top of its checkout |
 | Non-blank `paths_include_glob` or `paths_exclude_glob` that starts neither with `**/` nor with the prefix of the checkout the path names | Blocked; message gives the prefixed glob. Serena anchors a glob at its root, so `*.md` matches root-level files only (Serena 1.7.0 `GlobMatcher` in `serena/util/text_utils.py`, probed 2026-09-28) |

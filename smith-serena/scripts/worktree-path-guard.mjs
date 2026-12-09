@@ -86,7 +86,7 @@ function allowWithContext(message) {
 
 function pathArgument(tool, toolInput) {
   const raw = toolInput.relative_path;
-  if (typeof raw === "string") return raw.trim();
+  if (typeof raw === "string") return raw.trim() === "" ? "" : raw;
   if (raw == null && WHOLE_PROJECT_WHEN_PATH_EMPTY.has(tool)) return "";
   return null;
 }
@@ -139,6 +139,12 @@ function main() {
     isAbsolute(requested) ? requested : resolve(root, requested),
   );
   if (!isInside(rootTop, target)) return;
+
+  if (requested !== requested.trim()) {
+    blockWithError(
+      `Blocked: ${situation}, and relative_path ${JSON.stringify(requested)} has whitespace at its edge, which Serena does not trim, so it names a different file than the trimmed text. Call again without the edge whitespace.`,
+    );
+  }
 
   const namedCheckout = [sessionTop, ...otherWorktrees].find((w) =>
     isInside(w, target),
