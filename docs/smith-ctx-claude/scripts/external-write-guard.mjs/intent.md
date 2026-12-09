@@ -87,3 +87,77 @@ unseen. Both matter.
   parser change; see `adr/2026-12-06-ansi-c-ask.md`.
 - Items that are already done or whose premise is false: none found at
   `origin/main`; each item was re-checked against the code.
+
+## 2026-12-09: the yes is taken in the host's own dialog
+
+### Problem
+
+The guard decides a write may run only when a reply by the user is found in
+the session transcript after the payload was shown. Two things break that:
+
+- A Claude Code session driven over stream-json (an Orca chat, an Agent SDK
+  host) writes no `origin` on a typed turn, so no reply ever counts and every
+  external write is denied.
+- A turn without `origin` cannot simply be trusted: in the same sessions the
+  mail of another agent, such as a worker's report, is a user turn with no
+  `origin` and no `isMeta`, indistinguishable from typed text. The
+  transcript fields the check reads are not documented and change between
+  versions.
+
+The check also ties the guard to one harness: another harness (pi) has no
+such transcript.
+
+### Proposed outcome
+
+- A harness-neutral core decides from a tool call whether it is an external
+  write, extracts its payload, and writes the preview of that payload.
+- The user's yes is taken in the host's own confirmation dialog at the moment
+  of the write, with the preview in the dialog. One thin adapter per harness
+  turns the core's decision into that harness's dialog.
+- Where the host answers dialogs automatically (Claude Code
+  `bypassPermissions`, which Orca's full access sets) or has no way to ask,
+  the guard refuses and requires the host's question tool; where the host
+  denies that tool as well (`dontAsk`), the guard refuses and nothing can
+  approve the write. Its answer is
+  recorded as a one-time approval bound to the exact call. The option labels
+  are dictated by the guard; the approval is the selected label, never a
+  keyword.
+- The transcript-reading reply check is retired.
+- A pi adapter ships in a second layer of the same change.
+
+### Affected users and systems
+
+- Agents that write externally under Claude Code with the hook registered,
+  in an interactive session, an Orca chat or an SDK host, and the people
+  who answer the dialog.
+- `smith-ctx-claude/scripts/external-write-guard.mjs` and the libraries it
+  uses, their tests, and `smith-ctx-claude/references/HOOKS.md`.
+- Hook registration: the new PostToolUse hook needs a registration that a
+  separate change makes; this change states it in `HOOKS.md`.
+
+### Constraints
+
+- An external write needs its payload shown and an explicit yes
+  (`smith-guidance/SKILL.md`, "External writes"); the rule text holds
+  without hooks.
+- The guard is never bypassed. Where the host cannot show a dialog, the
+  guard refuses; it does not allow.
+- The threat model is kept: a write made before the person confirmed. A
+  forged yes or an evaded parser stays outside it.
+- Harness-specific mechanics belong in that harness's family member skill.
+- No erasing command: a consumed approval is renamed.
+- No `settings.json` changes.
+
+### Open questions
+
+- A Claude Code run with `-p` has no dialog and no question tool, and the
+  hook input does not say so. The host refuses the `ask`; whether a refusal
+  that dictates a way forward is wanted there is not decided.
+
+### Out of scope
+
+- Registering the new PostToolUse hook in any profile (the automatic
+  registration change does it).
+- Other guards, and the `gh` reading gaps of the earlier section above.
+- Rewording `smith-guidance/SKILL.md` "External writes": no sentence there
+  names the transcript mechanism.
