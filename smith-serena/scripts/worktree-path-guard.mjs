@@ -86,7 +86,7 @@ function allowWithContext(message) {
 
 function pathArgument(tool, toolInput) {
   const raw = toolInput.relative_path;
-  if (typeof raw === "string") return raw.trim() === "" ? "" : raw;
+  if (typeof raw === "string") return raw.trim();
   if (raw == null && WHOLE_PROJECT_WHEN_PATH_EMPTY.has(tool)) return "";
   return null;
 }

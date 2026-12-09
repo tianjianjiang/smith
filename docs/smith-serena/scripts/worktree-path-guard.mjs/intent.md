@@ -36,3 +36,38 @@ None.
   `!reachable` branch).
 - Worktrees kept elsewhere than under `.claude/worktrees/`: the guard cannot
   tell them from an ordinary missing path.
+
+## 2026-12-10: a path with spaces is trimmed once
+
+### Problem
+
+For a `relative_path` with a leading space, the guard judges the untrimmed
+text and then adds the session's prefix to it, so the block suggests a doubled
+path such as `.claude/worktrees/one/ .claude/worktrees/one/src/alpha.md`,
+although the trimmed path already names the live worktree and needs no block.
+The test of the guard asserted that behaviour ("a path is judged as given,
+not trimmed").
+
+### Proposed outcome
+
+The guard trims the path once, then judges and prefixes the trimmed value. A
+path that already names a live checkout passes after trimming; a path that
+does not gets a correction without stray spaces.
+
+### Affected users and systems
+
+Sessions that run Serena inside a worktree, `worktree-path-guard.mjs`, and
+`tests/smith-serena/scripts/worktree-path-guard.sh`.
+
+### Constraints
+
+The guard stays fail-open on uncertainty. Paths without surrounding spaces
+behave as before.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+The glob parameters, which the guard already trims.

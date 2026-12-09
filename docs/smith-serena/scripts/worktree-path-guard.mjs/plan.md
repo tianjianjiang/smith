@@ -28,3 +28,34 @@ Source: `intent.md` and `spec.md` in this folder.
 
 What the repository requires of every change: `smith-dev` quality gates,
 `smith-preflight` GO, and a converged `smith-review` with its receipt.
+
+## Trim once, planned 2026-12-10
+
+### Files that change
+
+- `smith-serena/scripts/worktree-path-guard.mjs` (`pathArgument`)
+- `tests/smith-serena/scripts/worktree-path-guard.sh`
+- this folder
+
+### Order of work
+
+1. The test cases of WG-3 replace the case that judged an untrimmed path; run
+   them and see `FAIL: prefixed path with a leading space` with the doubled
+   path in its message.
+2. `pathArgument` returns the trimmed value.
+
+### Risks
+
+- A caller that relied on an untrimmed leading-space path being blocked now
+  passes when the trimmed path names a live checkout; that is the intent.
+
+### Proof
+
+- `bash tests/smith-serena/scripts/worktree-path-guard.sh`: every line `PASS`,
+  none `FAIL`; before the change the first WG-3 case failed.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.

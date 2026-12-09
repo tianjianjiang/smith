@@ -187,11 +187,15 @@ expect_silent "prefixed path into the nested worktree"
 pass "Serena's own root does not count as another worktree"
 
 run_hook "$repo" "$wt" "$REPLACE" "{\"relative_path\":\" $prefix/src/alpha.md\"}"
-expect_block "path with a leading space"
+expect_silent "prefixed path with a leading space"
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":" src/alpha.md"}'
+expect_block "unprefixed path with a leading space"
+expect_stderr "unprefixed path with a leading space" "relative_path=\"$prefix/src/alpha.md\""
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":" src/alpha.md "}'
+expect_stderr "unprefixed path with a trailing space" "relative_path=\"$prefix/src/alpha.md\""
 run_hook "$repo" "$wt" "$REPLACE" "{\"relative_path\":\" /../src/alpha.md\"}"
-expect_block "path that turns absolute only after trimming"
-expect_stderr "path that turns absolute only after trimming" "relative_path=\"$prefix/src/alpha.md\""
-pass "a path is judged as given, not trimmed"
+expect_silent "path that turns absolute after trimming"
+pass "a path is trimmed once, then judged and prefixed"
 
 run_hook UNSET "$wt" "$REPLACE" '{"relative_path":"src/alpha.md"}'
 expect_silent "CLAUDE_PROJECT_DIR unset"
