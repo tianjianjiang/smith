@@ -25,3 +25,23 @@ guard shall name the corrected path as before.
 - Given the same session and a call with `relative_path` `src/alpha.md`
 - When the hook runs
 - Then it exits 2 and stderr names `relative_path="` with the session prefix.
+
+## WG-3 Edge whitespace blocks without a suggestion
+
+When `relative_path` has leading or trailing whitespace, resolves inside the
+checkout Serena is rooted in and the call has a checkout mismatch, the guard
+shall block it, name the exact string in quotes, ask for the call again
+without the edge whitespace and give no corrected `relative_path`.
+
+- Given a session in a worktree `.claude/worktrees/one` and Serena rooted in
+  the primary checkout
+- When `replace_content` is called with `relative_path`
+  ` .claude/worktrees/one/src/alpha.md`, ` src/alpha.md`, `src/alpha.md ` or
+  ` /../src/alpha.md`
+- Then the hook exits 2, stderr holds the string in quotes and the words
+  `without the edge whitespace`, and stderr holds no `relative_path="`.
+
+- Given the same session
+- When `relative_path` is `/tmp/elsewhere.md ` (absolute, outside Serena's
+  root), or the call has no checkout mismatch
+- Then the hook exits 0 and prints nothing.

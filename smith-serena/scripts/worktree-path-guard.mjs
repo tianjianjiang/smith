@@ -140,6 +140,12 @@ function main() {
   );
   if (!isInside(rootTop, target)) return;
 
+  if (requested !== requested.trim()) {
+    blockWithError(
+      `Blocked: ${situation}, and relative_path ${JSON.stringify(requested)} has whitespace at its edge, which Serena does not trim, so it names a different file than the trimmed text. Call again without the edge whitespace.`,
+    );
+  }
+
   const namedCheckout = [sessionTop, ...otherWorktrees].find((w) =>
     isInside(w, target),
   );

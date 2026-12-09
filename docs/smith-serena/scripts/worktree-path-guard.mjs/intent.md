@@ -36,3 +36,44 @@ None.
   `!reachable` branch).
 - Worktrees kept elsewhere than under `.claude/worktrees/`: the guard cannot
   tell them from an ordinary missing path.
+
+## 2026-12-10: a path with edge whitespace is blocked, not corrected
+
+### Problem
+
+For a `relative_path` with a leading space, the guard judged the text as given
+and then added the session's prefix to it, so the block suggested a doubled
+path such as `.claude/worktrees/one/ .claude/worktrees/one/src/alpha.md`.
+Trimming the path before judging was tried and is wrong: Serena does not trim
+`relative_path`; its path tools join the raw string to the project root
+(`serena/project.py` `validate_relative_path` and `serena/tools/file_tools.py`
+of Serena 2.1.1.dev0). With root `/repo`, ` /../src/new.md` lands at
+`/repo/src/new.md`, but trimmed it is `/src/new.md`, outside the root, so the
+guard would let a write into the primary checkout pass.
+
+### Proposed outcome
+
+The guard keeps judging `relative_path` as given. When the path has whitespace
+at either edge and the guard would act on the call, it blocks with a reason that
+names the exact string in quotes and asks for the call again without the edge
+whitespace. It builds no prefixed suggestion from such a path, so the doubled
+path cannot occur. A call with no checkout mismatch passes as before.
+
+### Affected users and systems
+
+Sessions that run Serena inside a worktree, `worktree-path-guard.mjs`,
+`smith-serena/references/HOOKS.md`, and
+`tests/smith-serena/scripts/worktree-path-guard.sh`.
+
+### Constraints
+
+The guard stays fail-open on uncertainty. Paths without edge whitespace behave
+as before. The reading of the path is Serena's, not the guard's.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+The glob parameters, which the guard already trims and prefixes.

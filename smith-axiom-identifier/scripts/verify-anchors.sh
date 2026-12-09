@@ -557,7 +557,6 @@ verify_repository() {
 }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/verify-anchors.XXXXXX")" || exit 2
-trap 'rm -rf "$WORK"' EXIT
 trap 'exit 2' HUP INT TERM
 SIGNATURES=0
 COMMITTED=0

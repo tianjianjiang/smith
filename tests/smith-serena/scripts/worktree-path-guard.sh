@@ -186,12 +186,25 @@ run_hook "$wt" "$deep" "$REPLACE" '{"relative_path":".claude/worktrees/deep/src/
 expect_silent "prefixed path into the nested worktree"
 pass "Serena's own root does not count as another worktree"
 
+expect_edge_whitespace_block() {
+    expect_block "$1"
+    expect_stderr "$1" "without the edge whitespace"
+    expect_stderr "$1" "$2"
+    [[ "$ERR" != *'relative_path="'* ]] || fail "$1: a suggestion was built from the spaced path: $ERR"
+}
 run_hook "$repo" "$wt" "$REPLACE" "{\"relative_path\":\" $prefix/src/alpha.md\"}"
-expect_block "path with a leading space"
-run_hook "$repo" "$wt" "$REPLACE" "{\"relative_path\":\" /../src/alpha.md\"}"
-expect_block "path that turns absolute only after trimming"
-expect_stderr "path that turns absolute only after trimming" "relative_path=\"$prefix/src/alpha.md\""
-pass "a path is judged as given, not trimmed"
+expect_edge_whitespace_block "prefixed path with a leading space" "\" $prefix/src/alpha.md\""
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":" src/alpha.md"}'
+expect_edge_whitespace_block "unprefixed path with a leading space" '" src/alpha.md"'
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":"src/alpha.md "}'
+expect_edge_whitespace_block "unprefixed path with a trailing space" '"src/alpha.md "'
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":" /../src/alpha.md"}'
+expect_edge_whitespace_block "path that turns absolute only after trimming" '" /../src/alpha.md"'
+run_hook "$repo" "$wt" "$REPLACE" '{"relative_path":"/tmp/elsewhere.md "}'
+expect_silent "spaced path that lies outside Serena's root"
+run_hook UNSET "$wt" "$REPLACE" '{"relative_path":" src/alpha.md"}'
+expect_silent "spaced path without a checkout mismatch"
+pass "a path is judged as given; edge whitespace blocks without a suggestion"
 
 run_hook UNSET "$wt" "$REPLACE" '{"relative_path":"src/alpha.md"}'
 expect_silent "CLAUDE_PROJECT_DIR unset"
