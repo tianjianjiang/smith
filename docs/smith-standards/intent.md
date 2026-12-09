@@ -168,3 +168,59 @@ One unit of three rules replaces the four places:
   at an earlier commit, whose line ranges are already stale.
 - A definition of "the change" used in the second rule: no ruling backs a
   definition.
+
+## 2026-12-08: the decided comment rule and its asset
+
+### Problem
+
+The inline-comment rule of `smith-standards/SKILL.md` says to change code by
+naming or extraction and to ask the user when neither works. It does not say
+when the code is checked, how often it is regenerated before the user is
+asked, or what the user is asked. The file also holds a line on names under
+"File Format", where it does not belong. Nothing ships for checking
+generated code for every kind of comment: the hook of
+`smith-standards/scripts/inline-comment-lint.mjs` sees full-line comments
+only.
+
+### Proposed outcome
+
+- The two lines of the rule become the decided text: each finished block of
+  generated code is checked for comments; a flagged block is regenerated
+  without the comment, its information moved into names or extracted
+  functions; after 2 regenerations the reply shows the comment and asks
+  the user what to do with its information. The ban on inline comments and
+  the allowed exception stay.
+- The reminder of the hook states the same.
+- The line on names under "File Format" is erased.
+- An optional rule file for ast-grep sits in `smith-standards/scripts/`,
+  with a note on its version, its languages and its optional status in
+  `smith-standards/references/HOOKS.md`.
+- The erasure of the self-documenting line, already done, is recorded.
+
+### Affected users and systems
+
+- Every agent session, because `smith-standards` is always loaded.
+- Anyone who installs ast-grep and runs the rule file by hand.
+
+### Constraints
+
+- The skill text does not name the tool.
+- No hook and no CI job runs the rule file.
+- The rule file covers the languages that have a fixture.
+- The wording has no anthropomorphism and no wording test pins it.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- Self-documenting line: already erased at `origin/main` (`smith-standards/SKILL.md`
+  holds no such line); only recorded in an ADR.
+- The checklist line "Zero inline comments - code is self-explanatory" in
+  `smith-standards/SKILL.md`: it restates the ban and the decided text does
+  not contradict it; left as it is.
+- The test case "descriptive names only" of
+  `tests/smith-ctx-claude/scripts/coined-shorthand-lint.sh`: test data of
+  another hook; it asserts no rule text.
+- Running the rule file from a hook or from CI.

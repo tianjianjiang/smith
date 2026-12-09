@@ -73,6 +73,8 @@ code".
 
 ### §comment-replaced
 
+Superseded by §comment-regenerated (2026-12-08).
+
 **EARS**: When code would need an inline comment, `smith-standards/SKILL.md`
 shall tell the reader to change the code by naming or extraction instead,
 in one sentence, and, in a second sentence, to ask the user how to make the
@@ -84,6 +86,8 @@ code self-explanatory when neither works.
 - Then it prints each sentence once and nothing for "seems"
 
 ### §names-state-content
+
+Superseded by §names-erased (2026-12-08).
 
 **EARS**: `smith-standards/SKILL.md` shall state that names follow the
 naming conventions of their language and state what the named thing holds
@@ -108,6 +112,8 @@ section.
 - Then it prints the sentence once and nothing for the old wording
 
 ### §reminder-matches
+
+Superseded by §reminder-decided (2026-12-08).
 
 **EARS**: The advisory reminder printed by
 `smith-standards/scripts/inline-comment-lint.mjs` shall not tell the reader
@@ -186,3 +192,103 @@ stay.
 - Given `smith-standards/SKILL.md`
 - When Proof command 5 counts the lines that start each of these rules
 - Then each count is 1
+
+## 2026-12-08: the decided comment rule and its asset
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+Scenarios 1 to 4 are carried out by the Proof command of `plan.md` with the
+same number; the others by
+`tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh` and
+`tests/smith-standards/scripts/inline-comment-lint.sh`.
+
+### §comment-regenerated
+
+**EARS**: `smith-standards/SKILL.md` "Inline Comments" shall state the three
+sentences of the decided text on checking, regenerating and asking, shall
+keep the line "Add no inline comments to code" and the allowed exception,
+and shall not contain the two earlier lines.
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 1 searches for each decided sentence, for the kept
+  lines and for the earlier lines
+- Then each decided sentence and each kept line prints once and the earlier
+  lines print nothing
+
+### §names-erased
+
+**EARS**: `smith-standards/SKILL.md` shall not contain the line "Names follow
+the naming conventions of their language".
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 2 searches for the line
+- Then it prints nothing
+
+### §self-documenting-stays-erased
+
+**EARS**: `smith-standards/SKILL.md` shall not contain the line "Code must be
+self-documenting".
+
+**GWT**:
+- Given `smith-standards/SKILL.md`
+- When Proof command 3 searches for the line
+- Then it prints nothing
+
+### §reminder-decided
+
+**EARS**: The advisory reminder of `smith-standards/scripts/inline-comment-lint.mjs`
+shall state the regenerate and ask sentences of the decided text and shall
+not contain the two earlier lines.
+
+**GWT**:
+- Given the script and `tests/smith-standards/scripts/inline-comment-lint.sh`
+- When Proof command 4 searches the script for the sentences and the earlier
+  lines and runs the test
+- Then each sentence prints once, the earlier lines print nothing and the
+  test passes
+
+### §asset-flags-comments
+
+**EARS**: When a file in JavaScript, Python, Bash or YAML holds a comment,
+`smith-standards/scripts/inline-comment-lint.ast-grep.yml` shall flag each
+comment that is not a shebang or a directive of the language's own tools.
+
+**GWT**:
+- Given a file of each language with own-line, trailing and block comments
+- When the test scans it with the rule file
+- Then it reports one finding per comment, 4 for JavaScript and Python, 2 for
+  Bash and YAML
+
+### §asset-allows-directives
+
+**EARS**: The rule file shall not flag a shebang, an eslint directive in
+JavaScript, a noqa, type, pragma, pyright, ruff or fmt directive in Python,
+or a shellcheck directive in Bash.
+
+**GWT**:
+- Given the shebang and directive lines of the fixtures
+- When the test scans them
+- Then it reports no finding for them
+
+### §asset-silent-without-comments
+
+**EARS**: When a file holds no comment, the rule file shall report nothing.
+
+**GWT**:
+- Given a file of each language without a comment
+- When the test scans it
+- Then it reports 0 findings
+
+### §asset-documented
+
+**EARS**: `smith-standards/references/HOOKS.md` shall state the ast-grep
+version the rule file was tested with, the languages it covers and that it is
+optional and run by no hook and no CI job, and `smith-standards/SKILL.md`
+shall not name the tool.
+
+**GWT**:
+- Given the two files
+- When Proof command 5 searches them
+- Then HOOKS.md prints the version, languages and optional lines and SKILL.md
+  prints nothing for "ast-grep"

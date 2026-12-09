@@ -80,6 +80,7 @@ Run in the repository root.
 2. `git grep -n 'Code must be self-documenting' -- smith-standards/SKILL.md`
    prints nothing; `git grep -n -c -F 'Add no inline comments to code' -- smith-standards/SKILL.md`
    prints `smith-standards/SKILL.md:1`.
+Proofs 3, 4 and 6 are superseded by the 2026-12-08 section.
 3. `git grep -n -F -e 'Code that would need an inline comment is changed by naming or extraction instead' -e 'When neither works, the reply asks the user how to make the code self-explanatory' -- smith-standards/SKILL.md`
    prints two lines; `git grep -n 'seems to need' -- smith-standards/SKILL.md`
    prints nothing.
@@ -166,6 +167,77 @@ Run in the repository root.
 8. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-08: the decided comment rule and its asset
+
+### Files that change
+
+- `smith-standards/SKILL.md`: the two comment lines become the decided
+  text; the naming line under "File Format" is erased.
+- `smith-standards/scripts/inline-comment-lint.mjs`: the reminder.
+- `smith-standards/scripts/inline-comment-lint.ast-grep.yml`: new, optional.
+- `smith-standards/references/HOOKS.md`: the note on the rule file.
+- `tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh`: new.
+- `docs/smith-standards/`: these documents, the older sections marked
+  where this one supersedes them, and four ADRs in `adr/`.
+
+### Order of work
+
+1. `docs(smith-standards): add intent, spec, plan and ADRs for comment rule`.
+2. `docs(smith-standards): decide the inline-comment rule, erase the naming line`.
+3. `fix(smith-standards): match the comment reminder to the decided rule`.
+4. `feat(smith-standards): add an optional ast-grep rule for comments`: the
+   test, seen failing without the rule file, then the rule file and its note.
+
+### Risks
+
+- `smith-standards` is always loaded; the change moves its size from 1078
+  to 1094 tokens (cl100k_base), measured with
+  `uv run --with tiktoken`.
+- The test needs ast-grep and skips without it, so CI without the tool does
+  not prove the rule file.
+- No test pins the wording of the skill; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -c -F -e 'Each finished block of generated code, saved to a file or not, is checked for comments.' -e 'A flagged block is regenerated without the comment, with the information it carried moved into names or extracted functions.' -e 'When the block is still flagged after 2 regenerations, the reply shows the flagged comment and asks the user what to do with its information.' -e 'Add no inline comments to code' -e 'Allowed exceptions (not inline comments)' -- smith-standards/SKILL.md`
+   prints `smith-standards/SKILL.md:3`, the three decided sentences sharing one line;
+   `git grep -n -e 'Code that would need an inline comment' -e 'When neither works' -- smith-standards/SKILL.md`
+   prints nothing.
+2. `git grep -n 'Names follow the naming conventions' -- smith-standards/SKILL.md`
+   prints nothing.
+3. `git grep -n 'Code must be self-documenting' -- smith-standards/SKILL.md`
+   prints nothing.
+4. `git grep -n -e 'Code that would need an inline comment' -e 'When neither works' -- smith-standards/scripts/inline-comment-lint.mjs`
+   prints nothing;
+   `git grep -c -F 'still flagged after 2 regenerations' -- smith-standards/scripts/inline-comment-lint.mjs`
+   prints `smith-standards/scripts/inline-comment-lint.mjs:1`;
+   `sh tests/smith-standards/scripts/inline-comment-lint.sh` prints
+   `PASS: inline-comment-lint`.
+5. `git grep -n -i 'ast-grep' -- smith-standards/SKILL.md` prints nothing;
+   `git grep -n -e 'ast-grep 0.51.0' -e 'JavaScript, Python, Bash and YAML' -e 'Optional: no hook' -- smith-standards/references/HOOKS.md`
+   prints three lines.
+6. `sh tests/smith-standards/scripts/inline-comment-lint.ast-grep.sh` prints
+   `PASS: inline-comment-lint.ast-grep` (`SKIP` without ast-grep).
+7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+8. `sh tools/test/run.sh --all` prints `ALL PASS`, apart from the failing
+   Tests 23 to 31 of `smith-ctx-claude/scripts/test-inject-plan.sh` that
+   `origin/main` already has.
 
 ### Definition of done
 
