@@ -50,3 +50,29 @@ removes shall be the line that the rule's first words re-wrap.
 - When the diff of `smith-sdlc/SKILL.md` is counted
 - Then it shows 4 added lines and 1 removed line, all inside the first
   paragraph of Stage 1
+
+## 2026-12-10: the home of intent.md is the mirrored path
+
+### §intent-home
+
+**EARS**: The Stage 1 section of `smith-sdlc/SKILL.md` shall state that the
+home of `intent.md` is `docs/«mirrored path»/`, the mirrored path of its
+subject.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md`
+- When the Stage 1 section is read
+- Then it holds the sentence "Home: `docs/«mirrored path»/`, the subject's
+  repository path mirrored under `docs/`, which also holds the subject's
+  `spec.md`, `plan.md` and `adr/`."
+
+### §no-other-home
+
+**EARS**: The Stage 1 section shall not name an `intent/` folder, a
+directory in a monorepo or a dedicated intent repository as the home of
+`intent.md`.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md`
+- When it is searched for "intent/` folder", "monorepo" and "intent repo"
+- Then none is found
