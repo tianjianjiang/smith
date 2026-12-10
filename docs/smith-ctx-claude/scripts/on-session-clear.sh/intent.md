@@ -145,3 +145,43 @@ A person who reads the `/clear` report on a machine where `mktemp -d` fails.
 ### Out of scope
 
 - The wording of the flag-removal hint (`§hint-trash` and the others).
+
+## 2026-12-07: the scratch-folder move prints its folder and gives its undo
+
+### Problem
+
+Where `/usr/bin/trash` is absent, the hint of
+`smith-ctx-claude/scripts/on-session-clear.sh` gives
+`mv -n «flag» "$(mktemp -d)/"`. That move prints no destination, so neither
+the agent nor the reader can tell where the flag went, and the operating
+system cleans its temporary folder later (macOS removes items not accessed
+for some days; Linux at reboot or by `systemd-tmpfiles`). The move is not
+reliably undoable. The hint for a folder path that cannot be printed names
+`mktemp -d` too, and says nothing about either point.
+
+### Proposed outcome
+
+- The move hint creates the folder first, moves into it, prints the folder,
+  gives the move back as the undo, and says that the system cleans that
+  folder later, so the flag is restored before then.
+- The hint that gives no command still gives none, but tells the agent to
+  print the scratch folder's path and to restore before the system cleans it.
+
+### Affected users and systems
+
+Agents that receive the `/clear` directive on a system without
+`/usr/bin/trash`, and the people whose checkpoint flags they move.
+
+### Constraints
+
+- The hint adds no command where it says none can be given.
+- The test seam `SMITH_TRASH_PROBE` stays.
+- The wording follows `smith-removal/SKILL.md` "Limits".
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The Trash form of the hint (`§hint-trash`) and the flag's matching rules.

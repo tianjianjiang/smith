@@ -93,7 +93,7 @@ export _SMITH_PPID=$$
 
 PASS=0
 FAIL=0
-TOTAL=211
+TOTAL=212
 
 # Two keys, deliberately different -- mirroring lib-context.sh.
 # .plan-state-* files are keyed by CWD alone (plan_state_key), so every session
@@ -2619,6 +2619,8 @@ if [[ "${#CONFIG_70B}" -gt 300 ]] && \
    assert_contains "70b" "$OUTPUT" "20260815T000070-70071" && \
    assert_contains "70b" "$OUTPUT" "too long to print" && \
    assert_not_contains "70b" "$OUTPUT" "/usr/bin/trash" && \
+   assert_not_contains "70b" "$OUTPUT" "mv -n" && \
+   [[ "$(printf '%s' "$OUTPUT" | jq -r '.hookSpecificOutput.additionalContext')" == *"print that folder's path"*"restore the flag from it before then"* ]] && \
    assert_file_exists "70b" "$MR_FLAG_70B"; then
     echo "  PASS"
     PASS=$((PASS + 1))
@@ -2627,20 +2629,48 @@ else
     FAIL=$((FAIL + 1))
 fi
 
-echo "Test 70c: memory-restore: no trash program -> mv -n into a mktemp folder, not /usr/bin/trash"
-MR_FLAG_70C="$PLANS_DIR/.pending-memory-restore-20260815T000070-70072"
+echo "Test 70c: memory-restore: no trash program -> scratch folder printed, undo given, OS cleaning noted"
+MR_FLAG_70C="$PLANS_DIR/.pending-memory-restore-20260815T000070-72"
 printf '%s\n%s\n%s\n%s\n' "sess_70c" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$WT_70" "checkpoint-70c" > "$MR_FLAG_70C"
 OUTPUT=$(echo '{"cwd":"'"$REPO_70"'"}' | SMITH_TRASH_PROBE="$TEST_DIR/no-such-trash" bash "$TEST_DIR/on-session-clear.sh")
+DECODED_70C=$(printf '%s' "$OUTPUT" | jq -r '.hookSpecificOutput.additionalContext')
+MOVE_70C="d=\$(mktemp -d) && mv -n \"$PLANS_DIR/.pending-memory-restore-«flag»\" \"\$d/\" && printf '%s\\n' \"\$d\""
+UNDO_70C="mv -n \"\$d/.pending-memory-restore-«flag»\" \"$PLANS_DIR/\""
 if assert_contains "70c" "$OUTPUT" "same repository, selectable" && \
-   assert_contains "70c" "$OUTPUT" "mv -n" && \
-   assert_contains "70c" "$OUTPUT" "mktemp -d" && \
-   assert_contains "70c" "$OUTPUT" "$PLANS_DIR/.pending-memory-restore-" && \
+   [[ "$DECODED_70C" == *"$MOVE_70C"* ]] && \
+   [[ "$DECODED_70C" == *"$UNDO_70C"* ]] && \
+   [[ "$DECODED_70C" == *"the OS cleans that folder later"* ]] && \
+   [[ "$DECODED_70C" != *'"$(mktemp -d)/"'* ]] && \
    assert_not_contains "70c" "$OUTPUT" "/usr/bin/trash" && \
    assert_file_exists "70c" "$MR_FLAG_70C"; then
     echo "  PASS"
     PASS=$((PASS + 1))
 else
     echo "  FAIL"
+    FAIL=$((FAIL + 1))
+fi
+
+echo "Test 70d: memory-restore: the printed move runs, prints the folder, and the undo brings the flag back"
+FLAG_NAME_70D=".pending-memory-restore-20260815T000070-72"
+HOOK_MOVE_70D=$(printf '%s' "$DECODED_70C" | grep -o 'd=\$(mktemp -d) && mv [^`]*' | head -1)
+HOOK_UNDO_70D=$(printf '%s' "$DECODED_70C" | grep -o 'mv -n "\$d/[^`]*' | head -1)
+RUN_MOVE_70D="${HOOK_MOVE_70D//«flag»/20260815T000070-72}"
+SCRATCH_70D=""
+[[ -n "$HOOK_MOVE_70D" ]] && SCRATCH_70D=$(bash -c "$RUN_MOVE_70D")
+if [[ -n "$SCRATCH_70D" ]] && [[ -d "$SCRATCH_70D" ]] && \
+   [[ ! -e "$MR_FLAG_70C" ]] && \
+   [[ -f "$SCRATCH_70D/$FLAG_NAME_70D" ]]; then
+    RUN_UNDO_70D="${HOOK_UNDO_70D//«flag»/20260815T000070-72}"
+    d="$SCRATCH_70D" bash -c "$RUN_UNDO_70D"
+    if [[ -f "$MR_FLAG_70C" ]] && [[ ! -e "$SCRATCH_70D/$FLAG_NAME_70D" ]]; then
+        echo "  PASS"
+        PASS=$((PASS + 1))
+    else
+        echo "  FAIL (the undo did not restore the flag)"
+        FAIL=$((FAIL + 1))
+    fi
+else
+    echo "  FAIL (the move did not print a folder holding the flag)"
     FAIL=$((FAIL + 1))
 fi
 
