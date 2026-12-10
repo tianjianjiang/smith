@@ -4,7 +4,7 @@ import {
   UNWRAP_DEPTH_EXCEEDED,
   gitSubcommandArguments,
 } from "../../smith-git/scripts/lib/git-command-tokenizer.mjs";
-import { nonFlagTokensAfterGh } from "./lib/gh-command.mjs";
+import { nonFlagTokensAfterGh } from "../../smith-guidance/scripts/lib/gh-command.mjs";
 import { invocationsOf, scansUnderEitherShellReading } from "./lib/shell-scan.mjs";
 import {
   READING_IS_NOT_LOADING,

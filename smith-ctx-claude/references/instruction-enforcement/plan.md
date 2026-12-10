@@ -42,7 +42,7 @@ New, in this repository:
   command, anywhere in the
   transcript; the skills the entry file always loads count as well. One
   transcript file is one session: a `/clear` starts a new file.
-- `smith-ctx-claude/scripts/lib/gh-command.mjs`: the reading of a `gh`
+- `smith-guidance/scripts/lib/gh-command.mjs`: the reading of a `gh`
   command's subcommand, moved out of `external-write-guard.mjs` so the
   gate shares it.
 - `smith-ctx-claude/scripts/skill-load-gate.mjs`, its table

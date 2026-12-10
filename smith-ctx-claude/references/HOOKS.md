@@ -11,7 +11,8 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 | Hook | Event (matcher) | Blocks / Advisory |
 |---|---|---|
 | `skill-router.mjs` | UserPromptSubmit | Advisory: on a prompt the owner typed, surfaces candidate skills that are not loaded yet |
-| `external-write-guard.mjs` | PreToolUse (`mcp__.*`, `Bash`) | Denies the external writes it matches (see its section) until their payload was previewed in chat and the user replied |
+| `external-write-guard.mjs` | PreToolUse (`mcp__.*`, `Bash`) | Puts the external writes it matches to the host's own confirmation dialog with the payload in it, or denies where the host answers dialogs by itself (see its section) |
+| `external-write-approval.mjs` | PostToolUse (`AskUserQuestion`) | Records the one-time approval of an external write from the label the user selected (see the `external-write-guard` section) |
 | `askuserquestion-arity.mjs` | PreToolUse (`AskUserQuestion`) | Blocks a multi-question call |
 | `volatile-artifact-guard.mjs` | Stop / SubagentStop / SessionEnd | Advisory: lists files written under volatile paths |
 | `branch-rename-open-pr.mjs` | PreToolUse (`Bash`) | Blocks renaming a branch with an open PR |
@@ -62,47 +63,125 @@ no marker in its text, so the router treats it as owner-typed.
 ## external-write-guard
 
 **external-write-guard** (`smith-ctx-claude/scripts/external-write-guard.mjs`)
-— PreToolUse guard (matchers `mcp__.*` and `Bash`) that lets the external
-writes listed below, and only those, run only after their payload was
-previewed in chat and the user replied. It enforces confirmation, not
-permission: it never reads allow rules, so a server-wide allow and "don't
-ask again" work as configured. Threat model: it stops an agent that writes
-before the user has replied, by haste or a mistaken belief that it has a
-yes; it does not stop an agent that sets out to forge a yes or evade the
-parser (a pre-filled AskUserQuestion answer, a wrapper script, a `gh`
-alias), which permissions, sandboxing and model behavior have to cover.
+— PreToolUse guard (matchers `mcp__.*` and `Bash`) that puts the external
+writes listed below, and only those, to the user in the host's own
+confirmation dialog, with the payload in the dialog, at the moment of the
+write. It is the Claude Code adapter of a harness-neutral core under
+`smith-guidance/scripts/lib/` (`external-write.mjs` decides whether a call is
+an external write and what its payload is, `write-preview.mjs` writes the
+preview, `write-approval.mjs` keeps the one-time approvals); the adapter
+turns the core's decision into a hook decision. The guard reads no
+transcript to find a reply: a user turn that says yes, with or without
+`origin`, and a message of another agent (a teammate, a worker's report)
+never lets a write run without the dialog. Threat model: it stops an agent
+that writes before the person confirmed, by haste or a mistaken belief that
+it has a yes; it does not stop an agent that sets out to forge a yes or
+evade the parser (a pre-filled AskUserQuestion answer, a wrapper script, a
+`gh` alias), which permissions, sandboxing and model behavior have to cover.
 The guard also looks through the wrappers `timeout`, `exec`, `builtin`, `noglob` and `rtk`, which the shared tokenizer does not unwrap; a `gh` word spelled with quotes, backslashes or `$` counts as a mention of `gh` when the tokenizer is missing or the hook fails. A write read from a script file (`sh script.sh`) stays unseen.
 Decision per matched call:
 
 | Situation | Decision |
 | --- | --- |
-| Every payload leaf appears in a main-thread assistant message, or in a file such a message names, and the user replied after that message (a named file must be unchanged since the reply) | none (the call proceeds) |
-| A leaf never shown, or shown but not yet answered | `deny`, naming each missing part (a target with its flag, such as `--line 9`; the action or `gh api` method; the start of a text) and telling the agent to preview it and wait |
 | Called from a subagent (`agent_id` set) | `deny`: return the draft to the main thread |
-| A single-step `gh pr-review comments reply` with one inline body of exactly `fixed in «SHA»` and no extra positional argument, the SHA a commit in the working repository, no `GH_REPO`/`GH_HOST`, `--hostname` or host-qualified `-R`, a `/smith-ship` or `/smith-review` command the user typed in this session (a `Skill` call by the assistant does not count), and a `--thread-id` whose comments GitHub reports as all `Bot`-authored (one `gh api graphql` lookup; any failure counts as not) | none (mechanics, `@smith-guidance`) |
-| Cannot check: transcript missing or unreadable, body from stdin, `--input` or an unreadable file, a body, file path or target built by shell expansion, a body file read by a command with other steps, a short flag with letters or a value attached (`-cb`, `-bTEXT`, `-XPOST`, whose parsing the guard does not replicate), a `gh` flag outside the guard's known list (`KNOWN_GH_WRITE_FLAGS`), `GH_REPO`/`GH_HOST` set on the command line, a GraphQL query built by shell expansion, no text at all, a shell that reads its commands from standard input (`… \| sh`, `bash <<EOF`, `bash -s`) or an ANSI-C string (`$'…'`) in a command that mentions `gh`, or the hook failing after it matched the call | `ask` (fallback) |
+| `permission_mode` is `dontAsk` (the host denies `AskUserQuestion` too, so nothing can approve the call) | `deny`: the reason says the write cannot be confirmed in this mode |
+| An approval for this exact call and payload exists (below) | `allow`, and the approval is consumed |
+| `permission_mode` is `bypassPermissions` (the host answers dialogs by itself) | `deny`, with the dictated `AskUserQuestion` form (below); `deny` naming the error when the approval store cannot be read |
+| Any other mode | `ask`: the reason is the preview, which the host shows in its dialog; the same fallback when the guard fails is `deny` in `bypassPermissions` and `dontAsk` |
+| A single-step `gh pr-review comments reply` with one inline body of exactly `fixed in «SHA»` and no extra positional argument, the SHA a commit in the working repository, no `GH_REPO`/`GH_HOST`, `--hostname` or host-qualified `-R`, a `/smith-ship` or `/smith-review` command the user typed in this session (a turn with `origin.kind` `human`; a `Skill` call by the assistant, or a turn without `origin`, does not count), and a `--thread-id` whose comments GitHub reports as all `Bot`-authored (one `gh api graphql` lookup; any failure counts as not) | none (mechanics, `@smith-guidance`) |
 
-Payload leaves (`scripts/lib/write-payload.mjs`): an MCP write is checked
-against its declared signature in `scripts/lib/write-signatures.mjs`,
+The preview is the reason text: `External write: «subject»`, a line
+`Not fully checked: «cause»` when the payload cannot be read in full (a body
+from stdin, `--input` or an unreadable file, a body, file path or target
+built by shell expansion, a body file read by a command with other steps, a
+short flag with letters or a value attached (`-cb`, `-bTEXT`, `-XPOST`,
+whose parsing the guard does not replicate), a `gh` flag outside the guard's
+known list (`KNOWN_GH_WRITE_FLAGS`), `GH_REPO`/`GH_HOST` set on the command
+line, a GraphQL query built by shell expansion, an MCP tool or field without
+a declared signature, a shell that reads its commands from standard input
+(`… | sh`, `bash <<EOF`, `bash -s`) or an ANSI-C string (`$'…'`) in a
+command that mentions `gh`, a command nested too deeply to unwrap, or the
+hook failing after it matched the call), one line per payload part
+(`Target: «flag and value»`, `Action: «verdict or method»`, `Text: «the whole
+text»`), a line `Call: «the exact call as JSON, keys sorted»` and a line
+`Payload: «the resolved text parts as a JSON list»`. A text is shown as
+written, with its line breaks and indentation (a text of several lines
+follows `Text:` on its own lines, ended by `(end of text)`), and is never
+cut, since the person has to see all of it; the content of a body file is
+the text that the file holds when the guard reads it. Where the cause is
+shown, the person decides on the call itself.
+
+**Where the host answers dialogs by itself.** In Claude Code
+`bypassPermissions` the host answers an `ask` without the person, so the guard denies instead. The deny reason dictates one
+`AskUserQuestion` call: one question whose text is exactly the preview block
+of the reason, with the `Call:` and `Payload:` lines, and exactly two options
+labelled `Approve once` and `Do not run`. The labels are dictated because a
+keyword match missed the approval when the agent chose its own labels; the
+approval is the selected label, never a word. The PostToolUse hook
+`smith-ctx-claude/scripts/external-write-approval.mjs` reads `tool_input`
+and `tool_response.answers` of that call and records an approval only for a
+question that holds exactly one valid `Call:` line and one valid `Payload:`
+line and whose single selected label is `Approve once`. The approval is keyed
+by the hash of the call and of the payload in those two lines (`cwd`,
+`tool_name`, `tool_input`, keys sorted, and every resolved text part,
+including the content of a body file) and bound to the session id; the next
+PreToolUse call with the same fields and the same resolved payload renames it
+to `.used` and proceeds, once. A call that differs in any field, a body file
+that changed after the question, another session, or a second identical call
+goes back to the deny. The store is
+`smith-external-write-approvals/«session»/` under the OS temp folder, created
+with mode 0700; nothing erases a used approval. When the store cannot be read
+or created, `bypassPermissions` denies with the error named, never `ask`,
+since the host would answer it. The same approval also lets a call through
+in a mode that asks, so one approval is not asked twice.
+
+`dontAsk` denies `AskUserQuestion` itself (`permission-modes.md` of the
+Claude Code documentation, "Allow only pre-approved tools with dontAsk
+mode"), so no question can complete there: the guard denies the call and
+dictates nothing; the way forward is a mode that shows a dialog. A `-p` run
+has no dialog and no question tool, and the hook input does not say that the
+run is `-p`: the host refuses the `ask`, and the write does not run.
+
+**Registration needed** (made by the registration change, not by this
+reference; no `settings.json` is edited here): the existing PreToolUse
+entries of `external-write-guard.mjs` stay; add a PostToolUse entry
+
+```json
+{
+  "matcher": "AskUserQuestion",
+  "hooks": [
+    { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/external-write-approval.mjs\"" }
+  ]
+}
+```
+
+Without it nothing records an approval: in the modes that show a dialog
+(`default`, `acceptEdits`, `plan`, `auto`) the guard still asks and the
+write proceeds on the person's answer; in `bypassPermissions` every external
+write is denied, since the dictated question cannot approve it; in `dontAsk`
+every external write is denied as before.
+
+Payload leaves (`smith-guidance/scripts/lib/write-payload.mjs`): an MCP write is checked
+against its declared signature in `smith-guidance/scripts/lib/write-signatures.mjs`,
 which gives every field of the tool's input schema one role: `content`
-(published text, matched against the preview), `target` (where it is
-published, shown too; a UUID matches with or without dashes),
+(published text, shown in the preview), `target` (where it is
+published, shown too),
 `reference` (content the call points to but does not carry, such as a
 template, cover image or uploaded file; a Notion `icon` or a Confluence
 `body.value` counts as one when its value is a URL) or `structural`
 (publishes nothing, such as `cloudId` or `allow_async`). A tool with no declared
 signature, a field the signature does not declare, or a `reference`
 field with a value cannot be checked, so the guard asks, as it did for
-every MCP write before. Inside a content or target field the leaves are
+every MCP write before; the preview then says so. Inside a content or target field the leaves are
 every string, every number (an ID included: `transitionId`, `sprintId`,
 a nested `priority.id`), the key name of every `true` flag
 (`allow_deleting_content`), and the key name of every value that clears
 a field (`null`, `false`, an empty string or list), reference fields
 included, so clearing a Jira description, a Notion property or a cover is
-previewed too, and the action, such as a
-`command` of `replace_content`, is previewed too; `old_str` is a locator,
+shown too, and the action, such as a
+`command` of `replace_content`, is shown too; `old_str` is a locator,
 except that it counts when its `new_str` is empty, since that text is
-deleted, and the empty `new_str` then needs no preview of its own. When a tool's input schema changes, its signature must be
+deleted, and the empty `new_str` then needs no line of its own. When a tool's input schema changes, its signature must be
 updated, or the new field makes the guard ask. On the Bash channel, the
 `--body`/`-b`, `--comment`/`-c` (close or reopen) and `gh api` field
 values plus the contents of `--body-file`/`-F` and `@file` fields, with
@@ -120,9 +199,7 @@ whose leaves are all targets counts as a write with no text. Every
 positional argument after the subcommand, skipping the values of body
 and global flags, is a target leaf, so the value of an allowed flag the
 guard does not parse as taking one (`--reason`, `--duplicate-of`) must be
-previewed too rather than hiding the PR or issue number. A preview that contains a leaf inside a longer
-sentence still counts ("will NOT approve this change" covers "approve
-this change"); the user's reply is what rejects it. Shell values are literal
+shown too rather than hiding the PR or issue number. Shell values are literal
 only when the whole command has no `$`, backtick, unquoted glob or brace, or
 leading `~` outside single quotes; otherwise a value holding one is
 opaque. A `$(cat <<'EOF' … EOF)` body with a quoted delimiter is read as
@@ -131,33 +208,9 @@ command whose subcommand or endpoint itself comes from expansion is not
 recognised as a write at all, the same command-substitution limitation
 described below. Shell redirections (`2>&1`, `> out.txt`, `2>/dev/null`,
 `&> log`) are not part of the write: they do not split the command and
-are not target leaves. Matching is verbatim after whitespace is collapsed,
-except that a review verdict or `--event` value matches in any letter
-case, so "event APPROVE" covers `--event APPROVE`; a `gh api` method keeps
-its case, so prose such as "it does not delete it" never covers `DELETE`,
-and a leaf that starts or ends with an ASCII letter or digit must not
-sit inside a longer run of them, so `o` or `1` does not match inside
-`hosts` or `x41`. Leaves may
-be previewed one part per turn, each answered separately; long text may
-be previewed as a file whose absolute or `~/` path appears on a line
-that also says `preview` (or 預覽, プレビュー), up to 5 MB, with both its
-modification and status-change times (mtime, ctime) no later than the
-reply's timestamp, so a backdated mtime does not hide an edit; a
-symbolic link at that path never counts. Swapping a parent directory for
-a link is not detected: only a content snapshot taken at reply time
-would catch it. A target
-leaf (UUID, long hex id, URL, issue key)
-counts only in an answered message that also holds, or names a file
-holding, at least one content leaf of the same call. The guard does not
-track whether a previewed payload was already posted: that one yes
-covers one write is `@smith-guidance`'s rule, not the hook's check. A reply
-(`scripts/lib/write-preview.mjs`) is a timestamped user event with
-`origin.kind` `human`, or a non-error AskUserQuestion `tool_result`; a
-user event without `origin` never counts (agent-team teammate messages
-and SDK-driven prompts carry none), nor do task notifications, peer
-messages, `isMeta` events, compaction summaries (`isCompactSummary`,
-`isVisibleInTranscriptOnly`) and sidechain events. On a Claude Code
-version that writes no `origin`, answer through AskUserQuestion. On the **MCP channel**: those write tools: Jira/Confluence
+are not target leaves. Whitespace in a text part is collapsed in its line; the `Call:` line keeps the text as it is. The guard does not
+track whether an approved payload was already posted: that one yes
+covers one write is `@smith-guidance`'s rule, not the hook's check. On the **MCP channel**: those write tools: Jira/Confluence
 create·edit·transition·comment, both the older names and the current
 `addOrEditJiraIssueComment` and `create`/`updateConfluenceContent`;
 `executeWrite`/`executeDestructive`, whose operation is opaque to the hook;
@@ -167,9 +220,14 @@ non-draft Slack sends, schedules, canvases, lists, file shares and new
 channels. The list is not exhaustive: reactions and resolving a discussion
 stay unmatched because they publish no words and need only the user's
 instruction for that action; an unmatched write that publishes words still
-needs a yes in chat (`smith-ctx-claude/SKILL.md`). Read/search/fetch
-tools and every `*_draft` variant fall through untouched. The write set is a
-pre-compiled `const` in the script itself (its single source of truth). On
+needs the user's yes in the host's dialog or in chat (`smith-ctx-claude/SKILL.md`). Read/search/fetch
+tools and every `*_draft` variant fall through untouched. A tool is matched
+by its tool part, the text after the server name in `mcp__«server»__«tool»`,
+whatever the server is named (the plugin names of Claude Code, a server the
+user named, and the names pi derives from its configuration all match), so a
+call can gain a dialog and never lose one; the declared signatures are keyed
+by the tool part too. The write set is a pre-compiled `const` in
+`smith-guidance/scripts/lib/external-write.mjs` (its single source of truth). On
 the **Bash channel** (reusing `unwrappedCommandSegments` from
 `smith-git/scripts/lib/git-command-tokenizer.mjs`, which layers `eval`/`sh -c`/`bash -c`
 (separate option flags before `-c`, e.g. `bash -e -c "..."`, AND clustered
@@ -306,7 +364,7 @@ command that contains the word `gh` (reads such as `gh pr view` included),
 whether the tokenizer fails to load or throws while splitting the command;
 a command without `gh` passes silently. The test suite runs the guard from
 a copy without the tokenizer to check both sides, and that an MCP write
-still gets the preview check.
+still gets the dialog.
 
 ## askuserquestion-arity
 

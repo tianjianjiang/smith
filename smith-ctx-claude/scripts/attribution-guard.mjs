@@ -5,9 +5,9 @@ import { blockWithError, readHookInput } from "../../smith-git/scripts/lib/hook-
 import { commandSegments } from "../../smith-git/scripts/lib/git-command-tokenizer.mjs";
 import { attributionProblems, expectedAttribution, rejectionText } from "../../smith-style/scripts/lib/attribution.mjs";
 import { classifyCommand, classifyTool } from "../../smith-style/scripts/lib/attribution-signatures.mjs";
-import { ghApiPrTextAction, withAttachedFlagsSplit } from "./lib/gh-command.mjs";
+import { ghApiPrTextAction, withAttachedFlagsSplit } from "../../smith-guidance/scripts/lib/gh-command.mjs";
 import { commandReadings, invocationsOf } from "./lib/shell-scan.mjs";
-import { commandExpands } from "./lib/write-payload.mjs";
+import { commandExpands } from "../../smith-guidance/scripts/lib/write-payload.mjs";
 
 const PROGRAMS = ["git", "gh"];
 const SHELL_EXPANSION = /[$`]/;

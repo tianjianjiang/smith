@@ -55,7 +55,8 @@ self-check under `tests/`, at the path of its script.
 | `skill-router` | UserPromptSubmit | `smith-ctx-claude/scripts/skill-router.mjs` | Advisory: on a prompt the owner typed, surfaces candidate skills that are not loaded yet | ctx-claude |
 | `branch-guard` | PreToolUse (`Edit\|Write\|NotebookEdit`+) | `smith-git/scripts/hooks/branch-guard.mjs` | Blocks edits on the default branch | git |
 | `worktree-dirty-guard` | PreToolUse (`EnterWorktree`) | `smith-git/scripts/hooks/worktree-dirty-guard.mjs` | Blocks entering a worktree with uncommitted changes | git |
-| `external-write-guard` | PreToolUse (`mcp__.*`, `Bash`) | `smith-ctx-claude/scripts/external-write-guard.mjs` | Denies the external writes it matches (listed in `smith-ctx-claude/references/HOOKS.md`) until their payload was previewed in chat and the user replied | ctx-claude |
+| `external-write-guard` | PreToolUse (`mcp__.*`, `Bash`) | `smith-ctx-claude/scripts/external-write-guard.mjs` | Puts the external writes it matches (listed in `smith-ctx-claude/references/HOOKS.md`) to the host's confirmation dialog with the payload in it, or denies where the host answers dialogs by itself | ctx-claude |
+| `external-write-approval` | PostToolUse (`AskUserQuestion`) | `smith-ctx-claude/scripts/external-write-approval.mjs` | Records the one-time approval of an external write from the label the user selected | ctx-claude |
 | `askuserquestion-arity` | PreToolUse (`AskUserQuestion`) | `smith-ctx-claude/scripts/askuserquestion-arity.mjs` | Blocks a multi-question call | ctx-claude |
 | `volatile-artifact-guard` | Stop/SubagentStop/SessionEnd | `smith-ctx-claude/scripts/volatile-artifact-guard.mjs` | Advisory: lists files left under volatile paths | ctx-claude |
 | `branch-rename-open-pr` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/branch-rename-open-pr.mjs` | Blocks renaming a branch with an open PR | ctx-claude |
