@@ -68,3 +68,36 @@ checks, not this plan:
 - `sh tools/test/run.sh --all` still ends with `ALL PASS`.
 
 The definition of done is the one above.
+
+## Addendum 2026-12-10: the checkpoint before a restart is conditional
+
+### Files that change
+
+- `smith-serena/SKILL.md`: the bullet "Session started in a worktree".
+- `docs/smith-serena/adr/2026-11-24-serena-root-primary.md`: `status:
+  accepted`, first option made conditional.
+- `docs/smith-serena/`: intent, spec (SR-2 reworded, SR-6 added) and this
+  addendum.
+
+### Order of work
+
+1. Documents, committed first.
+2. The bullet and the ADR.
+
+### Risks
+
+- The bullet's meaning drifts from the ADR's first option: both are checked
+  against SR-6 by the commands below.
+
+### Proof
+
+- `grep -n "only when the session already" smith-serena/SKILL.md`
+  prints one line (SR-6).
+- `grep -n "only when a checkpoint was" smith-serena/SKILL.md`
+  prints one line (SR-6).
+- `grep -n "^status: accepted" docs/smith-serena/adr/2026-11-24-serena-root-primary.md`
+  prints one line.
+- `grep -n "link-worktree-memories" smith-serena/SKILL.md` names the hook in
+  the bullet.
+
+The definition of done is the one above.

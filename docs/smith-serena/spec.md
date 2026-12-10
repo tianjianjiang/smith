@@ -17,13 +17,14 @@ state that Serena's root is the primary checkout and never a worktree.
 ### SR-2
 
 When a session started in a worktree, the text of that section shall give
-the recovery order: `/smith-checkpoint` in the worktree, a new session from
-the primary checkout, resume from the Reload block, then `EnterWorktree`.
+the recovery order: a new session from the primary checkout, then
+`EnterWorktree`; the checkpoint and the resume step are conditional
+(SR-6).
 
 - Given a session that Serena rooted at a worktree
 - When the section is followed
-- Then the steps run in that order, and `/smith-checkpoint` comes first
-  because only it still finds the worktree's memories.
+- Then the user is asked to start a new session from the primary checkout,
+  and `EnterWorktree path=«worktree»` comes after it.
 
 ### SR-3
 
@@ -66,6 +67,34 @@ worktree, to follow the recovery order of SR-2.
 - When it is read for the case of an MCP restart
 - Then it names `/mcp` reconnect and `/reload-plugins`, `get_current_config`,
   and the recovery order of SR-2.
+
+Text requirement, checked by the `grep` commands under Proof in
+[plan.md](plan.md).
+
+## Addendum 2026-12-10: the checkpoint before a restart is conditional
+
+### SR-6
+
+When a session started in a worktree, the text of
+`smith-serena/SKILL.md` "Worktrees and Serena's Root" shall tell the reader
+to run `/smith-checkpoint` before the restart only if the session already
+holds work worth carrying, or if `link-worktree-memories`
+(`smith-serena/scripts/link-worktree-memories.sh`) warned that the
+worktree's memories were not linked; otherwise the reader restarts from the
+primary checkout at once. It shall tell the reader to resume with the Reload
+block's `/smith-recon` line only when a checkpoint was written.
+
+- Given a session started in a worktree, holding no work worth carrying,
+  and no warning from `link-worktree-memories`
+- When the bullet "Session started in a worktree" is followed
+- Then no `/smith-checkpoint` is run and the user is asked to restart from
+  the primary checkout.
+
+- Given the same session, with the warning "NOT linked" from
+  `link-worktree-memories`
+- When the bullet is followed
+- Then `/smith-checkpoint` runs first, to relocate the worktree-local
+  memories, and the resume line of its Reload block is used after the restart.
 
 Text requirement, checked by the `grep` commands under Proof in
 [plan.md](plan.md).
