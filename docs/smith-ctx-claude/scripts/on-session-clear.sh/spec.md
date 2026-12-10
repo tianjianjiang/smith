@@ -3,7 +3,7 @@
 > The why is in `intent.md`; the decisions are in `adr/`. The code is
 > `smith-ctx-claude/scripts/on-session-clear.sh`, the notes block that
 > follows the "same repository, selectable" rows; the tests are in
-> `smith-ctx-claude/scripts/test-inject-plan.sh` (Tests 70, 70b, 70c).
+> `tests/smith-ctx-claude/scripts/inject-plan.sh` (Tests 70, 70b, 70c, 70d).
 
 Terms: the displayed folder is `_mr_plans_shown`, the folder as the hook
 prints it; the real folder is `PLANS_DIR`. The trash program is
@@ -107,3 +107,33 @@ folder, and that no scan reads them; when none was renamed it shall not mention
 The test is `smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`.
 The count comes from `SET_ASIDE_COUNT` of `lib-context.sh`; the decision is
 `docs/smith-ctx-claude/scripts/lib-context.sh/adr/2026-12-06-count-set-aside.md`.
+
+## §hint-scratch-folder
+
+**EARS**: If the displayed folder equals the real folder and the trash
+program is not executable, then the hook shall give the command
+`d=$(mktemp -d) && mv -n "«folder»/.pending-memory-restore-«flag»" "$d/" && printf '%s\n' "$d"`,
+the undo `mv -n "$d/.pending-memory-restore-«flag»" "«folder»/"`, and a note
+that the operating system cleans that folder later.
+
+**GWT**:
+- Given a selectable flag in a plans folder whose displayed form equals
+  its real path, and no executable trash program
+- When the hook runs at `/clear`
+- Then the decoded output holds the command, the undo and the note
+  character for character, holds no `$(mktemp -d)/` and no
+  `/usr/bin/trash`, and the flag file is still on disk (Test 70c, Test 70d).
+
+## §hint-long-path-scratch
+
+**EARS**: If the displayed folder differs from the real folder, then the hook
+shall tell the agent that the scratch folder's path is to be printed and that
+the flag is to be restored before the operating system cleans that folder,
+and shall still give no command.
+
+**GWT**:
+- Given the flag and plans folder of §hint-long-path
+- When the hook runs at `/clear`
+- Then its output holds the print and restore instruction and no
+  `mv -n` and no `/usr/bin/trash`, and the flag file is still on disk
+  (Test 70b).
