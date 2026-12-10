@@ -58,4 +58,9 @@ caught	update-ref-delete	a.sh	git update-ref -d refs/heads/topic
 caught	update-ref-delete-long	a.sh	git update-ref --delete refs/heads/topic
 caught	update-ref-delete-after-message	a.sh	git update-ref -m "why" -d refs/heads/topic
 caught	os-removedirs	a.py	os.removedirs(path)
-ignored	safe-git-refs	a.sh	git tag v1; git tag -a v2 -m note; git tag -l; git update-ref refs/heads/x HEAD; git checkout main; git checkout ./file; git checkout fix-force; git checkout -b topic; git restore a
+ignored	safe-git-refs	a.sh	git tag v1; git tag -a v2 -m note; git tag -l; git update-ref refs/heads/x HEAD; git checkout main; git checkout ./file; git checkout fix-force; git checkout -b topic
+caught	restore-path	a.sh	git restore notes.txt
+caught	restore-worktree	a.sh	git restore --staged --worktree a
+caught	restore-in-javascript	a.mjs	execFileSync("git", ["restore", path]);
+caught	checkout-head-path	a.sh	git checkout HEAD notes.txt
+caught	checkout-head-path-in-javascript	a.mjs	execFileSync("git", ["checkout", "HEAD", path]);

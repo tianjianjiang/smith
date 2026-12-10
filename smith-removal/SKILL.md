@@ -62,21 +62,6 @@ authorizations, guards, and removing code
   of its own
 - `rmdir` is undoable only for an empty folder
 
-## Enforcement
-
-- The erase-guard PreToolUse hook, `smith-ctx-claude/scripts/erase-guard.mjs`,
-  denies `rm`, `unlink`, `shred`, `find -delete`, `git clean -f`,
-  `git rm -f` and `claude rm` with `--discard-unpushed` or
-  `--force-remove-worktree` in a Bash command and names the move or
-  `/usr/bin/trash` in its reason. It judges the command's name, since a
-  command cannot show whether what it erases exists elsewhere; its limits
-  are in `smith-ctx-claude/references/HOOKS.md` "erase-guard"
-- `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` fails on any
-  erasing call in a tracked script that
-  `smith-ctx-claude/scripts/tests/erasing-calls.allowlist` does not cover.
-  Each allowlist entry marks its line `mention` (text, not a call) or
-  `rebuildable` (undoable under the rule above) and says why
-
 ## Related
 
 - @smith-guidance/SKILL.md - Safety Rules and External writes

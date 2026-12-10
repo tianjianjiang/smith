@@ -54,16 +54,27 @@ also after other options, the scan shall count the line as an erasing call.
 
 **EARS**: While a line holds `git tag` without a delete option,
 `git update-ref` without a delete option, a branch switch, a path that
-begins with `.`, a branch name that contains `force`, or `git restore`, the
+begins with `.`, or a branch name that contains `force`, the
 scan shall not count it.
 
 **GWT**:
 - Given the planted line `git tag v1; git tag -a v2 -m note; git tag -l;
   git update-ref refs/heads/x HEAD; git checkout main;
-  git checkout ./file; git checkout fix-force; git checkout -b topic;
-  git restore a`
+  git checkout ./file; git checkout fix-force; git checkout -b topic`
 - When the scan reads the planted repository
 - Then it reports no erasing call (row `safe-git-refs`).
+
+## §restore-scanned
+
+**EARS**: When tracked code holds `git restore` (with any option, so a call
+that only unstages needs an allowlist entry) or `git checkout HEAD` followed
+by a path, the scan shall count the line as an erasing call.
+
+**GWT**:
+- Given planted lines `git restore a` and `git checkout HEAD notes.txt`
+- When the scan reads the planted repository
+- Then each line is reported as an unallowed erasing call (rows
+  `restore-path`, `checkout-head-path`).
 
 ## §removedirs-scanned
 

@@ -25,10 +25,35 @@
 5. Run the repository's test runner.
 6. Ship with `/smith-ship`.
 
+## Added on 2026-12-08: restore and checkout of a path from HEAD
+
+Files that change, in addition:
+
+- `smith-ctx-claude/scripts/erase-guard.mjs`: two entries in the git discard
+  forms.
+- Cases for `§restore-discard` to `§redirect-and-move-allowed` in the two
+  fixture files named above.
+- The erase scan pattern in
+  `smith-ctx-claude/scripts/tests/erasing-calls.test.sh`, its planted cases,
+  and `erasing-calls.allowlist`.
+- `smith-ctx-claude/references/HOOKS.md` ("erase-guard"), which alone lists
+  the commands the guard denies and describes the erasing-calls test with
+  its allowlist marks.
+- `smith-removal/SKILL.md`: its "Enforcement" section is removed, so the
+  rule names no file of the harness (see
+  `docs/smith-removal/adr/2026-12-10-rule-names-no-harness.md`).
+
+Order: commit the documents; add the cases and see the deny cases fail;
+change the hook and the scan; update the allowlist and the two references;
+run the test runner; ship.
+
+Proof, in addition: `grep -n 'smith-ctx-claude' smith-removal/SKILL.md` prints nothing; `sh tests/smith-ctx-claude/scripts/erase-guard.sh` and
+`sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` print `PASS`.
+
 ## Risks
 
-- A discard form not named stays allowed (`git restore`, a redirect, a
-  cross-device move); `intent.md` lists them as open questions.
+- A discard form not named stays allowed (a redirect, a cross-device move);
+  the decision record names them as accepted limits.
 - `git checkout .` and a path after `--` over-deny a command that restores
   a file a person wants restored; the deny reason offers a move instead.
 - A new line in `erase-guard.mjs` that names an eraser fails the erase scan

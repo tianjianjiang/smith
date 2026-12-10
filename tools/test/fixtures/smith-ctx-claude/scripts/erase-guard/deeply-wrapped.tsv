@@ -11,3 +11,5 @@ deep-deny	deep git reset --hard	git reset --hard
 deep-deny	deep git stash drop	git stash drop
 deep-deny	deep git checkout dash dash	git checkout -- a
 deep-deny	deep truncate	truncate -s 0 a
+deep-deny	deep git restore	git restore a
+deep-deny	deep git checkout HEAD path	git checkout HEAD a

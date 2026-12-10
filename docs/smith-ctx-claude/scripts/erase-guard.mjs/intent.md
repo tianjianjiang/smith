@@ -46,13 +46,37 @@ the same way and pass the hook:
 
 ## Open questions
 
-- Overwrite and truncation by a shell redirect (`: > «path»`): no ruling
-  says whether to deny it. A redirect is in almost every command, so denying
-  it needs its own design.
-- A move across file systems copies and then erases the source: no ruling
-  says whether the hook should treat `mv` across devices as an eraser.
-- `git restore` discards work like `git checkout --`; this change leaves it
-  allowed because no ruling names it.
+None.
+
+## Added on 2026-12-08: restore and checkout of a path from HEAD
+
+### Problem
+
+Two more commands discard uncommitted work and still pass the hook:
+
+- `git restore «path»` overwrites the working copy of a path with the
+  committed or the staged version. `git restore --staged «path»` only
+  unstages and loses nothing.
+- `git checkout HEAD «path»` does the same as `git checkout HEAD -- «path»`,
+  which the hook already denies, but without the `--`.
+
+### Proposed outcome
+
+- The hook denies `git restore` unless it only unstages (`--staged` without
+  `--worktree`), and denies `git checkout HEAD «path»`.
+- A shell redirect that empties a file (`: > «path»`) and a move across file
+  systems stay allowed. The `find -name -delete` over-denial and the
+  `command -v rm` denial stay as known limitations.
+- The erase scan over tracked code counts the same two forms as erasing
+  calls (`smith-ctx-claude/scripts/tests/erasing-calls.test.sh`).
+
+### Where the list of denied commands lives
+
+`smith-removal/SKILL.md` is the rule and is always loaded; it names no file
+of the Claude Code harness. The guard and its test depend on the rule, never
+the reverse. The list of denied commands lives only in
+`smith-ctx-claude/references/HOOKS.md`, which says it enforces
+`smith-removal/SKILL.md`.
 
 ## Out of scope
 

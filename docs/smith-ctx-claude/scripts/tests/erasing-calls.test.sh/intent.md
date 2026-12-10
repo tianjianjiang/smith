@@ -51,23 +51,14 @@ things are missing or unproven:
 ## Constraints
 
 - No erasing command is used to build or test this (`smith-removal/SKILL.md`).
-- The scan does not name as erasing the three forms that
-  `docs/smith-ctx-claude/scripts/erase-guard.mjs/intent.md` leaves open
-  (pull request 430, `d3f9a67d`): a redirect that overwrites or empties a
-  file, a move across devices, and `git restore`.
+- The scan does not name as erasing a redirect that overwrites or empties a
+  file, or a move across devices; the guard allows both
+  (`docs/smith-ctx-claude/scripts/erase-guard.mjs/adr/2026-12-06-git-discard-forms.md`).
 - The guard `smith-ctx-claude/scripts/erase-guard.mjs` is not changed.
 
 ## Open questions
 
-These stay undecided here, as they are in pull request 430 (`d3f9a67d`):
-
-- Whether a redirect that overwrites or empties a file (`: > «path»`) is an
-  erasing call for the scan.
-- Whether a move across devices is an erasing call for the scan.
-- Whether `git restore` is an erasing call for the scan. `git checkout HEAD
-  «path»` without `--` discards changes to the path like `git restore`, and
-  is told apart from a branch switch only by what the argument names; it
-  follows the answer for `git restore`.
+None. `git restore` and `git checkout HEAD «path»` are counted as erasing calls, as the guard denies them.
 
 ## Out of scope
 

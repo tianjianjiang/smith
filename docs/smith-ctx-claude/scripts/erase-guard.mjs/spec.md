@@ -152,3 +152,74 @@ it that names an eraser has an entry in
 - Given the changed `erase-guard.mjs`
 - When `smith-ctx-claude/scripts/tests/erasing-calls.test.sh` runs
 - Then it passes.
+
+## §restore-discard
+
+**EARS**: When a simple command is `git restore` that does not only
+unstage, the hook shall deny it and name `git restore`.
+
+**GWT**:
+- Given the commands `git restore notes.txt`, `git restore .`,
+  `git restore --source=HEAD~1 notes.txt` and
+  `git restore --staged --worktree notes.txt`
+- When the hook reads each
+- Then it denies each, and the reason names `git restore` and says to keep
+  the work with a commit or a stash.
+
+## §restore-spared
+
+**EARS**: While `git restore` is given `--staged` or `-S` and no
+`--worktree` or `-W`, the hook shall stay silent.
+
+**GWT**:
+- Given the commands `git restore --staged notes.txt` and
+  `git restore -S .`
+- When the hook reads each
+- Then it stays silent for each.
+
+## §checkout-head-path
+
+**EARS**: When a simple command is `git checkout` whose first argument is
+`HEAD` and which has a further argument, with or without `--`, the hook
+shall deny it and name `git checkout HEAD «path»`.
+
+**GWT**:
+- Given the commands `git checkout HEAD notes.txt`, `git checkout HEAD a b`
+  and `git checkout HEAD -- notes.txt`
+- When the hook reads each
+- Then it denies each, and the reason names the form and says to keep the
+  work with a commit or a stash.
+
+## §checkout-head-spared
+
+**EARS**: While `git checkout` names `HEAD` alone, or `HEAD` only as the
+start point of a new branch, the hook shall stay silent.
+
+**GWT**:
+- Given the commands `git checkout HEAD` and `git checkout -b feat/x HEAD`
+- When the hook reads each
+- Then it stays silent for each.
+
+## §redirect-and-move-allowed
+
+**EARS**: While a command only redirects output into a file or moves a path,
+the hook shall stay silent.
+
+**GWT**:
+- Given the commands `: > notes.txt` and `mv notes.txt /Volumes/other/`
+- When the hook reads each
+- Then it stays silent for each.
+
+## §rule-names-no-harness
+
+**EARS**: The rule `smith-removal/SKILL.md` shall name no file of
+`smith-ctx-claude/`, and the documentation of the guard,
+`smith-ctx-claude/references/HOOKS.md` "erase-guard", shall name the rule it
+enforces and shall hold the only list of the commands the guard denies.
+
+**GWT**:
+- Given the repository after the change
+- When `grep -n 'smith-ctx-claude' smith-removal/SKILL.md` runs
+- Then it prints nothing, and `grep -n 'smith-removal/SKILL.md'
+  smith-ctx-claude/references/HOOKS.md` prints the line of the "erase-guard"
+  section that says it enforces the rule.

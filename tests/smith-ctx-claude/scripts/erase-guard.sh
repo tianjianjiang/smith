@@ -62,7 +62,7 @@ while IFS="$TAB" read -r expectation name command label; do
     deny)
       denied=$((denied + 1))
       case "$label" in
-        'git reset --hard' | 'git checkout --' | 'git stash drop' | 'git stash clear') expect_discard_denial "$name: $command" "$out" ;;
+        'git reset --hard' | 'git checkout --' | 'git checkout HEAD «path»' | 'git restore' | 'git stash drop' | 'git stash clear') expect_discard_denial "$name: $command" "$out" ;;
         *) expect_denial "$name: $command" "$out" ;;
       esac
       if [ -n "$label" ]; then

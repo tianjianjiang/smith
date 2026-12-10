@@ -26,6 +26,7 @@ const CLAUDE_DISCARDING_FLAGS = new Set(["--discard-unpushed", "--force-remove-w
 const GIT_DISCARD_FORMS = new Map([
   ["reset", resetDiscard],
   ["checkout", checkoutDiscard],
+  ["restore", restoreDiscard],
   ["stash", stashDiscard],
 ]);
 const WORDS_THAT_NAME_AN_ERASER = [
@@ -46,7 +47,7 @@ const DISCARD_ALTERNATIVE =
   'clears the working tree; to keep one file, copy it aside first (cp «path» "$(mktemp -d)"/). ' +
   "A stash entry stays until it is dropped, so apply it with git stash apply or leave it as it is. " +
   "This hook judges the command, not whether what it discards survives elsewhere.";
-const DISCARD_LABEL = /^git (reset --hard|checkout --|stash (drop|clear))$/;
+const DISCARD_LABEL = /^git (reset --hard|checkout --|checkout HEAD «path»|restore|stash (drop|clear))$/;
 
 function optionsOf(args) {
   const end = args.indexOf("--");
@@ -85,7 +86,20 @@ function checkoutDiscard(args) {
   const options = optionsOf(args);
   const pathsFollowTheSeparator = options.length < args.length - 1;
   const discards = pathsFollowTheSeparator || args.includes(".") || flagGiven(options, "f", "--force");
-  return discards ? "git checkout --" : null;
+  if (discards) return "git checkout --";
+  return checksOutPathsFromHead(options) ? "git checkout HEAD «path»" : null;
+}
+
+function checksOutPathsFromHead(options) {
+  if (options.some((arg) => /^-[A-Za-z]*[bB]/.test(arg))) return false;
+  const positional = options.filter((arg) => !arg.startsWith("-"));
+  return positional[0] === "HEAD" && positional.length > 1;
+}
+
+function restoreDiscard(args) {
+  const options = optionsOf(args);
+  const onlyUnstages = flagGiven(options, "S", "--staged") && !flagGiven(options, "W", "--worktree");
+  return onlyUnstages ? null : "git restore";
 }
 
 function stashDiscard(args) {

@@ -218,3 +218,17 @@ deny	truncate after a chain	make && truncate -s 0 out.log	truncate
 allow	truncate as an argument	echo truncate
 allow	truncate lookup in an if	if command -v truncate > /dev/null; then echo found; fi
 deny	rm beside git reset --hard	rm a.txt && git reset --hard
+deny	git restore of a path	git restore notes.txt	git restore
+deny	git restore dot	git restore .	git restore
+deny	git restore from a source	git restore --source=HEAD~1 notes.txt	git restore
+deny	git restore staged and worktree	git restore --staged --worktree notes.txt	git restore
+deny	git restore short staged and worktree	git restore -SW notes.txt	git restore
+deny	git restore after -C	git -C ../other restore a	git restore
+allow	git restore staged only	git restore --staged notes.txt
+allow	git restore short staged	git restore -S .
+deny	git checkout HEAD path	git checkout HEAD notes.txt	git checkout HEAD «path»
+deny	git checkout HEAD paths	git checkout HEAD a b	git checkout HEAD «path»
+allow	git checkout HEAD alone	git checkout HEAD
+allow	git checkout -b from HEAD	git checkout -b feat/x HEAD
+allow	redirect that empties a file	: > notes.txt
+allow	move across file systems	mv notes.txt /Volumes/other/
