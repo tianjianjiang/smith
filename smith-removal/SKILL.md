@@ -54,8 +54,14 @@ authorizations, guards, and removing code
   aside first when that content exists nowhere else
 - A move must not overwrite: check that the target does not exist, or use
   `mv -n`
+- A move is undoable only while its destination keeps what was moved: before
+  moving into a folder that another program cleans up by its own rules, read
+  those rules, and keep a copy outside both places until the moved data has
+  survived that program's next cleanup; until then the move counts as
+  irreversible and is asked first
 - `/usr/bin/trash` exists on macOS 15 and later; elsewhere, move into a
-  scratch folder made with `mktemp -d`
+  scratch folder made with `mktemp -d`, print the folder's path, and restore
+  before the OS cleans that folder
 - A squash merge keeps a branch's changes, not its commits: compare the
   branch's diff with the squash commit before deleting the branch
 - A container is rebuildable from its image only when it keeps no state
