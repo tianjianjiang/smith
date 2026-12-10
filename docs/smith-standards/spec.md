@@ -292,3 +292,18 @@ shall not name the tool.
 - When Proof command 5 searches them
 - Then HOOKS.md prints the version, languages and optional lines and SKILL.md
   prints nothing for "ast-grep"
+
+## 2026-12-10: the comment-rule citation in HOOKS.md names a section
+
+### §citation-by-section
+
+**EARS**: The `inline-comment-lint` entry of
+`smith-standards/references/HOOKS.md` shall cite the comment rule by the
+section name "Inline Comments" of `smith-standards/SKILL.md` and shall give
+no line range for it.
+
+**GWT**:
+- Given `smith-standards/references/HOOKS.md`
+- When the `inline-comment-lint` entry is read
+- Then it cites the "Inline Comments" rule of `smith-standards/SKILL.md` by
+  name, and no `SKILL.md:` followed by a digit appears in the file

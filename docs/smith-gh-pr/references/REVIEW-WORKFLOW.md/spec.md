@@ -43,3 +43,14 @@ it in the change, and shall point to `smith-review/SKILL.md` "Review scope".
 - When a reader looks for the command that starts the review
 - Then they find `/code-review ultra`, `/ultrareview` named as an alias, and the official URL; no heading names `/ultrareview` as the command
 - Check: Proof commands 4 to 6 of `plan.md`
+
+## 2026-12-10: the subagent tool is named Agent
+
+### §subagent-tool-name
+
+**EARS**: `smith-gh-pr/references/REVIEW-WORKFLOW.md` shall name the tool that spawns a subagent `Agent` and shall not name it `Task`.
+
+**GWT**:
+- Given `smith-gh-pr/references/REVIEW-WORKFLOW.md`
+- When it is searched for the phrase "Task tool"
+- Then none is found, and the line that named the tool now says "Agent tool"

@@ -35,3 +35,29 @@ None of the three items was already done: at `origin/main` the line "CodeRabbit 
 
 - A wording test of the three rules waits for the `verify-` tool of `docs/tools/test/plan.md`, stack three, step 6; a grep test of Markdown is not added meanwhile. The checks are Proof commands in `plan.md`.
 - Found and not changed in this change, outside the three items: other facts in the ultrareview section differ from the retrieved page: the page says a review takes 5 to 15 minutes (the section says 5–10), the cost is "typically $5 to $25" (the section says ~$5–$20), the Ultra plan also has 3 free runs, and posting findings to a pull request is available from v2.1.227. They are outside the three reported items and are left unchanged.
+
+## 2026-12-10: the subagent tool is named Agent
+
+### Problem
+
+The text of this skill names the tool that spawns a subagent in Claude Code by a name that the vendor's tools reference does not give it (https://code.claude.com/docs/en/tools-reference.md, retrieved 2026-12-10). A reader who looks for the tool by that name finds none.
+
+### Proposed outcome
+
+The text names the tool as the vendor's tools reference does.
+
+### Affected users and systems
+
+Agents and readers who follow this skill to start a subagent.
+
+### Constraints
+
+Only the tool name changes. A word that means a task list or an ordinary task stays.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+Other places that name the tool, and the evaluation case prompt that holds a user's words and states no fact the skill must match.

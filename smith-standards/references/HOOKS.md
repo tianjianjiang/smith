@@ -17,8 +17,8 @@ and `smith-git/references/HOOKS.md` cover hooks owned by those skills.
 **inline-comment-lint** (`smith-standards/scripts/inline-comment-lint.mjs`)
 — PreToolUse guard (matcher `Edit|Write|NotebookEdit`) that, for code files
 only, counts the **comment blocks** a single edit adds and emits an
-**advisory** reminder of `smith-standards/SKILL.md:29-33` (NEVER add inline
-comments) when ANY inline comment is detected. Advisory only — it never blocks.
+**advisory** reminder of the "Inline Comments" rule of `smith-standards/SKILL.md`
+(NEVER add inline comments) when ANY inline comment is detected. Advisory only — it never blocks.
 Supported languages: Python, Bash, JavaScript/TypeScript, C/C++ (17 file
 extensions: .js, .mjs, .cjs, .ts, .mts, .cts, .tsx, .jsx, .c, .h, .cc, .cpp,
 .hpp, .py, .sh, .bash, .zsh). By design

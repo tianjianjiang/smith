@@ -48,3 +48,49 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-10: the home of intent.md is the mirrored path
+
+### Files that change
+
+- `smith-sdlc/SKILL.md`: the last sentence of the first paragraph of
+  Stage 1.
+- `docs/smith-sdlc/`: these documents and
+  `adr/2026-12-02-mirrored-home.md`.
+
+### Order of work
+
+1. `docs: add intent, spec, ADR and plan for the intent.md home`.
+2. `fix(smith-sdlc): give intent.md the mirrored path as its home`.
+
+### Risks
+
+- A reader may take the sentence to move `spec.md` and `plan.md` too; the
+  intent says it does not, and the repository already holds them in the
+  same folder.
+- The sentence gives no home to an intent that spans several repositories
+  or whose subject has no path; this stays an open question of `intent.md`.
+
+### Proof
+
+- Joined lines, because the sentence is re-wrapped (§intent-home); prints
+  `1`:
+
+  ```sh
+  tr '\n' ' ' < smith-sdlc/SKILL.md | grep -c -F "Home: \`docs/«mirrored path»/\`, the subject's repository path mirrored under \`docs/\`, which also holds the subject's \`spec.md\`, \`plan.md\` and \`adr/\`."
+  ```
+
+- `git grep -n -e 'intent/` folder' -e 'monorepo' -e 'intent repo' -- smith-sdlc/SKILL.md`
+  prints nothing and exits 1 (§no-other-home).
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

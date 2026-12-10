@@ -224,3 +224,41 @@ only.
   `tests/smith-ctx-claude/scripts/coined-shorthand-lint.sh`: test data of
   another hook; it asserts no rule text.
 - Running the rule file from a hook or from CI.
+
+## 2026-12-10: the comment-rule citation in HOOKS.md names a section
+
+### Problem
+
+`smith-standards/references/HOOKS.md`, in the entry of
+`inline-comment-lint`, cites the comment rule as
+`smith-standards/SKILL.md:29-33`. The rule moved when `SKILL.md` was edited
+(#504), and a line range drifts with every edit, so the citation no longer
+points at the rule.
+
+### Proposed outcome
+
+- The entry names the rule by its section in `smith-standards/SKILL.md`, as
+  a prose label beside the file locator.
+- `smith-standards/SKILL.md` is not a `smith-axiom-*` skill and holds no
+  anchor, and `smith-axiom-identifier/SKILL.md` defines no selector for a
+  target without one, so the label names the section and claims no selector.
+
+### Affected users and systems
+
+- Readers of `smith-standards/references/HOOKS.md` who look for the rule
+  that the reminder of `inline-comment-lint` repeats.
+
+### Constraints
+
+- Only the citation changes; the rest of the entry stays.
+- No anchor is added to `smith-standards/SKILL.md`: only a `smith-axiom-*`
+  skill holds anchors.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- Other citations of a line range in the repository; this one is the only
+  such citation in `smith-standards/`.

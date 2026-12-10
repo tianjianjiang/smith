@@ -55,7 +55,7 @@ description: Testing standards and test-driven development (TDD). Use when writi
 
 - **pr-test-analyzer agent**: Analyzes behavioral coverage, identifies critical gaps
 - Rates test gaps 1-10 (10 = critical, must add)
-- Trigger: "Check if the tests are thorough" or use Task tool
+- Trigger: "Check if the tests are thorough" or use Agent tool
 
 ## Ralph Loop Integration
 

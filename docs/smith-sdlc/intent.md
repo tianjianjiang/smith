@@ -53,3 +53,45 @@ the choice of mechanism is made before the design stage begins.
 - A test of the rule's wording; the checks are the proof commands of the
   plan.
 - Rewording any other stage of the skill.
+
+## 2026-12-10: the home of intent.md is the mirrored path
+
+### Problem
+
+Stage 1 of `smith-sdlc/SKILL.md` says that `intent.md` lives in "an
+`intent/` folder in the product repo for a single product; a directory in
+a monorepo; a dedicated intent repo only when intent spans many
+repositories". The repository does not do this: every `intent.md` sits at
+the mirrored path of its subject under `docs/`, beside the `spec.md`,
+`plan.md` and `adr/` of the same subject. The skill therefore sends a
+reader to a home that no intent of this repository has.
+
+### Proposed outcome
+
+- The home sentence of Stage 1 names the mirrored path of the subject,
+  `docs/«mirrored path»/`, as the home of `intent.md`.
+- The sentence names no `intent/` folder, no monorepo directory and no
+  intent repository.
+
+### Affected users and systems
+
+- Originators and product owners, who file an intent.
+- Agents that write an intent by following the SDLC skill.
+
+### Constraints
+
+- Only the home sentence changes; no other sentence of the skill changes.
+- No existing `intent.md` moves: each already sits at its mirrored path.
+
+### Open questions
+
+- The sentence gives one home, the subject's repository path under
+  `docs/`. An intent that spans several repositories, or whose subject has
+  no path of its own, is not covered, and the earlier sentence gave the
+  first of these a dedicated repository. Which home such an intent takes is
+  not decided here.
+
+### Out of scope
+
+- Moving any document: the home sentence also names the folder that holds
+  `spec.md`, `plan.md` and `adr/`, and each of them already sits there.
