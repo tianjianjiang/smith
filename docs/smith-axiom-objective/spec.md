@@ -1,0 +1,134 @@
+# smith-axiom-objective: Spec
+
+> The why is in `intent.md`; the order of work is in `plan.md`; the decisions
+> are in `adr/`. The authoritative text is `smith-axiom-objective/SKILL.md`.
+> The anchor check is `smith-axiom-identifier/scripts/verify-anchors.sh`.
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then. A
+scenario is carried out by the command under "Proof" of `plan.md`.
+
+## OB-1 The member is always loaded
+
+**EARS**: The "Always loaded" line of `AGENTS.md` shall list
+`@smith-axiom-objective/SKILL.md`.
+
+**GWT**:
+- Given `smith-axiom-objective/SKILL.md` holds anchors
+- When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then it reports 0 problems, and with the entry removed from the line it reports that the skill "is not on the "Always loaded" line"
+
+## OB-2 Two anchored sections
+
+**EARS**: `smith-axiom-objective/SKILL.md` shall hold the sections "Objective
+Specification" and "Stopping Rule", each under an anchor of the form
+`«label»-v0.1.0-sha256-«hash»` whose hash matches the section.
+
+**GWT**:
+- Given the file
+- When `verify-anchors.sh` runs
+- Then it reports 0 problems, and after any edit of a section without the hash updated it reports that the anchor does not match its section
+
+## OB-3 The objective specification
+
+**EARS**: The "Objective Specification" section shall define an objective
+specification by `IAO_0000005`, say that its criteria are stated before the
+process is judged, that a process is done only when those criteria are met at
+its end (`OBI_0000417`), that one objective specification is shared by every
+work item of a kind and checked every time, and that a work item's own
+objective specification adds criteria and never replaces or weakens the shared
+one.
+
+**GWT**:
+- Given the section
+- When a reader looks for when a process is done
+- Then the five statements are there, with the two ontology identifiers
+
+## OB-4 The stopping rule
+
+**EARS**: The "Stopping Rule" section shall define a stopping rule by
+`OBI_0500022`, say that it checks at the end of each round whether the
+objective specification is met and that the loop is then converged, that a loop
+ending without it met, a reached round limit included, is in a terminal
+non-converged state which is escalated to the user and never reported as
+converged, and that a round limit is a parameter of the loop and not of the
+rule; the section shall not say that the rule is a part of the objective
+specification.
+
+**GWT**:
+- Given the section
+- When a reader looks for when a loop stops and what a loop that cannot stop does
+- Then the statements are there, and `git grep -n "part of" -- smith-axiom-objective/SKILL.md` prints nothing
+
+## OB-5 The member uses general wording only
+
+**EARS**: `smith-axiom-objective/SKILL.md` shall hold none of the words
+"definition of done", "acceptance criteria", "Scrum", "change", "commit type",
+"stated goal" and "finding".
+
+**GWT**:
+- Given the file
+- When `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e change -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md` runs
+- Then it prints nothing
+
+## OB-6 smith-review points to the anchors
+
+**EARS**: Step 0 and step 5 of `smith-review/SKILL.md` shall each carry a
+pointer, with the full anchor id, to the matching section; step 0 shall state
+the change's own criteria (the checkable conditions that its commit type and
+stated goal require) as an addition to the shared definition of done, and the
+Required label shall name the shared definition of done or those criteria; step 5 shall keep Critical or Required as the review's
+test of the stopping rule; and the file shall carry the pointer notice once
+above its first pointer.
+
+**GWT**:
+- Given `smith-review/SKILL.md`
+- When `verify-anchors.sh` runs
+- Then it reports 0 problems, `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints 2, and neither step says "part of"
+
+## OB-7 smith-review keeps its review-specific parts
+
+**EARS**: `smith-review/SKILL.md` shall keep the severity labels Critical,
+Required, Optional, Nit and FYI, the reviewer-blind rounds, the receipt, and
+the rule that the main thread marks a finding closed.
+
+**GWT**:
+- Given the file after the change
+- When `git diff origin/main -- smith-review/SKILL.md` is read
+- Then no line of those four parts is removed or reworded
+
+## OB-8 The mapping in smith-sdlc
+
+**EARS**: `smith-sdlc/SKILL.md` shall carry a pointer to the "Objective
+Specification" anchor and say that the shared objective specification is the
+`plan.md` section "Definition of done", which names its sources and does not
+restate them, that a work item's own criteria are the success criteria of
+`intent.md` and the EARS requirements with their Given-When-Then acceptance
+scenarios in `spec.md`, that `plan.md` "Proof" shows them met, and that an ADR
+records a decision and not a criterion; and it shall list "Definition of done"
+among the `plan.md` headings.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md` and `smith-sdlc/references/PLAYBOOK.md`
+- When `verify-anchors.sh` runs and `git grep -n "Definition of done" -- smith-sdlc` is read
+- Then it reports 0 problems, and the grep prints the template sentence and the PLAYBOOK note
+
+## OB-9 Registration
+
+**EARS**: `README.md` and `smith-ctx-claude/REFERENCE.md` shall list
+`smith-axiom-objective` where they list `smith-axiom-identifier`, and
+`README.md` shall name no number of skills.
+
+**GWT**:
+- Given the two files
+- When `git grep -n "smith-axiom-objective" -- README.md smith-ctx-claude/REFERENCE.md` runs
+- Then it prints the Core row of `README.md` and the two entries of `REFERENCE.md` (the skill list and the description list), and `README.md` holds no new count
+
+## OB-10 Budget
+
+**EARS**: `smith-axiom-objective/SKILL.md` shall stay under 2000 tokens
+(`AGENTS.md`, per-skill budget).
+
+**GWT**:
+- Given the file
+- When its `cl100k_base` tokens are counted
+- Then the count is below 2000

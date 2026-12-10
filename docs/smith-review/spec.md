@@ -124,3 +124,21 @@ incomplete.
 - Given the "Plugin-pass receipt" paragraphs of `smith-review/SKILL.md`
 - When a reader looks for how `pr-review-toolkit:review-pr` is marked
 - Then the paragraph gives `ran:«agent,…»`, lists which agent each kind of change calls for, and says `code-simplifier` of the receipt is the separate plugin
+
+## §points-to-objective
+
+**EARS**: Step 0 and step 5 of `smith-review/SKILL.md` shall each cite the matching anchor of `smith-axiom-objective` as a pointer, and the file shall carry the pointer notice once above the first pointer.
+
+**GWT**:
+- Given `smith-review/SKILL.md`
+- When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then it reports 0 problems, and `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints 2
+
+## §review-parts-kept
+
+**EARS**: The skill shall keep the severity labels, the labelling by the main thread, the receipt criterion, and who marks a finding closed.
+
+**GWT**:
+- Given `git diff origin/main -- smith-review/SKILL.md`
+- When the removed lines are read
+- Then no sentence about the labels, the receipt criterion or who closes a finding is removed or reworded

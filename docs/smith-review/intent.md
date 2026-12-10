@@ -71,3 +71,30 @@ The plugin-pass receipt that `/smith-preflight` reads records `pr-review-toolkit
 - Rewriting the receipts of PRs #390 to #398.
 - A tool listed twice in one receipt (the last entry wins) and the bare `catch` in `receiptState`: older than this change.
 - Whether the other tool entries should name what ran: not asked.
+
+## 2026-12-10 — Step 0 and step 5 point to the objective member
+
+### Problem
+
+Steps 0 and 5 of `smith-review/SKILL.md` hold, besides review-specific parts, two rules that are true of any process and any loop: when a process is done, and when a loop stops and what it does when it cannot. They sit in a skill that a pointer may not reach, so other skills cite them by step number.
+
+### Proposed outcome
+
+- Step 0 points to the "Objective Specification" anchor and step 5 to the "Stopping Rule" anchor of `smith-axiom-objective`.
+- Step 0 states the change's own criteria as an addition to the shared definition of done, the Required label names both, and step 5 keeps Critical or Required as the review's test; every other review-specific sentence stays: the labels, the receipt criterion, who closes a finding, the settling of contradicting verdicts. See `docs/smith-axiom-objective/intent.md` and the ADR `2026-12-10-review-points-to-objective`, status `accepted`.
+
+### Affected users and systems
+
+Anyone who reads `smith-review/SKILL.md`; `smith-gh-pr` and `smith-ship`, which cite step 0 and step 5 and stay valid.
+
+### Constraints
+
+Step numbers do not change. Only `smith-review/SKILL.md` and these documents change.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+Rewriting the step references in other skills.

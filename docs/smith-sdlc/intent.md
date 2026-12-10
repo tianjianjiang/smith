@@ -95,3 +95,31 @@ reader to a home that no intent of this repository has.
 
 - Moving any document: the home sentence also names the folder that holds
   `spec.md`, `plan.md` and `adr/`, and each of them already sits there.
+
+## 2026-12-11: the general concepts of "done" map to the SDLC files
+
+### Problem
+
+`smith-sdlc/SKILL.md` says what `intent.md`, `spec.md` and `plan.md` hold but not which of them states what counts as done. The repository's `plan.md` files end with a "Definition of done" section that the skill does not list among the `plan.md` headings, and the criteria of one work item (its success criteria and its acceptance scenarios) have no named place. The general rule now lives in `smith-axiom-objective/SKILL.md`.
+
+### Proposed outcome
+
+- The skill maps each general concept to a file: the shared bar to the `plan.md` section "Definition of done", a work item's own criteria to `intent.md` and `spec.md`, the evidence that they are met to `plan.md` "Proof".
+- The list of `plan.md` headings includes "Definition of done".
+
+### Affected users and systems
+
+- Agents and authors who write `plan.md`, `spec.md` and `intent.md` by following the SDLC skill.
+
+### Constraints
+
+- The mapping points to the anchor and does not restate the general rule.
+- The playbook's own template headings stay verbatim; the extra heading is smith's addition.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- A rule for the content of the "Definition of done" section beyond naming its sources and not restating them.

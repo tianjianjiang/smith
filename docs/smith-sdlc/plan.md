@@ -94,3 +94,26 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-11: the general concepts of "done" map to the SDLC files
+
+Part of `docs/smith-axiom-objective/plan.md`.
+
+### Files that change
+
+- `smith-sdlc/SKILL.md`: the pointer notice, the section "Objective Specification in the Chain", the Stage 3 sentence on the template headings.
+- `smith-sdlc/references/PLAYBOOK.md`: the note after the `plan.md` template.
+- `docs/smith-sdlc/`: this section and `adr/2026-12-11-objective-mapping.md`.
+
+### Order of work
+
+One commit with the member, since the pointer needs its anchor.
+
+### Risks
+
+- A reader may take "Definition of done" for a heading of the playbook; the PLAYBOOK note says it is smith's addition.
+
+### Proof
+
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
+- `git grep -n "Definition of done" -- smith-sdlc` prints three lines.
