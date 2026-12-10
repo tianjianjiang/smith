@@ -64,7 +64,7 @@ costs triggering precision.
   skill covers, without repeating its name or summarizing its steps, then
   each triggering case once, led by its defining trait in well-known terms
   rather than by the commands or tools involved.
-- The listing-budget guidance that follows the rule stays.
+- The sentence "Put the key use case first" stays, without the Claude Code reason; the reason moves to `smith-ctx-claude`, the skill of that agent.
 
 ### Affected users and systems
 
@@ -79,8 +79,8 @@ costs triggering precision.
 
 ### Open questions
 
-- Whether `when_to_use` should carry the triggering cases instead of
-  `description` has no ruling; the rule keeps them in `description`.
+- None. `when_to_use` is not adopted; the rule keeps the triggering cases
+  in `description`.
 
 ### Out of scope
 
@@ -90,7 +90,7 @@ costs triggering precision.
 - Whether the skill listing cuts the descriptions of `smith-tools` and
   `smith-typescript`: at `origin/main` both descriptions are one sentence
   of about 120 characters, far under the 1,536-character cap per entry that
-  `smith-skills/SKILL.md` states, and the rule's change gives no cause to
+  `smith-ctx-claude/SKILL.md` states, and the rule's change gives no cause to
   build anything for them.
 - The rule's "say what the skill covers, then name each triggering case"
   and the kept "Put the key use case first" are not in conflict: the

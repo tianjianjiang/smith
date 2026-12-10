@@ -88,10 +88,7 @@ any operator's session — never depend on the author's machine:
     the skill covers without repeating its name or summarizing its steps,
     then name each triggering case once, leading with its defining trait in
     well-known terms, not with the commands or tools involved.
-    Put the key use case first: Claude Code caps each listing entry at
-    1,536 characters and drops whole descriptions, least-invoked skills
-    first, once the listing exceeds its budget
-    (https://code.claude.com/docs/en/skills.md). `skill-lint.mjs` reports a
+    Put the key use case first. `skill-lint.mjs` reports a
     description without a when-to-use clause
 - YAML frontmatter (optional fields — include only when publishing externally):
   - `version`: semver (for published/shared skills)
