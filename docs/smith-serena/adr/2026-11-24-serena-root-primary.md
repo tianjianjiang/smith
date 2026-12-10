@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-24
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-sonnet-5-5"]
@@ -18,7 +18,7 @@ In the context of a Serena server that roots itself at the folder a session star
 
 **Considered options.**
 
-- Root at the primary checkout only; a session started in a worktree runs `/smith-checkpoint`, restarts from the primary checkout, resumes from the Reload block, then enters the worktree. Con: one restart.
+- Root at the primary checkout only; a session started in a worktree restarts from the primary checkout and then enters the worktree. It runs `/smith-checkpoint` first only when the session already holds work worth carrying, or when `link-worktree-memories` warned that the worktree's memories were not linked (they are then worktree-local, and the checkpoint relocates them); it resumes from the Reload block only when a checkpoint was written. Con: one restart.
 - Support a worktree root, linking its `.serena/memories` to the primary's with `link-worktree-memories`. Con: a second project and a link whose target is the only copy of the memories; the link is a workaround for the breach, not a design.
 
 **Decision outcome.** Chosen option: root at the primary checkout only, because worktrees are temporary and the memories must not depend on one. `link-worktree-memories` stays as a safety net for the breach and says so, in the skill text and in its message.

@@ -92,3 +92,37 @@ call an MCP tool, and the root fix stays the one of
   `.serena/memories`, so nothing to change.
 - Already merged: the primary-checkout rule text, the hook message and its
   test (`origin/main` f0afc476).
+
+## Addendum 2026-12-10: the checkpoint before a restart
+
+### Problem
+
+`smith-serena/SKILL.md` "Worktrees and Serena's Root" and the first option
+of [2026-11-24-serena-root-primary](adr/2026-11-24-serena-root-primary.md)
+require `/smith-checkpoint` before every restart from a worktree. A session
+with nothing to carry, and with its memories linked, pays a checkpoint for
+no gain.
+
+### Proposed outcome
+
+- The ADR is accepted.
+- The checkpoint is conditional: run it first only when the session already
+  holds work worth carrying, or when `link-worktree-memories` warned that the
+  worktree's memories were not linked, since they are then worktree-local
+  and only the checkpoint relocates them. Otherwise restart from the primary
+  checkout and enter the worktree.
+- The resume line of the Reload block is used only when a checkpoint was
+  written.
+
+### Constraints
+
+Wording only, in the bullet and in the ADR. The warning is the one printed by
+`smith-serena/scripts/link-worktree-memories.sh`; it is not changed.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The `link-worktree-memories` message and the hook: unchanged.

@@ -75,11 +75,14 @@ Keep Serena's root at the primary checkout, never at a worktree: a
 worktree is temporary. Hook details: `references/HOOKS.md`.
 
 - **Session started in a worktree**: with `--project-from-cwd`, Serena
-  roots there, which breaks this rule. Run `/smith-checkpoint` in it first
-  (it relocates the worktree's memories to the primary, or says why it
-  cannot), then ask the user to start a new session from the primary
-  checkout and resume with the Reload block's `/smith-recon` line, then
-  `EnterWorktree path=«worktree»`.
+  roots there, which breaks this rule. Ask the user to start a new session
+  from the primary checkout, then `EnterWorktree path=«worktree»`. Run
+  `/smith-checkpoint` in the worktree first only when the session already
+  holds work worth carrying, or when `link-worktree-memories` warned that
+  the worktree's memories were not linked (they are worktree-local; the
+  checkpoint relocates them to the primary, or says why it cannot). Resume
+  with the Reload block's `/smith-recon` line only when a checkpoint was
+  written.
 - **`EnterWorktree` mid-session**: Serena stays rooted at the primary. Prefix
   Serena paths and globs: `.claude/worktrees/«name»/src/app.ts`.
   `worktree-path-guard` blocks one lacking it; an unreachable worktree
