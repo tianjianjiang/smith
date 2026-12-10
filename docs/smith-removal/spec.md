@@ -189,10 +189,9 @@ irreversible and is asked first".
 
 **GWT**:
 - Given `smith-removal/SKILL.md` after the change
-- When Proof command 16 prints the three bullets that follow "A move must not
-  overwrite"
-- Then the second line of that run is the bullet above, character for
-  character
+- When Proof command 16 prints the lines after "A move must not overwrite"
+- Then the `mv -n` bullet is followed at once by the bullet above, word for
+  word (line breaks aside)
 
 ### §no-harness-name
 

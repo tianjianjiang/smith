@@ -157,13 +157,12 @@ Run in the repository root; commands 15 to 17 print nothing before the change
 
 15. `grep -n -A2 'usr/bin/trash. exists' smith-removal/SKILL.md` prints the
     bullet with `mktemp -d`, "print" and "cleans".
-16. `grep -n -A4 'A move must not overwrite' smith-removal/SKILL.md` prints the
+16. `grep -n -A6 'A move must not overwrite' smith-removal/SKILL.md` prints the
     `mv -n` bullet followed by the new bullet, whole.
 17. `grep -n -e 'smith-ctx-claude' -e '\.sh' smith-removal/SKILL.md` prints
     nothing.
 18. `uv run --with tiktoken python -c "import tiktoken;print(len(tiktoken.get_encoding('cl100k_base').encode(open('smith-removal/SKILL.md').read())))"`
-    prints 814 at `origin/main`; the count after the change is reported in the
-    pull request.
+    prints 814 at `origin/main` and 904 after the change.
 
 ### Definition of done
 
