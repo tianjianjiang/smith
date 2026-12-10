@@ -83,3 +83,54 @@ The change ships as four pull requests, each one unit:
 - Changes to `smith-ctx-claude/scripts/erase-guard.mjs` other than its
   reference to the skill's new name.
 - Any change to how skills trigger.
+
+## 2026-12-07: the scratch-folder move is undoable
+
+### Problem
+
+`smith-removal/SKILL.md` "Limits" says that, where `/usr/bin/trash` is absent,
+a file is moved into a scratch folder made with `mktemp -d`. The move prints
+no destination, so nothing says where the file went, and the operating system
+cleans its temporary folder later (macOS removes items not accessed for some
+days; Linux at reboot or by `systemd-tmpfiles`). A move that cannot be found
+and may be cleaned is not reliably undoable.
+
+## 2026-12-08: a move into a folder that another program cleans
+
+### Problem
+
+Files were moved into a folder whose owning program deleted them on its own
+cleanup schedule. The move was undoable only while that folder kept what was
+moved into it, and nothing in `smith-removal/SKILL.md` said so.
+
+### Proposed outcome (both sections)
+
+- The scratch-folder bullet of "Limits" says to print the folder's path and to
+  restore before the system cleans it.
+- A new bullet right after the `mv -n` bullet says when a move counts as
+  undoable: only while its destination keeps what was moved. Before moving
+  into a folder that another program cleans by its own rules, the rules are
+  read and a copy is kept outside both places until the moved data has
+  survived that program's next cleanup; until then the move counts as
+  irreversible and is asked first.
+
+### Affected users and systems
+
+Agents that load `smith-removal`, which is always loaded, and the people whose
+files they move.
+
+### Constraints
+
+- `smith-removal` stays short (814 tokens at `origin/main`) and names no file
+  of the harness (`adr/2026-12-10-rule-names-no-harness.md`).
+- The text of the second bullet is fixed by the decision; it is not reworded.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- How the session-clear hook words its hint: `docs/smith-ctx-claude/scripts/on-session-clear.sh/`.
+- Which folders are cleaned by which program: the rule tells the reader to read
+  those rules, it lists none.

@@ -124,3 +124,47 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-07 and 2026-12-08: undoable moves
+
+Decision: `adr/2026-12-08-destination-keeps-data.md`; the scratch-folder
+wording follows the hook change in
+`docs/smith-ctx-claude/scripts/on-session-clear.sh/plan.md`. Requirements:
+`spec.md`, §scratch-printed, §destination-keeps, §no-harness-name.
+
+### Files that change
+
+- `smith-removal/SKILL.md`: the `/usr/bin/trash` bullet of "Limits" and one new
+  bullet after the `mv -n` bullet.
+- These documents.
+
+### Order of work
+
+1. Commit these documents.
+2. Edit the two bullets; run Proof commands 15 to 18.
+
+### Risks
+
+- `smith-removal` is always loaded; each added token is paid in every session.
+  Proof command 18 reports the count before and after.
+- The new bullet is a rule in text; no test can show that an agent obeys it.
+  Proof commands 15 and 16 pin that the text is present.
+
+### Proof
+
+Run in the repository root; commands 15 to 17 print nothing before the change
+(15 and 16 print the old text).
+
+15. `grep -n -A2 'usr/bin/trash. exists' smith-removal/SKILL.md` prints the
+    bullet with `mktemp -d`, "print" and "cleans".
+16. `grep -n -A4 'A move must not overwrite' smith-removal/SKILL.md` prints the
+    `mv -n` bullet followed by the new bullet, whole.
+17. `grep -n -e 'smith-ctx-claude' -e '\.sh' smith-removal/SKILL.md` prints
+    nothing.
+18. `uv run --with tiktoken python -c "import tiktoken;print(len(tiktoken.get_encoding('cl100k_base').encode(open('smith-removal/SKILL.md').read())))"`
+    prints 814 at `origin/main`; the count after the change is reported in the
+    pull request.
+
+### Definition of done
+
+The list of "Definition of done" above, unchanged.

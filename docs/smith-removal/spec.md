@@ -159,3 +159,46 @@ shall point to `@smith-removal/SKILL.md` for them.
 - When Proof command 14 searches them for the three sentences
 - Then it prints nothing, and `smith-guidance/SKILL.md` holds one pointer to
   `@smith-removal/SKILL.md`
+
+## 2026-12-07 and 2026-12-08: undoable moves
+
+The check of each scenario is the Proof command of `plan.md` named in it,
+under "2026-12-07 and 2026-12-08".
+
+### §scratch-printed
+
+**EARS**: Where the platform has no `/usr/bin/trash`, the "Limits" bullet on
+`/usr/bin/trash` in `smith-removal/SKILL.md` shall tell the reader to move
+into a scratch folder made with `mktemp -d`, to print that folder's path, and
+to restore before the operating system cleans that folder.
+
+**GWT**:
+- Given `smith-removal/SKILL.md` after the change
+- When Proof command 15 prints the bullet
+- Then it holds `mktemp -d`, an instruction to print the folder's path, and an
+  instruction to restore before the operating system cleans the folder
+
+### §destination-keeps
+
+**EARS**: The "Limits" list shall hold, right after the `mv -n` bullet, the
+bullet "A move is undoable only while its destination keeps what was moved:
+before moving into a folder that another program cleans up by its own rules,
+read those rules, and keep a copy outside both places until the moved data has
+survived that program's next cleanup; until then the move counts as
+irreversible and is asked first".
+
+**GWT**:
+- Given `smith-removal/SKILL.md` after the change
+- When Proof command 16 prints the three bullets that follow "A move must not
+  overwrite"
+- Then the second line of that run is the bullet above, character for
+  character
+
+### §no-harness-name
+
+**EARS**: `smith-removal/SKILL.md` shall name no file of the harness.
+
+**GWT**:
+- Given `smith-removal/SKILL.md` after the change
+- When Proof command 17 searches it for `smith-ctx-claude` and `.sh`
+- Then it prints nothing
