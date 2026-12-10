@@ -164,6 +164,10 @@ index link keeps working when the title is edited.
 <what tests/screenshots demonstrate this works>
 ```
 
+smith adds a fifth heading after **Proof**, **Definition of done**: the
+checks every change of the repository passes, named by their sources and not
+restated (see `@smith-sdlc/SKILL.md`).
+
 ## CLAUDE.md verification block (Test stage)
 
 ```

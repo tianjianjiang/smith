@@ -9,6 +9,8 @@ allowed-tools: Bash(git *), Bash(gh *), Bash(node *review-receipt.mjs *)
 
 Review-only (no commit/push/merge). For the full pipeline use `/smith-ship`.
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## Live state
 
 - Branch diff stat against the default branch: !`git diff --merge-base origin/HEAD --stat 2>/dev/null || echo 'origin/HEAD unset'`
@@ -65,15 +67,17 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
   applicable agents), CodeRabbit, `code-simplifier:code-simplifier`, and relevant
   reviewer subagents.
 
-0. **Define done first** — before round 1, state the change's definition
-   of done: the checkable conditions that its commit type and stated goal
-   require. Verify each finding, then label it yourself, never by a
+0. **Define done first** — before round 1, state the change's own
+   criteria (the checkable conditions that its commit type and stated goal
+   require), which add to the shared definition of done, under the rule of
+   `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-8d4effdc1cbc5de40164f83db307acf420ade513ab689241123fe68a87e48f46`. Verify each finding, then label it yourself, never by a
    reviewer's own label (severity scale from
    https://github.com/addyosmani/agent-skills, `code-review-and-quality`):
    - **Critical**: a security issue, data loss, or something that worked
      before and the change breaks; fix it whatever the definition says
-   - **Required**: the change misses its definition of done; fix it, or
-     defer it with a reason and the user's agreement
+   - **Required**: the change misses the shared definition of done or its
+     own criteria; fix it, or defer it with a reason and the user's
+     agreement
    - **Optional**, **Nit** or **FYI**: anything else; record it and change
      nothing
 
@@ -109,10 +113,11 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
    Cost guard is bounded PER ROUND + verify findings (not fewer tools). Drive
    iteration as a `/loop`/ralph loop that re-shares the relevant skills + diff
    each round (`@smith-ralph`, `@smith-automation`).
-5. **Converge** — these criteria are canonical here (referenced from
-   `@smith-gh-pr` and `@smith-ship`): stop once no Critical or Required
-   finding is open AND the latest round's plugin-pass receipt shows no
-   applicable tool skipped. Convergence is the
+5. **Converge** — the review's test of the stopping rule
+   (`@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee`) is canonical here
+   (referenced from `@smith-gh-pr` and `@smith-ship`): stop once no
+   Critical or Required finding is open AND the latest round's plugin-pass
+   receipt shows no applicable tool skipped. Convergence is the
    main thread's call, never a reviewer's: each finding stays open until the
    main thread marks it, in that round's report, fixed (verified), needing no
    change, rejected with evidence, deferred with the user's agreement, or
@@ -120,8 +125,8 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
    A closed finding raised again without new evidence stays closed.
    Contradicting verdicts across
    rounds are settled on evidence; one the evidence cannot settle is a
-   flip-flop, a terminal but NON-converged state: escalate the trade-off to
-   the user and stop iterating — do not report converged. Report findings +
+   flip-flop, a terminal non-converged state of the rule: escalate the
+   trade-off to the user and stop iterating. Report findings +
    verdict + the receipt in-band.
 6. **Record the receipt** — on a converged verdict only, and once the
    reviewed change is committed exactly as reviewed (`/smith-ship` step 3,

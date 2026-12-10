@@ -23,6 +23,8 @@ Maintain) that replaces the traditional phase-and-sign-off SDLC once code
 generation is no longer the bottleneck.
 **Prerequisites:** @smith-guidance/SKILL.md
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## The Core Shift
 
 Traditional SDLC gates assume every stage runs at human speed. Once an
@@ -57,6 +59,20 @@ are the audit trail: who asked for what, what the agent produced, and who
 approved it at each gate. Early-stage artifacts are markdown because a
 non-engineer and an agent must both read and act on the same file; from
 Build onward the artifact is code and its records.
+
+## Objective Specification in the Chain
+
+The general rule is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-8d4effdc1cbc5de40164f83db307acf420ade513ab689241123fe68a87e48f46`. In the artifact
+chain:
+
+- The shared objective specification is the `plan.md` section "Definition
+  of done"; it names its sources (`smith-dev` "Pre-PR Quality Gates",
+  `smith-preflight`, `smith-review`) and does not restate them
+- A work item's own criteria are the success criteria of `intent.md` and
+  the EARS requirements of `spec.md` with their Given-When-Then acceptance
+  scenarios
+- The `plan.md` section "Proof" shows them met
+- An ADR records a decision, not a criterion
 
 ## Stage 1: Plan — intent.md
 
@@ -191,8 +207,9 @@ tracking progress through a plan's tasks once implementation starts.
 
 The playbook's own instruction: "When implementation departs from the
 plan, update `plan.md` in the same commit. Consider using a hook to
-enforce synchronization between the two." The template's four headings —
-**Files that change**, **Order of work**, **Risks**, **Proof** — live in
+enforce synchronization between the two." The template's headings —
+**Files that change**, **Order of work**, **Risks**, **Proof** and smith's
+addition **Definition of done** — live in
 `references/PLAYBOOK.md`.
 
 Four other build-stage plays, all things smith already does in spirit —
