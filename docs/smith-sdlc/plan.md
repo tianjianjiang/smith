@@ -116,4 +116,4 @@ One commit with the member, since the pointer needs its anchor.
 ### Proof
 
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
-- `git grep -n "Definition of done" -- smith-sdlc` prints three lines.
+- `git grep -n "Definition of done" -- smith-sdlc` prints two lines, the Stage 3 sentence and the PLAYBOOK note.

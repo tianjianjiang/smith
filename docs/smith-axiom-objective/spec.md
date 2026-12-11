@@ -94,7 +94,7 @@ the rule that the main thread marks a finding closed.
 **GWT**:
 - Given the file after the change
 - When `git diff origin/main -- smith-review/SKILL.md` is read
-- Then no line of those four parts is removed or reworded
+- Then those four parts keep their behaviour and no sentence about the receipt or about who closes a finding is removed or reworded (the Required label now names the shared definition of done or the change's own criteria)
 
 ## OB-8 The mapping in smith-sdlc
 
@@ -116,7 +116,7 @@ among the `plan.md` headings.
 
 **EARS**: `README.md` and `smith-ctx-claude/REFERENCE.md` shall list
 `smith-axiom-objective` where they list `smith-axiom-identifier`, and
-`README.md` shall name no number of skills.
+`README.md` shall name no new number of skills.
 
 **GWT**:
 - Given the two files

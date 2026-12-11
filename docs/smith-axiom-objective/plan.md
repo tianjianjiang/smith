@@ -34,6 +34,7 @@ Places searched and left unchanged, each with its reason:
 
 ## Proof
 
+- The case "an anchored smith-axiom-* skill missing from the Always loaded line fails" of `tests/smith-axiom-identifier/scripts/verify-anchors.sh` shows that removing the member from the "Always loaded" line fails the check.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` prints `verify-anchors: 9 anchors and 7 pointers checked, 0 problems`; at `origin/main` it checks 7 anchors and 4 pointers.
 - `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints `2`.
 - `git grep -n "smith-axiom-objective" -- AGENTS.md README.md smith-ctx-claude/REFERENCE.md` prints the four registration lines.

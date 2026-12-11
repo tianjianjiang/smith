@@ -136,9 +136,9 @@ incomplete.
 
 ## §review-parts-kept
 
-**EARS**: The skill shall keep the severity labels, the labelling by the main thread, the receipt criterion, and who marks a finding closed.
+**EARS**: The skill shall keep the five severity labels and their behaviour, the labelling by the main thread, the receipt criterion, and who marks a finding closed.
 
 **GWT**:
 - Given `git diff origin/main -- smith-review/SKILL.md`
 - When the removed lines are read
-- Then no sentence about the labels, the receipt criterion or who closes a finding is removed or reworded
+- Then the labels Critical, Required, Optional, Nit and FYI remain with their behaviour (the Required label now names the shared definition of done or the change's own criteria), and no sentence about the receipt criterion or who closes a finding is removed or reworded

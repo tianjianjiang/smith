@@ -95,4 +95,4 @@ directory in a monorepo or a dedicated intent repository as the home of
 **GWT**:
 - Given `smith-sdlc/SKILL.md` and `smith-sdlc/references/PLAYBOOK.md`
 - When `git grep -n "Definition of done" -- smith-sdlc` runs
-- Then it prints the Stage 3 sentence, the section's first bullet and the PLAYBOOK note
+- Then it prints two lines: the Stage 3 sentence and the PLAYBOOK note (the bullet of the section "Objective Specification in the Chain" wraps inside the phrase and is not matched)
