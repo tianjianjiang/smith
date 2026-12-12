@@ -85,3 +85,69 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-09: loops point to the objective anchors
+
+### Files that change
+
+- `smith-tests/SKILL.md`, `smith-validation/SKILL.md`,
+  `smith-checkpoint/SKILL.md`: the sentences that restate done or a
+  stopping rule, and the notice line.
+- `docs/smith-tests/`: this section of `intent.md`, `spec.md` and
+  `plan.md`, and the ADR.
+- `docs/smith-checkpoint/`, `docs/smith-validation/`: a dated section
+  in each `intent.md`, `spec.md` and `plan.md` that points here.
+
+### Order of work
+
+One pull request, two commits:
+
+1. `docs: record loop pointers to the objective anchors` (intent, spec,
+   plan, ADR).
+2. `docs: point loop skills to the objective anchors` (the three
+   `SKILL.md` files).
+
+### Risks
+
+- A change to either anchor's section changes its hash; the check below
+  fails until the three files carry the new id.
+- The checkpoint audit keeps its early-end condition as its own criterion;
+  the round limit of three is stated as a loop parameter.
+- The always-loaded cost is unchanged; each skill grows by two 64-character
+  hashes.
+
+### Proof
+
+Run from the repository root.
+
+- `grep -c 'stopping-rule-v0.1.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
+  prints `1` for each file.
+- `grep -c 'iterate until' smith-tests/SKILL.md smith-validation/SKILL.md`
+  prints `0` for each file.
+- `grep -c -e 'Ralph' -e '<promise>' smith-tests/SKILL.md smith-validation/SKILL.md`
+  prints `0` for each file; `grep -c -x '## Test-and-Fix Loop' smith-tests/SKILL.md`
+  and `grep -c -x '## Debugging Loop' smith-validation/SKILL.md` print `1`.
+- `grep -c 'the rounds end with a round' smith-checkpoint/SKILL.md` prints
+  `0`; `grep -c 'the round limit is three' smith-checkpoint/SKILL.md` prints
+  `1`.
+- `grep -c -x 'Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
+  prints `1` for each file.
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+- `git diff origin/main --name-only | grep -E '^(smith-guidance|smith-review|smith-sdlc|smith-ralph|smith-axiom-objective)/|\.(sh|mjs|py)$'`
+  prints nothing.
+- `node smith-ctx-claude/scripts/skill-lint.mjs` on the three files prints
+  `0 findings`.
+- `sh tools/test/run.sh --all` ends with `ALL PASS`.
+
+### Definition of done
+
+The shared objective specification is
+the `objective-specification` anchor of `smith-axiom-objective/SKILL.md`. Checked for every
+change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

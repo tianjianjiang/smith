@@ -23,3 +23,9 @@ None.
 ## Out of scope
 
 Other places that name the tool, and the evaluation case prompt that holds a user's words and states no fact the skill must match.
+
+## 2026-12-09: debugging loop pointers
+
+The "Debugging Loop" section of `smith-validation/SKILL.md` points
+to the objective anchors. The intent is in
+[`docs/smith-tests/intent.md`](../smith-tests/intent.md) under the same date.

@@ -46,3 +46,9 @@ None.
   are `get_project_by_id`, which answers an external id and not a name. The
   name is raised in `resolve_project_identifier` of the same file.
 - Line-number locators that hold in 0.22.1 (see the spec).
+
+## 2026-12-09: loop pointers
+
+The audit rounds of `smith-checkpoint/SKILL.md` item 5 point to the
+objective anchors. The intent is in
+[`docs/smith-tests/intent.md`](../smith-tests/intent.md) under the same date.

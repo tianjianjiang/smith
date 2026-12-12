@@ -32,3 +32,9 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-09: debugging loop pointers
+
+The "Debugging Loop" section of `smith-validation/SKILL.md` points
+to the objective anchors. The plan is in
+[`docs/smith-tests/plan.md`](../smith-tests/plan.md) under the same date.
