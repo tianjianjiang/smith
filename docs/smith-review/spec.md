@@ -142,3 +142,12 @@ incomplete.
 - Given `git diff origin/main -- smith-review/SKILL.md`
 - When the removed lines are read
 - Then the labels Critical, Required, Optional, Nit and FYI remain with their behaviour (the Required label now names the shared definition of done or the change's own criteria), and no sentence about the receipt criterion or who closes a finding is removed or reworded
+
+## §required-defers-own-criteria
+
+**EARS**: The Required label of `smith-review/SKILL.md` shall allow a deferral with a reason and the user's agreement for the change's own criteria only.
+
+**GWT**:
+- Given the Step 0 labels of `smith-review/SKILL.md`
+- When `git grep -n "for its own criteria only" -- smith-review/SKILL.md` runs
+- Then it prints the Required label

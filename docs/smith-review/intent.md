@@ -98,3 +98,7 @@ None.
 ### Out of scope
 
 Rewriting the step references in other skills.
+
+### Required label and deferral (2026-12-11)
+
+The Required label allows a deferral with the user's agreement only for the change's own criteria, never for the shared definition of done; the ADR is `docs/smith-axiom-objective/adr/2026-12-11-user-owns-criteria.md`.

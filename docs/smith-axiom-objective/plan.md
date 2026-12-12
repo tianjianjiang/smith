@@ -4,7 +4,7 @@ Source: `intent.md` and `spec.md` in this folder.
 
 ## Files that change
 
-- `smith-axiom-objective/SKILL.md` (new): OB-2 to OB-5, OB-10.
+- `smith-axiom-objective/SKILL.md` (new): OB-2 to OB-5, OB-10, OB-11.
 - `AGENTS.md`: the "Always loaded" line (OB-1).
 - `README.md`: the Core row (OB-9).
 - `smith-ctx-claude/REFERENCE.md`: the skill list and the description list (OB-9).
@@ -39,7 +39,8 @@ Places searched and left unchanged, each with its reason:
 - `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints `2`.
 - `git grep -n "smith-axiom-objective" -- AGENTS.md README.md smith-ctx-claude/REFERENCE.md` prints the four registration lines.
 - `uv run --with tiktoken` counts `smith-axiom-objective/SKILL.md` below 2000 `cl100k_base` tokens.
-- `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e change -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md` and `git grep -n "part of" -- smith-axiom-objective/SKILL.md` print nothing.
+- `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e "a change" -e "the change" -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md` and `git grep -n "part of" -- smith-axiom-objective/SKILL.md` print nothing.
+- `git grep -n "Only the user may change" -- smith-axiom-objective/SKILL.md` prints the last bullet of the section, and `git grep -n "for its own criteria only" -- smith-review/SKILL.md` prints the Required label (OB-11).
 - `git diff origin/main -- smith-review/SKILL.md` touches only the notice line, the opening of step 0 and the opening and last sentences of step 5.
 - `git grep -n "Definition of done" -- smith-sdlc` prints the template sentence and the PLAYBOOK note.
 - `sh tools/test/run.sh --all` ends with all tests passing.

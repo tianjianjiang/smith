@@ -62,12 +62,12 @@ specification.
 ## OB-5 The member uses general wording only
 
 **EARS**: `smith-axiom-objective/SKILL.md` shall hold none of the words
-"definition of done", "acceptance criteria", "Scrum", "change", "commit type",
+"definition of done", "acceptance criteria", "Scrum", "a change", "the change", "commit type",
 "stated goal" and "finding".
 
 **GWT**:
 - Given the file
-- When `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e change -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md` runs
+- When `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e "a change" -e "the change" -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md` runs
 - Then it prints nothing
 
 ## OB-6 smith-review points to the anchors
@@ -132,3 +132,12 @@ among the `plan.md` headings.
 - Given the file
 - When its `cl100k_base` tokens are counted
 - Then the count is below 2000
+
+## OB-11 Only the user changes a work item's own criteria
+
+**EARS**: The "Objective Specification" section shall say that only the user may change a work item's own criteria and that the shared objective specification is never weakened; the Required label of `smith-review/SKILL.md` shall allow a deferral for the change's own criteria only.
+
+**GWT**:
+- Given a Required finding that the change misses its own criteria, and the user agrees to defer it
+- When the review applies the Required label and the stopping rule
+- Then the deferral counts as the user changing those criteria and the loop may converge; for a finding that the change misses the shared definition of done, no deferral applies

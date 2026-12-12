@@ -70,14 +70,14 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
 0. **Define done first** — before round 1, state the change's own
    criteria (the checkable conditions that its commit type and stated goal
    require), which add to the shared definition of done, under the rule of
-   `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-8d4effdc1cbc5de40164f83db307acf420ade513ab689241123fe68a87e48f46`. Verify each finding, then label it yourself, never by a
+   `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40`. Verify each finding, then label it yourself, never by a
    reviewer's own label (severity scale from
    https://github.com/addyosmani/agent-skills, `code-review-and-quality`):
    - **Critical**: a security issue, data loss, or something that worked
      before and the change breaks; fix it whatever the definition says
    - **Required**: the change misses the shared definition of done or its
-     own criteria; fix it, or defer it with a reason and the user's
-     agreement
+     own criteria; fix it, or, for its own criteria only, defer it with a
+     reason and the user's agreement
    - **Optional**, **Nit** or **FYI**: anything else; record it and change
      nothing
 

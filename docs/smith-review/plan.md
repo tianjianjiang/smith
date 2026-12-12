@@ -75,6 +75,8 @@ Part of `docs/smith-axiom-objective/plan.md`.
 
 ### Order of work
 
+The Required label also reads "for its own criteria only, defer it ..." (`§required-defers-own-criteria`), added in a later commit.
+
 One commit with the member (`docs/smith-axiom-objective/plan.md`), since the pointers need its anchors.
 
 ### Risks

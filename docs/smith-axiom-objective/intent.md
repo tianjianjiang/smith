@@ -48,7 +48,7 @@ change, and the `plan.md` section of the SDLC skill.
 
 ## Open questions
 
-None.
+None. A deferral of a Required finding is the user changing the work item's own criteria; the shared bar is never deferred ([2026-12-11-user-owns-criteria](adr/2026-12-11-user-owns-criteria.md)).
 
 ## Out of scope
 

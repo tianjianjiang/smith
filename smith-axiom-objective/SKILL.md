@@ -8,7 +8,7 @@ description: Objective specification and stopping rule for smith skills, which s
 **Scope:** The objective specification of a process and the stopping rule of a loop
 **Prerequisites:** None
 
-<a name="objective-specification-v0.1.0-sha256-8d4effdc1cbc5de40164f83db307acf420ade513ab689241123fe68a87e48f46"></a>
+<a name="objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40"></a>
 ## Objective Specification
 
 - An objective specification is "a directive information entity that
@@ -24,6 +24,8 @@ description: Objective specification and stopping rule for smith skills, which s
   checked every time
 - A work item's own objective specification adds criteria to the shared
   one and never replaces or weakens it
+- Only the user may change a work item's own criteria; the shared one is
+  never weakened
 
 <a name="stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee"></a>
 ## Stopping Rule
