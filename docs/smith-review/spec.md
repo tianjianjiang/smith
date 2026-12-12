@@ -124,3 +124,30 @@ incomplete.
 - Given the "Plugin-pass receipt" paragraphs of `smith-review/SKILL.md`
 - When a reader looks for how `pr-review-toolkit:review-pr` is marked
 - Then the paragraph gives `ran:«agent,…»`, lists which agent each kind of change calls for, and says `code-simplifier` of the receipt is the separate plugin
+
+## §points-to-objective
+
+**EARS**: Step 0 and step 5 of `smith-review/SKILL.md` shall each cite the matching anchor of `smith-axiom-objective` as a pointer, and the file shall carry the pointer notice once above the first pointer.
+
+**GWT**:
+- Given `smith-review/SKILL.md`
+- When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then it reports 0 problems, and `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints 2
+
+## §review-parts-kept
+
+**EARS**: The skill shall keep the five severity labels and their behaviour, the labelling by the main thread, the receipt criterion, and who marks a finding closed.
+
+**GWT**:
+- Given `git diff origin/main -- smith-review/SKILL.md`
+- When the removed lines are read
+- Then the labels Critical, Required, Optional, Nit and FYI remain with their behaviour (the Required label now names the shared definition of done or the change's own criteria), and no sentence about the receipt criterion or who closes a finding is removed or reworded
+
+## §required-defers-own-criteria
+
+**EARS**: The Required label of `smith-review/SKILL.md` shall allow a deferral with a reason and the user's agreement for the change's own criteria only.
+
+**GWT**:
+- Given the Step 0 labels of `smith-review/SKILL.md`
+- When `git grep -n "for its own criteria only" -- smith-review/SKILL.md` runs
+- Then it prints the Required label

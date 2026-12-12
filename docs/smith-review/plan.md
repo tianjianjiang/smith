@@ -63,3 +63,27 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## Step 0 and step 5 point to the objective member (2026-12-10)
+
+Part of `docs/smith-axiom-objective/plan.md`.
+
+### Files that change
+
+- `smith-review/SKILL.md`: the pointer notice, the opening of step 0, the opening and last sentences of step 5 (`§points-to-objective`, `§review-parts-kept`).
+- `docs/smith-review/`: this section and the ADR `2026-12-10-review-points-to-objective`.
+
+### Order of work
+
+The Required label also reads "for its own criteria only, defer it ..." (`§required-defers-own-criteria`), added in a later commit.
+
+One commit with the member (`docs/smith-axiom-objective/plan.md`), since the pointers need its anchors.
+
+### Risks
+
+The file grows by the length of two hashes.
+
+### Proof
+
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
+- `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints `2`.

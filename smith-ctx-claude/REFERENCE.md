@@ -403,6 +403,7 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-guidance" description="AI agent behavior patterns">@smith-guidance/SKILL.md</skill>
 <skill name="smith-ctx" description="Context management, proactive recommendations">@smith-ctx/SKILL.md</skill>
 <skill name="smith-axiom-identifier" description="Reference format, locators, hash-verified anchors and pointers, and their check">@smith-axiom-identifier/SKILL.md</skill>
+<skill name="smith-axiom-objective" description="Objective specification of a process and the stopping rule of a loop">@smith-axiom-objective/SKILL.md</skill>
 <skill name="smith-removal" description="Irreversible and shared-state actions">@smith-removal/SKILL.md</skill>
 
 <!-- Context (platform-specific) -->
@@ -561,6 +562,8 @@ documentation and router-trigger design.
 **smith-guidance**: Core agent steering. Always active. Use for every task, especially before an external write, a disagreement with the user, or a decision request.
 
 **smith-axiom-identifier**: Reference format, anchors and pointers for smith skills, which say how a text names a file, line, section or page so a reader can open and verify it. Always active. Use when citing a source or finding, writing a locator, anchor or pointer, pointing one skill at another, or following a pointer.
+
+**smith-axiom-objective**: Objective specification and stopping rule for smith skills, which say when a process is done and when a loop stops. Always active. Use when stating or checking the criteria that end a piece of work, or when writing or following a rule that ends a loop.
 
 ### Development Workflows
 

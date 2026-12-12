@@ -76,3 +76,23 @@ directory in a monorepo or a dedicated intent repository as the home of
 - Given `smith-sdlc/SKILL.md`
 - When it is searched for "intent/` folder", "monorepo" and "intent repo"
 - Then none is found
+
+## 2026-12-11: the general concepts of "done" map to the SDLC files
+
+### §objective-mapping
+
+**EARS**: `smith-sdlc/SKILL.md` shall carry a pointer to the "Objective Specification" anchor of `smith-axiom-objective` and shall say that the shared objective specification is the `plan.md` section "Definition of done" naming its sources, that a work item's own criteria are the success criteria of `intent.md` and the EARS requirements with their Given-When-Then acceptance scenarios in `spec.md`, that `plan.md` "Proof" shows them met, and that an ADR records a decision and not a criterion.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md`
+- When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs and the section "Objective Specification in the Chain" is read
+- Then it reports 0 problems and the section holds the four statements
+
+### §plan-headings
+
+**EARS**: The sentence of Stage 3 that names the `plan.md` template headings shall list "Definition of done" as smith's addition, and `references/PLAYBOOK.md` shall say so after the template.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md` and `smith-sdlc/references/PLAYBOOK.md`
+- When `git grep -n "Definition of done" -- smith-sdlc` runs
+- Then it prints two lines: the Stage 3 sentence and the PLAYBOOK note (the bullet of the section "Objective Specification in the Chain" wraps inside the phrase and is not matched)

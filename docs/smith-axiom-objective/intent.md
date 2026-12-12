@@ -1,0 +1,63 @@
+# Intent: smith-axiom-objective, the objective specification and the stopping rule
+
+## Problem
+
+Two general rules sit inside one review skill. `smith-review/SKILL.md` step 0
+asks for a change's definition of done before round 1, and step 5 says when a
+review loop stops and what it does when it cannot. Both hold for any process
+and any loop, but only a skill that is loaded during a review holds them.
+Other skills that finish a piece of work or run a loop (`smith-gh-pr`,
+`smith-ship`, `smith-preflight`, `smith-automation`) refer to them by step
+number, which the pointer rule of `smith-axiom-identifier` does not accept.
+
+The repository also has three things that each state a bar for "done" without
+saying how they relate: the quality gates of `smith-dev`, the criteria of one
+change, and the `plan.md` section of the SDLC skill.
+
+## Proposed outcome
+
+- One new member of the smith-axiom family, `smith-axiom-objective`, holds the
+  general rules in ontology terms: what an objective specification is and when
+  a process is done, and what a stopping rule checks and what a loop does when
+  it ends unmet. It is always loaded, like every member.
+- Three layers: the member holds only the general statements; `smith-dev`
+  "Pre-PR Quality Gates" stays the concrete bar shared by every change;
+  `smith-review` step 0 holds a change's own criteria.
+- `smith-review` and `smith-sdlc` point to the anchors. `smith-sdlc` maps the
+  general concepts to its files.
+- Every place that lists the always-loaded skills lists the new member.
+
+## Affected users and systems
+
+- Agents that load the always-loaded skills at the start of a session: one
+  more skill.
+- Anyone who reads or edits `smith-review/SKILL.md` or `smith-sdlc/SKILL.md`.
+- `smith-axiom-identifier/scripts/verify-anchors.sh`, which checks two more
+  anchors and more pointers.
+
+## Constraints
+
+- Only general statements enter a smith-axiom member (family rule in
+  `docs/smith-axiom-identifier/adr/2026-12-03-axiom-family-name.md`), worded
+  in ontology terms; methodology and review words stay in lower skills.
+- Names come from an established ontology or from the skill's own text; none
+  is invented.
+- The anchors stay at v0.1.0 until the skill's first merge.
+- The objective definition of skill atomization stays deferred; it is
+  reopened only for this member.
+
+## Open questions
+
+None. A deferral of a Required finding is the user changing the work item's own criteria; the shared bar is never deferred ([2026-12-11-user-owns-criteria](adr/2026-12-11-user-owns-criteria.md)).
+
+## Out of scope
+
+- Rewriting the references to "step 0" and "step 5" of `smith-review` in
+  `smith-gh-pr`, `smith-ship`, `smith-automation` and `smith-preflight`; they
+  stay valid because both steps remain in `smith-review`.
+- A round limit, or a minimum number of rounds, for `/smith-review`; see
+  `docs/smith-review/adr/2026-12-06-convergence-criteria.md`.
+- Editing `smith-guidance/SKILL.md`, `smith-dev/SKILL.md` or
+  `smith-ralph/SKILL.md`. The lines of `smith-guidance` that say to report
+  done only after verification overlap the member and are left for a later
+  change.
