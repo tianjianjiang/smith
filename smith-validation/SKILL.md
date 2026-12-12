@@ -8,6 +8,8 @@ description: Hypothesis testing and root cause analysis. Use when debugging, whe
 **Scope:** Hypothesis testing, root cause analysis, and adversarial verification of findings
 **Prerequisites:** @smith-guidance/SKILL.md
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 **Foundation**: Based on PDSA's Study phase (Deming) and Popper's Falsification - understanding WHY something works or doesn't, not just IF it works.
 
 **When to use**: Debugging, testing hypotheses, validating solutions, proving correctness, and verifying findings before reporting them.
@@ -262,11 +264,9 @@ See `references/TECHNIQUES.md` for:
 - Analyzes catch blocks, fallback behavior, missing logging
 - Trigger: "Check for silent failures" or use Agent tool
 
-## Ralph Loop Integration
+## Debugging Loop
 
-**Debugging = Ralph iteration**: hypothesis → test → eliminate → iterate until `<promise>ROOT CAUSE FOUND</promise>`.
-
-See `@smith-ralph/SKILL.md` for full patterns.
+One round is hypothesis → test → eliminate; its objective specification is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40` and its stopping rule `@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee`. The round limit is a parameter of the loop.
 
 ## Related
 

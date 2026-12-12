@@ -7,6 +7,8 @@ metadata:
 
 # /smith-checkpoint — persist session state to both memories
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 Capture what would otherwise be lost across sessions. Arguments:
 - `label`: short checkpoint label (required)
 - `plan=path`: plan file path (optional)
@@ -371,7 +373,8 @@ When invoked via `/smith-checkpoint` (no arguments required):
       undelivered report is a missing signal, never a pass
       - Before the first round of the first run of this item, write the
         expected answers (goal, current task, next action, worktree,
-        every open decision) to a new file, so they cannot be fitted to
+        every open decision), which are this audit's objective
+        specification (`@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40`), to a new file, so they cannot be fitted to
         the returns afterwards; the allowed set above already keeps both
         checkers out of it. A rerun from item 6 reuses that file.
         `mktemp -t checkpoint-expected.XXXXXX` prints its path; later
@@ -410,9 +413,10 @@ When invoked via `/smith-checkpoint` (no arguments required):
         Related anchor, and otherwise counts as "not stated" (completeness
         beats the ~400-token aim). Rewrite a changed plan item, never
         append to it. If anything was changed, rerun the scripted audit of
-        item 4 and start a fresh round; the rounds end with a round in
-        which neither checker returns anything to change. When the third
-        round still returns changes, apply its fixes, stop, record
+        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee` says;
+        the objective specification is met in a round in which neither
+        checker returns anything to change; the round limit is three. When
+        the third round still returns changes, apply its fixes, stop, record
         "double-blind audit did not converge after 3 rounds" in the body
         and hand that round's findings to item 6. When the third round is
         void, stop, record "double-blind audit void in round 3" and go to
