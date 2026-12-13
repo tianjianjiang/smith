@@ -98,7 +98,10 @@ the owner decided:
 
 - Confirm the adopted wording. The three rewrites and the erasure of the
   self-documenting line rest on the owner's standing "as suggested"
-  answer, not on a ruling per line.
+  answer, not on a ruling per line. Answered 2026-12-08 for the rewrite
+  "Before an output is shown, every short form and code in it is checked
+  against the rules of this section.": the owner confirmed it as merged.
+  The other lines stay as they were.
 
 ### Out of scope
 
@@ -159,8 +162,9 @@ One unit of three rules replaces the four places:
 - Whether the failure cases of each rule are written down. No record names
   the place where they go, and a list of cases would sit in an
   always-loaded rule; they are not built.
-- Whether the owner confirms that the closing checklist drops its line on
-  short forms, since the rule now stands once in the section.
+- Answered 2026-12-08: the owner confirmed as merged that the closing
+  checklist drops its line on short forms, since the rule now stands once
+  in the section.
 
 ### Out of scope
 

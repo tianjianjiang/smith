@@ -84,12 +84,12 @@ const timeout = configuredTimeout ?? DEFAULT_TIMEOUT;
   "Approving a PR by command".
 
 **Decide-and-proceed defaults (no questions between obvious steps; payload still needs its yes):**
-- CodeRabbit finding labelled Critical or Required (`@smith-review` step
-  0) after verification: fix locally;
+- CodeRabbit finding labelled Critical or Required (`@smith-review`
+  "Define done first") after verification: fix locally;
   show the commit message and commit on a yes; push only inside a ship the
   user invoked or on their instruction
-- CodeRabbit finding labelled Optional, Nit or FYI (`@smith-review` step
-  0) after verification: in a bot thread no human joined, inside
+- CodeRabbit finding labelled Optional, Nit or FYI (`@smith-review`
+  "Define done first") after verification: in a bot thread no human joined, inside
   a ship or review the user invoked, reply "fixed in «SHA»" or a one-line
   decline, then resolve; any other reply is payload and needs a yes
 - After pushing a fix: re-run review immediately
@@ -289,8 +289,8 @@ above for decide-vs-ask criteria and convergence rules):
 1. Fetch unresolved comments:
    `gh pr-review threads list --pr {number} -R {owner}/{repo} --unresolved`
 2. Classify each: code change vs clarification vs resolved
-3. Verified findings labelled Critical or Required (`@smith-review` step
-   0): implement locally, show the commit message and
+3. Verified findings labelled Critical or Required (`@smith-review`
+   "Define done first"): implement locally, show the commit message and
    commit on a yes, push (inside a ship the user invoked or on the user's
    instruction to push), then reply with the pushed SHA. Inside a ship or
    review the user invoked, a reply in the bot's own thread limited to

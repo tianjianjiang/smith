@@ -32,7 +32,7 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Subagent spawn ledger (written by `subagent-contract-guard`; see
   subagent-contract below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-spawn-ledger.sh" 2>&1 || true`
-- Review receipt (written by `/smith-review` step 6; see review-converged
+- Review receipt (written by `/smith-review` "Record the receipt"; see review-converged
   below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-review-receipt.sh" 2>&1 || true`
 - Anchor signatures (see anchor-signatures below):
@@ -196,7 +196,7 @@ verdict than the truth, so do it deliberately and say what you did.
 the ledger outlives the session that wrote it. Never answer it
 `SKIP:resumed-session` while the probe is giving an answer.
 
-**review-converged.** Owner `@smith-review/SKILL.md` step 6. The Review
+**review-converged.** Owner `@smith-review/SKILL.md` "Record the receipt". The Review
 receipt probe prints the verdict; take it verbatim:
 
 - `PASS` — a converged `/smith-review` receipt names the combined diff of

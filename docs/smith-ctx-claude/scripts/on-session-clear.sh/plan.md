@@ -8,7 +8,7 @@
 - `smith-ctx-claude/scripts/on-session-clear.sh`: the hint, in the notes
   block after the "same repository, selectable" rows, and the comment at
   the flag-key allowlist that names the command.
-- `smith-ctx-claude/scripts/test-inject-plan.sh`: Test 70 pins the probe
+- `tests/smith-ctx-claude/scripts/inject-plan.sh`: Test 70 pins the probe
   to a present program; new Tests 70b and 70c; the `TOTAL` count.
 - `docs/smith-ctx-claude/scripts/on-session-clear.sh/`: these documents.
 
@@ -29,7 +29,7 @@
 
 ## Proof
 
-- `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 70, 70b and
+- `bash tests/smith-ctx-claude/scripts/inject-plan.sh`: Tests 70, 70b and
   70c pass; before the change 70b and 70c fail.
 - `sh tools/test/run.sh --all`: prints `ALL PASS`.
 - `grep -n 'usr/bin/trash' smith-ctx-claude/scripts/on-session-clear.sh`:
@@ -56,7 +56,7 @@ Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
 
 - `smith-ctx-claude/scripts/on-session-clear.sh`: the "Recent plans"
   block of the no-plan path.
-- `smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220; the
+- `tests/smith-ctx-claude/scripts/inject-plan.sh`: Tests 219 and 220; the
   `TOTAL` count; Test 71 sets the plans aside, since two listed plans now
   make the hook ask.
 - These documents.
@@ -77,7 +77,7 @@ Decision: `adr/2026-12-06-bare-resume-ask.md`. Requirements: `spec.md`,
 
 ### Proof
 
-- `bash smith-ctx-claude/scripts/test-inject-plan.sh`: Tests 219 and 220
+- `bash tests/smith-ctx-claude/scripts/inject-plan.sh`: Tests 219 and 220
   pass; before the change 219 fails.
 - `sh tools/test/run.sh --all`: prints `ALL PASS`.
 

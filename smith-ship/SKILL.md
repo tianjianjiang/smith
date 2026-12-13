@@ -58,7 +58,7 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
    body ≤72/line, `Assisted-by:` trailer (see `@smith-style`). One concern per
    commit. Show each commit message and commit on a yes.
 4. **Push & PR** — record the review receipt for the finished commit
-   (`@smith-review/SKILL.md` step 6), then re-run `/smith-preflight` on it
+   (`@smith-review/SKILL.md` "Record the receipt"), then re-run `/smith-preflight` on it
    and do NOT push on a `NO-GO`; its `review-converged` check is what
    refuses a push nobody reviewed (step 0's verdict was taken before the
    branch and commit existed, so it does not carry). Then show any commit
@@ -75,7 +75,7 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
 5. **Address review** — follow `@smith-gh-pr` (Code Review Cycle, Posting
    Review Findings) for fetching, replying, attribution, suggestion blocks,
    and the payload-vs-mechanics gate. Ship-specific: fix verified findings
-   labelled Critical or Required (`@smith-review` step 0) locally, then
+   labelled Critical or Required (`@smith-review` "Define done first") locally, then
    show the commit message and **amend** on a yes
    (not new commits). Before each of those
    pushes, in this order: rerun the `/smith-review` loop to a fresh
@@ -104,7 +104,7 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
 ## Stacked mode — `/smith-ship stack`
 
 For multi-part work that should ship as a dependent stack of PRs. Also load
-`@smith-gh-pr` "Stacked PRs" (+ its `references/STACKS.md` when operating on
+`@smith-gh-pr` "Stacked PRs" (+ `smith-gh-pr/references/STACKS.md` when operating on
 the stack) and `@smith-worktree`.
 
 - **Decompose first** — split into logically AND semantically atomic units,

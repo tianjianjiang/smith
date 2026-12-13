@@ -69,3 +69,7 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: correction of the always-loaded list
+
+`smith-ctx-claude/skill-gate.json` lists `smith-axiom-identifier`, `smith-axiom-objective` and `smith-removal` under `alwaysLoaded`, as `AGENTS.md` lists them; `tests/smith-ctx-claude/scripts/lib/skills-invoked.sh` carries the case.

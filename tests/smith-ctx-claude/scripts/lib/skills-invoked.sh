@@ -96,4 +96,15 @@ assert_loaded "typed or pasted text, a claim and a Read load nothing" "$mentions
 
 loaded "$TMPD/does-not-exist.jsonl" >/dev/null 2>&1 && fail "missing transcript should reject"
 
+empty_transcript="$TMPD/empty.jsonl"
+printf '%s\n' '{"type":"user","message":{"content":"go"}}' > "$empty_transcript"
+available=$(node --input-type=module -e "
+  import { skillsAvailableInSession } from \"$MODULE\";
+  const names = await skillsAvailableInSession(process.argv[1]);
+  console.log([...names].sort().join(','));
+" "$empty_transcript") || fail "available scan crashed"
+always_loaded="smith-axiom-identifier,smith-axiom-objective,smith-ctx,smith-guidance,smith-principles,smith-removal,smith-standards"
+[ "$available" = "$always_loaded" ] \
+  || fail "every always-loaded skill counts as loaded (expected '$always_loaded', got '$available')"
+
 echo "PASS: skills-invoked"
