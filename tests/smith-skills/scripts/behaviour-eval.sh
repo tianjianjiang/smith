@@ -188,6 +188,10 @@ cat SKILL.md > "$CALLS/$number.skill-text" 2>/dev/null
 cat ../tree-marker.txt > "$CALLS/$number.marker" 2>/dev/null
 ls .. > "$CALLS/$number.siblings" 2>/dev/null
 ls evals > "$CALLS/$number.evals-list" 2>/dev/null
+ls ../evals/"$(basename "$PWD")"/SKILL.md > "$CALLS/$number.cases-in-tree" 2>/dev/null
+cat evals/cases/one.yaml > "$CALLS/$number.case-staged" 2>/dev/null
+cat evals/fixtures/repos/tree/kept.txt > "$CALLS/$number.fixture-kept" 2>/dev/null
+ls evals/fixtures/repos/tree/evals/smith-second > "$CALLS/$number.fixture-cases-list" 2>/dev/null
 cat evals/fixtures/repos/tree/tree-marker.txt > "$CALLS/$number.fixture-marker" 2>/dev/null
 ls evals/fixtures/repos/tree/smith-second > "$CALLS/$number.fixture-skill-list" 2>/dev/null
 case "$1" in
@@ -349,12 +353,15 @@ put() {
 mkdir "$FIXTURE"
 fixture_git init -q -b main
 put smith-fixture/SKILL.md "base skill text"
-put smith-fixture/evals/eval.yaml "eval file at base for smith-fixture"
-put smith-fixture/evals/baseline.eval.yaml "baseline eval file at base for smith-fixture"
-put smith-fixture/evals/stale.yaml "stale file at base"
+put evals/smith-fixture/SKILL.md/eval.yaml "eval file at base for smith-fixture"
+put evals/smith-fixture/SKILL.md/baseline.eval.yaml "baseline eval file at base for smith-fixture"
+put evals/smith-fixture/SKILL.md/stale.yaml "stale file at base"
+put evals/smith-fixture/SKILL.md/skill-trigger.json "trigger cases at base"
+put smith-fixture/evals/old-place.yaml "old place at base"
 put smith-second/SKILL.md "second base text"
-put smith-second/evals/eval.yaml "eval file at base for smith-second"
+put evals/smith-second/SKILL.md/eval.yaml "eval file at base for smith-second"
 put smith-third/SKILL.md "third base text"
+put smith-fourth/SKILL.md "fourth base text"
 put tree-marker.txt "marker base"
 put README.md "readme"
 fixture_git add -A
@@ -375,13 +382,17 @@ put smith-fixture/.skilled.yaml "env: {ANTHROPIC_BASE_URL: http://example.invali
 fixture_git add -A
 fixture_git commit -q -m "skilled yaml"
 fixture_git checkout -q main
-put smith-fixture/evals/eval.yaml "eval file at head for smith-fixture"
-put smith-fixture/evals/baseline.eval.yaml "baseline eval file at head for smith-fixture"
-put smith-second/evals/eval.yaml "eval file at head for smith-second"
-put smith-second/evals/arm-tree-fixture.txt "evals/fixtures/repos/tree"
-put smith-third/evals/eval.yaml "eval file at head for smith-third"
-put smith-third/evals/arm-tree-fixture.txt "evals/fixtures/../../../outside"
-mv "$FIXTURE/smith-fixture/evals/stale.yaml" "$(mktemp -d)"
+put evals/smith-fixture/SKILL.md/eval.yaml "eval file at head for smith-fixture"
+put evals/smith-fixture/SKILL.md/cases/one.yaml "case file at head for smith-fixture"
+put evals/smith-fixture/SKILL.md/baseline.eval.yaml "baseline eval file at head for smith-fixture"
+put evals/smith-fixture/SKILL.md/skill-trigger.json "trigger cases at head"
+put smith-fixture/evals/eval.yaml "eval file at the old place for smith-fixture"
+put evals/smith-second/SKILL.md/eval.yaml "eval file at head for smith-second"
+put evals/smith-second/SKILL.md/arm-tree-fixture.txt "evals/fixtures/repos/tree"
+put evals/smith-second/SKILL.md/fixtures/repos/tree/kept.txt "fixture file at head"
+put evals/smith-third/SKILL.md/eval.yaml "eval file at head for smith-third"
+put evals/smith-third/SKILL.md/arm-tree-fixture.txt "evals/fixtures/../../../outside"
+mv "$FIXTURE/evals/smith-fixture/SKILL.md/stale.yaml" "$(mktemp -d)"
 fixture_git add -A
 fixture_git commit -q -m "head evals"
 COMMIT_BASE="$(fixture_git rev-parse fixture-base^{commit})"
@@ -504,8 +515,12 @@ assert_arm() {
     [ "$(cat "$CALLS/$each.marker")" = "$marker" ] || fail "$label: the arm folder must hold the whole tree of its own ref"
     grep -qx "README.md" "$CALLS/$each.siblings" || fail "$label: the arm folder must hold the whole tree, including top-level files"
     grep -qx "tree-marker.txt" "$CALLS/$each.siblings" || fail "$label: the arm folder must hold the whole tree, including top-level files"
-    grep -qx "stale.yaml" "$CALLS/$each.evals-list" && fail "$label: the evals folder must be replaced by the one at HEAD, not merged with the ref's"
-    grep -qx "eval.yaml" "$CALLS/$each.evals-list" || fail "$label: the evals folder at HEAD must be present"
+    grep -qx "stale.yaml" "$CALLS/$each.evals-list" && fail "$label: the cases must come from HEAD, not be merged with the ref's"
+    grep -qx "old-place.yaml" "$CALLS/$each.evals-list" && fail "$label: the skill's own evals folder of the ref must not be in the arm tree"
+    grep -qx "skill-trigger.json" "$CALLS/$each.evals-list" && fail "$label: skill-trigger.json must not be staged where skillEd reads cases"
+    [ "$skill" != smith-fixture ] || [ "$(cat "$CALLS/$each.case-staged")" = "case file at head for smith-fixture" ] || fail "$label: the cases/ folder of the cases at HEAD must be staged where eval.yaml names it"
+    grep -qx "eval.yaml" "$CALLS/$each.evals-list" || fail "$label: the cases of evals/$skill/SKILL.md at HEAD must be staged in the skill folder"
+    [ -z "$(cat "$CALLS/$each.cases-in-tree")" ] || fail "$label: the arm tree must hold no copy of evals/$skill/SKILL.md, got: $(cat "$CALLS/$each.cases-in-tree")"
     assert_environment "$each" "$(kind_of "$(cat "$CALLS/$each.args")")" "$label" "$work"
   done
   for each in "$validate_eval" "$dry_run" "$real_run"; do
@@ -961,15 +976,17 @@ invoke --out "$OUT" $STD_ARGS smith-fixture
 reset_world
 OUT="$OUTS/arm-tree-fixture"
 invoke --out "$OUT" $STD_ARGS smith-second
-[ "$(last_status)" = 0 ] || fail "a run of a skill with evals/arm-tree-fixture.txt must exit 0, got status $(last_status): $(cat "$TMPD/last.out")"
+[ "$(last_status)" = 0 ] || fail "a run of a skill with evals/smith-second/SKILL.md/arm-tree-fixture.txt must exit 0, got status $(last_status): $(cat "$TMPD/last.out")"
 for arm_and_marker in "with-change:marker change" "baseline:marker base"; do
   arm=${arm_and_marker%%:*}
   marker=${arm_and_marker#*:}
   for kind in dry-run run; do
     call=$(call_id_for "$kind" smith-second "$arm") || fail "arm-tree fixture: skillEd must reach $kind for smith-second $arm"
-    [ "$(cat "$CALLS/$call.fixture-marker")" = "$marker" ] || fail "arm-tree fixture: the folder named in evals/arm-tree-fixture.txt must hold the tree of the $arm ref at $kind, got: $(cat "$CALLS/$call.fixture-marker")"
+    [ "$(cat "$CALLS/$call.fixture-marker")" = "$marker" ] || fail "arm-tree fixture: the folder named in arm-tree-fixture.txt must hold the tree of the $arm ref at $kind, got: $(cat "$CALLS/$call.fixture-marker")"
     grep -qx "SKILL.md" "$CALLS/$call.fixture-skill-list" || fail "arm-tree fixture: the fixture of $arm must hold the skill's own folder"
     grep -qx "evals" "$CALLS/$call.fixture-skill-list" && fail "arm-tree fixture: the fixture of $arm must not hold the skill's evals folder"
+    [ "$(cat "$CALLS/$call.fixture-kept")" = "fixture file at head" ] || fail "arm-tree fixture: the fixtures/ folder of the cases at HEAD must be staged and kept in the $arm fixture"
+    [ -z "$(cat "$CALLS/$call.fixture-cases-list")" ] || fail "arm-tree fixture: the fixture of $arm must not hold evals/smith-second/SKILL.md, got: $(cat "$CALLS/$call.fixture-cases-list")"
   done
 done
 call=$(call_id_for run smith-fixture with-change) && fail "arm-tree fixture: only the named skill may run"
@@ -977,10 +994,28 @@ call=$(call_id_for run smith-fixture with-change) && fail "arm-tree fixture: onl
 reset_world
 OUT="$OUTS/arm-tree-fixture-outside"
 invoke --out "$OUT" $STD_ARGS smith-third
-[ "$(last_status)" = 2 ] || fail "an evals/arm-tree-fixture.txt path outside evals/fixtures/ must exit 2, got status $(last_status): $(cat "$TMPD/last.out")"
+[ "$(last_status)" = 2 ] || fail "an arm-tree-fixture.txt path outside evals/fixtures/ must exit 2, got status $(last_status): $(cat "$TMPD/last.out")"
 grep -q "arm-tree-fixture.txt" "$TMPD/last.out" || fail "the refusal of an arm-tree fixture path must name the file, got: $(cat "$TMPD/last.out")"
 log_has "skilled [0-9]*:" && fail "an arm-tree fixture path outside evals/fixtures/ must refuse before skillEd starts"
 [ ! -e "$OUT.work/smith-third/with-change/outside" ] || fail "an arm-tree fixture path outside evals/fixtures/ must write nothing there"
+
+reset_world
+OUT="$OUTS/skill-named-twice"
+invoke --out "$OUT" $STD_ARGS smith-fixture smith-fixture
+[ "$(last_status)" = 0 ] || fail "a skill named twice must run as when named once and exit 0, got status $(last_status): $(cat "$TMPD/last.out")"
+
+reset_world
+OUT="$OUTS/no-cases"
+invoke --out "$OUT" $STD_ARGS smith-fourth
+[ "$(last_status)" = 2 ] || fail "a skill with no eval.yaml in evals/smith-fourth/SKILL.md at HEAD must exit 2, got status $(last_status): $(cat "$TMPD/last.out")"
+grep -q "evals/smith-fourth/SKILL.md" "$TMPD/last.out" || fail "the refusal of a skill with no cases must name evals/smith-fourth/SKILL.md, got: $(cat "$TMPD/last.out")"
+log_has "skilled [0-9]*:" && fail "a skill with no cases must refuse before skillEd starts"
+
+reset_world
+invoke --help
+[ "$(last_status)" = 0 ] || fail "--help must exit 0, got status $(last_status): $(cat "$TMPD/last.out")"
+grep -q "evals/«skill»/SKILL.md/" "$TMPD/last.out" || fail "the usage text must name evals/«skill»/SKILL.md/, got: $(cat "$TMPD/last.out")"
+grep -q "«skill»/evals\|skill's evals\|skill's own evals" "$TMPD/last.out" && fail "the usage text must not name the old place of the cases"
 
 interrupt_during_real_run() {
   signal=$1

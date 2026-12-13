@@ -38,7 +38,10 @@ const SKILLED_PINNED_SHA256 = {
   'skilled_0.3.0_darwin-arm64.tar.gz': 'af432af790b3ee76ade192209d2783e3df168629f6e82db475b4eaa77b8ba306',
   'skilled_0.3.0_linux-arm64.tar.gz': 'a8dec6a37c812d9e740ff8b113a3c2748934c70b44e39d4f2fa9143e51f783e8',
 };
-const ARM_TREE_FIXTURE_FILE = 'evals/arm-tree-fixture.txt';
+const ARM_TREE_FIXTURE_FILE = 'arm-tree-fixture.txt';
+const CASE_NAMES = ['eval.yaml', 'baseline.eval.yaml', ARM_TREE_FIXTURE_FILE, 'cases', 'fixtures'];
+const CASES_STAGED_AS = 'evals';
+const CASES_PATH_DEPTH = 3;
 const HANDLED_SIGNALS = ['SIGHUP', 'SIGINT', 'SIGTERM'];
 const GRACE_MILLISECONDS = 10000;
 const LONGEST_TIMER_MILLISECONDS = 2147483647;
@@ -63,8 +66,12 @@ const USAGE = `usage: behaviour-eval.mjs --out «dir» --source «git ref» [--b
   --help               print this text and exit
   «skill»...           skill folders to evaluate, one or more
 
-When a skill's ${ARM_TREE_FIXTURE_FILE} names a folder under evals/fixtures/, each arm gets that folder filled with the whole tree of
-the arm's ref, without the skill's evals folder, so a case can use it as its repository fixture.
+The cases of a skill are read from evals/«skill»/SKILL.md/ of the --repo HEAD: ${CASE_NAMES.join(', ')} (other files there, such as
+skill-trigger.json, are not read). They are staged in the skill folder of each arm as ${CASES_STAGED_AS}/, so the eval file is
+${CASES_STAGED_AS}/eval.yaml or ${CASES_STAGED_AS}/baseline.eval.yaml. The arm tree holds no other copy of them.
+
+When evals/«skill»/SKILL.md/${ARM_TREE_FIXTURE_FILE} names a folder under ${CASES_STAGED_AS}/fixtures/ (relative to the skill folder), each
+arm gets that folder filled with the whole tree of the arm's ref, without the cases, so a case can use it as its repository fixture.
 
 skillEd starts with exactly PATH, a fresh HOME, a fresh TMPDIR, DOCKER_HOST and, for real runs, ${API_KEY_VARIABLE}. DOCKER_HOST is the
 caller's value; when it is unset or empty, the endpoint of the current docker context is used, and the run refuses if that cannot be read.
@@ -431,38 +438,58 @@ async function downloadSkilled(settings, run) {
   return executable;
 }
 
-async function extractTree(settings, ref, pathspecs, destination, run) {
+function casesPath(skill) {
+  return `evals/${skill}/SKILL.md`;
+}
+
+function refTreePathspecs(skill) {
+  return ['.', `:(exclude)${skill}/evals`, `:(exclude)${casesPath(skill)}`];
+}
+
+async function extractTree(settings, ref, pathspecs, destination, run, { strip = 0 } = {}) {
   const archive = await execute('git', ['-C', settings.repo, 'archive', '--format=tar', ref, '--', ...pathspecs], { env: settings.gitEnvironment, run });
   if (!succeeded(archive)) throw new StepFailure(`git could not archive ${[ref, ...pathspecs].join(' ')}`, EXIT_REFUSED);
-  const extraction = await execute('tar', ['-xf', '-', '-C', destination], { input: archive.stdout, run });
+  const extraction = await execute('tar', ['-xf', '-', '-C', destination, ...(strip ? [`--strip-components=${strip}`] : [])], { input: archive.stdout, run });
   if (!succeeded(extraction)) throw new StepFailure(`tar could not extract ${ref}`, EXIT_REFUSED);
 }
 
+async function stageCases(settings, skill, skillDirectory, run) {
+  const folder = casesPath(skill);
+  const listing = await execute('git', ['-C', settings.repo, 'ls-tree', '--name-only', settings.commits.head, '--', `${folder}/`], { env: settings.gitEnvironment, run });
+  if (!succeeded(listing)) throw new StepFailure(`git could not list ${folder} in HEAD`, EXIT_REFUSED);
+  const present = text(listing.stdout).split('\n').filter(Boolean).map((entry) => path.posix.basename(entry));
+  if (!present.includes('eval.yaml')) throw new StepFailure(`${folder} holds no eval.yaml in HEAD of ${settings.repo}`, EXIT_REFUSED);
+  const stagedDirectory = path.join(skillDirectory, CASES_STAGED_AS);
+  fs.mkdirSync(stagedDirectory, { recursive: true });
+  const names = CASE_NAMES.filter((name) => present.includes(name));
+  await extractTree(settings, settings.commits.head, names.map((name) => `${folder}/${name}`), stagedDirectory, run, { strip: CASES_PATH_DEPTH });
+}
+
 async function fillArmTreeFixture(settings, skill, commit, skillDirectory, run) {
-  const namingFile = path.join(skillDirectory, ARM_TREE_FIXTURE_FILE);
+  const namingFile = path.join(skillDirectory, CASES_STAGED_AS, ARM_TREE_FIXTURE_FILE);
   if (!fs.existsSync(namingFile)) return;
   const named = fs.readFileSync(namingFile, 'utf8').trim();
   const fixtureDirectory = path.resolve(skillDirectory, named);
-  const fixturesRoot = path.join(skillDirectory, 'evals', 'fixtures');
+  const fixturesRoot = path.join(skillDirectory, CASES_STAGED_AS, 'fixtures');
   if (named === '' || !fixtureDirectory.startsWith(`${fixturesRoot}${path.sep}`)) {
-    throw new StepFailure(`${skill}/${ARM_TREE_FIXTURE_FILE} must name a folder under evals/fixtures/, got: ${named}`, EXIT_REFUSED);
+    throw new StepFailure(`${casesPath(skill)}/${ARM_TREE_FIXTURE_FILE} must name a folder under ${CASES_STAGED_AS}/fixtures/, got: ${named}`, EXIT_REFUSED);
   }
   fs.mkdirSync(fixtureDirectory, { recursive: true });
-  await extractTree(settings, commit, ['.', `:(exclude)${skill}/evals`], fixtureDirectory, run);
+  await extractTree(settings, commit, refTreePathspecs(skill), fixtureDirectory, run);
 }
 
 async function buildArm(settings, skill, arm, ref, commit, run) {
   const treeDirectory = path.join(settings.work, skill, arm);
   const skillDirectory = path.join(treeDirectory, skill);
   fs.mkdirSync(treeDirectory, { recursive: true });
-  await extractTree(settings, commit, ['.', `:(exclude)${skill}/evals`], treeDirectory, run);
+  await extractTree(settings, commit, refTreePathspecs(skill), treeDirectory, run);
   if (!fs.statSync(skillDirectory, { throwIfNoEntry: false })?.isDirectory()) {
     throw new StepFailure(`${skill} is not a folder in ${ref}`, EXIT_REFUSED);
   }
-  await extractTree(settings, settings.commits.head, [`${skill}/evals`], treeDirectory, run);
+  await stageCases(settings, skill, skillDirectory, run);
   await fillArmTreeFixture(settings, skill, commit, skillDirectory, run);
-  const hasBaselineEval = fs.existsSync(path.join(skillDirectory, 'evals', 'baseline.eval.yaml'));
-  const evalFile = arm === 'baseline' && hasBaselineEval ? 'evals/baseline.eval.yaml' : 'evals/eval.yaml';
+  const hasBaselineEval = fs.existsSync(path.join(skillDirectory, CASES_STAGED_AS, 'baseline.eval.yaml'));
+  const evalFile = arm === 'baseline' && hasBaselineEval ? `${CASES_STAGED_AS}/baseline.eval.yaml` : `${CASES_STAGED_AS}/eval.yaml`;
   const outputDirectory = path.join(settings.out, skill, arm);
   fs.mkdirSync(outputDirectory, { recursive: true });
   const line = `skill=${skill} arm=${arm} ref=${ref} commit=${commit} eval-file=${evalFile} eval-commit=${settings.commits.head}`;
