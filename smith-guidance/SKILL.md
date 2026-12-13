@@ -128,6 +128,9 @@ request and record stands alone:
   and the strongest reason against it
 - Its limits and grounds: scope, constraints, presumptions, rationale,
   open points
+- A concrete example or quote of the subject
+
+A reply answers only the question it was given, at that question's scope.
 
 **Ask or decide:**
 
