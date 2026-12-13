@@ -149,3 +149,54 @@ The definition of done above applies unchanged.
 - `sh tools/test/run-affected.sh origin/main` ends with `ALL PASS`.
 
 The definition of done above applies unchanged.
+
+## Rule-conflict reference (2026-12-13)
+
+### Files that change
+
+- `smith-skills/references/RULE-CONFLICTS.md`: new, adapted from the
+  unmerged branch `docs/rule-conflicts-procedure` for an author.
+- `smith-skills/SKILL.md`: one bullet under "Related".
+- `evals/smith-skills/SKILL.md/cases/disagreeing-rules-reference.yaml`:
+  new case, listed in `evals/smith-skills/SKILL.md/eval.yaml` after the
+  protect case `skill-change-follows-quality-assurance.yaml`.
+- `docs/smith-skills/`: these documents and
+  `adr/2026-12-09-rule-conflicts-reference.md`.
+
+### Order of work
+
+1. `docs(smith-skills): add the rule-conflict reference documents`.
+2. `docs(smith-skills): add a rule-conflict reference for authors`: the
+   reference and the line.
+3. `test(evals): require a disagreeing rule to be reconciled`: the case.
+
+### Risks
+
+- The wording is the owner's to approve; a change after approval goes back
+  to the owner.
+- A source can change or vanish: each link is pinned to a commit. The
+  standard's PDF is not pinned; its address answers a download page to a
+  plain request.
+- `smith-skills/SKILL.md` grows; the size before and after is measured.
+- The new case is validated without a run: no paid run is part of this
+  change, so whether the with-change arm passes it is not measured here.
+- No wording test exists; the Proof commands are the check.
+
+### Proof
+
+- `sh tools/eval/run.sh --list | grep -c "evals/smith-skills/SKILL.md/eval.yaml"`
+  prints `1`, `sh tools/eval/run.sh --check` exits 0 and
+  `sh tests/tools/eval/run.sh` ends with a pass line.
+- `test -f smith-skills/references/RULE-CONFLICTS.md` exits 0.
+- `grep -c "RULE-CONFLICTS.md" smith-skills/SKILL.md` prints `1`.
+- `grep -c "Stop the work\|Classify conflicts" smith-skills/references/RULE-CONFLICTS.md`
+  prints `0`.
+- `git diff --name-only origin/main...HEAD | grep -c "^smith-guidance/"`
+  prints `0`.
+- `gh api repos/«owner»/«repo»/contents/«path»?ref=«sha»` returns the file
+  for each pinned link of the "Sources" list.
+- `smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+- `node smith-ctx-claude/scripts/skill-lint.mjs` ends with `0 findings`.
+- `sh tools/test/run-affected.sh origin/main` ends with `ALL PASS`.
+
+The definition of done above applies unchanged.

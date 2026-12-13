@@ -16,6 +16,7 @@ engine:
 cases:
   files:
     - evals/cases/skill-change-follows-quality-assurance.yaml
+    - evals/cases/disagreeing-rules-reference.yaml
   defaults:
     timeout_seconds: 900
     max_turns: 40
