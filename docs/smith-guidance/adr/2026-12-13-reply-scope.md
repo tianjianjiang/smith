@@ -12,7 +12,7 @@ superseded-by: []
 
 In the context of the paragraph "A decision carries its full conditions" in `smith-guidance/SKILL.md`, facing short replies such as "yes" that cannot be tied to one question and get read too broadly or too narrowly, the decision is to add a concrete example or quote of the subject to the list of a request's parts and one line that a reply answers only the question it was given, at that question's scope, and against a separate rule or any other change to the paragraph, to achieve a request that can be answered by one reply and a reply that binds to one question, accepting 26 more tokens in an always-loaded skill.
 
-**Context.** The paragraph lists what a decision request holds and says "Ask one per turn". It names no example and says nothing about how a reply is read.
+**Context.** The paragraph lists what a decision request holds and says "Ask one per turn". It names no example and says nothing about how a reply is read. The text before the change is [smith-guidance/SKILL.md lines 119-130](https://github.com/tianjianjiang/smith/blob/af837b530a289270c53747c0ede780a8ef94fe22/smith-guidance/SKILL.md#L119-L130).
 
 **Decision drivers.** A reader ties the subject to a case they know; a short reply has one meaning; the always-loaded skill grows as little as possible.
 
