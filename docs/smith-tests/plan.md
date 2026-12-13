@@ -122,7 +122,7 @@ Run from the repository root.
 
 - `grep -c 'stopping-rule-v0.2.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
-- `grep -c 'objective-specification-v0.1.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
+- `grep -c 'objective-specification-v0.2.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
 - `grep -c 'iterate until' smith-tests/SKILL.md smith-validation/SKILL.md`
   prints `0` for each file.

@@ -258,3 +258,47 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: the done-and-flag bullet leaves
+
+### Files that change
+
+- `smith-guidance/SKILL.md`: one bullet removed.
+- `docs/smith-guidance/`: these documents. No ADR: the decision is
+  `docs/smith-axiom-objective/adr/2026-12-13-done-and-flag-rule.md`, and
+  the other files of the change are listed in
+  `docs/smith-axiom-objective/plan.md` of the same date.
+
+### Order of work
+
+The commits are those of `docs/smith-axiom-objective/plan.md` of the same
+date.
+
+### Risks
+
+- `smith-guidance` stays over its 2,000-token budget (recorded deviation);
+  the change makes it shorter and cuts no other text.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n -e "Report done only after verification" -e "flag empty results" -- smith-guidance/SKILL.md`
+   prints nothing; `git grep -c -F "Close a gap (sampled subset" -- smith-guidance/SKILL.md`
+   and `git grep -c -F "Prefer a scripted full scan" -- smith-guidance/SKILL.md`
+   print `1` each.
+2. `uv run --with tiktoken` counts `smith-guidance/SKILL.md` in
+   `cl100k_base` tokens below the 2162 of `origin/main`.
+3. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

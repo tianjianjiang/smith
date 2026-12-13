@@ -171,9 +171,6 @@ repeated mistake are signs.
   quantify the rest and get the user's agreement on the reduced scope first
 - Prefer a scripted full scan that reports the total and exact counts over
   sampling, especially for corpus, log or history analysis
-- Report done only after verification; flag empty results and results that
-  contradict a stated pass condition, a control check, or an earlier
-  measurement of the same quantity
 
 ## In-Band Progress
 

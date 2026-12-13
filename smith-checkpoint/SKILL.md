@@ -374,7 +374,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
       - Before the first round of the first run of this item, write the
         expected answers (goal, current task, next action, worktree,
         every open decision), which are this audit's objective
-        specification (`@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40`), to a new file, so they cannot be fitted to
+        specification (`@smith-axiom-objective/SKILL.md#objective-specification-v0.2.0-sha256-e4b3cd687912862424578d7c4c08d5fee67187a1f1bbfd223eab139554cf9aca`), to a new file, so they cannot be fitted to
         the returns afterwards; the allowed set above already keeps both
         checkers out of it. A rerun from item 6 reuses that file.
         `mktemp -t checkpoint-expected.XXXXXX` prints its path; later

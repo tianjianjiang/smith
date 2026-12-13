@@ -259,3 +259,30 @@ outside systems, has a decided text that the file does not carry.
 
 - The "Report done" bullet, which moves to `smith-axiom-objective` in a
   later change; the "Related" entry; every other rule of the file.
+
+## 2026-12-13: the done-and-flag bullet leaves
+
+### Problem
+
+The bullet "Report done only after verification; flag empty results …" of
+"Close gaps — don't just disclose them" states a criterion of when a
+result shows done, which `smith-axiom-objective/SKILL.md` holds in its
+section "Objective Specification".
+
+### Proposed outcome
+
+- The bullet is removed; nothing replaces it, and no pointer is added,
+  because `smith-axiom-objective` is always loaded.
+- The decision is
+  `docs/smith-axiom-objective/adr/2026-12-13-done-and-flag-rule.md`; no
+  ADR is written here because the removal is the same decision.
+
+### Constraints
+
+- `smith-guidance` stays over its 2,000-token budget; no other text is cut.
+  Tokens are counted before and after (cl100k_base).
+
+### Out of scope
+
+- The two other bullets of "Close gaps — don't just disclose them", the
+  "Related" entry for `smith-validation` and every other rule of the file.

@@ -8,7 +8,7 @@ description: Objective specification and stopping rule for smith skills, which s
 **Scope:** The objective specification of a process and the stopping rule of a loop
 **Prerequisites:** None
 
-<a name="objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40"></a>
+<a name="objective-specification-v0.2.0-sha256-e4b3cd687912862424578d7c4c08d5fee67187a1f1bbfd223eab139554cf9aca"></a>
 ## Objective Specification
 
 - An objective specification is "a directive information entity that
@@ -20,6 +20,9 @@ description: Objective specification and stopping rule for smith skills, which s
   (http://purl.obolibrary.org/obo/OBI_0000417), "obtains between a planned
   process and a objective specification when the criteria specified in the
   objective specification are met at the end of the planned process"
+- An empty result, or a result that contradicts a stated pass condition,
+  a control check or an earlier measurement of the same quantity, does
+  not show a criterion met; flag it
 - One objective specification is shared by every work item of a kind and
   checked every time
 - A work item's own objective specification adds criteria to the shared
