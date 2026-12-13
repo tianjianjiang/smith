@@ -249,12 +249,13 @@ outside systems, has a decided text that the file does not carry.
 
 ### Open questions
 
-- The "Related" list still names `@smith-validation/SKILL.md`; the ruling
-  removes the two clauses only.
+- The "Related" list still names `@smith-validation/SKILL.md`; answered:
+  the line stays, because the ruling removes the two clauses only.
 - The bullet "Report done only after verification; flag empty results …"
-  overlaps `smith-axiom-objective`; proposed to the owner, not built.
+  overlaps `smith-axiom-objective`; answered: the sentence moves to
+  `smith-axiom-objective` in a later change and stays here until then.
 
 ### Out of scope
 
-- The "Report done" bullet; the "Related" entry; every other rule of the
-  file.
+- The "Report done" bullet, which moves to `smith-axiom-objective` in a
+  later change; the "Related" entry; every other rule of the file.
