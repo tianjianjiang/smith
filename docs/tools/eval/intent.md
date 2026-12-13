@@ -50,6 +50,9 @@ may cost money.
 - The behaviour-eval runner reads its cases from a skill's own `evals/`
   folder, where none exist today. Whether those cases join the root `evals/`
   tree is not decided here; the runner is unchanged.
+  2026-12-13: decided; the cases of skill `«skill»` live in
+  `evals/«skill»/SKILL.md/`
+  (`docs/smith-skills/scripts/behaviour-eval.mjs/adr/2026-12-13-cases-in-evals-tree.md`).
 
 ## Out of scope
 
