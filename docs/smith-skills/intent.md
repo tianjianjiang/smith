@@ -99,3 +99,67 @@ costs triggering precision.
 - `skill-lint.mjs` requiring a "Use when" phrase: the rule does not forbid
   that phrase, so a description can meet both, and `skill-lint.mjs` is not
   a target of this change.
+
+## Quality assurance for a skill change (2026-12-13)
+
+### Problem
+
+`smith-skills/SKILL.md` ends its "Related" section with two lines that say
+behaviour evals live in a skill's own `evals/` folder and that
+`smith-skills/scripts/behaviour-eval.mjs` runs them. Behaviour-eval cases
+moved to `evals/«skill»/SKILL.md/`, so the lines name a folder the runner no
+longer reads, and `smith-skills/scripts/README.md` makes the same claim.
+Beyond that, no skill says how a change to a skill is checked: an author can
+edit a `SKILL.md`, its `description`, or a script that a skill tells agents
+to run without any check that the change does what it was for, or that it
+keeps what the skill did before. `smith-tests` sends every change to the
+pytest rules, which do not fit a skill.
+
+### Proposed outcome
+
+- `smith-skills/SKILL.md` gains a section "Quality Assurance for a Skill
+  Change" in place of the two "Related" lines. It states, by kind of change:
+  a behaviour eval for body text, in the order protect, fail, change, with
+  the goal and regression rules; the trigger evaluation for a `description`;
+  a shell test at the mirrored path under `tests/` for a script or hook.
+- The section points to the objective specification and stopping rule of
+  `smith-axiom-objective` for the general parts of its loop, and states
+  only what is specific to a skill change.
+- `smith-tests/SKILL.md` has one line that sends a change to a `SKILL.md`,
+  or to a script or hook a skill tells agents to run, to that section.
+- `smith-skills/scripts/README.md` names the case home that exists.
+- One behaviour-eval case checks that an agent asked to change a skill
+  follows the section.
+
+### Affected users and systems
+
+- Authors of skill changes, who follow `smith-skills/SKILL.md` and
+  `smith-tests/SKILL.md`.
+- `evals/smith-skills/SKILL.md/`, which gets its first behaviour-eval file.
+
+### Constraints
+
+- Neither `smith-skills/SKILL.md` nor `smith-tests/SKILL.md` is always
+  loaded; their size change is measured.
+- The section uses general wording, bullet lists, no parenthetical example
+  lists and no anthropomorphism.
+- It adds no mention of Ralph.
+- No paid or live behaviour-eval run is part of this change.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- The anchor lock and its tests, and the case `cited-section-gets-anchor`:
+  they test a lock that `docs/smith-axiom-identifier/adr/2026-12-03-hash-in-anchor.md`
+  rejects.
+- The behaviour-eval runner, already in `origin/main` and covered by
+  `docs/smith-skills/scripts/behaviour-eval.mjs/`.
+- Behaviour-eval cases for `smith-guidance`: none exist at `origin/main`
+  (`evals/smith-guidance/SKILL.md/` holds only `skill-trigger.json`); the
+  new case has the agent write one.
+- A test that greps the documents for the section's wording, which
+  `docs/tools/test/` practice does not allow; the Proof commands of
+  `plan.md` are the check.

@@ -102,3 +102,50 @@ The definition of done above applies unchanged.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 The definition of done above applies unchanged.
+
+## Quality assurance for a skill change (2026-12-13)
+
+### Files that change
+
+- `smith-skills/SKILL.md`: new section "Quality Assurance for a Skill
+  Change", replacing the two behaviour-eval lines under "Related".
+- `smith-tests/SKILL.md`: one line under "CRITICAL" that points to it.
+- `smith-skills/scripts/README.md`: the case home.
+- `evals/smith-skills/SKILL.md/eval.yaml`, `arm-tree-fixture.txt` and
+  `cases/skill-change-follows-quality-assurance.yaml`.
+- `docs/smith-skills/`: these documents and
+  `adr/2026-12-13-skill-change-qa.md`.
+
+### Order of work
+
+1. `docs(smith-skills): add the skill change quality assurance documents`.
+2. `docs(skills): state how a change to a skill is quality-assured`: the
+   section, the `smith-tests` line and the README.
+3. `test(evals): require a skill change to follow the quality assurance
+   steps`: the eval case.
+
+### Risks
+
+- The section must not restate the objective specification or the stopping
+  rule; it points to the anchors, which `verify-anchors.sh` checks.
+- The eval case is validated without a run: no paid run is part of this
+  change, so whether the with-change arm passes it is not measured here.
+- No wording test exists; the Proof commands are the check.
+
+### Proof
+
+- `grep -c "## Quality Assurance for a Skill Change" smith-skills/SKILL.md`
+  prints `1`.
+- `grep -c "evals/ folder" smith-skills/SKILL.md` prints `0`.
+- `grep -c "skill's .evals/. folder" smith-skills/scripts/README.md` prints
+  `0`.
+- `grep -c "Quality Assurance for a Skill Change" smith-tests/SKILL.md`
+  prints `1`.
+- `sh tools/eval/run.sh --list | grep -c "evals/smith-skills/SKILL.md/eval.yaml"`
+  prints `1`.
+- `sh tools/eval/run.sh --check` exits 0.
+- `sh tests/tools/eval/run.sh` ends with a pass line.
+- `smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+- `sh tools/test/run-affected.sh origin/main` ends with `ALL PASS`.
+
+The definition of done above applies unchanged.

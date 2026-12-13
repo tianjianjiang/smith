@@ -212,11 +212,42 @@ instructions with embedded data, e.g. subagent prompts.)
 - Critical: 60%
 ```
 
+## Quality Assurance for a Skill Change
+
+- A change of a skill's body text changes what an agent does, so a
+  behaviour eval checks it: cases in `evals/«skill»/SKILL.md/`, run by
+  `sh tools/eval/run.sh behaviour` once on the change (`--source`) and once
+  on the version before it (`--baseline`). Write both cases below before
+  the first edit of the SKILL.md.
+  - Protect first: a case for behaviour that must stay, which every run of
+    both versions passes (the regression rule).
+  - Then a failing check: a case for the new behaviour that the version
+    before the change fails.
+  - Then the change. It passes when every run with the change passes every
+    judge while some run of the version before it fails (the goal rule);
+    one passing run among failing ones does not count. A report of the
+    result states this rule in full, not only its name.
+    `behaviour-eval-summary.mjs` prints both rules per case and marks a
+    case with an error or a missing version incomplete.
+  - One round is change, run both versions, read the summary. Its
+    objective specification is
+    `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40`
+    and its stopping rule
+    `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`;
+    its own criteria are the two rules above.
+- A change of a frontmatter `description` changes when the skill loads:
+  measure it on both versions with `sh tools/eval/run.sh skill-trigger`
+  (`run`, then `compare`).
+- A script or hook that a skill tells agents to run is code: a shell test
+  at the mirrored path under `tests/`, run by `sh tools/test/run.sh`, fails
+  before the change and passes after it. A behaviour eval does not check a
+  script.
+- Commands, prerequisites and what a run leaves:
+  `smith-skills/scripts/README.md`.
+
 ## Related
 
 - `@smith-xml/SKILL.md` - XML tags for runtime prompts (not SKILL.md bodies)
-- Behaviour evals for a skill live in its `evals/` folder;
-  `smith-skills/scripts/behaviour-eval.mjs` runs them
 - @smith-ctx/SKILL.md - Context management strategies
 - @smith-principles/SKILL.md - Core coding principles
 

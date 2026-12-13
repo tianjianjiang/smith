@@ -142,3 +142,95 @@ cite its source with the retrieval date in
 - When a reader opens the section "Skill Listing Budget"
 - Then it holds "1,536 characters" and "least-invoked", and the sources file
   holds https://code.claude.com/docs/en/skills.md with "retrieved 2026-12-10"
+
+## Quality assurance for a skill change (2026-12-13)
+
+> The why is in `intent.md`; the decision is in
+> `adr/2026-12-13-skill-change-qa.md`; checks are the Proof commands of
+> `plan.md`. The rule is the section "Quality Assurance for a Skill
+> Change" in `smith-skills/SKILL.md`.
+
+### §qa-body-text
+
+**EARS**: When a change touches the body text of a `SKILL.md`, the section
+shall require a behaviour eval, with a case for behaviour that must stay and
+a case for the new behaviour that the version before the change fails, both
+written before the first edit of the `SKILL.md`, and shall state the goal
+rule and the regression rule of `smith-skills/scripts/behaviour-eval-summary.mjs`.
+
+**GWT**:
+- Given `smith-skills/SKILL.md`
+- When a reader opens the section "Quality Assurance for a Skill Change"
+- Then it holds the order protect, fail, change, names `evals/«skill»/SKILL.md/`
+  as the home of the cases and `tools/eval/run.sh behaviour` as the command,
+  and states that the goal rule needs every run with the change to pass
+  every judge while some run of the version before it fails
+
+### §qa-loop-pointers
+
+**EARS**: The section shall point to the `objective-specification` and
+`stopping-rule` anchors of `smith-axiom-objective/SKILL.md` and shall not
+restate when a loop is done or when it stops.
+
+**GWT**:
+- Given the section
+- When `smith-axiom-identifier/scripts/verify-anchors.sh` checks the pointers
+- Then both pointers resolve to the current anchors and the section holds
+  no round limit
+
+### §qa-description
+
+**EARS**: When a change touches a frontmatter `description`, the section
+shall require the trigger evaluation of both versions, run through
+`tools/eval/run.sh skill-trigger`.
+
+**GWT**:
+- Given the section
+- When a reader looks for a `description` change
+- Then it names `tools/eval/run.sh skill-trigger` with `run` on each version
+  and then `compare`
+
+### §qa-script
+
+**EARS**: When a change touches a script or hook that a skill tells agents to
+run, the section shall require a shell test at the mirrored path under
+`tests/`, run with `tools/test/run.sh`, that fails before the change and
+passes after it, and shall say a behaviour eval does not check a script.
+
+**GWT**:
+- Given the section
+- When a reader looks for a script change
+- Then it names `tests/` at the mirrored path and `tools/test/run.sh`
+
+### §qa-old-lines-gone
+
+**EARS**: `smith-skills/SKILL.md` and `smith-skills/scripts/README.md` shall
+not name `«skill»/evals/` as the home of behaviour-eval cases.
+
+**GWT**:
+- Given the two files
+- When a reader searches for "evals/ folder" and "skill's `evals/`"
+- Then nothing is found, and the README names `evals/«skill»/SKILL.md/`
+
+### §qa-tests-line
+
+**EARS**: `smith-tests/SKILL.md` shall send a change to a `SKILL.md`, or to a
+script or hook a skill tells agents to run, to the section instead of the
+pytest rules.
+
+**GWT**:
+- Given `smith-tests/SKILL.md`
+- When a reader opens the list under "CRITICAL"
+- Then one bullet names `@smith-skills/SKILL.md` and "Quality Assurance for
+  a Skill Change"
+
+### §qa-eval-case
+
+**EARS**: `evals/smith-skills/SKILL.md/` shall hold an `eval.yaml` that lists
+only `cases/skill-change-follows-quality-assurance.yaml`, whose prompt and
+judge criteria use the paths that exist at `origin/main`.
+
+**GWT**:
+- Given the folder
+- When `sh tools/eval/run.sh --list` runs
+- Then it prints a `behaviour` line for `evals/smith-skills/SKILL.md/eval.yaml`
