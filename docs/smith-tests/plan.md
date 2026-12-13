@@ -129,6 +129,9 @@ Run from the repository root.
 - `grep -c -e 'Ralph' -e '<promise>' smith-tests/SKILL.md smith-validation/SKILL.md`
   prints `0` for each file; `grep -c -x '## Test-and-Fix Loop' smith-tests/SKILL.md`
   and `grep -c -x '## Debugging Loop' smith-validation/SKILL.md` print `1`.
+- `grep -c 'its own criterion is that every test passes' smith-tests/SKILL.md`
+  and `grep -c 'its own criterion is that the root cause is found' smith-validation/SKILL.md`
+  print `1` (§own-criterion).
 - `grep -c 'the rounds end with a round' smith-checkpoint/SKILL.md` prints
   `0`; `grep -c 'the round limit is' smith-checkpoint/SKILL.md` prints
   `0`; `grep -c 'round limit is a parameter of the loop' smith-tests/SKILL.md smith-validation/SKILL.md`

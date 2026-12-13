@@ -81,6 +81,19 @@ shall point to the same two anchors and shall not say "iterate until".
   `stopping-rule-v0.2.0` and for `iterate until`
 - Then the first two match and the third does not
 
+### §own-criterion
+
+**EARS**: The "Test-and-Fix Loop" section of `smith-tests/SKILL.md` shall
+state that its own criterion is that every test passes, and the "Debugging
+Loop" section of `smith-validation/SKILL.md` that its own criterion is that
+the root cause is found, each after the pointer to the stopping rule.
+
+**GWT**:
+- Given the two files
+- When they are searched for `its own criterion is that every test passes`
+  and `its own criterion is that the root cause is found`
+- Then each phrase matches once, in its own file
+
 ### §loop-wording
 
 **EARS**: The sections of `smith-tests/SKILL.md` and
