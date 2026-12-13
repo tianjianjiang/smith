@@ -163,3 +163,68 @@ pytest rules, which do not fit a skill.
 - A test that greps the documents for the section's wording, which
   `docs/tools/test/` practice does not allow; the Proof commands of
   `plan.md` are the check.
+
+## Rule-conflict reference (2026-12-13)
+
+### Problem
+
+An author who writes or changes a skill, a rule file or an instruction file
+sometimes finds that it disagrees with another written rule. No skill says
+how to reconcile the two. An unmerged branch,
+`docs/rule-conflicts-procedure`, holds a method for it, written as a
+procedure of `smith-guidance` that an agent follows at run time. The
+always-loaded `smith-guidance` already says "Ask instead of assuming" and
+the decided rule texts already settle a run-time case, so a second run-time
+procedure would repeat them and add to a skill that every session loads.
+
+### Proposed outcome
+
+- `smith-skills/references/RULE-CONFLICTS.md` holds the method for an
+  author: reconcile first (list, confirm the conflict is real, trace each
+  rule to its source and its Why, generate candidates), then decide
+  (recorded precedence, frozen text, one written outcome), with a worked
+  example and the sources of the method.
+- `smith-skills/SKILL.md` has one line under "Related" that sends an author
+  with two disagreeing rules to the reference.
+- Nothing in `smith-guidance` or any other always-loaded skill changes.
+- One behaviour-eval case, `disagreeing-rules-reference`, checks that an
+  agent asked to add a rule that disagrees with a written one opens the
+  reference and lists the conflict before changing either text.
+
+### Affected users and systems
+
+- Authors of skills, rule files and instruction files, who follow
+  `smith-skills/SKILL.md`.
+- `smith-skills/SKILL.md`, whose size grows by the one line; the size is
+  measured.
+
+### Constraints
+
+- The reference restates no rule that an always-loaded skill holds: it
+  points to `smith-guidance` and `smith-axiom-identifier` as whole skills.
+- Every source link resolves at its pinned commit and says what its line
+  claims.
+- No mention of Ralph and no harness name in the reference.
+- The wording of the reference and of the line is shown to the owner before
+  the first push.
+
+### Open questions
+
+- None. The section "Quality Assurance for a Skill Change" names no
+  exemption, so the added line carries a behaviour-eval case, not run here.
+
+### Out of scope
+
+- A runtime procedure for an agent that meets two rules while working: the
+  owner ruled none is built.
+- The conflict check that finds a rule held in two places: it waits for the
+  skill atomization.
+- The two behaviour cases of the branch: they evaluate the run-time
+  procedure that is not built.
+- A paid run of the new case.
+- The branch's shell test: it only reads the reference's text, which
+  `docs/tools/test/` practice does not allow; the Proof commands of
+  `plan.md` are the check.
+- A source of the branch's list that the author-facing steps no longer use
+  (the review-step rule of BMAD Method and the doubt-driven skill of
+  agent-skills): dropped with the steps they supported.

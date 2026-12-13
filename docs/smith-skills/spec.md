@@ -234,3 +234,91 @@ judge criteria use the paths that exist at `origin/main`.
 - Given the folder
 - When `sh tools/eval/run.sh --list` runs
 - Then it prints a `behaviour` line for `evals/smith-skills/SKILL.md/eval.yaml`
+
+## Rule-conflict reference (2026-12-13)
+
+> The why is in `intent.md`; the decision is in
+> `adr/2026-12-09-rule-conflicts-reference.md`; checks are the Proof
+> commands of `plan.md`.
+
+### §rc-method
+
+**EARS**: `smith-skills/references/RULE-CONFLICTS.md` shall give an author
+with two disagreeing written rules the steps to list the conflict, confirm
+it is real, trace each rule to its source and its Why, generate candidates,
+apply a recorded precedence or frozen text, and write the outcome once.
+
+**GWT**:
+- Given the file
+- When an author opens it
+- Then it holds the headings "Reconcile First" and "Decide Second", seven
+  numbered steps, an example and a list of sources
+
+### §rc-author-only
+
+**EARS**: The reference shall hold no step that serves only an agent while
+it works: it shall not tell a reader to stop work that depends on an open
+conflict, and shall not classify conflicts in a review or fix loop.
+
+**GWT**:
+- Given the file
+- When a reader searches for "Stop the work" and "Classify conflicts"
+- Then nothing is found
+
+### §rc-no-restatement
+
+**EARS**: The reference shall point to `smith-guidance` and
+`smith-axiom-identifier` as whole skills and shall not restate their rules
+on how to ask or how to write a pointer.
+
+**GWT**:
+- Given the file
+- When a reader looks for how to ask the user and how to write a pointer
+- Then the file names `@smith-guidance/SKILL.md` and
+  `@smith-axiom-identifier/SKILL.md` and holds no list of conditions for a
+  decision
+
+### §rc-sources
+
+**EARS**: Every source link of the reference shall resolve at its pinned
+commit and shall say what its line claims.
+
+**GWT**:
+- Given the "Sources" list
+- When each link is fetched at its pinned commit
+- Then each returns the file and the file holds the claim of its line
+
+### §rc-pointer-line
+
+**EARS**: `smith-skills/SKILL.md` shall hold exactly one line that sends an
+author with two disagreeing rules to the reference.
+
+**GWT**:
+- Given `smith-skills/SKILL.md`
+- When a reader opens "Related"
+- Then one bullet names `@smith-skills/references/RULE-CONFLICTS.md`
+
+### §rc-eval-case
+
+**EARS**: `evals/smith-skills/SKILL.md/eval.yaml` shall list the case
+`cases/disagreeing-rules-reference.yaml` after
+`cases/skill-change-follows-quality-assurance.yaml`, which is the protect
+case that every run of both versions passes; the new case shall fail on the
+version before the change, which holds no pointer and no reference.
+
+**GWT**:
+- Given the folder
+- When `sh tools/eval/run.sh --list` and `--check` run
+- Then both cases are listed and the check exits 0; no paid run is made
+
+### §rc-guidance-unchanged
+
+**EARS**: The change shall alter no file of `smith-guidance` or of any other
+always-loaded skill.
+
+**GWT**:
+- Given the branch and `origin/main`
+- When `git diff --name-only origin/main...HEAD` runs
+- Then no listed path begins with `smith-guidance/`, `smith-principles/`,
+  `smith-standards/`, `smith-ctx/`, `smith-axiom-identifier/`,
+  `smith-axiom-objective/` or `smith-removal/`
