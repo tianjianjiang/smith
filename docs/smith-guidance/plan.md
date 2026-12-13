@@ -151,3 +151,50 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: example in a decision request, scope of a reply
+
+### Files that change
+
+- `smith-guidance/SKILL.md`: one bullet and one line in "A decision
+  carries its full conditions".
+- `docs/smith-guidance/`: these documents and the ADR
+  `adr/2026-12-13-reply-scope.md`, with an `adr/README.md` that points to
+  `docs/smith-axiom-identifier/adr/README.md`.
+
+### Order of work
+
+1. `docs(smith-guidance): add intent, spec and plan for reply scope`.
+2. `docs(smith-guidance): record the reply-scope decision`.
+3. `docs(smith-guidance): add a decision example and the reply scope`.
+
+### Risks
+
+- `smith-guidance` is always loaded and stays over its 2,000-token
+  budget; the change adds 26 tokens and cuts nothing.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root; each command asserts by its exit status.
+
+1. `git grep -n -A2 -e '- A concrete example or quote of the subject' -- smith-guidance/SKILL.md | grep -q "A reply answers only the question it was given, at that question's scope."`
+   exits 0: the reply line follows the bullet.
+2. `git grep -n -A2 -e "A reply answers only the question it was given, at that question's scope." -- smith-guidance/SKILL.md | grep -q -F '**Ask or decide:**'`
+   exits 0: "**Ask or decide:**" follows the reply line.
+3. `test "$(uv run --with tiktoken python -c "import tiktoken;print(len(tiktoken.get_encoding('cl100k_base').encode(open('smith-guidance/SKILL.md').read())))")" = 2273`
+   exits 0 (2247 before the change).
+4. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

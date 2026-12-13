@@ -169,3 +169,41 @@ Each rule reads as decided:
 - A rule that a boundary stated by the user is lifted only by the user, and
   the reply form: no recorded wording yet.
 - The defined term "the change": no ruling backs it.
+
+## 2026-12-13: example in a decision request, scope of a reply
+
+### Problem
+
+The paragraph "A decision carries its full conditions" in "Operating
+Discipline" of `smith-guidance/SKILL.md` lists five parts of a request. A
+request that holds all five can still leave the reader unable to tie the
+subject to a case they know, because no part asks for a concrete example
+or quote. The paragraph also says nothing about the reply: a short answer
+such as "yes" gets read more broadly or more narrowly than the question
+it answers.
+
+### Proposed outcome
+
+- The list of the paragraph gains a last bullet: a concrete example or
+  quote of the subject.
+- A line after the list states that a reply answers only the question it
+  was given, at that question's scope.
+
+### Affected users and systems
+
+- Every agent session, because `smith-guidance` is always loaded.
+
+### Constraints
+
+- Exactly the two additions; nothing else of the paragraph changes.
+- "Ask one per turn" already covers one question per turn; it is not
+  repeated.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- The token budget of `smith-guidance`: it stays over 2,000 tokens, and no
+  other text is cut to make room.
