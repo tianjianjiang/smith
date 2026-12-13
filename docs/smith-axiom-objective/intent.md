@@ -61,3 +61,31 @@ None. A deferral of a Required finding is the user changing the work item's own 
   `smith-ralph/SKILL.md`. The lines of `smith-guidance` that say to report
   done only after verification overlap the member and are left for a later
   change.
+
+## 2026-12-13: a default round limit
+
+### Problem
+
+The "Stopping Rule" section says a round limit is a parameter of the loop,
+so a loop that names no limit has none.
+
+### Proposed outcome
+
+- The section gives a default of three, which a loop replaces only by
+  stating another; the decision is
+  `adr/2026-12-13-default-round-limit.md`.
+- The anchor takes the MINOR version v0.2.0 and every pointer to it takes
+  the new id.
+
+### Consequences
+
+- The review loop of `smith-review/SKILL.md` takes the default limit of
+  three rounds, because its step 5 points to the stopping rule. A review
+  with a Critical or Required finding still open after round three stops
+  non-converged and goes to the user. `smith-review/SKILL.md` is not
+  changed.
+
+### Out of scope
+
+- A round limit for `/smith-review` itself other than the default; see
+  `docs/smith-review/adr/2026-12-06-convergence-criteria.md`.

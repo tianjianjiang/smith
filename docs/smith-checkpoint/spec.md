@@ -49,3 +49,9 @@ project exists), `cli/commands/project.py:991` (`move_project`) and
 - Then the lines hold the code the document describes (verified by hand
   once, 2026-12-06; the source is not in this repository, so the test does
   not carry it out)
+
+## 2026-12-09: loop pointers
+
+The audit rounds of `smith-checkpoint/SKILL.md` item 5 point to the
+objective anchors. The spec is in
+[`docs/smith-tests/spec.md`](../smith-tests/spec.md) under the same date.

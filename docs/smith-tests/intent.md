@@ -73,3 +73,65 @@ None.
 ### Out of scope
 
 Other places that name the tool, and the evaluation case prompt that holds a user's words and states no fact the skill must match.
+
+## 2026-12-09: loops point to the objective anchors
+
+### Problem
+
+Skills that own an iterative loop restate when the loop is done and when
+it stops. `smith-tests/SKILL.md` and `smith-validation/SKILL.md` say
+"iterate until `<promise>…</promise>`", and `smith-checkpoint/SKILL.md`
+item 5 ends its audit rounds by its own condition.
+`smith-axiom-objective/SKILL.md` now holds both rules, as the anchors
+`objective-specification` and `stopping-rule`, so each restatement can
+drift from them.
+
+### Proposed outcome
+
+- `smith-tests`, `smith-validation` and `smith-checkpoint` point to those
+  two anchors in the pointer form of `smith-axiom-identifier/SKILL.md`,
+  carry its notice line once, and keep only what is theirs: what one round
+  is and what a round checks. The round limit is the default of the
+  stopping rule unless a loop states another.
+- `smith-guidance`, `smith-review`, `smith-sdlc`, `smith-ralph` and
+  `smith-axiom-objective` are not changed.
+- The decision is `adr/2026-12-09-loop-pointers.md`.
+
+### Affected users and systems
+
+- Sessions that run a test-and-fix loop, a debugging loop or the
+  checkpoint audit.
+
+### Constraints
+
+- A round limit is a parameter of the loop that uses the rule; unless the
+  loop states another, it is three (`smith-axiom-objective/SKILL.md`,
+  `docs/smith-axiom-objective/adr/2026-12-13-default-round-limit.md`).
+- A script that runs a loop takes the round limit as a parameter with a
+  default, stops and reports at it as non-converged, and a test proves it.
+- Only these three skills, their tests and these documents change.
+
+### Open questions
+
+- `smith-checkpoint/SKILL.md` item 5 lets the audit end before round
+  three when a round returns nothing to change. Whether it must always run
+  three rounds is not decided here; the edit keeps that condition as the
+  audit's own criterion.
+
+### Out of scope
+
+- Citations of `smith-review` step 0 in `smith-gh-pr/SKILL.md`,
+  `smith-ship/SKILL.md` and `smith-gh-pr/references/REVIEW-WORKFLOW.md`:
+  they cite review labels and a later batch handles them. Citations of
+  step 5 "Converge" there also stay.
+- Loops that already point to `smith-review`: `smith-subagents/SKILL.md`
+  "Multi-Round Review Discipline".
+- `smith-skills/SKILL.md`: it names `smith-skills/scripts/behaviour-eval.mjs`
+  and runs no loop of fix rounds; `behaviour-eval.mjs` already takes
+  `--iterations` with a default and stops after that many.
+- `smith-ralph`: retired by a separate change. Its sections, and the
+  "Ralph Loop Integration" sections of `smith-dev`, `smith-git` and
+  `smith-serena`, stay as they are.
+- `smith-sdlc/SKILL.md` "Stage 4": a summary of an outside playbook that
+  names "2-3 iterate rounds" for a UI mock.
+- Scripts: none runs a loop of fix rounds, so none changes.

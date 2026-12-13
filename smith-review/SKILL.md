@@ -114,7 +114,7 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
    iteration as a `/loop`/ralph loop that re-shares the relevant skills + diff
    each round (`@smith-ralph`, `@smith-automation`).
 5. **Converge** — the review's test of the stopping rule
-   (`@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee`) is canonical here
+   (`@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`) is canonical here
    (referenced from `@smith-gh-pr` and `@smith-ship`): stop once no
    Critical or Required finding is open AND the latest round's plugin-pass
    receipt shows no applicable tool skipped. Convergence is the

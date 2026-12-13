@@ -27,7 +27,7 @@ description: Objective specification and stopping rule for smith skills, which s
 - Only the user may change a work item's own criteria; the shared one is
   never weakened
 
-<a name="stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee"></a>
+<a name="stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34"></a>
 ## Stopping Rule
 
 - A stopping rule, after Ontology for Biomedical Investigations
@@ -38,8 +38,8 @@ description: Objective specification and stopping rule for smith skills, which s
 - A loop that ends without the objective specification met, whatever the
   reason, is in a terminal non-converged state: escalate to the user and
   never report it as converged
-- A round limit is a parameter of the loop that uses the rule, not of the
-  rule
+- A round limit is a parameter of the loop that uses the rule; unless the
+  loop states another, it is three
 
 ## Related
 

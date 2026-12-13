@@ -7,6 +7,8 @@ description: Testing standards and test-driven development (TDD). Use when writi
 
 **Prerequisites:** @smith-principles/SKILL.md, @smith-standards/SKILL.md, `@smith-python/SKILL.md`
 
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
 ## CRITICAL
 
 - Mirror source structure: `foo/bar/xyz.py` → `tests/unit/foo/bar/test_xyz.py`
@@ -57,11 +59,9 @@ description: Testing standards and test-driven development (TDD). Use when writi
 - Rates test gaps 1-10 (10 = critical, must add)
 - Trigger: "Check if the tests are thorough" or use Agent tool
 
-## Ralph Loop Integration
+## Test-and-Fix Loop
 
-**TDD = Ralph iteration**: test → implement → pytest → iterate until `<promise>TESTS PASS</promise>`.
-
-See `@smith-ralph/SKILL.md` for full patterns.
+One round is test → implement → run the tests; its objective specification is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40` and its stopping rule `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`; its own criterion is that every test passes.
 
 ## Related
 

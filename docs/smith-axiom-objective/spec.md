@@ -21,7 +21,9 @@ scenario is carried out by the command under "Proof" of `plan.md`.
 
 **EARS**: `smith-axiom-objective/SKILL.md` shall hold the sections "Objective
 Specification" and "Stopping Rule", each under an anchor of the form
-`«label»-v0.1.0-sha256-«hash»` whose hash matches the section.
+`«label»-v«version»-sha256-«hash»` whose hash matches the section: version
+0.1.0 for "Objective Specification" and, since OB-12, 0.2.0 for "Stopping
+Rule".
 
 **GWT**:
 - Given the file
@@ -50,8 +52,8 @@ one.
 objective specification is met and that the loop is then converged, that a loop
 ending without it met, a reached round limit included, is in a terminal
 non-converged state which is escalated to the user and never reported as
-converged, and that a round limit is a parameter of the loop and not of the
-rule; the section shall not say that the rule is a part of the objective
+converged, and that a round limit is a parameter of the loop that uses the rule
+(see OB-12); the section shall not say that the rule is a part of the objective
 specification.
 
 **GWT**:
@@ -141,3 +143,19 @@ among the `plan.md` headings.
 - Given a Required finding that the change misses its own criteria, and the user agrees to defer it
 - When the review applies the Required label and the stopping rule
 - Then the deferral counts as the user changing those criteria and the loop may converge; for a finding that the change misses the shared definition of done, no deferral applies
+
+## OB-12 Default round limit
+
+**EARS**: The last bullet of the "Stopping Rule" section shall say that a
+round limit is a parameter of the loop that uses the rule and that, unless
+the loop states another, it is three; the anchor of the section shall be
+`stopping-rule-v0.2.0-sha256-«hash»` and no pointer shall name the earlier
+id.
+
+**GWT**:
+- Given the section and the files that point to it
+- When `git grep -n "stopping-rule-v0.1.0" -- "smith-*/SKILL.md"` runs and
+  `smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then the first prints nothing and the second exits 0, and
+  `git grep -n "it is three" -- smith-axiom-objective/SKILL.md` prints one
+  line
