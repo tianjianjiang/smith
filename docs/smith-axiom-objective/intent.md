@@ -89,3 +89,40 @@ so a loop that names no limit has none.
 
 - A round limit for `/smith-review` itself other than the default; see
   `docs/smith-review/adr/2026-12-06-convergence-criteria.md`.
+
+## 2026-12-13: the done-and-flag sentence
+
+### Problem
+
+`smith-guidance/SKILL.md` holds the bullet "Report done only after
+verification; flag empty results and results that contradict a stated pass
+condition, a control check, or an earlier measurement of the same
+quantity". Its first half repeats the "Objective Specification" bullet
+that a process is done only when its criteria are met. Its second half
+says when a result does not show a criterion met, which belongs to the
+same section.
+
+### Proposed outcome
+
+- The "Objective Specification" section gains one bullet, after the one on
+  when a process is done: "An empty result, or a result that contradicts a
+  stated pass condition, a control check or an earlier measurement of the
+  same quantity, does not show a criterion met; flag it".
+- The bullet leaves `smith-guidance/SKILL.md`, and nothing replaces it
+  there.
+- The anchor takes the MINOR version v0.2.0 and every pointer to it takes
+  the new id; the decision is
+  `adr/2026-12-13-done-and-flag-rule.md`.
+
+### Consequences
+
+- Both skills are always loaded, so every session reads the sentence once,
+  now in the objective skill. `smith-guidance` shrinks and
+  `smith-axiom-objective` grows by a few tokens; the token counts are in
+  the pull request.
+
+### Out of scope
+
+- Any other bullet of "Close gaps — don't just disclose them" in
+  `smith-guidance/SKILL.md`.
+- The overlap note under "Out of scope" above is settled by this change.

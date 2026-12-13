@@ -159,3 +159,22 @@ id.
 - Then the first prints nothing and the second exits 0, and
   `git grep -n "it is three" -- smith-axiom-objective/SKILL.md` prints one
   line
+
+## OB-13 The done-and-flag bullet
+
+**EARS**: The "Objective Specification" section shall carry, directly after
+the bullet on when a process is done, the bullet "An empty result, or a
+result that contradicts a stated pass condition, a control check or an
+earlier measurement of the same quantity, does not show a criterion met;
+flag it"; the anchor of the section shall be
+`objective-specification-v0.2.0-sha256-«hash»` and no pointer shall name the
+earlier id. Since this requirement OB-2 reads version 0.2.0 for both
+sections, and OB-5 still holds for the new bullet.
+
+**GWT**:
+- Given the section and the files that point to it
+- When `git grep -n "objective-specification-v0.1.0" -- "smith-*/SKILL.md"`
+  runs and `smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then the first prints nothing and the second exits 0, and
+  `git grep -n -F "does not show a criterion met; flag it" -- smith-axiom-objective/SKILL.md`
+  prints one line

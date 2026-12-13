@@ -264,3 +264,17 @@ lead-in shall read "if it applies to another task or repository".
 - When Proof command 6 searches for the new texts and for "unseen
   words" and "what you do in another task"
 - Then it finds each new text once and the old texts not at all
+
+## 2026-12-13: the done-and-flag bullet leaves
+
+### §done-and-flag-removed
+
+**EARS**: `smith-guidance/SKILL.md` shall not hold the bullet "Report done
+only after verification; flag empty results …", and the other two bullets
+of "Close gaps — don't just disclose them" shall stay as they are.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 1 searches for the bullet's two phrases and for the
+  two other bullets
+- Then it finds the phrases not at all and each other bullet once
