@@ -21,6 +21,9 @@ list() {
   tracked > "$TMPD/files" || { echo "run: git could not list evals/" >&2; return 1; }
   while IFS= read -r path; do
     dir="$(dirname "$path")"
+    case "$dir" in
+      */SKILL.md) case "${dir%/SKILL.md}" in evals/*/*) continue ;; esac ;;
+    esac
     case "$path" in
       *.live-eval.mjs)
         base="$(basename "$path" .live-eval.mjs)"
@@ -29,6 +32,7 @@ list() {
         ;;
       *.classifier-eval.sh) printf 'classifier\t%s\t-\n' "$path" ;;
       */SKILL.md/skill-trigger.json) printf 'skill-trigger\t%s\t-\n' "$path" ;;
+      evals/*/SKILL.md/eval.yaml | evals/*/SKILL.md/baseline.eval.yaml) printf 'behaviour\t%s\t-\n' "$path" ;;
     esac
   done < "$TMPD/files"
 }

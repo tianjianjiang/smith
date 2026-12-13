@@ -26,6 +26,19 @@ cases=$(ls "$ROOT"/evals/*/SKILL.md/skill-trigger.json | wc -l | tr -d ' ')
 awk -F'	' '$2 !~ /^evals\// { bad = 1 } END { exit bad }' "$LIST" || fail "EV-3: a listed path lies outside evals/"
 pass "EV-3 --list names every evaluation"
 
+dir="$TMPD/behaviour"
+mkdir -p "$dir/evals/x/SKILL.md" "$dir/tools/eval"
+for name in eval.yaml baseline.eval.yaml skill-trigger.json notes.txt; do printf 'x\n' > "$dir/evals/x/SKILL.md/$name"; done
+mkdir -p "$dir/evals/x/SKILL.md/fixtures/evals/y/SKILL.md"
+for name in eval.yaml baseline.eval.yaml skill-trigger.json; do printf 'x\n' > "$dir/evals/x/SKILL.md/fixtures/evals/y/SKILL.md/$name"; done
+cp "$RUN" "$dir/tools/eval/run.sh"
+git -C "$dir" init -q
+git -C "$dir" add -A
+sh "$dir/tools/eval/run.sh" --list > "$TMPD/behaviour.out" 2>&1 || fail "EV-10: --list must exit 0 on a tree with behaviour cases, got: $(cat "$TMPD/behaviour.out")"
+printf 'behaviour\tevals/x/SKILL.md/baseline.eval.yaml\t-\nbehaviour\tevals/x/SKILL.md/eval.yaml\t-\nskill-trigger\tevals/x/SKILL.md/skill-trigger.json\t-\n' > "$TMPD/behaviour.want"
+cmp -s "$TMPD/behaviour.out" "$TMPD/behaviour.want" || fail "EV-10: --list must print each behaviour case file with kind behaviour and nothing for other files or for a file nested in a fixture, got: $(cat "$TMPD/behaviour.out")"
+pass "EV-10 --list names a behaviour case file with its own kind"
+
 for name in host-clear-reset orca-clear-reset orca-launch-variants orca-session-reset-conditions orca-terminal-identity t3-fresh-context chat-cli-sync background-dispatch-fresh-session; do
   grep -q "^live	$DESIGN/$name.live-eval.mjs	" "$LIST" || fail "EV-4: $name must be listed under $DESIGN"
 done
