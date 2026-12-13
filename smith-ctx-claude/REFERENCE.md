@@ -243,7 +243,6 @@ https://code.claude.com/docs/en/changelog on 2026-12-07):
 - Team lead + teammates, independent context each
 - `SendMessage` for inter-agent communication
 - Shared task list with dependency tracking
-- See `@smith-ralph/SKILL.md` Pattern C for full workflow
 
 **Agent View (`claude agents`)** (research preview, v2.1.139+):
 - One screen for background sessions: dispatch, peek (`Space`), attach (`→`/`Enter`), detach (`←`)
@@ -439,7 +438,6 @@ frontmatter / triggers). Keep in sync with `skill-triggers.json` semantics.
 <skill name="smith-style" description="Commit messages and branch naming conventions">`@smith-style/SKILL.md`</skill>
 
 <!-- Workflow -->
-<skill name="smith-ralph" description="Ralph Loop iterative development">`@smith-ralph/SKILL.md`</skill>
 <skill name="smith-mode-plan" description="Plan tracking protocol (portable)">`@smith-mode-plan/SKILL.md`</skill>
 <skill name="smith-mode-plan-claude" description="Plan automation (Claude Code hooks)">`@smith-mode-plan-claude/SKILL.md`</skill>
 <skill name="smith-sdlc" description="AI-native software development lifecycle artifact chain: intent.md, spec.md (Easy Approach to Requirements Syntax plus Given-When-Then), design.md (Architecture Decision Record log), plan.md, evals-on-config, maintain loop">`@smith-sdlc/SKILL.md`</skill>
@@ -481,8 +479,7 @@ skill via the Skill tool:
 **Maintainability**: maintainability, a quality bar, or code-quality metrics, signals or gates → `@smith-maintainability/SKILL.md`;
   rework rate, share or census, fix-inducing commits, or SZZ (Śliwerski-Zimmermann-Zeller) → `@smith-szz/SKILL.md`
 **Browser MCP**: chrome-devtools-mcp / @playwright/mcp invocation, browser MCP launch failure, OR browser login / interactive auth (login/sign-in near browser/site/portal wording) → `@smith-mcp-browser/SKILL.md`
-**Workflow**: Ralph Loop → `@smith-ralph/SKILL.md`,
-  Dev-initiation phrases (add a feature/option/flag/command/skill/test/support, new feature, make a change, start the task/work/implementation) → `@smith-dev/SKILL.md` + `@smith-git/SKILL.md` + `@smith-worktree/SKILL.md` (router also emits the branch-first note: dedicated branch+worktree BEFORE the first edit)
+**Workflow**: Dev-initiation phrases (add a feature/option/flag/command/skill/test/support, new feature, make a change, start the task/work/implementation) → `@smith-dev/SKILL.md` + `@smith-git/SKILL.md` + `@smith-worktree/SKILL.md` (router also emits the branch-first note: dedicated branch+worktree BEFORE the first edit)
 **Undoable operations**: "undoable", `rm` with `-r` or `-f`, deleting, erasing, overwriting or truncating a file or folder, moving or sending it to the Trash, `/usr/bin/trash` → `@smith-removal/SKILL.md`
 **Plan**: "execute/load/run/implement the plan", "plan mode" → `@smith-mode-plan/SKILL.md` + `@smith-mode-plan-claude/SKILL.md` (one rule, both skills)
 **SDLC (software development lifecycle)**: `intent.md`/`spec.md`/`design.md`, AI-native or agentic software development lifecycle, the SDLC playbook, an ADR (Architecture Decision Record), Given-When-Then acceptance scenarios, or EARS (Easy Approach to Requirements Syntax) followed by one of `syntax`/`notation`/`form(s)`/`format`/`requirement(s)` — bare `EARS` deliberately does not trigger, because the router matches case-insensitively and would fire on the English word "ears" → `@smith-sdlc/SKILL.md`
@@ -606,8 +603,6 @@ documentation and router-trigger design.
 **smith-prompts**: Prompt engineering standards. Use when writing or revising a prompt, system prompt or agent instruction file, or optimizing token and cache usage.
 
 **smith-subagents**: Subagent spawning and return discipline. Use when about to spawn a subagent, delegate an investigation, or act on a subagent's report.
-
-**smith-ralph**: Ralph Loop patterns. Use when starting /ralph-loop, managing its iterations, or recovering a loop after a context reset.
 
 **smith-validation**: Hypothesis testing and root cause analysis. Use when debugging, when a bug or test failure is reported, or when verifying a claim before reporting it as fact.
 
