@@ -248,6 +248,8 @@ instructions with embedded data, e.g. subagent prompts.)
 ## Related
 
 - `@smith-xml/SKILL.md` - XML tags for runtime prompts (not SKILL.md bodies)
+- `@smith-skills/references/RULE-CONFLICTS.md` - A written rule that
+  disagrees with another written rule
 - @smith-ctx/SKILL.md - Context management strategies
 - @smith-principles/SKILL.md - Core coding principles
 
