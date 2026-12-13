@@ -108,12 +108,12 @@ it cannot read the file.
 2. **Get ALL comments including Nitpicks** - don't skip minor issues
 3. Categorize: Actionable > Nitpick > Clarification > Discussion
 4. **Proactively audit similar issues** in other files not explicitly
-   mentioned: fix one labelled Critical or Required (`@smith-review` step
-   0) in code the branch diff changes; report one in code it does not
+   mentioned: fix one labelled Critical or Required (`@smith-review`
+   "Define done first") in code the branch diff changes; report one in code it does not
    change as pre-existing and record a follow-up citing its `path:line`
    (`@smith-review` "Review scope")
 5. Implement fixes for verified findings labelled Critical or Required
-   (`@smith-review` step 0); ask when a fix works around or contradicts
+   (`@smith-review` "Define done first"); ask when a fix works around or contradicts
    the change's stated goal
 6. Show the commit message and commit on a yes, push it (inside a ship the
    user invoked or on the user's instruction to push), then reply with the
@@ -185,7 +185,7 @@ Before drafting any PR review comment:
 ## Review Convergence & Auto-Fix
 
 Follow convergence protocol: fix verified Critical and Required findings
-(`@smith-review` step 0) (commit message shown for a yes), and merge a user-authored PR on a converged review only inside a ship the user invoked or after the user said to merge. Full protocol in `references/REVIEW-WORKFLOW.md`.
+(`@smith-review` "Define done first") (commit message shown for a yes), and merge a user-authored PR on a converged review only inside a ship the user invoked or after the user said to merge. Full protocol in `references/REVIEW-WORKFLOW.md`.
 
 ## Rebase Decision Tree
 

@@ -36,3 +36,7 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: correction of two citations
+
+`smith-ship/SKILL.md` no longer cites a step number of `smith-review` (it names "Record the receipt" and "Define done first") and gives `smith-gh-pr/references/STACKS.md` as a complete locator.

@@ -74,3 +74,7 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: correction of three citations
+
+`smith-gh-pr/references/REVIEW-WORKFLOW.md` no longer cites a step number of `smith-review`; it names "Define done first".
