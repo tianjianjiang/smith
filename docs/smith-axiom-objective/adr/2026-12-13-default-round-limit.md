@@ -24,4 +24,4 @@ In the context of the "Stopping Rule" section of `smith-axiom-objective/SKILL.md
 
 **Decision outcome.** Chosen option: the first. The last bullet of the section reads "A round limit is a parameter of the loop that uses the rule; unless the loop states another, it is three". The meaning grew and existing pointers still hold, so the anchor of the section moves from v0.1.0 to v0.2.0 and every pointer to it takes the new id.
 
-**Consequences.** `smith-review/SKILL.md` step 5 and the loop skills that point to the section carry the new id. The always-loaded member grows by a few words.
+**Consequences.** `smith-review/SKILL.md` step 5 and the loop skills that point to the section carry the new id. The review loop takes the default of three rounds: a review with a Critical or Required finding still open after round three stops non-converged and goes to the user, with no change to `smith-review/SKILL.md`. The always-loaded member grows by a few words.
