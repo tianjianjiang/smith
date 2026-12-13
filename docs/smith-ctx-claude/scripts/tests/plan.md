@@ -78,4 +78,5 @@ Implements `§skill-text-rm-denied-at-run-time` of `spec.md`.
 - `git grep -nE '(^|[[:space:]`])rm[[:space:]]+-?[A-Za-z]' -- '*.md'` lists
   the HOOKS.md probe among prose lines.
 
-Definition of done: the section above of this file holds it.
+The definition of done is the one above, for every change: `smith-dev`,
+`smith-preflight` and `smith-review`.
