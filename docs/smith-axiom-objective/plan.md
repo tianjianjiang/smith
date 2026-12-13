@@ -83,7 +83,7 @@ Checked for every change of this repository:
 
 ### Order of work
 
-1. `docs(smith-axiom-objective): add intent, spec, plan and ADR for done-and-flag`.
+1. `docs(smith-axiom-objective): add intent, spec, plan, ADR for done flag`.
 2. `docs(skills): move the done-and-flag sentence to the objective skill`:
    both texts, the anchor and every pointer in one commit, because the
    pointers need the new anchor in the same tree.
@@ -95,6 +95,10 @@ Checked for every change of this repository:
   but `smith-guidance` stays over its 2,000-token budget (recorded
   deviation).
 - No test pins the wording; the Proof commands are run by hand.
+- No behaviour eval case (`smith-skills/SKILL.md` "Quality Assurance for a
+  Skill Change"): the sentence moves between two always-loaded skills, so
+  an agent reads the same words before and after, and no case can meet the
+  goal rule that some run of the version before the change fails.
 
 ### Proof
 
@@ -103,7 +107,7 @@ Run in the repository root.
 1. `git grep -n -F "does not show a criterion met; flag it" -- smith-axiom-objective/SKILL.md`
    prints one line, and `git grep -n -e "Report done only after verification" -e "flag empty results" -- smith-guidance/SKILL.md`
    prints nothing.
-2. `git grep -n "objective-specification-v0.1.0"` prints nothing, and
+2. `git grep -n "objective-specification-v0.1.0" -- "smith-*/SKILL.md"` prints nothing, and
    `git grep -c "objective-specification-v0.2.0" -- "smith-*/SKILL.md"`
    prints one line for each of the seven files (the anchor and six
    pointers).

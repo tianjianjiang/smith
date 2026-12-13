@@ -62,7 +62,7 @@ Build onward the artifact is code and its records.
 
 ## Objective Specification in the Chain
 
-The general rule is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40`. In the artifact
+The general rule is `@smith-axiom-objective/SKILL.md#objective-specification-v0.2.0-sha256-e4b3cd687912862424578d7c4c08d5fee67187a1f1bbfd223eab139554cf9aca`. In the artifact
 chain:
 
 - The shared objective specification is the `plan.md` section "Definition
