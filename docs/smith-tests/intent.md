@@ -113,10 +113,13 @@ drift from them.
 
 ### Open questions
 
-- `smith-checkpoint/SKILL.md` item 5 lets the audit end before round
-  three when a round returns nothing to change. Whether it must always run
-  three rounds is not decided here; the edit keeps that condition as the
-  audit's own criterion.
+None.
+
+Answered 2026-12-13: `smith-checkpoint/SKILL.md` item 5 lets the audit end
+before round three when a round returns nothing to change. The owner kept
+it: three rounds is a limit, and a round in which neither checker returns
+anything to change ends the audit early, which agrees with the stopping
+rule. No skill text changes.
 
 ### Out of scope
 
