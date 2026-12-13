@@ -207,3 +207,54 @@ it answers.
 
 - The token budget of `smith-guidance`: it stays over 2,000 tokens, and no
   other text is cut to make room.
+
+## 2026-12-13: decided rule texts
+
+### Problem
+
+Eight rules of `smith-guidance/SKILL.md` carry wording that was decided
+and not yet applied: the single-source sentence ends "Otherwise it states
+that no source was checked"; two clauses point to `smith-validation` from
+an always-loaded file; "ExitPlanMode", "on Claude Code" and "the tool's
+equivalent" name a harness in a skill that all harnesses load; "~5 turns"
+and "Ask one per turn" are loose measures; "what you do" attributes
+action to the assistant. One rule, about statements on rules and on
+outside systems, has a decided text that the file does not carry.
+
+### Proposed outcome
+
+- The decided text of the source-statement rule replaces the bullet that
+  starts "Treat what you will assert or propose as unverified".
+- The last sentence of the current-practice bullet reads "When no source
+  was checked, it says so".
+- The two older clauses that end "load `@smith-validation/SKILL.md`
+  first" are removed; the general sentence "A report gives its result with
+  the method and coverage behind it" stays.
+- Six decided rewrites are applied: the no-write-without-instruction
+  bullet, the payload bullet, the decision-conditions lead-in, the
+  "Ask or decide" bullet, the general-corrections lead-in and the
+  reach-picks-the-place bullet.
+
+### Affected users and systems
+
+- Every agent session, because `smith-guidance` is always loaded.
+
+### Constraints
+
+- No harness name and no anthropomorphic wording in the rules.
+- `smith-guidance` stays over its 2,000-token budget; no other text is cut
+  to make room. Tokens are counted before and after (cl100k_base).
+- Each rewrite was checked against `origin/main`: none of its meaning was
+  carried by another rule.
+
+### Open questions
+
+- The "Related" list still names `@smith-validation/SKILL.md`; the ruling
+  removes the two clauses only.
+- The bullet "Report done only after verification; flag empty results …"
+  overlaps `smith-axiom-objective`; proposed to the owner, not built.
+
+### Out of scope
+
+- The "Report done" bullet; the "Related" entry; every other rule of the
+  file.

@@ -188,3 +188,79 @@ only the question it was given, at that question's scope."
 - Given `smith-guidance/SKILL.md`
 - When Proof command 2 searches for the line and the two lines after it
 - Then it exits 0: "**Ask or decide:**" follows the line
+
+## 2026-12-13: decided rule texts
+
+Each scenario is carried out by the Proof command of `plan.md` with the
+same number.
+
+### §source-statement
+
+**EARS**: `smith-guidance/SKILL.md` shall state that a statement about a
+rule quotes the rule's source line with its path:line, that a statement
+about an outside system's behavior cites official documentation or an
+issue tracker with the retrieval date or is marked unchecked, and that a
+finding is checked against evidence that could disprove it before it is
+reported.
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 1 searches for the statement
+- Then it finds it once, and finds no "unverified — checking now"
+
+### §no-source-says-so
+
+**EARS**: The current-practice bullet shall end "When no source was
+checked, it says so".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 2 searches for the sentence and for "Otherwise it
+  states"
+- Then it finds the first once and the second not at all
+
+### §no-validation-pointer-clause
+
+**EARS**: The "Communication Standards" section shall hold no clause that
+ends "load `@smith-validation/SKILL.md` first" and shall keep the sentence
+"A report gives its result with the method and coverage behind it".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 3 searches for the clause and the sentence
+- Then it finds the sentence once and the clause not at all
+
+### §no-harness-name
+
+**EARS**: `smith-guidance/SKILL.md` shall hold no "ExitPlanMode", no "on
+Claude Code" and no "the tool's equivalent".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 4 searches for the three
+- Then it finds none
+
+### §measured-replies
+
+**EARS**: The decision-conditions lead-in shall read "A reply puts at most
+one decision to the user; each question and each record states:", and the
+"Ask or decide" bullet shall read "Ask no question when …within the last
+five replies".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 5 searches for both and for "last ~5 turns" and
+  "Ask one per turn"
+- Then it finds each decided text once and the old texts not at all
+
+### §payload-and-correction-rewrites
+
+**EARS**: The payload bullet shall read "receive an explicit yes … one
+item per reply … words that were not shown", and the general-corrections
+lead-in shall read "if it applies to another task or repository".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 6 searches for the new texts and for "unseen
+  words" and "what you do in another task"
+- Then it finds each new text once and the old texts not at all

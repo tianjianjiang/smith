@@ -56,8 +56,8 @@ holds or when it does not apply. Three further defects follow:
 
 - Confirm the adopted wording. The entry form, the Open/Closed check and
   the KISS, SINE and Occam's Razor split were adopted on a suggestion,
-  and no later confirmation is recorded; every decision record here stays
-  `proposed` until the owner confirms.
+  and no later confirmation was recorded; answered on 2026-12-13 below:
+  the three decision records are `accepted`.
 - Interface Segregation and Dependency Inversion carry a Check and no Not
   line, because the sources read give no limit; confirm that this
   satisfies "every principle takes the three-part form".
@@ -70,3 +70,37 @@ holds or when it does not apply. Three further defects follow:
   `smith-design`, and the skill description, which wait for a separate
   evaluation of closing checklists.
 - Tie-breaking between equally simple solutions.
+
+## 2026-12-13: confirmed decisions, no "choose"
+
+### Problem
+
+The three decision records of this subject are `proposed`, and two texts of
+`smith-principles/SKILL.md` use "choose": the description ("choosing an
+approach") and "Before You Finish" ("choose simplest approach (KISS)").
+The rule of this skill is to list candidates and pick the simplest, not to
+choose.
+
+### Proposed outcome
+
+- The three records become `accepted`.
+- The description reads "listing candidate approaches" and "Before You
+  Finish" reads "list candidate approaches and pick the simplest (KISS)".
+- The first open question above ("Confirm the adopted wording") is
+  answered by the status change.
+
+### Affected users and systems
+
+- Every agent session, because the skill is always loaded.
+
+### Constraints
+
+- Two words of two lines change; nothing else of the skill.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The closing checklist as a whole and the rest of the description.

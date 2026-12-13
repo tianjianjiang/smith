@@ -198,3 +198,63 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: decided rule texts
+
+### Files that change
+
+- `smith-guidance/SKILL.md`: the rules named in `spec.md` of this date.
+- `docs/smith-guidance/`: these documents. No ADR: the wording is decided.
+
+### Order of work
+
+1. `docs(smith-guidance): add intent, spec and plan for decided rule texts`.
+2. `docs(skills): apply decided rule texts to always-loaded skills`, with the
+   `smith-removal` and `smith-principles` changes of the same date.
+
+### Risks
+
+- `smith-guidance` stays over its 2,000-token budget; the change makes it
+  shorter (2,273 to 2,162 tokens, cl100k_base) and cuts no other text.
+- The "Related" entry for `smith-validation` stays; see the open question
+  of `intent.md`.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -c -F 'A statement about a rule quotes' -- smith-guidance/SKILL.md`
+   prints `1`; `git grep -c -F 'unverified — checking now' -- smith-guidance/SKILL.md`
+   prints nothing.
+2. `git grep -c -F 'When no source was checked, it says so' -- smith-guidance/SKILL.md`
+   prints `1`; `git grep -c -F 'Otherwise it states' -- smith-guidance/SKILL.md`
+   prints nothing.
+3. `git grep -c -F 'A report gives its result with the method and coverage' -- smith-guidance/SKILL.md`
+   prints `1`; `git grep -c -F 'load `@smith-validation/SKILL.md` first' -- smith-guidance/SKILL.md`
+   prints nothing.
+4. `git grep -c -E 'ExitPlanMode|on Claude Code|tool.s equivalent' -- smith-guidance/SKILL.md`
+   prints nothing.
+5. `git grep -c -F 'A reply puts at most one' -- smith-guidance/SKILL.md` and
+   `git grep -c -F 'within the last five replies' -- smith-guidance/SKILL.md`
+   print `1` each; `git grep -c -E 'last ~5 turns|Ask one per turn' -- smith-guidance/SKILL.md`
+   prints nothing.
+6. `git grep -c -F 'words that were not shown' -- smith-guidance/SKILL.md` and
+   `git grep -c -F 'if it applies to another task or repository' -- smith-guidance/SKILL.md`
+   print `1` each; `git grep -c -E 'unseen|what you do in another task' -- smith-guidance/SKILL.md`
+   prints nothing.
+7. test "$(uv run --with tiktoken python -c "import tiktoken;print(len(tiktoken.get_encoding('cl100k_base').encode(open('smith-guidance/SKILL.md').read())))")" = 2162 exits 0 (2273 before the change).
+8. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

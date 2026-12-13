@@ -118,3 +118,15 @@ five principles again.
 - Given the repository at the change
 - When `sh smith-axiom-identifier/scripts/verify-anchors.sh` runs
 - Then it exits 0
+
+## 2026-12-13: §no-choose
+
+**EARS**: `smith-principles/SKILL.md` shall hold neither "choose" nor
+"choosing", and its description and "Before You Finish" shall say that
+candidate approaches are listed and the simplest is picked.
+
+**GWT**:
+- Given `smith-principles/SKILL.md`
+- When Proof commands 1 and 2 search it
+- Then it finds no "choos" and finds "listing candidate approaches" and
+  "list candidate approaches and pick the simplest" once each
