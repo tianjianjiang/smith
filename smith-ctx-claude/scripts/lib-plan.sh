@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# lib-plan.sh - Plan, Ralph, and Orchestrator utilities for plan-claude hooks
+# lib-plan.sh - Plan utilities for plan-claude hooks
 #
 # Context functions (session_key, get_context_percentage, etc.) live in
 # smith-ctx-claude/scripts/lib-context.sh — sourced below for shared use.
@@ -23,8 +23,6 @@ fi
 
 # Plan-specific constants
 PLANS_DIR="$CTX_FLAGS_DIR"
-RALPH_STATE_FILENAME="ralph-loop.local.md"
-ORCH_STATE_PREFIX=".ralph-orchestrator-"
 CHECKPOINT_READ_ONE_BACKEND="read it from one backend, since both hold the same facts: Serena read_memory() when available, else the Basic-Memory note of the same title; open the other only if the first is missing or fails"
 
 # Durable scope for a directory: the repository's MAIN working tree.
@@ -184,14 +182,3 @@ newest_adoptable_plan() {
     done < <(ls -t "$PLANS_DIR"/*.md 2>/dev/null)
     return 0
 }
-
-# --- Ralph Loop helpers ---
-
-# Parse Ralph's state file (.claude/ralph-loop.local.md) YAML frontmatter.
-
-
-
-
-
-
-
