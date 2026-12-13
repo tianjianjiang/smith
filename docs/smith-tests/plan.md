@@ -130,14 +130,15 @@ Run from the repository root.
   prints `0` for each file; `grep -c -x '## Test-and-Fix Loop' smith-tests/SKILL.md`
   and `grep -c -x '## Debugging Loop' smith-validation/SKILL.md` print `1`.
 - `grep -c 'the rounds end with a round' smith-checkpoint/SKILL.md` prints
-  `0`; `grep -c 'the round limit is three' smith-checkpoint/SKILL.md` prints
+  `0`; `grep -c 'the round limit is' smith-checkpoint/SKILL.md` prints
   `0`; `grep -c 'round limit is a parameter of the loop' smith-tests/SKILL.md smith-validation/SKILL.md`
   prints `0` for each file.
 - `grep -c -x 'Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
-- `git diff origin/main --name-only | grep -E '^(smith-guidance|smith-review|smith-sdlc|smith-ralph|smith-axiom-objective)/|\.(sh|mjs|py)$'`
-  prints nothing.
+- `git diff origin/main...HEAD --name-only | grep -E '^(smith-guidance|smith-sdlc|smith-ralph)/|\.(sh|mjs|py)$'`
+  prints nothing, and `git diff origin/main...HEAD --name-only -- smith-review smith-axiom-objective`
+  prints only the two `SKILL.md` files (the `stopping-rule` anchor and its pointer).
 - `node smith-ctx-claude/scripts/skill-lint.mjs` on the three files prints
   `0 findings`.
 - `sh tools/test/run.sh --all` ends with `ALL PASS`.

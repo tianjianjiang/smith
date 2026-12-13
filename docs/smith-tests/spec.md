@@ -98,14 +98,14 @@ shall point to the same two anchors and shall not say "iterate until".
 **EARS**: Item 5 of `smith-checkpoint/SKILL.md` shall point to the
 `objective-specification` anchor for the expected answers and to the
 `stopping-rule` anchor for the end of the rounds, and shall keep what one
-round is and the void-round rule, and shall not state a round limit of
-its own.
+round is and the void-round rule (which refers to the limit of three
+rounds), and shall not add a clause that states the round limit.
 
 **GWT**:
 - Given `smith-checkpoint/SKILL.md`
 - When it is searched for `objective-specification-v0.1.0`,
   `stopping-rule-v0.2.0`, `the rounds end with a round` and
-  `the round limit is three`
+  `the round limit is`
 - Then the first and second match and the third and fourth do not
 
 ### §notice-line
@@ -132,11 +132,14 @@ section.
 
 ### §untouched
 
-**EARS**: `smith-guidance`, `smith-review`, `smith-sdlc`, `smith-ralph`
-and `smith-axiom-objective` shall not change, and no script shall change.
+**EARS**: `smith-guidance`, `smith-sdlc` and `smith-ralph` shall not
+change; `smith-review/SKILL.md` and `smith-axiom-objective/SKILL.md` shall
+change only by the `stopping-rule` anchor and the pointers to it; no script
+shall change.
 
 **GWT**:
-- Given the diff of the branch against `origin/main`
+- Given the diff of the branch against its merge base with `origin/main`
 - When its paths are listed
-- Then none lies under those five folders and none ends in `.sh`, `.mjs`
-  or `.py`
+- Then none lies under the first three folders, none ends in `.sh`, `.mjs`
+  or `.py`, and the two named files are the only ones under
+  `smith-review` and `smith-axiom-objective`

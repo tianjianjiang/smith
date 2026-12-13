@@ -58,8 +58,8 @@ Checked for every change of this repository:
 
 ## 2026-12-13: Proof for a default round limit
 
-- `git grep -n "unless the" -- smith-axiom-objective/SKILL.md` prints the
-  last bullet of "Stopping Rule" (OB-12).
+- `git grep -n "it is three" -- smith-axiom-objective/SKILL.md` prints one
+  line, the last bullet of "Stopping Rule" (OB-12).
 - `git grep -n "stopping-rule-v0.1.0" -- "smith-*/SKILL.md"` prints nothing, and
   `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
 - `uv run --with tiktoken` counts `smith-axiom-objective/SKILL.md` below

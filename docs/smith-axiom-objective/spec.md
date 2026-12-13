@@ -21,7 +21,9 @@ scenario is carried out by the command under "Proof" of `plan.md`.
 
 **EARS**: `smith-axiom-objective/SKILL.md` shall hold the sections "Objective
 Specification" and "Stopping Rule", each under an anchor of the form
-`«label»-v0.1.0-sha256-«hash»` whose hash matches the section.
+`«label»-v«version»-sha256-«hash»` whose hash matches the section: version
+0.1.0 for "Objective Specification" and, since OB-12, 0.2.0 for "Stopping
+Rule".
 
 **GWT**:
 - Given the file
@@ -154,4 +156,6 @@ id.
 - Given the section and the files that point to it
 - When `git grep -n "stopping-rule-v0.1.0" -- "smith-*/SKILL.md"` runs and
   `smith-axiom-identifier/scripts/verify-anchors.sh` runs
-- Then the first prints nothing and the second exits 0
+- Then the first prints nothing and the second exits 0, and
+  `git grep -n "it is three" -- smith-axiom-objective/SKILL.md` prints one
+  line
