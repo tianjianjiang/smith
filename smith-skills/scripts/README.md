@@ -1,6 +1,6 @@
 # Behaviour-eval runner
 
-`behaviour-eval.mjs` runs the behaviour evals in a skill's `evals/` folder
+`behaviour-eval.mjs` runs the behaviour evals in `evals/«skill»/SKILL.md/`
 with skillEd (https://github.com/DeadHead04/skillEd, a runner that drives an
 agent command-line tool inside docker containers and judges what it did).
 Each skill runs twice, once from `--source` and once from `--baseline`, so a
