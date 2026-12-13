@@ -96,3 +96,16 @@ line of kind `behaviour`.
   `evals/x/SKILL.md/fixtures/evals/y/SKILL.md/`, nested in a fixture
 - When `--list` runs
 - Then none of them is printed.
+- Given `evals/.deprecated/x/SKILL.md/eval.yaml` and `skill-trigger.json`
+- When `--list` runs
+- Then both are printed, because their folder lies in no other evaluation's
+  folder.
+
+## BE-8 Skill named twice
+
+**EARS**: When a skill is named more than once, the runner shall build its
+arms as when it is named once and shall not fail on the staged folder.
+
+- Given `smith-fixture smith-fixture` as the skill arguments
+- When the runner runs with the stub skillEd
+- Then it exits 0.

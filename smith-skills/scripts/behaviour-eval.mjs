@@ -460,7 +460,7 @@ async function stageCases(settings, skill, skillDirectory, run) {
   const present = text(listing.stdout).split('\n').filter(Boolean).map((entry) => path.posix.basename(entry));
   if (!present.includes('eval.yaml')) throw new StepFailure(`${folder} holds no eval.yaml in HEAD of ${settings.repo}`, EXIT_REFUSED);
   const stagedDirectory = path.join(skillDirectory, CASES_STAGED_AS);
-  fs.mkdirSync(stagedDirectory);
+  fs.mkdirSync(stagedDirectory, { recursive: true });
   const names = CASE_NAMES.filter((name) => present.includes(name));
   await extractTree(settings, settings.commits.head, names.map((name) => `${folder}/${name}`), stagedDirectory, run, { strip: CASES_PATH_DEPTH });
 }

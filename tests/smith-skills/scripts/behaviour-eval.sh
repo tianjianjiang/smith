@@ -1000,6 +1000,11 @@ log_has "skilled [0-9]*:" && fail "an arm-tree fixture path outside evals/fixtur
 [ ! -e "$OUT.work/smith-third/with-change/outside" ] || fail "an arm-tree fixture path outside evals/fixtures/ must write nothing there"
 
 reset_world
+OUT="$OUTS/skill-named-twice"
+invoke --out "$OUT" $STD_ARGS smith-fixture smith-fixture
+[ "$(last_status)" = 0 ] || fail "a skill named twice must run as when named once and exit 0, got status $(last_status): $(cat "$TMPD/last.out")"
+
+reset_world
 OUT="$OUTS/no-cases"
 invoke --out "$OUT" $STD_ARGS smith-fourth
 [ "$(last_status)" = 2 ] || fail "a skill with no eval.yaml in evals/smith-fourth/SKILL.md at HEAD must exit 2, got status $(last_status): $(cat "$TMPD/last.out")"

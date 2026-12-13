@@ -22,7 +22,7 @@ list() {
   while IFS= read -r path; do
     dir="$(dirname "$path")"
     case "$dir" in
-      */SKILL.md) case "${dir%/SKILL.md}" in evals/*/*) continue ;; esac ;;
+      */SKILL.md) case "${dir%/SKILL.md}" in */SKILL.md/*) continue ;; esac ;;
     esac
     case "$path" in
       *.live-eval.mjs)

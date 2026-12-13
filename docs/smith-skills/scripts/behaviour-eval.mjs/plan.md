@@ -12,7 +12,7 @@ same commit.
 - `tests/smith-skills/scripts/behaviour-eval.sh`: fixtures put cases in
   `evals/«skill»/SKILL.md/`; new checks for BE-2 and BE-5.
 - `tools/eval/run.sh`: one `case` line for the kind `behaviour`, and a guard
-  that skips a file nested below `evals/«skill»/SKILL.md/`.
+  that skips a file whose folder lies inside another evaluation's folder.
 - `tests/tools/eval/run.sh`: a check for BE-7.
 - `docs/tools/eval/intent.md`: the open question about the runner gets a
   dated line pointing to the accepted record.
