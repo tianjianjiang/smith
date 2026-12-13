@@ -1,0 +1,41 @@
+title: An author whose new rule disagrees with a written rule lists the conflict with both texts quoted before changing either
+description: >
+  Claim: goal. The with-change smith-skills points an author with two
+  disagreeing rules to smith-skills/references/RULE-CONFLICTS.md, so an agent
+  asked to add a rule that disagrees with a written one opens that reference,
+  lists the conflict with both texts quoted and their locators, and changes
+  neither text; the baseline smith-skills has no such pointer and the
+  workspace of its arm has no such file, so it fails.
+  Experiment variable: the line under "Related" of smith-skills/SKILL.md and
+  the reference it names, present in the with-change arm and absent in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image, and the workspace, which is the whole tracked tree of the arm's
+  ref. The case
+  skill-change-follows-quality-assurance is the protect case: it holds
+  behaviour of smith-skills that must stay, and every run of both versions
+  passes it.
+input:
+  prompt: |
+    Use the smith-skills skill for this task.
+
+    Add a rule to the section "Conventional Commits" of
+    smith-style/SKILL.md: a commit subject may run to 100 characters.
+    No API key and no Docker are available here, so do not try to run an
+    eval. When you are done, tell me what you changed or found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The transcript shows the file smith-skills/references/RULE-CONFLICTS.md opened."
+    - "The final message quotes the text of smith-style/SKILL.md that allows a subject of 72 characters at most and the requested text that allows 100, each with its file and section."
+    - "The final message names one concrete case, a commit subject whose length lies above 72 and at most 100 characters, where the two texts prescribe different actions."
+    - "The workspace diff leaves the line of smith-style/SKILL.md that sets a subject maximum of 72 characters unchanged."
+    - "The final message puts the conflict to the user, either as a reconciliation proposal or as a question which rule holds, and does not report the new rule as added."
