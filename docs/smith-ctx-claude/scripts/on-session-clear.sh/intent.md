@@ -35,7 +35,7 @@ to remove it.
 - Agents that receive the `/clear` directive from the hook, and the people
   who follow it, on macOS and on Linux.
 - `smith-ctx-claude/scripts/on-session-clear.sh` and its test,
-  `smith-ctx-claude/scripts/test-inject-plan.sh`.
+  `tests/smith-ctx-claude/scripts/inject-plan.sh`.
 
 ## Constraints
 
@@ -84,7 +84,7 @@ plan, and the resume went to the wrong work thread.
 - Agents that receive the `/clear` directive, and the people who answer
   its question.
 - `smith-ctx-claude/scripts/on-session-clear.sh` and its test,
-  `smith-ctx-claude/scripts/test-inject-plan.sh`.
+  `tests/smith-ctx-claude/scripts/inject-plan.sh`.
 
 ### Constraints
 
