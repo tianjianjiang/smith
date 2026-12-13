@@ -162,3 +162,29 @@ earlier measurement of the same quantity are flagged, and shall not contain
 - Given `smith-guidance/SKILL.md`
 - When Proof command 7 searches for both
 - Then it prints one line for the first and nothing for the second
+
+## 2026-12-13: example in a decision request, scope of a reply
+
+Each scenario is carried out by the Proof command of `plan.md` with the
+same number.
+
+### §example-bullet
+
+**EARS**: The list under "A decision carries its full conditions" in
+`smith-guidance/SKILL.md` shall end with the bullet "A concrete example or
+quote of the subject".
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 1 searches for the bullet and the two lines after it
+- Then it exits 0: the line of §reply-scope follows the bullet
+
+### §reply-scope
+
+**EARS**: The line directly after that list shall read "A reply answers
+only the question it was given, at that question's scope."
+
+**GWT**:
+- Given `smith-guidance/SKILL.md`
+- When Proof command 2 searches for the line and the two lines after it
+- Then it exits 0: "**Ask or decide:**" follows the line
