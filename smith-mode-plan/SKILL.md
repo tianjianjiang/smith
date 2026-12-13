@@ -164,7 +164,6 @@ BLOCKER: «description of issue requiring human decision»
 
 - @smith-ctx/SKILL.md - Context management
 - `@smith-mode-plan-claude/SKILL.md` - Claude Code automation (hooks, scripts)
-- `@smith-ralph/SKILL.md` - Ralph Loop iterative development
 - `@smith-sdlc/SKILL.md` - the SDLC's `plan.md` artifact chain (this skill covers plan mode itself; smith-sdlc covers what happens before and after it)
 
 ## Before You Finish

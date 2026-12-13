@@ -24,7 +24,7 @@ injected-prompt strings.
 - Path / value: `` `~/.claude/projects/«project-slug»/settings.json` ``
 - Compound (join sub-tokens with literal separators): `«plugin»@«marketplace»`,
   `«type»/«description»`
-- Code identifier: `ralph_«task»_state`, `def test_«action»_when_«condition»()`
+- Code identifier: `def test_«action»_when_«condition»()`
 - CLI usage synopsis: `verify-stack-scope.sh «branch-pattern»`
 
 Keep the token name descriptive (`«project-slug»`, not `«x»`).

@@ -1,6 +1,6 @@
 # Hook Configuration for Plan Sync
 
-This document explains how to configure the hooks for plan syncing, context management, and Ralph autonomous loop integration.
+This document explains how to configure the hooks for plan syncing and context management.
 
 ## Overview
 
@@ -385,8 +385,8 @@ control to the user — nothing visible happens until the user's own next prompt
 
 **`/compact` does not have the same gap in every case**, because unlike `/clear` it does not
 end the session — the running process continues. When compaction fires automatically mid-task
-(context filling up during an already-running agentic loop: a long tool-use sequence, a
-background job, a Ralph loop), the loop's own next step already IS the next model request,
+(context filling up during an already-running agentic loop: a long tool-use sequence or a
+background job), the loop's own next step already IS the next model request,
 independent of the user — so a reminder injected via `SessionStart:compact` becomes visible
 without anyone typing anything. When `/compact` is invoked manually in an otherwise-idle
 session, Claude Code returns control to the user just as `/clear` does, and the reminder waits
@@ -728,46 +728,6 @@ of plan state). The write is atomic (temp file + `mv`, temp name outside the sca
 Exit 0 proves only that the flag was written — only a live `/clear` showing the directive
 proves the read side.
 
-## Ralph Loop Integration
-
-### How It Works with Ralph
-
-```
-Iteration 1:
-  1. Ralph sends prompt
-  2. UserPromptSubmit fires
-  3. Hook reads ~/.claude/plans/my-plan.md (v1)
-  4. Plan v1 injected into context
-  5. Claude works on Task 1
-  6. Claude updates plan file -> now v2 on disk
-  7. Iteration ends
-
-Iteration 2:
-  1. Ralph sends next prompt
-  2. UserPromptSubmit fires
-  3. Hook reads ~/.claude/plans/my-plan.md (v2) <- UPDATED
-  4. Plan v2 injected (shows Task 1 complete)
-  5. Claude sees progress, works on Task 2
-  6. Claude updates plan file -> now v3 on disk
-  7. Iteration ends
-
-... continues until all tasks complete ...
-```
-
-### Ralph Exit Detection
-
-The skill outputs specific signals for Ralph to detect:
-
-**Completion Signal:**
-```
-PLAN COMPLETE: All tasks finished successfully.
-```
-
-**Blocker Signal:**
-```
-BLOCKER: [description of issue]
-```
-
 ## Trigger Phrases
 
 | Pattern | Example |
@@ -926,7 +886,6 @@ sudo apt-get install jq
 - **bash** 4.0+
 - **jq** for JSON parsing
 - **Claude Code** with hooks support
-- **Ralph** (optional, for autonomous loop)
 
 ## Edge Cases
 

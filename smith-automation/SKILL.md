@@ -96,7 +96,6 @@ For local-machine durable scheduling without a cloud account, use Desktop schedu
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - Session model, background tasks, hooks
-- `@smith-ralph/SKILL.md` - Ralph Loop iterative-development pattern (uses `/loop` as a primitive)
 - `@smith-mode-plan-claude/SKILL.md` - Plan automation (hooks, not `/loop`)
 
 ## Before You Finish
@@ -124,8 +123,7 @@ For local-machine durable scheduling without a cloud account, use Desktop schedu
   pass. A loop must not optimize for green CI by inverting review-then-push into
   push-then-react-to-one-bot.
 - A loop tick never publishes payload unseen: a commit message is shown for an
-  explicit yes before the commit (a Ralph loop's local commits excepted,
-  `@smith-ralph`), and a new branch name, PR text and replies before any push
-  or post (`@smith-guidance` External writes). The loop pauses for each of
+  explicit yes before the commit, and a new branch name, PR text and replies
+  before any push or post (`@smith-guidance` External writes). The loop pauses for each of
   those yeses; only the mechanics that rule lists run without one, and only
   when the loop runs inside a ship or review the user invoked.

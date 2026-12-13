@@ -166,8 +166,7 @@ comment wording are point-in-time; the review-event test is not.
 
 **External write rule (Notion, Slack, Jira, GitHub comments):**
 - Every word a write publishes — a review finding, a PR description, an
-  approval body, a commit message (a Ralph loop's local commits excepted,
-  `@smith-ralph`) — is payload: draft it, show it, and wait for an explicit
+  approval body, a commit message — is payload: draft it, show it, and wait for an explicit
   yes (one item per turn, or one list whose every draft was shown; review
   findings are never a list). For a write `external-write-guard` matches,
   the guard denies the call until the payload was shown and the user
