@@ -67,7 +67,7 @@ and shall not say "iterate until".
 **GWT**:
 - Given `smith-tests/SKILL.md`
 - When it is searched for `objective-specification-v0.1.0`, for
-  `stopping-rule-v0.1.0` and for `iterate until`
+  `stopping-rule-v0.2.0` and for `iterate until`
 - Then the first two match and the third does not
 
 ### §validation-pointer
@@ -78,7 +78,7 @@ shall point to the same two anchors and shall not say "iterate until".
 **GWT**:
 - Given `smith-validation/SKILL.md`
 - When it is searched for `objective-specification-v0.1.0`, for
-  `stopping-rule-v0.1.0` and for `iterate until`
+  `stopping-rule-v0.2.0` and for `iterate until`
 - Then the first two match and the third does not
 
 ### §loop-wording
@@ -98,14 +98,15 @@ shall point to the same two anchors and shall not say "iterate until".
 **EARS**: Item 5 of `smith-checkpoint/SKILL.md` shall point to the
 `objective-specification` anchor for the expected answers and to the
 `stopping-rule` anchor for the end of the rounds, and shall keep what one
-round is, the void-round rule and the round limit of three.
+round is and the void-round rule, and shall not state a round limit of
+its own.
 
 **GWT**:
 - Given `smith-checkpoint/SKILL.md`
 - When it is searched for `objective-specification-v0.1.0`,
-  `stopping-rule-v0.1.0`, `the rounds end with a round` and
+  `stopping-rule-v0.2.0`, `the rounds end with a round` and
   `the round limit is three`
-- Then the first, second and fourth match and the third does not
+- Then the first and second match and the third and fourth do not
 
 ### §notice-line
 

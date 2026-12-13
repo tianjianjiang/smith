@@ -266,7 +266,7 @@ See `references/TECHNIQUES.md` for:
 
 ## Debugging Loop
 
-One round is hypothesis → test → eliminate; its objective specification is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40` and its stopping rule `@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee`. The round limit is a parameter of the loop.
+One round is hypothesis → test → eliminate; its objective specification is `@smith-axiom-objective/SKILL.md#objective-specification-v0.1.0-sha256-66b765ecc034dbb805b0999635cf1ec904c98d41427ed9b590ce3ff0c2039d40` and its stopping rule `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`.
 
 ## Related
 

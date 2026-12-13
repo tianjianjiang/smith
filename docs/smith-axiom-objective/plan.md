@@ -55,3 +55,12 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-13: Proof for a default round limit
+
+- `git grep -n "unless the" -- smith-axiom-objective/SKILL.md` prints the
+  last bullet of "Stopping Rule" (OB-12).
+- `git grep -n "stopping-rule-v0.1.0" -- "smith-*/SKILL.md"` prints nothing, and
+  `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+- `uv run --with tiktoken` counts `smith-axiom-objective/SKILL.md` below
+  2000 `cl100k_base` tokens (OB-10).

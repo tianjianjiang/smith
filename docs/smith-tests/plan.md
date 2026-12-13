@@ -112,7 +112,7 @@ One pull request, two commits:
 - A change to either anchor's section changes its hash; the check below
   fails until the three files carry the new id.
 - The checkpoint audit keeps its early-end condition as its own criterion;
-  the round limit of three is stated as a loop parameter.
+  its round limit of three is the default of the stopping rule.
 - The always-loaded cost is unchanged; each skill grows by two 64-character
   hashes.
 
@@ -120,7 +120,7 @@ One pull request, two commits:
 
 Run from the repository root.
 
-- `grep -c 'stopping-rule-v0.1.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
+- `grep -c 'stopping-rule-v0.2.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
 - `grep -c 'objective-specification-v0.1.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
@@ -131,7 +131,8 @@ Run from the repository root.
   and `grep -c -x '## Debugging Loop' smith-validation/SKILL.md` print `1`.
 - `grep -c 'the rounds end with a round' smith-checkpoint/SKILL.md` prints
   `0`; `grep -c 'the round limit is three' smith-checkpoint/SKILL.md` prints
-  `1`.
+  `0`; `grep -c 'round limit is a parameter of the loop' smith-tests/SKILL.md smith-validation/SKILL.md`
+  prints `0` for each file.
 - `grep -c -x 'Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.

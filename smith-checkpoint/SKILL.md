@@ -413,10 +413,10 @@ When invoked via `/smith-checkpoint` (no arguments required):
         Related anchor, and otherwise counts as "not stated" (completeness
         beats the ~400-token aim). Rewrite a changed plan item, never
         append to it. If anything was changed, rerun the scripted audit of
-        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.1.0-sha256-79dd3d0b9a24d6657823815db522f0c8848e8c55c204585b0134d8067de809ee` says;
+        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34` says;
         the objective specification is met in a round in which neither
-        checker returns anything to change; the round limit is three. When
-        the third round still returns changes, apply its fixes, stop, record
+        checker returns anything to change. When the third
+        round still returns changes, apply its fixes, stop, record
         "double-blind audit did not converge after 3 rounds" in the body
         and hand that round's findings to item 6. When the third round is
         void, stop, record "double-blind audit void in round 3" and go to

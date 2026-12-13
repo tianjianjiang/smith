@@ -91,7 +91,8 @@ drift from them.
 - `smith-tests`, `smith-validation` and `smith-checkpoint` point to those
   two anchors in the pointer form of `smith-axiom-identifier/SKILL.md`,
   carry its notice line once, and keep only what is theirs: what one round
-  is, what a round checks and the round limit.
+  is and what a round checks. The round limit is the default of the
+  stopping rule unless a loop states another.
 - `smith-guidance`, `smith-review`, `smith-sdlc`, `smith-ralph` and
   `smith-axiom-objective` are not changed.
 - The decision is `adr/2026-12-09-loop-pointers.md`.
@@ -103,8 +104,9 @@ drift from them.
 
 ### Constraints
 
-- A round limit is a parameter of the loop, not of the rule
-  (`smith-axiom-objective/SKILL.md`).
+- A round limit is a parameter of the loop that uses the rule; unless the
+  loop states another, it is three (`smith-axiom-objective/SKILL.md`,
+  `docs/smith-axiom-objective/adr/2026-12-13-default-round-limit.md`).
 - A script that runs a loop takes the round limit as a parameter with a
   default, stops and reports at it as non-converged, and a test proves it.
 - Only these three skills, their tests and these documents change.
