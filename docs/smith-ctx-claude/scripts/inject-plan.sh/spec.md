@@ -91,3 +91,26 @@ it is not armed it shall run nothing.
 
 Mutations the test must fail: the move of the arm file removed; `--enter`
 removed.
+
+# 2026-12-08: The Ralph cases are removed
+
+## IP-7 The file holds no case about Ralph
+
+The test shall hold no case, helper, guard or `SKIP` line about Ralph, and
+shall print no `SKIP` line. This replaces IP-2.
+
+- Given the test file after the change
+- When `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh`
+  runs
+- Then `git grep -n -i ralph` on the file prints nothing, the output holds
+  `Results: 211/211 passed, 0 failed` and `ALL PASS`, and no `SKIPPED:` line.
+
+A failing case still fails the run:
+
+- Given the same file with the expectation of Test 8 broken
+- When the runner runs it
+- Then the output holds `FAIL:` for the file and `SOME FAILED`.
+
+IP-3 reads `211/211` as before: the count of cases that run is 211 after
+this change, one fewer than the 212 that ran before it (Test 22 is removed
+with the others).

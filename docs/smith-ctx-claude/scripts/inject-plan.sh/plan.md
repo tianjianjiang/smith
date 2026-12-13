@@ -50,3 +50,30 @@ One pull request, two commits:
 
 What the repository requires of every change: `smith-dev` quality gates,
 `smith-preflight` GO, and a converged `smith-review` with its receipt.
+
+# 2026-12-08: The Ralph cases are removed
+
+## Files that change
+
+- `tests/smith-ctx-claude/scripts/inject-plan.sh`: Tests 22 to 31, the helper
+  `create_ralph_state`, the guard and `SKIP` line, their lines in the header
+  list, `TOTAL` (212 to 211) and the `.ralph-resume-*` names in the
+  `set_aside` calls.
+- `docs/smith-ctx-claude/scripts/inject-plan.sh/adr/`: one ADR; the ADR it
+  replaces is marked superseded.
+
+## Risks
+
+- Test 22 ran, so `TOTAL` drops by one, not by nine; the count check at the
+  end of the file fails otherwise.
+- The hook scripts have no Ralph function left to break: the callers of the
+  removed constants are none (`git grep -n -E 'RALPH_STATE_FILENAME|ORCH_STATE_PREFIX'`).
+
+## Proof
+
+- `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh` ends
+  with `Results: 211/211 passed, 0 failed` and `ALL PASS`, and prints no
+  `SKIPPED:` line; before the change it ends with `212/212` and a
+  `SKIPPED:` line.
+- `git grep -n -i ralph -- tests/smith-ctx-claude/scripts/inject-plan.sh`
+  prints nothing.

@@ -138,3 +138,82 @@ Run in the repository root.
 ## Definition of done
 
 As in the first section of this plan.
+
+# 2026-12-08: Retire smith-ralph
+
+One stack of four pull requests, merged bottom-up. Each layer is one commit.
+
+## Files that change
+
+1. Documents: this folder (the three files and
+   `adr/2026-12-08-retire-ralph.md`) and the folder of the plan-injection
+   test, `docs/smith-ctx-claude/scripts/inject-plan.sh/`.
+2. The retirement: `git mv smith-ralph .deprecated/smith-ralph` and
+   `git mv evals/smith-ralph/SKILL.md/skill-trigger.json .deprecated/smith-ralph/skill-trigger.json`;
+   `.deprecated/README.md`: one row; `README.md` and
+   `smith-ctx-claude/REFERENCE.md`: the catalog lines, the trigger-table
+   entry, the description entry and the pointer under "Agent Teams".
+   `smith-ctx-claude/skill-triggers.json` names no Ralph and stays.
+3. Skill and reference texts: the pointer lines of `smith-automation`,
+   `smith-mode-plan`, `smith-mode-plan-claude`, `smith-subagents`; the
+   sections "Ralph Loop Integration" of `smith-dev` and of
+   `smith-mode-plan-claude/references/HOOKS.md` (with "Ralph Exit Detection"),
+   "Ralph Loop Commit Strategy" of `smith-git`, "Ralph Loop Memory
+   Integration" of `smith-serena`; the rewritten sentences of
+   `smith-automation`, `smith-gh-pr`, `smith-gh-pr/references/REVIEW-WORKFLOW.md`,
+   `smith-ship`, `smith-recon`, `smith-review` and `HOOKS.md`; the code
+   identifier example of `smith-placeholder`; the four eval prompts of other
+   skills that name Ralph.
+4. Hook code and tests: `lib-plan.sh` (two constants, an empty helper header,
+   the file description), comments of `inject-plan.sh`, `enforce-clear.sh`,
+   `on-session-clear.sh`; `tests/smith-ctx-claude/scripts/inject-plan.sh`
+   (Tests 22 to 31, `create_ralph_state`, the guard and `SKIP` line, the
+   header list, `TOTAL`, the `.ralph-resume-*` names in `set_aside` calls).
+- Left alone: the three result files under
+  `smith-ctx-claude/references/instruction-enforcement/skill-trigger/`.
+
+## Order of work
+
+1. `docs(.deprecated): specify the retirement of smith-ralph`
+2. `refactor(.deprecated): retire smith-ralph`
+3. `docs: remove Ralph from skill and reference texts`
+4. `refactor(smith-ctx-claude): remove Ralph from hooks and tests`
+
+## Risks
+
+- A script that lists skill folders or eval files fails once they move; the
+  runners catch it.
+- A caller of a removed constant: none exists outside `lib-plan.sh`
+  (`git grep -n -E 'RALPH_STATE_FILENAME|ORCH_STATE_PREFIX'`), so removing
+  them changes no behaviour.
+- The commit exception of a Ralph loop is gone from five rules; a loop that
+  committed without a shown message now shows it.
+- Layers 2 and 3 leave `git grep -i ralph` non-empty until layer 3 lands; the
+  Proof of layer 2 is commands 13 and 18 only.
+
+## Proof
+
+Run in the repository root.
+
+13. `ls -d smith-ralph evals/smith-ralph` prints "No such file" twice;
+    `ls .deprecated/smith-ralph` prints `SKILL.md agents references
+    skill-trigger.json`; ``grep -c '^| `smith-ralph`' .deprecated/README.md``
+    prints 1.
+14. `git grep -l -i ralph -- . ':!docs' ':!.deprecated' ':!smith-ctx-claude/references/instruction-enforcement'`
+    prints nothing (after layer 4; at `origin/main` it prints 33 files).
+15. `git grep -n -i -E 'local commits|ralph|/loop' -- smith-automation/SKILL.md smith-gh-pr/SKILL.md smith-ship/SKILL.md smith-recon/SKILL.md smith-review/SKILL.md smith-gh-pr/references/REVIEW-WORKFLOW.md`
+    prints the approved sentences and nothing about Ralph.
+16. `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh` ends
+    with `Results: 211/211 passed, 0 failed` and `ALL PASS`, and no
+    `SKIPPED:` line; at `origin/main` it ends with `212/212`, a `SKIPPED:`
+    line and `ALL PASS`.
+17. `git grep -n -i -E 'ralph|RALPH' -- tests smith-ctx-claude/scripts` prints
+    nothing.
+18. `sh tools/test/run.sh --all`, `sh smith-axiom-identifier/scripts/verify-anchors.sh`
+    and `sh smith-ctx-claude/scripts/tests/run.sh --all` end with no failure;
+    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+    prints `anchor-signatures PASS`.
+
+## Definition of done
+
+As in the first section of this plan.

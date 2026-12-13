@@ -62,3 +62,26 @@ entries name the file by path.
 - Test 8 as a failure of the hook: with `CLAUDE_JOB_DIR` set, the message of
   `enforce-clear.sh` is the intended behaviour of a background session; the
   test is what depended on the host.
+
+# 2026-12-08: The Ralph cases are removed
+
+## Problem
+
+Tests 22 to 31 build a Ralph state file. Nine of them sit behind a guard
+because the hook code they check was removed, and the first section of this
+file kept them for a restore. Ralph is deprecated and `smith-ralph` is
+retired (`docs/.deprecated/`), so the restore will not come.
+
+## Proposed outcome
+
+The file holds no case, helper, guard or `SKIP` line about Ralph, and still
+ends green.
+
+## Open questions
+
+- None. The open question of the first section, whether the Ralph guarantees
+  come back, is answered: they do not.
+
+## Out of scope
+
+- Any other case of the file.

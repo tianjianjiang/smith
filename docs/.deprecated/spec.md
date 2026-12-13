@@ -130,3 +130,67 @@ retired skill, and the trigger-router test shall expect no suggestion of it.
 - Given the branch after the change
 - When Proof command 10 runs the router test
 - Then it passes and the trigger file names no retired skill
+
+# 2026-12-08: Retire smith-ralph
+
+## §ralph-moved
+
+**EARS**: The repository shall hold `smith-ralph` only as
+`.deprecated/smith-ralph/` (its `SKILL.md`, `agents/`, `references/`), moved
+by `git mv`, with its skill-trigger eval file at
+`.deprecated/smith-ralph/skill-trigger.json`, and `.deprecated/README.md`
+shall hold one row for it.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 13 lists the root folder, the moved files and the table
+  row
+- Then no root folder has the name, the files are under `.deprecated/`, no
+  folder `evals/smith-ralph` exists, and the table has the row
+
+## §ralph-no-live-mention
+
+**EARS**: No tracked file shall name Ralph, case-insensitive, except the
+files under `docs/`, `.deprecated/` and
+`smith-ctx-claude/references/instruction-enforcement/`.
+
+**GWT**:
+- Given the branch after the change
+- When Proof command 14 searches the tracked files outside those paths
+- Then it prints nothing
+
+## §ralph-rules-kept
+
+**EARS**: Where a sentence named Ralph and its rule holds without it, the
+rewritten sentence shall keep the rule and shall hold no word of Ralph; the
+sentences are those the pull request body lists, each beside its old text.
+
+**GWT**:
+- Given the files that held such a sentence
+- When Proof command 15 prints the lines that carry each rewritten rule
+- Then each is the approved sentence
+
+## §ralph-hooks
+
+**EARS**: `smith-ctx-claude/scripts/lib-plan.sh` shall define no constant or
+helper about Ralph, and the context hook scripts shall hold no comment about
+it; the three hooks shall behave for a session without a Ralph state file as
+they did.
+
+**GWT**:
+- Given a session whose directory has no Ralph state file
+- When Proof command 16 runs the plan-injection test, whose cases for
+  `inject-plan.sh`, `enforce-clear.sh` and `on-session-clear.sh` do not
+  mention Ralph
+- Then every case passes, the results line is `211/211 passed`, and the
+  output holds no `SKIPPED:` line
+
+## §ralph-tests-gone
+
+**EARS**: `tests/smith-ctx-claude/scripts/inject-plan.sh` shall hold no case,
+helper, guard or `SKIP` line about Ralph.
+
+**GWT**:
+- Given the test file after the change
+- When Proof command 17 searches it
+- Then it prints nothing
