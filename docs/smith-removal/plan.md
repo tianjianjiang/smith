@@ -167,3 +167,43 @@ Run in the repository root; commands 15 to 17 print nothing before the change
 ### Definition of done
 
 The list of "Definition of done" above, unchanged.
+
+## 2026-12-13: the description covers a guard before it blocks
+
+### Files that change
+
+- `smith-removal/SKILL.md`: the description, line 3.
+- `smith-ctx-claude/REFERENCE.md`: the copy of the description.
+- `docs/smith-removal/adr/2026-12-01-removal-description.md`: states the
+  new phrase. `docs/smith-removal/`: these documents.
+
+### Order of work
+
+1. `docs(smith-removal): add intent, spec and plan for the guard phrase`.
+2. The change of the description, in the commit shared with the other two
+   skills (`docs(skills): apply decided rule texts to always-loaded skills`).
+
+### Risks
+
+- The description grows by four tokens in an always-loaded skill (904 to
+  908, cl100k_base).
+
+### Proof
+
+1. `git grep -c -F 'for a guard, before or after it blocks one' -- smith-removal/SKILL.md smith-ctx-claude/REFERENCE.md docs/smith-removal/adr/2026-12-01-removal-description.md`
+   prints `1` for each of the three files;
+   `git grep -c -F 'a guard that blocks one' -- smith-removal smith-ctx-claude/REFERENCE.md docs/smith-removal/adr`
+   prints nothing.
+2. test "$(uv run --with tiktoken python -c "import tiktoken;print(len(tiktoken.get_encoding('cl100k_base').encode(open('smith-removal/SKILL.md').read())))")" = 908 exits 0.
+3. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.

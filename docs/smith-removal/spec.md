@@ -201,3 +201,16 @@ irreversible and is asked first".
 - Given `smith-removal/SKILL.md` after the change
 - When Proof command 17 searches it for `smith-ctx-claude` and `.sh`
 - Then it prints nothing
+
+## 2026-12-13: the description covers a guard before it blocks
+
+### §description-guard
+
+**EARS**: The description of `smith-removal/SKILL.md` shall name "a guard,
+before or after it blocks one" and shall not contain "a guard that blocks
+one".
+
+**GWT**:
+- Given `smith-removal/SKILL.md` and `smith-ctx-claude/REFERENCE.md`
+- When Proof command 1 searches both for the two phrases
+- Then it finds the first once in each and the second in neither

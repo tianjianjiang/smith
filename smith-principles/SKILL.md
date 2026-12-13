@@ -1,6 +1,6 @@
 ---
 name: smith-principles
-description: Fundamental coding principles (DRY, KISS, YAGNI, SOLID). Always active. Use when starting a development task, choosing an approach, or reviewing code quality.
+description: Fundamental coding principles (DRY, KISS, YAGNI, SOLID). Always active. Use when starting a development task, listing candidate approaches, or reviewing code quality.
 ---
 
 # Fundamental Coding Principles
@@ -69,4 +69,4 @@ limit, a Not line.
 
 ## Before You Finish
 
-**Before implementing:** Check for existing abstractions (DRY), choose simplest approach (KISS), confirm feature is needed now (YAGNI), verify SOLID principles, verify MECE, Occam's Razor, and SINE
+**Before implementing:** Check for existing abstractions (DRY), list candidate approaches and pick the simplest (KISS), confirm feature is needed now (YAGNI), verify SOLID principles, verify MECE, Occam's Razor, and SINE

@@ -571,7 +571,7 @@ documentation and router-trigger design.
 
 **smith-ship**: Ship pipeline from review to merge. Use when the user runs /smith-ship or asks to ship, land or merge a finished change.
 
-**smith-removal**: Irreversible and shared-state actions. Use for anything that cannot be rebuilt, before erasing or overwriting it, such as uncommitted or untracked work; for shared state, before changing it, such as a remote or default branch, a pull request merge, a deployment, permissions or shared infrastructure; for a standing authorization of such an action, such as an allow rule, alias or script; for a guard that blocks one; and for Chesterton's fence, before removing code, configuration or a rule.
+**smith-removal**: Irreversible and shared-state actions. Use for anything that cannot be rebuilt, before erasing or overwriting it, such as uncommitted or untracked work; for shared state, before changing it, such as a remote or default branch, a pull request merge, a deployment, permissions or shared infrastructure; for a standing authorization of such an action, such as an allow rule, alias or script; for a guard, before or after it blocks one; and for Chesterton's fence, before removing code, configuration or a rule.
 
 **smith-review**: Multi-round local review loop. Use when the user runs /smith-review or asks to review local changes before a push.
 

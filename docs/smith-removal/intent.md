@@ -60,9 +60,8 @@ The change ships as four pull requests, each one unit:
 
 ## Open questions
 
-- The description says "for a guard that blocks one", while the no-bypass
-  rule covers a bypass before any block. No ruling amends the description, so
-  unit 1 keeps the recorded text.
+- The description said "for a guard that blocks one", while the no-bypass
+  rule covers a bypass before any block. Answered on 2026-12-13 below.
 - Unit 2 takes the standing-authorization, no-bypass and let-hooks-run rules
   from their recorded wording, cut to the form this skill uses: no list of
   examples in parentheses and no harness-specific syntax. The payload text
@@ -134,3 +133,36 @@ None.
 - How the session-clear hook words its hint: `docs/smith-ctx-claude/scripts/on-session-clear.sh/`.
 - Which folders are cleaned by which program: the rule tells the reader to read
   those rules, it lists none.
+
+## 2026-12-13: the description covers a guard before it blocks
+
+### Problem
+
+The description of `smith-removal` says "for a guard that blocks one". The
+no-bypass rule of the skill also covers a guard before it has blocked
+anything, so a reader who has not yet met a block is not told to load the
+skill.
+
+### Proposed outcome
+
+The phrase reads "for a guard, before or after it blocks one". Nothing else
+of the description changes. The decision record
+[2026-12-01-removal-description](adr/2026-12-01-removal-description.md)
+states the same phrase.
+
+### Affected users and systems
+
+- Every agent session, because the skill is always loaded.
+- `smith-ctx-claude/REFERENCE.md`, which repeats the description.
+
+### Constraints
+
+- The description names situations, not commands.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- Any other word of the description and any rule of the skill.
