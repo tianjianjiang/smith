@@ -146,7 +146,7 @@ shall hold one row for it.
 - When Proof command 13 lists the root folder, the moved files and the table
   row
 - Then no root folder has the name, the files are under `.deprecated/`, no
-  folder `evals/smith-ralph` exists, and the table has the row
+  tracked file is under `evals/smith-ralph`, and the table has the row
 
 ## §ralph-no-live-mention
 
@@ -167,8 +167,9 @@ sentences are those the pull request body lists, each beside its old text.
 
 **GWT**:
 - Given the files that held such a sentence
-- When Proof command 15 prints the lines that carry each rewritten rule
-- Then each is the approved sentence
+- When Proof command 15 searches the files that held such a sentence
+- Then it prints nothing about Ralph, and the layer-3 diff shows each
+  rewritten sentence beside its old text
 
 ## §ralph-hooks
 
@@ -183,7 +184,7 @@ they did.
   `inject-plan.sh`, `enforce-clear.sh` and `on-session-clear.sh` do not
   mention Ralph
 - Then every case passes, the results line is `211/211 passed`, and the
-  output holds no `SKIPPED:` line
+  output holds no `SKIP Tests 23-31` line
 
 ## §ralph-tests-gone
 

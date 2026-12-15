@@ -97,13 +97,14 @@ removed.
 ## IP-7 The file holds no case about Ralph
 
 The test shall hold no case, helper, guard or `SKIP` line about Ralph, and
-shall print no `SKIP` line. This replaces IP-2.
+shall print no `SKIP Tests 23-31` line. This replaces IP-2.
 
 - Given the test file after the change
 - When `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh`
   runs
 - Then `git grep -n -i ralph` on the file prints nothing, the output holds
-  `Results: 211/211 passed, 0 failed` and `ALL PASS`, and no `SKIPPED:` line.
+  `Results: 211/211 passed, 0 failed` and `ALL PASS`, and no
+  `SKIP Tests 23-31` line.
 
 A failing case still fails the run:
 

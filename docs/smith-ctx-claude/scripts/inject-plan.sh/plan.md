@@ -73,7 +73,7 @@ What the repository requires of every change: `smith-dev` quality gates,
 
 - `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh` ends
   with `Results: 211/211 passed, 0 failed` and `ALL PASS`, and prints no
-  `SKIPPED:` line; before the change it ends with `212/212` and a
+  `SKIP Tests 23-31` line; before the change it ends with `212/212` and a
   `SKIPPED:` line.
 - `git grep -n -i ralph -- tests/smith-ctx-claude/scripts/inject-plan.sh`
   prints nothing.

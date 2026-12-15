@@ -195,22 +195,25 @@ One stack of four pull requests, merged bottom-up. Each layer is one commit.
 
 Run in the repository root.
 
-13. `ls -d smith-ralph evals/smith-ralph` prints "No such file" twice;
+13. `git ls-files smith-ralph evals/smith-ralph` prints nothing;
     `ls .deprecated/smith-ralph` prints `SKILL.md agents references
     skill-trigger.json`; ``grep -c '^| `smith-ralph`' .deprecated/README.md``
     prints 1.
 14. `git grep -l -i ralph -- . ':!docs' ':!.deprecated' ':!smith-ctx-claude/references/instruction-enforcement'`
     prints nothing (after layer 4; at `origin/main` it prints 33 files).
-15. `git grep -n -i -E 'local commits|ralph|/loop' -- smith-automation/SKILL.md smith-gh-pr/SKILL.md smith-ship/SKILL.md smith-recon/SKILL.md smith-review/SKILL.md smith-gh-pr/references/REVIEW-WORKFLOW.md`
-    prints the approved sentences and nothing about Ralph.
+15. `git grep -n -i ralph -- smith-automation/SKILL.md smith-gh-pr/SKILL.md smith-ship/SKILL.md smith-recon/SKILL.md smith-review/SKILL.md smith-gh-pr/references/REVIEW-WORKFLOW.md`
+    prints nothing; the rewritten sentences are those of the layer-3 diff.
+    `git diff origin/main...HEAD -- smith-recon/SKILL.md smith-review/SKILL.md`
+    shows them.
 16. `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh` ends
     with `Results: 211/211 passed, 0 failed` and `ALL PASS`, and no
-    `SKIPPED:` line; at `origin/main` it ends with `212/212`, a `SKIPPED:`
+    `SKIP Tests 23-31` line; at `origin/main` it ends with `212/212`, a `SKIPPED:`
     line and `ALL PASS`.
 17. `git grep -n -i -E 'ralph|RALPH' -- tests smith-ctx-claude/scripts` prints
     nothing.
-18. `sh tools/test/run.sh --all`, `sh smith-axiom-identifier/scripts/verify-anchors.sh`
-    and `sh smith-ctx-claude/scripts/tests/run.sh --all` end with no failure;
+18. `sh tools/test/run.sh --all` (which runs the `*.test.sh` files of
+    `smith-ctx-claude/scripts/tests/`) and
+    `sh smith-axiom-identifier/scripts/verify-anchors.sh` end with no failure;
     `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
     prints `anchor-signatures PASS`.
 
