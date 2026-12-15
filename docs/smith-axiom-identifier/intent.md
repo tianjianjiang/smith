@@ -140,3 +140,49 @@ None.
 ### Out of scope
 
 Erasing calls in other scripts.
+
+## 2026-12-15: anchors in committed documents
+
+### Problem
+
+Documents of this repository cite sections of one another, for example a
+spec criterion that points into an intent. Today only the `SKILL.md` of a
+`smith-axiom-*` skill holds anchors, and `verify-anchors.sh` refuses any other
+anchor. A citation by line range or heading text breaks silently when the cited
+document changes, and checking it would mean parsing Markdown text.
+
+### Proposed outcome
+
+- Tracked Markdown under `docs/` may hold anchors in the same form as a skill
+  (label, SemVer version, SHA-256 of one heading section).
+- A document cites such an anchor as `«path»#«anchor id»`, the path
+  repository-relative.
+- `verify-anchors.sh` checks these anchors and references: a stale hash, a
+  missing anchor and a misplaced anchor fail.
+- The pointer target rule for skills stays: `@«skill»/SKILL.md#«anchor id»`
+  cites only an anchor of a `smith-axiom-*` skill. A skill file holds no
+  document reference.
+- A criterion that is cited becomes its own heading.
+
+### Affected users and systems
+
+Authors of documents under `docs/`; agents that read them; the text of
+`smith-axiom-identifier/SKILL.md`; the pointers to its changed sections
+(`smith-skills/SKILL.md`, `smith-preflight/SKILL.md`); the check and its test.
+
+### Constraints
+
+- The hash covers one heading section, as in
+  `adr/2026-12-03-hash-canonical-form.md`; no hash over a line range.
+- The skill stays under 2,000 tokens.
+- `--signatures` keeps covering skills only.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- Anchors in Markdown outside `docs/` and outside skills.
+- A hash over a line range or the RFC 5147 `md5=` form.
+- Migrating existing citations in documents to anchors.
