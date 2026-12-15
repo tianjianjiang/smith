@@ -80,3 +80,10 @@ Files that change: `smith-ctx-claude/REFERENCE.md` only. Order of work, risks
 and Proof commands are those of the section of `docs/AGENTS.md/plan.md` dated
 2026-12-15, which carries the same change. The definition of done above
 applies unchanged.
+
+## 2026-12-15: who executes a reset in Claude Code
+
+Files that change: `smith-ctx-claude/SKILL.md`, one paragraph outside "Stop
+Hook (60%)". Order of work, risks, Proof and definition of done are those of
+the section of `docs/smith-ctx/plan.md` dated 2026-12-15, which carries the
+same change.

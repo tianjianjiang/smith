@@ -37,6 +37,10 @@ Run in the repository root. Each command shows the old text at `origin/main`
 (`git grep ... origin/main -- smith-ctx/SKILL.md`) and the expected output
 below on the branch.
 
+Superseded by the Proof commands of the section dated 2026-12-15: command 1
+below by its command 1, the `Raw tool output` item of command 3 by its
+command 3, and command 5 by its command 2.
+
 1. `git grep -n -F '**Only the user executes a context reset**; a reply that suggests one lists what the handoff keeps.' -- smith-ctx/SKILL.md`
    prints one line; `git grep -n 'Agent RECOMMENDS' -- smith-ctx/SKILL.md`
    prints nothing.
@@ -110,6 +114,68 @@ Run in the repository root.
 6. `git grep -n -E 'smith-ctx.*(Serena MCP Preference|Ralph Loop Context)' -- . ':!docs'`
    prints nothing.
 7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
+   `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-15: general rules only; harness text moves to the members
+
+### Files that change
+
+- `smith-ctx/SKILL.md`: the reset line, the "Platform Reference" section,
+  one handoff item and one checklist line.
+- `smith-ctx-claude/SKILL.md`: one paragraph after "Check for uncommitted
+  work before running `/clear`.", outside "Stop Hook (60%)".
+- `evals/smith-ctx/SKILL.md/`: `eval.yaml`, `cases/` (behaviour) and one
+  edit of `skill-trigger.json`.
+- `docs/smith-ctx/`: these documents and the ADR.
+- Not changed: `smith-guidance/references/IN-BAND-PROGRESS.md`,
+  `smith-ctx-claude/REFERENCE.md` (it repeats no moved line), the scripts.
+
+### Order of work
+
+1. `docs(smith-ctx): plan the split of context rules by harness` (layer 1).
+2. The behaviour cases, then `docs(smith-ctx): keep rules general` with the
+   `smith-ctx` and `smith-ctx-claude` text (layer 2). Proof commands are run
+   at `origin/main` first and show the old text.
+3. The member `smith-ctx-orca` (layer 3, `docs/smith-ctx-orca/plan.md`).
+
+### Risks
+
+- The stack's second pull request edits "Stop Hook (60%)" of
+  `smith-ctx-claude/SKILL.md` from another change; this one stays outside
+  that section, so the later one rebases cleanly.
+- No test pins the wording; the Proof commands are run by hand.
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n -F 'A reply that suggests a context reset lists what the handoff keeps.' -- smith-ctx/SKILL.md`
+   prints one line; `git grep -n -E 'Only the user executes|User executes command' -- smith-ctx/SKILL.md`
+   prints nothing.
+2. `git grep -n -i -E 'Platform Reference|Claude|/clear|Orca|(^|[^a-z])pi([^a-z]|$)' -- smith-ctx/SKILL.md`
+   prints nothing.
+3. `git grep -n -E 'Verbose tool output' -- smith-ctx/SKILL.md` prints one
+   line; `git grep -n 'Raw tool output' -- smith-ctx/SKILL.md` prints nothing.
+4. `git grep -n -F 'The launcher starts none when the profile' -- smith-ctx-claude/SKILL.md`
+   prints one line, and `git diff origin/main -- smith-ctx-claude/SKILL.md`
+   has one hunk, before "## /compact".
+5. `sh tools/eval/run.sh behaviour --out «empty folder outside any work tree» --source «git ref of the change» --baseline origin/main smith-ctx`
+   on `evals/smith-ctx/SKILL.md`: the protect cases pass on both versions and
+   the goal case fails on some baseline run and passes on every run of the
+   change.
+6. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and
    `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
    prints `anchor-signatures PASS`.
 

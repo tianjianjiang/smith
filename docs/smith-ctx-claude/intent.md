@@ -72,3 +72,35 @@ None.
 - Whether the curated catalog in `REFERENCE.md` matches the skill folders.
 - The Stop-hook text and the always-loaded list, settled by the sections
   above.
+
+## 2026-12-15: who executes a reset in Claude Code
+
+### Problem
+
+`smith-ctx` no longer says who executes a context reset. In Claude Code the
+answer is `/clear`, or the successor session that the Stop hook's launcher
+starts, and the launcher must not start one when the profile cannot be shown
+to stay the same.
+
+### Proposed outcome
+
+`smith-ctx-claude/SKILL.md` says so in one paragraph outside "Stop Hook (60%)".
+The guard itself is built by another change.
+
+### Affected users and systems
+
+- Readers of `smith-ctx-claude/SKILL.md` in Claude Code.
+
+### Constraints
+
+- "Stop Hook (60%)", the scripts and their tests do not change.
+- The decision is
+  [2026-12-08-context-layer-split](../smith-ctx/adr/2026-12-08-context-layer-split.md).
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The profile guard (`smith-ctx-claude/scripts/enforce-clear.sh`).

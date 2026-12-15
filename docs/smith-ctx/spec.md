@@ -115,3 +115,56 @@ restate findings instead of pointing at tool output.
 - When Proof command 5 prints the numbered lines
 - Then three items are printed, numbered 1, 2 and 3, and the search for
   "never point at tool output" prints nothing
+
+## 2026-12-15: general rules only
+
+Each scenario is carried out by the Proof command of the section of
+`plan.md` dated 2026-12-15 with the same number. These requirements replace
+§user-executes, the first-item clause of §handoff-lists (`- Raw tool
+output`) and the "Platform Reference" clause of §suggestion-format above.
+
+### §reply-lists-keep
+
+**EARS**: `smith-ctx/SKILL.md` shall state that a reply that suggests a
+context reset lists what the handoff keeps, and shall not state who executes
+a reset.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 1 searches for the line, for "Only the user executes"
+  and for "User executes command"
+- Then it prints the line once and nothing for the other two
+
+### §no-harness-name
+
+**EARS**: `smith-ctx/SKILL.md` shall have no "Platform Reference" section and
+shall name no harness.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 2 searches for "Platform Reference", `Claude`, `/clear`,
+  `pi` as a word and `Orca`
+- Then it prints nothing
+
+### §verbose-output
+
+**EARS**: The first item of the omit list of "Information Retention" shall be
+`- Verbose tool output`.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 3 searches for `Verbose tool output` and `Raw tool output`
+- Then it prints one line and nothing
+
+### §claude-reset-actor
+
+**EARS**: `smith-ctx-claude/SKILL.md` shall state, outside "Stop Hook (60%)",
+that the user runs `/clear` unless the Stop hook's launcher starts a
+successor, and that no launch happens when the profile cannot be shown to
+stay the same.
+
+**GWT**:
+- Given `smith-ctx-claude/SKILL.md`
+- When Proof command 4 searches for the paragraph and `git diff` is limited
+  to the lines of that section
+- Then the paragraph is found once and the section is unchanged
