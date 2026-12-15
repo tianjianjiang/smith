@@ -44,3 +44,56 @@ A stack of three pull requests, each one signed commit:
 
 What the repository requires of every change: `smith-dev` quality gates,
 `smith-preflight` GO, and a converged `smith-review` with its receipt.
+
+## Update of 2026-12-15
+
+Source: "Update of 2026-12-15" in `intent.md` and `spec.md`.
+
+### Files that change
+
+- `smith-ctx-claude/scripts/ctx-reset-state.sh` (lock)
+- `smith-ctx-claude/scripts/enforce-clear.sh` (launcher, profile guard)
+- `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
+  `tests/smith-ctx-claude/scripts/enforce-clear.sh`,
+  `smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`
+- `smith-ctx-claude/SKILL.md` "Stop Hook (60%)" and
+  `smith-mode-plan-claude/references/HOOKS.md` "enforce-clear.sh (Stop)"
+- `smith-ctx-claude/references/auto-context-reset/` (open questions answered,
+  counts of recorded writes)
+- this folder
+
+### Order of work
+
+A stack of three pull requests, each one signed commit:
+
+1. Documents: this folder, and the corrections in
+   `smith-ctx-claude/references/auto-context-reset/`.
+2. The race: a test that starts 20 stops at once, seen failing, then the lock.
+3. The Orca launch with the profile guard, tests first with `orca` and
+   `claude` stubbed on `PATH`; the descriptions in `SKILL.md` and `HOOKS.md`.
+
+### Risks
+
+- The race test depends on timing. It repeats rounds, and its failure rate
+  before the fix is reported.
+- A lock left by a killed process: moved aside once its process is gone.
+- The guard cannot see a shell function or alias that remaps `claude` in the
+  terminal Orca opens; the limit is named in the ADR and in `HOOKS.md`.
+- The shape of the reply of `orca agent launch --json` is known from its help
+  only, so success is the exit status.
+
+### Proof
+
+- `bash tests/smith-ctx-claude/scripts/ctx-reset-state.sh`: every line
+  `PASS`, including the overlapping stops.
+- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` and
+  `bash smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`:
+  every line `PASS`, none `FAIL`.
+- `sh tools/test/run-affected.sh origin/main` and
+  `sh tools/test/run.sh --all`: no failure other than the known
+  `test-inject-plan.sh` Tests 23 to 31.
+
+### Definition of done
+
+What the repository requires of every change: `smith-dev` quality gates,
+`smith-preflight` GO, and a converged `smith-review` with its receipt.

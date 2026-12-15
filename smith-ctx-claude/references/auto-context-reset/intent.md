@@ -57,25 +57,20 @@ section that corrects them.
 ## Open questions
 
 - When two stops of one session overlap, can both start a background
-  session? `smith-ctx-claude/scripts/ctx-reset-state.sh` reads the session's
-  record and rewrites it without a lock, so by reading the code both can
-  find the checkpoint not yet continued; no test runs two stops at once.
-  Whether to prevent it is not decided.
+  session? Yes by reading the code; decided and fixed in "Update of
+  2026-12-15" of `docs/smith-ctx-claude/scripts/enforce-clear.sh/intent.md`.
 - When the attempt to start a background session leaves no outcome, the
   record stays `continued` with no session named, and every later stop is
   allowed with a notice that the attempt is not repeated. Whether the person
   is to be told more, or the attempt repeated, is not decided.
 - When a checkpoint procedure is abandoned, the record stays `checkpointing`
-  and every later stop is allowed with the in-progress notice. This is the
-  behaviour today and no change is asked for; whether it should end some
-  other way is not decided.
-- What makes the reset in Orca "too fragile", so that the reset falls back
-  to T3 Code (`evals/smith-ctx-claude/references/auto-context-reset/README.md`, "Fresh
-  context in a T3 Code thread"), is not agreed.
-- Whether to remove the older path of `smith-ctx-claude/scripts/enforce-clear.sh`
-  (the file-time comparison of `.pending-reload-«key»` and
-  `.pending-memory-restore-*` files) is not decided. It still exists and
-  `spec.md` keeps it.
+  and every later stop is allowed with the in-progress notice. Kept:
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-15-keep-checkpointing-state.md`.
+- The reset in Orca "too fragile" (typing `/clear` into the terminal): the
+  launch of a successor replaces that path and no T3 Code fallback is built.
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-08-orca-successor-profile-guard.md`.
+- The older path of `smith-ctx-claude/scripts/enforce-clear.sh` is kept:
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-15-keep-older-path.md`.
 
 ## Out of scope
 

@@ -50,21 +50,12 @@ command; the tests of `smith-ctx-claude/scripts/tests/enforce-clear*.test.sh`.
 
 ## Open questions
 
-- What the hook should do for a session hosted in Orca. Today a foreground
-  session, in Orca or not, is told to checkpoint and type `/clear`; only a
-  background session gets a successor, started with `claude --bg`. A
-  foreground Orca tab could be opened with `orca agent launch --agent claude
-  --surface terminal`, but that command types a bare `claude` in a new
-  terminal. The successor would then run under whatever profile that bare
-  command resolves to, not under the profile (`CLAUDE_CONFIG_DIR`) of the
-  session it continues; the hook cannot guarantee the profile from inside.
-  Whether to widen the gate to foreground Orca sessions, and how to carry the
-  profile, is for the owner to decide. Nothing is built for it here.
+- None left from this section: the question on a foreground session hosted
+  in Orca is answered in "Update of 2026-12-15" below.
 
 ## Out of scope
 
-- A foreground Orca successor (see Open questions); the launcher stays
-  `claude --bg`.
+- A foreground Orca successor: answered in "Update of 2026-12-15" below.
 - A label in the successor's prompt (check on the checkpoint label beyond
   the no-newline check): the label is written by the checkpoint script of the
   same user into that user's flags folder and is handed to that user's own
@@ -80,3 +71,52 @@ command; the tests of `smith-ctx-claude/scripts/tests/enforce-clear*.test.sh`.
   `enforce-clear.sh`. Reported, not changed.
 - "Every block reason starts with a code" in HOOKS.md: the sentence is no
   longer there on `origin/main`.
+
+## Update of 2026-12-15: Orca successor, overlapping stops, state decisions
+
+### Problem
+
+- A foreground session hosted in Orca that reaches the context threshold is
+  told to checkpoint and then to type `/clear`. Typing into the terminal was
+  found too fragile, and no successor is started for it.
+- A successor started through Orca would run under the account Orca selects
+  for new launches, which can differ from the account of the session it
+  continues.
+- Two stops of one session that overlap can both start a successor: the
+  state record is read and rewritten with no lock, and no test runs two
+  stops at once.
+- Three questions stayed open: an abandoned checkpoint procedure leaves the
+  record in `checkpointing`; the older file-time path still exists; and a
+  successor, being a new process, finds no plan-state record.
+
+### Proposed outcome
+
+- In an Orca host, a successor is started with Orca's agent launcher, for
+  the same agent, in the same worktree, only when the successor is shown to
+  keep the profile of the session it continues. Otherwise none is started
+  and the user is told to `/clear`, as today.
+- A background session keeps its launcher.
+- At most one successor follows one checkpoint, however the stops overlap.
+- The three open questions are decided with the least change, and the
+  documents say why.
+
+### Constraints
+
+- A behaviour change is fixed test first; no test starts a real successor.
+- No hook registration and no `settings.json` changes.
+- No local command routing of any person is named.
+- A shell function or alias that remaps the agent command in the terminal
+  Orca opens cannot be seen from the hook; this stays a named limit.
+
+### Open questions
+
+- None for the owner beyond the wording of the new Orca messages, which the
+  owner approves before they are committed.
+
+### Out of scope
+
+- A fallback to T3 Code: the launch of a successor replaces the typed path
+  it was meant to back up.
+- Handing the plan state to a successor: decided against in
+  [2026-12-15-no-plan-state-handover](adr/2026-12-15-no-plan-state-handover.md);
+  the checkpoint names the plan.

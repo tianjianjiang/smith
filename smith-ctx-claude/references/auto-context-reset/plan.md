@@ -191,10 +191,13 @@ push and the pull request.
   procedure ends on the write today; a scan of 245 recorded writes found 180
   with no later tool call before the stop.
 - **Three counts of recorded writes.** This section gives 246 and 245;
-  "Stop hook states" in `spec.md` gives 238 (the call-to-result times of
-  recorded writes) and its "Decisions" gives 245. The record shows neither
-  which of these are one scan nor that they differ; the counts stay as
-  written and which scan each is remains unexplained.
+  "Stop hook states" in `spec.md` gives 238 and its "Decisions" gives 245.
+  All of them entered with pull request 385 (`8a8c337c`); no scan output is
+  in the repository and the transcripts are local, so none of them can be
+  reproduced from it. 238 counts the writes whose call-to-result time was
+  measured, a different quantity from 245 and 246. Whether 246 and 245 are
+  one scan is not known, and neither carries a decision: the split of 180
+  and 54 in "Decisions" of `spec.md` does, and it belongs to 245.
 
 ## Proof
 
