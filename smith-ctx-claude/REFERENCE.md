@@ -351,6 +351,22 @@ All skills prefixed with "smith-" to avoid conflicts.
 **Alternative**: `claude --add-dir /path/to/skills-repo` for
 cross-repo sharing (see `@smith-tools/SKILL.md` for details).
 
+**Invoking a skill.** When a trigger fires, invoke the skill via the Skill tool
+— that loads its SKILL.md for you. Read a SKILL.md by hand only to quote or
+edit it, never as a substitute for invoking.
+
+**Instruction files.** `@smith-skills/SKILL.md` "Skill Loading Mechanics".
+
+**Guard hooks.** `branch-guard` and `worktree-dirty-guard` are PreToolUse
+guards registered user-globally in `~/.claude/settings.json` (registration
+snippets in README.md "Hooks"). Rules: `@smith-git/SKILL.md` (create the
+dedicated branch or worktree before the first edit; per-repo opt-out
+`.claude/branch-guard.disabled`) and `@smith-worktree/SKILL.md` (uncommitted
+changes never carry into a new worktree).
+
+**Checkpoint prerequisites.** MCP servers, the reload-flag hook and cloud
+runs: `@smith-checkpoint/SKILL.md` "Runtime prerequisites".
+
 ## Claude Code Features
 
 **Unique capabilities:**
