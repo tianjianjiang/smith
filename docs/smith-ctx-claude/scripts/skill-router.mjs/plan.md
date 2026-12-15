@@ -110,7 +110,7 @@ documents of this folder.
    1 to 27 (SR-6).
 5. `git ls-files smith-ctx-claude/scripts/skill-trigger-eval.mjs evals/smith-nuxt/SKILL.md/skill-trigger.json`
    lists them, and `sh tools/test/run.sh tests/smith-ctx-claude/scripts/skill-trigger-eval.sh`
-   ends `PASS: skill-trigger-eval` (SR-7).
+   prints `PASS: skill-trigger-eval` and ends `ALL PASS` (SR-7).
 6. `sh tools/test/run.sh --list | grep -c skill-router` prints 0, and
    `sh tools/test/run.sh --all` ends without a failure (SR-8).
 
