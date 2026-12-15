@@ -1428,7 +1428,7 @@ CURRENT_TASK=$(echo "$PLAN_CONTENT" | grep -m1 '^[[:space:]]*- \[ \]' | sed 's/^
 CURRENT_TASK=${CURRENT_TASK:-None}
 PENDING=$((TOTAL - COMPLETED))
 
-# Build injection content — state data + plan content (Ralph/orchestrator directives appended below if active)
+# Build injection content — state data + plan content
 STATE_OUTPUT="**State check (session-keyed):**"
 STATE_OUTPUT+="\n${STATE_META_STATE}"
 STATE_OUTPUT+="\n${STATE_META_FLAG}"

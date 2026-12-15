@@ -2,8 +2,8 @@
 #
 # inject-plan.sh - UserPromptSubmit hook for plan-sync skill
 #
-# Ralph Loop Compatible: Reads fresh from disk on EVERY invocation.
-# This ensures each iteration gets the latest plan with updated progress.
+# Reads the plan fresh from disk on EVERY invocation, so each prompt gets the
+# latest plan with updated progress.
 #
 # Session Isolation: Uses PPID:CWD-based flag files so parallel Claude Code
 # sessions (even in the same CWD) don't interfere with each other.
@@ -22,9 +22,6 @@
 # Clear-and-Reload:
 #   - Auto-reloads plan after /clear when CWD-specific flag file exists
 #   - Detects high context (transcript size) and creates flag + warning
-#
-# For Ralph loop: This hook fires at the start of each iteration,
-# loading the updated plan file that Claude wrote in the previous iteration.
 #
 
 source "$(dirname "$0")/lib-plan.sh"
@@ -430,7 +427,7 @@ if [[ -z "$PLAN_FILE" ]] || [[ ! -f "$PLAN_FILE" ]]; then
     exit 0
 fi
 
-# Read plan content (FRESH from disk - critical for Ralph loop!)
+# Read plan content (FRESH from disk on every invocation)
 if ! PLAN_CONTENT=$(cat "$PLAN_FILE" 2>/dev/null); then
     json_user_prompt_output "Error: Could not read plan file: $PLAN_FILE"
     exit 0
