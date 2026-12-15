@@ -162,13 +162,6 @@ on the command line but not read from config files.
 - Interactive rebase
 - Force push with lease
 
-## Ralph Loop Commit Strategy
-
-**Atomic commits mark iteration boundaries.** Include iteration number; enables `git bisect` for regressions.
-
-See `@smith-ralph/SKILL.md` for full commit patterns.
-
-
 ## Git Enforcement Hooks
 
 **smith-git owns all git operation enforcement hooks**. These PreToolUse hooks enforce git-level rules deterministically via Claude Code's hook system.

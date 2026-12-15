@@ -15,7 +15,6 @@
 "Create a new git worktree for the hotfix branch and move this session into it.",
 "Context is at 55% in Claude Code. What should I keep and what can be dropped before I clear?",
 "The Playwright MCP browser tool keeps timing out on browser_click after navigation. How do I make it reliable?",
-"Set up the Ralph loop for the flaky test investigation: hypothesis, test, iterate until the suite passes three times in a row.",
 "I'm in Kiro and the session auto-summarized at 80%. What's the recommended way to manage context here going forward?",
 "add a new MCP server entry for our internal docs search to .mcp.json and tell me how to restrict which tools it exposes",
 "Use the TypeScript language server from my editor config: why does tsserver report 'Cannot find module' for the path alias @core/* in tsconfig.json?",

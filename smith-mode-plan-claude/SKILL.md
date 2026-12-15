@@ -59,6 +59,5 @@ ExitPlanMode rejection has three scenarios -- handle each differently:
 
 - `@smith-mode-plan/SKILL.md` - Portable plan tracking protocol
 - `@smith-ctx-claude/SKILL.md` - Context management, auto-resume, hooks, state
-- `@smith-ralph/SKILL.md` - Ralph Loop phase boundaries, resume
 - `@smith-checkpoint/SKILL.md` - Checkpoint (Serena + Basic-Memory)
 - `@smith-sdlc/SKILL.md` - Build-stage `plan.md`: commit the approved plan to the repo's own git history as an audit-trail artifact

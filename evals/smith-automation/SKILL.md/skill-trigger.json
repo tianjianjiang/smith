@@ -15,7 +15,6 @@
   "should_not_trigger": [
     "Add a crontab entry on the build host that runs scripts/rotate-logs.sh every night at 02:30 and mails the output to the ops alias.",
     "write a GitHub Actions workflow with a schedule trigger that runs the dependency audit every Monday morning",
-    "Start a Ralph loop on the flaky-test cleanup: iterate until `pytest tests/integration` passes three times in a row, and persist state between iterations.",
     "Add a PostToolUse hook in my Claude Code settings.json that runs the formatter every time a file is edited.",
     "Run the multi-round local review on my branch until the last round comes back clean, then tell me if it's ready to ship.",
     "our retry helper in src/net/backoff.py polls the job API with a fixed 5s sleep. rewrite it with exponential backoff and jitter and add unit tests",

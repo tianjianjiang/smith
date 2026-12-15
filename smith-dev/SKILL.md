@@ -140,12 +140,6 @@ Before handing the user a manual/test command, account for these traps:
 - Centralized controls in project documentation
 - Test logging: Configure via `pytest.ini` and `pyproject.toml`
 
-## Ralph Loop Integration
-
-**Milestones = Ralph iterations**: Each phase boundary triggers quality gates.
-
-See `@smith-ralph/SKILL.md` for full patterns.
-
 ## Related
 
 - @smith-principles/SKILL.md - Fundamental coding principles

@@ -191,7 +191,6 @@ checked is recorded as such and fails that check rather than passing quietly.
 - @smith-guidance/SKILL.md - Verify-from-source; in-band progress in
   `smith-guidance/references/IN-BAND-PROGRESS.md`
 - @smith-ctx/SKILL.md - Context isolation: keep findings, discard the noise
-- `@smith-ralph/SKILL.md` - Iterative orchestration patterns
 - `@smith-skills/SKILL.md` - Skill loading; what a subagent starts without
 - `@smith-worktree/SKILL.md` - Isolate parallel file-mutating subagents
 - `@smith-validation/SKILL.md` - Audit a delegated diff's execution path; adversarial verification of findings

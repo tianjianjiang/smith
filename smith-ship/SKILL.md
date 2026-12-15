@@ -62,8 +62,7 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
    and do NOT push on a `NO-GO`; its `review-converged` check is what
    refuses a push nobody reviewed (step 0's verdict was taken before the
    branch and commit existed, so it does not carry). Then show any commit
-   message the push would publish that was not yet approved (such as a
-   Ralph loop's local commits, `@smith-ralph`) and, if the user did not
+   message the push would publish that was not yet approved and, if the user did not
    specify the branch name, the branch name, and push only on an explicit
    yes; when every commit message was already approved and the user chose
    the branch name, push (`@smith-gh-pr` PR Creation Workflow step 4,

@@ -216,12 +216,6 @@ list_memories()
 - Todo start → `read_memory()` if context needed
 - Todo complete → `write_memory()` with findings
 
-## Ralph Loop Memory Integration
-
-**Serena persists Ralph state**: `ralph_«task»_state` with iteration, hypotheses, test_results, next_action.
-
-**Sync**: After each iteration; before/after context reset. See `@smith-ralph/SKILL.md`.
-
 ## Related
 
 - @smith-ctx/SKILL.md - Context management thresholds

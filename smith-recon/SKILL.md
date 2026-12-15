@@ -26,9 +26,9 @@ this — no separate "resume" command is needed.
    `@smith-ctx-claude` one-scope-decision-per-turn). Do NOT presume the source
    set. Confirm depth/breadth only if the chosen sources leave it ambiguous.
 2. **Plan the sweep** — list the concrete reads per chosen source. Cap fan-out:
-   prefer a few targeted reads (and, when iterating, a `/loop`/ralph loop that
-   re-shares the relevant smith skills + topic + accumulated context —
-   `@smith-ralph`, `@smith-automation`) over many one-shot parallel subagents.
+   prefer a few targeted reads (and, when iterating, rounds that
+   each re-share the relevant smith skills + topic + accumulated context)
+   over many one-shot parallel subagents.
    Load `@smith-research`/`@smith-validation` (verify before asserting) and
    `@smith-subagents` (returns are claims; restate in-band).
 3. **Read bounded** — for noisy history use a scripted full scan (counts +

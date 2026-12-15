@@ -9,7 +9,7 @@
     "how do I type those angle-quote characters we use for fill-in values on a mac keyboard? and on my linux box with a compose key",
     "I am writing the setup guide and need a snippet that exports the API key. Do I write export API_KEY=\"YOUR_API_KEY\" or use our substitution marker there? Same question for the branch-name example right below it.",
     "The error message template in docs/errors.md reads 'Could not find <file> in <directory>' and the markdown renderer swallows both words as HTML tags. Fix all occurrences in that file.",
-    "Document the memory key pattern we use for loop state: the word ralph, then the task name, then state, joined by underscores. One line in docs/conventions.md.",
+    "Document the memory key pattern we use for loop state: the word loop, then the task name, then state, joined by underscores. One line in docs/conventions.md.",
     "review the new contributing guide for how it marks values the reader has to replace. I saw curly braces, square brackets and ALL_CAPS mixed in the same page"
   ],
   "should_not_trigger": [

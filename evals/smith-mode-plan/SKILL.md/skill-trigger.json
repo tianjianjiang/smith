@@ -15,7 +15,6 @@
   "should_not_trigger": [
     "In Claude Code, the ExitPlanMode call got rejected with no feedback and it says 'Re-entering Plan Mode'. What now?",
     "Scope the new audit-log feature end to end: write intent.md and spec.md with Given-When-Then acceptance criteria before any planning happens.",
-    "Start a ralph loop on the flaky importer tests with a completion promise and a maximum of 20 iterations.",
     "context is at 55%, save the state of this investigation to memory so I can /clear and come back",
     "Break the reporting epic into tickets with acceptance criteria and estimates as t-shirt sizes.",
     "Interrogate my plan for sharding the orders table. Ask me hard questions one at a time until the weak points are obvious.",

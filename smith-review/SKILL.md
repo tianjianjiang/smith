@@ -110,9 +110,8 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
 4. **Fix & iterate** — apply fixes for verified findings labelled
    Critical or Required (step 0); re-review with the full set, each
    reviewer blind per the `@smith-subagents` evaluator rule.
-   Cost guard is bounded PER ROUND + verify findings (not fewer tools). Drive
-   iteration as a `/loop`/ralph loop that re-shares the relevant skills + diff
-   each round (`@smith-ralph`, `@smith-automation`).
+   Cost guard is bounded PER ROUND + verify findings (not fewer tools). Each
+   round re-shares the relevant skills and the diff.
 5. **Converge** — the review's test of the stopping rule
    (`@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`) is canonical here
    (referenced from `@smith-gh-pr` and `@smith-ship`): stop once no

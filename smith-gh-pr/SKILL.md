@@ -90,9 +90,8 @@ it cannot read the file.
 2. Run tests
 3. Rebase onto parent branch (not always main - check stacked PRs)
 4. Run the `@smith-style` pre-push branch-name checklist; before pushing, show
-   any commit message not yet approved (such as a Ralph loop's local commits,
-   `@smith-ralph`) and, if the branch name was not user-specified, the branch
-   name, and get an explicit yes to what was shown; then push per step 5
+   any commit message not yet approved and, if the branch name was not
+   user-specified, the branch name, and get an explicit yes to what was shown; then push per step 5
 5. Push to remote on the user's instruction (or inside `/smith-ship`)
 
 ## Working on Existing PRs
