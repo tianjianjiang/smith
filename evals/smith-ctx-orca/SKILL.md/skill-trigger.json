@@ -1,0 +1,27 @@
+{
+  "skill": "smith-ctx-orca",
+  "should_trigger": [
+    "This session runs in an Orca worktree and context is at 61%. After you checkpoint, start the next session so it carries on from here.",
+    "I'm in Orca and want a fresh agent in the current worktree to continue this task after the reset. What exactly do you run?",
+    "The checkpoint printed its Reload block. We're hosted in Orca, so launch the successor agent in this worktree with the resume instruction as its prompt.",
+    "Hand this session's work to a new agent in the same Orca worktree; context is nearly full and I don't want to open a tab myself.",
+    "The orca agent launch reply got lost and I don't know whether the successor started. What do you do now?",
+    "We're resetting context in Orca. Should the successor open as a chat or a terminal, and when do you pass that flag?",
+    "Context is at the critical mark in an Orca-hosted session. Which command starts the replacement agent, and what do you say in your last reply here?",
+    "Start a new agent of the same kind as this one in the current Orca workspace and give it the reload instruction from the checkpoint.",
+    "Is orca agent launch the right way to continue after a context reset, or should I type the reset command myself in the terminal?",
+    "After the checkpoint, spin up the successor session in this Orca worktree and stop working here."
+  ],
+  "should_not_trigger": [
+    "Create a new Orca worktree for a child task and start codex in it with a task brief.",
+    "Take a screenshot of how localhost:3000 renders in Orca's embedded browser.",
+    "Dispatch three workers through Orca orchestration and wait for their reports.",
+    "In Claude Code the stop hook blocked me at 60%. Explain which script writes the state file and what the codes mean.",
+    "How full is your context window, and what will you keep when we reset?",
+    "Write the session's decisions and open follow-ups to memory under the existing label for this work.",
+    "Our React app re-renders the whole tree when the theme context changes. Split ThemeContext so consumers subscribe only to what they use.",
+    "Show me how to run a long job in a background terminal and read its output later.",
+    "Rename the Orca workspace to something readable and set its status to in review.",
+    "Add prompt caching to our API client so the long system prompt isn't billed in full on every request."
+  ]
+}
