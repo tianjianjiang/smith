@@ -9,14 +9,15 @@ EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
 ## §launch-command
 
 **EARS**: `smith-ctx-orca/SKILL.md` shall give the command
-`orca agent launch --agent «the same agent» --worktree current --prompt «…» --json`,
-and every flag it names shall be printed by `orca agent launch --help`.
+`orca agent launch --agent «the same agent» --worktree current --prompt «the resume instruction of the Reload block» --json`,
+so that the prompt carries the resume instruction of the checkpoint's Reload
+block, and every flag it names shall be printed by `orca agent launch --help`.
 
 **GWT**:
 - Given `smith-ctx-orca/SKILL.md` and the installed `orca`
-- When Proof command 1 extracts each `--flag` of the skill and searches the
-  help text for it
-- Then every flag is found
+- When Proof command 1 extracts each `--flag` of the skill, searches the
+  help text for it, and searches the launch step for the resume instruction
+- Then every flag is found and the launch step names the resume instruction
 
 ## §after-reload-block
 

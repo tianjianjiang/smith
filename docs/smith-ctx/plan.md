@@ -171,8 +171,8 @@ Run in the repository root.
 4. `git grep -n -F 'The launcher starts none when the profile' -- smith-ctx-claude/SKILL.md`
    prints one line, and `git diff origin/main -- smith-ctx-claude/SKILL.md`
    has one hunk, before "## /compact".
-5. `sh tools/eval/run.sh behaviour --source` and `--baseline` on
-   `evals/smith-ctx/SKILL.md`: the protect cases pass on both versions and
+5. `sh tools/eval/run.sh behaviour --out «empty folder outside any work tree» --source «git ref of the change» --baseline origin/main smith-ctx`
+   on `evals/smith-ctx/SKILL.md`: the protect cases pass on both versions and
    the goal case fails on some baseline run and passes on every run of the
    change.
 6. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and

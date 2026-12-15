@@ -28,17 +28,19 @@
 
 Run in the repository root.
 
-1. `for f in $(grep -o -E -- '--[a-z-]+' smith-ctx-orca/SKILL.md | sort -u); do orca agent launch --help | grep -q -- "$f" && echo "ok $f" || echo "MISSING $f"; done`
-   prints `ok` for each flag and no `MISSING`.
+1. `for f in $(grep -E '^[0-9]+\. ' smith-ctx-orca/SKILL.md | grep -o -E -- '--[a-z-]+' | sort -u); do orca agent launch --help | grep -q -E -- "(^|[[:space:]])$f([[:space:]]|$)" && echo "ok $f" || echo "MISSING $f"; done`
+   prints `ok` for each flag and no `MISSING` (whole flag names only);
+   `grep -n -F 'the resume instruction of the Reload block' smith-ctx-orca/SKILL.md`
+   prints the launch step.
 2. `grep -n -E '^[0-9]+\. ' smith-ctx-orca/SKILL.md` prints the Reload block
    step before the launch step.
 3. `git grep -n -F 'Orca 1.4.310' -- smith-ctx-orca/SKILL.md` prints one line
    and `orca --version` prints `1.4.310` or later.
 4. `git grep -l -i orca -- '*SKILL.md'` prints `smith-ctx-orca/SKILL.md` only.
 5. `git grep -n -F '`smith-ctx-orca`' -- README.md` prints the Context row.
-6. `sh tools/eval/run.sh skill-trigger` on the new file, and
-   `sh tools/eval/run.sh behaviour` on the new cases (report any case marked
-   incomplete).
+6. `sh tools/eval/run.sh skill-trigger run --source worktree --out «new file.jsonl» --only smith-ctx-orca`,
+   and `sh tools/eval/run.sh behaviour --out «empty folder outside any work tree» --source «git ref of the change» --baseline origin/main smith-ctx-orca`
+   (report any case marked incomplete).
 7. `sh tools/test/run-affected.sh origin/main`, and
    `sh tools/test/run.sh --all` to the end when a catalog or JSON file
    changes.
