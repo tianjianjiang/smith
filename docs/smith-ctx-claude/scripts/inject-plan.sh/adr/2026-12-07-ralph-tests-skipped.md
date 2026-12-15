@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: superseded
 date: 2026-12-07
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-sonnet-5-5"]
 reviewers: []
 supersedes: []
-superseded-by: []
+superseded-by: ["2026-12-08-ralph-tests-removed"]
 ---
 
 # 2026-12-07-ralph-tests-skipped — Tests 23 to 31 stay in the file, guarded, and the file prints a SKIP line

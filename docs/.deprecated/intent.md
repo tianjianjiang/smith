@@ -110,3 +110,66 @@ standing permission for a pull request merge, which the rule of
 - The result files under `smith-ctx-claude/references/instruction-enforcement/`,
   which record past evaluations.
 - The trigger router and its table beyond the two entries of the retired skill.
+
+# 2026-12-08: Retire smith-ralph
+
+## Problem
+
+`smith-ralph` is still a live skill, and the repository still names Ralph in
+many other tracked files outside `docs/`: the pointers and catalog lines that
+lead to the skill, whole sections of `smith-dev`, `smith-git`, `smith-serena`
+and the hooks reference of `smith-mode-plan-claude`, sentences that make an
+exception for a Ralph loop, comments and constants of the context hooks, and
+`tests/smith-ctx-claude/scripts/inject-plan.sh`, whose Tests 22 to 31 build a
+Ralph state file. Nine of those tests do not run: they are skipped behind a
+guard. The owner has deprecated Ralph, so a reader who follows any of these
+lands on a skill nobody maintains, and a reader of a rule meets an exception
+for a loop that no longer exists.
+
+## Proposed outcome
+
+- `smith-ralph` leaves the live set, whole, to `.deprecated/smith-ralph/`,
+  with its skill-trigger eval file, and `.deprecated/README.md` has its row.
+- No live file outside `docs/` and the recorded evaluation results names
+  Ralph.
+- A sentence whose rule holds without Ralph is rewritten without any word of
+  it. A section that was only about Ralph is removed.
+- The hook scripts hold no constant, helper or comment about Ralph, and the
+  plan-injection test holds no case about it and no guard for the skipped
+  ones.
+
+## Affected users and systems
+
+- Agents that load skills from the repository root: they stop seeing
+  `smith-ralph`.
+- Authors and reviewers who commit under a loop: the exception that let a
+  Ralph loop's local commits go without a shown message is gone, so a commit
+  message is shown for a yes in every case.
+- The files listed in `plan.md`.
+
+## Constraints
+
+- The skill moves whole by `git mv`; no content is erased.
+- Dated records stay as written: ADRs, merged documents under `docs/`, and
+  the result files under
+  `smith-ctx-claude/references/instruction-enforcement/`.
+- The retirement is one stack of four pull requests, merged bottom-up:
+  documents, the retirement, skill and reference texts, hook code and tests.
+- Rules carry no list of examples in parentheses and no wording that gives a
+  program a human trait.
+
+## Open questions
+
+- Whether the one rule that the removed `smith-dev` section alone states,
+  that a phase boundary triggers the quality gates, is kept in `smith-dev`.
+  The pull request body puts it to the owner.
+
+## Out of scope
+
+- The result files under
+  `smith-ctx-claude/references/instruction-enforcement/skill-trigger/`: they
+  record measurements and are not rewritten.
+- Documents under `docs/` that name Ralph and are dated before this change,
+  except where a change of theirs is a decision (the test of
+  `inject-plan.sh`, see its own folder).
+- Restoring a Ralph fallback of any kind.
