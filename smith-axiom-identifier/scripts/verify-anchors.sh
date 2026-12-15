@@ -286,17 +286,21 @@ scan_pointers() {
         if (target ~ /^smith-axiom-/ || index(id, "-sha256-") == 0) continue
         emit(target, id)
       }
-      rest = $0
-      while (match(rest, /[A-Za-z0-9._][A-Za-z0-9._\/-]*\.md#[A-Za-z0-9._=,-]+/)) {
-        before = RSTART > 1 ? substr(rest, RSTART - 1, 1) : ""
-        found = substr(rest, RSTART, RLENGTH)
-        rest = substr(rest, RSTART + RLENGTH)
-        target = substr(found, 1, index(found, "#") - 1)
-        id = substr(found, index(found, "#") + 1)
-        sub(/[.,]+$/, "", id)
-        if (before ~ /[A-Za-z0-9_.\/:-]/ || target ~ /(^|\/)SKILL\.md$/ || index(id, "-sha256-") == 0) continue
-        if (valid_id(id)) print "DOCREF" tab FNR tab target tab id
-        else print "BADDOC" tab FNR tab target "#" id
+      line = $0
+      gsub("[ \t`\"\047()<>|{}]", " ", line)
+      gsub(/\[/, " ", line)
+      gsub(/\]/, " ", line)
+      count = split(line, fields, " ")
+      for (i = 1; i <= count; i++) {
+        field = fields[i]
+        sub(/^@/, "", field)
+        sub(/[.,;:!?]+$/, "", field)
+        at = index(field, ".md#")
+        if (at == 0) continue
+        target = substr(field, 1, at + 2)
+        id = substr(field, at + 4)
+        if (target !~ /^[A-Za-z0-9._][A-Za-z0-9._+\/-]*\.md$/ || index(id, "-sha256-") == 0) continue
+        print (valid_id(id) ? "DOCREF" : "BADDOC") tab FNR tab target tab id
       }
     }
   ' "$1"
@@ -502,6 +506,17 @@ verify_locally() {
   [ "$signature" = G ] || report_file "$1" "last changed by unpushed commit $2, whose signature git reports as $signature; only G counts"
 }
 
+skill_target() {
+  case "$1" in
+    */SKILL.md) ;;
+    *) return 1 ;;
+  esac
+  case "${1%/SKILL.md}" in
+    */*) return 1 ;;
+  esac
+  [ -f "$ROOT/$1" ]
+}
+
 in_skill() {
   case "$1" in
     */*) [ -f "$ROOT/${1%%/*}/SKILL.md" ] ;;
@@ -524,8 +539,11 @@ verify_file_pointers() {
       report "$1" "$line" "malformed pointer, expected @«skill»/SKILL.md#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: $target"
       continue
     fi
+    if [ "$kind" = BADDOC ] || [ "$kind" = DOCREF ]; then
+      skill_target "$target" && continue
+    fi
     if [ "$kind" = BADDOC ]; then
-      report "$1" "$line" "malformed document reference, expected «path»#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: $target"
+      report "$1" "$line" "malformed document reference, expected «path»#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: $target#$id"
       continue
     fi
     POINTERS=$((POINTERS + 1))

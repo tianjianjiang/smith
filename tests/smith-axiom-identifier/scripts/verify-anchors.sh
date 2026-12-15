@@ -411,6 +411,50 @@ printf '%s\n' '# Lower' '' "$NOTICE" '' "Follow \`@docs/demo/intent.md#$doc_id\`
 track "$repo"
 expect_fail "a skill pointer written for a document anchor fails" "$repo" "a skill file holds the document reference"
 
+repo="$(new_repo doc-fragment-char)"
+write_doc "$repo" docs/demo/intent.md
+id="$(anchor_doc "$repo" docs/demo/intent.md)"
+printf '%s\n' '# Spec' '' "Meets \`docs/demo/intent.md#criterion+extra-v0.1.0-sha256-$ZERO\`." > "$repo/docs/demo/spec.md"
+track "$repo"
+expect_fail "a document reference with a character outside the anchor id fails as malformed" "$repo" "docs/demo/spec.md:3: malformed document reference"
+
+repo="$(new_repo doc-fragment-suffix)"
+write_doc "$repo" docs/demo/intent.md
+id="$(anchor_doc "$repo" docs/demo/intent.md)"
+printf '%s\n' '# Spec' '' "Meets \`docs/demo/intent.md#$id!oops\`." > "$repo/docs/demo/spec.md"
+track "$repo"
+expect_fail "a correct anchor id followed by extra characters fails as malformed" "$repo" "docs/demo/spec.md:3: malformed document reference"
+
+repo="$(new_repo doc-plus-url)"
+printf '%s\n' '# Spec' '' "See https://example.invalid/docs/a+b.md#criterion-v0.1.0-sha256-$ZERO." > "$repo/spec.md"
+track "$repo"
+expect_pass "a URL whose path holds a plus sign is not a document reference" "$repo"
+
+repo="$(new_repo doc-plus-path)"
+write_doc "$repo" 'docs/a+b.md'
+id="$(anchor_doc "$repo" 'docs/a+b.md')"
+printf '%s\n' '# Spec' '' "Meets \`docs/a+b.md#$id\`." > "$repo/spec.md"
+track "$repo"
+expect_pass "a document reference to a path with a plus sign resolves" "$repo"
+printf '%s\n' '# Spec' '' "Meets \`docs/a+b.md#criterion-v0.1.0-sha256-$ZERO\`." > "$repo/spec.md"
+track "$repo"
+expect_fail "a wrong anchor id for a path with a plus sign names the whole path" "$repo" "spec.md:3: document reference docs/a+b.md lacks the anchor"
+
+repo="$(new_repo doc-named-skill)"
+write_doc "$repo" docs/demo/SKILL.md
+id="$(anchor_doc "$repo" docs/demo/SKILL.md)"
+printf '%s\n' '# Spec' '' "Meets \`docs/demo/SKILL.md#$id\`." > "$repo/spec.md"
+track "$repo"
+expect_pass "a reference to a document that is named SKILL.md under docs/ resolves" "$repo"
+printf '%s\n' '# Spec' '' "Meets \`docs/demo/SKILL.md#criterion-v0.1.0-sha256-$ZERO\`." > "$repo/spec.md"
+track "$repo"
+expect_fail "a wrong anchor id for a document that is named SKILL.md fails" "$repo" "spec.md:3: document reference docs/demo/SKILL.md lacks the anchor"
+mkdir -p "$repo/smith-lower"
+printf '%s\n' '# Lower' '' "Follow \`docs/demo/SKILL.md#$id\`." > "$repo/smith-lower/SKILL.md"
+printf '%s\n' '# Spec' > "$repo/spec.md"
+track "$repo"
+expect_fail "a skill file that cites a document named SKILL.md fails" "$repo" "smith-lower/SKILL.md:3: a skill file holds the document reference"
+
 repo="$(new_repo duplicate)"
 write_axiom_skill "$repo"
 id="$(anchor_term "$repo" 1.0.0)"
