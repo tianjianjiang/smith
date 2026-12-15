@@ -51,7 +51,7 @@ description: Reference format, anchors and pointers for smith skills, which say 
   a published work may add author and year
 - Evidence URLs outside skill files carry their retrieval date
 
-<a name="anchor-v0.1.0-sha256-49965719a28032f1f061b3ebdbf3548ac6a9e9e4583024c719fb16917ec20285"></a>
+<a name="anchor-v0.2.0-sha256-e087c0b2e764bb399de4f0775d361fdbe2a947c1bca6d14ef420e52f4b1cc619"></a>
 ## Anchor
 
 - Write an anchor on its own line directly above a section heading:
@@ -63,40 +63,46 @@ description: Reference format, anchors and pointers for smith skills, which say 
     longer hold
   - MINOR: the meaning grew, and existing pointers still hold
   - PATCH: wording only
-  - Until the skill's first merge into the default branch, every anchor
-    stays at v0.1.0 and only its hash follows edits
+  - Until the skill's or document's first merge into the default
+    branch, every anchor stays at v0.1.0 and only its hash follows edits
 - The hash, the untruncated SHA-256 of the section's exact bytes,
   detects any change to it and lives in the anchor, with no lock file
-- Trust: a commit on a remote counts when GitHub verifies it, the
-  trusted repository (`GITHUB_REPOSITORY`, else the gh default) holds
-  it, and its committer (for web-flow, its merger) has the maintain or
-  admin role there; local work needs `G`. Merge by squash after a
-  signed rebase
-- Only the `SKILL.md` of a `smith-axiom-*` skill holds anchors
+- Trust, for a skill's anchors: a commit on a remote counts when GitHub
+  verifies it, the trusted repository (`GITHUB_REPOSITORY`, else the gh
+  default) holds it, and its committer (for web-flow, its merger) has the
+  maintain or admin role there; local work needs `G`. Merge by squash
+  after a signed rebase
+- Anchors stand only in the `SKILL.md` of a `smith-axiom-*` skill and in
+  tracked Markdown under `docs/`
+- The hash covers one heading section, so a criterion that is pointed to
+  has its own heading
 
-<a name="pointer-v0.1.0-sha256-fbc4b863255e0989eaa910c036969c2b2823f6636a6e81cb7beb3c8572dc5206"></a>
+<a name="pointer-v0.2.0-sha256-3240234306da72e645cf0677adfeb3d95a1a1c443c9a6a991d4340357e6b7501"></a>
 ## Pointer
 
-- Write a pointer as `@«skill»/SKILL.md#«anchor id»` with the full anchor
-  id, in backticks so no agent imports it as a file
-- Point only to an anchor of a skill that is always loaded and upper
-  level, both: a `smith-axiom-*` skill. Upper level means above concrete
-  tools, as version control is above git
+- Write a pointer to a skill as `@«skill»/SKILL.md#«anchor id»` with the
+  full anchor id, in backticks so no agent imports it as a file
+- Point to a skill only at an anchor of one that is always loaded and
+  upper level, both: a `smith-axiom-*` skill. Upper level means above
+  concrete tools, as version control is above git
 - Never point to a position (step or line number), a peer or a lower
   skill
+- A document cites an anchor of a document as `«path»#«anchor id»`, with
+  the repository-relative path; a skill file never does
 - On a MAJOR change, re-read each pointer's claim before updating its id
 - A reference to a whole skill without a selector
   (`@smith-python/SKILL.md` in a Related list) is a locator, not a
   pointer, and stays allowed; a selector into another skill's section,
   such as a heading link, is what a pointer replaces
 
-<a name="missing-anchor-v0.1.0-sha256-4e7effa0528187015455fb985aed3205aaa507524972b637bac7294fccf5dbd6"></a>
+<a name="missing-anchor-v0.1.1-sha256-04d4fed4bb2199d54d945c383f652edbe6f0bc69d8d8cf70ec4bc31fc6d4a273"></a>
 ## Missing Anchor
 
 - When a pointer's skill or anchor is missing, or its hash does not match
   the section, stop and ask the user before acting on the pointing rule;
   never substitute a similar heading or a remembered definition
-- A file with pointers carries this line once, above its first pointer:
+- A file with pointers to skills carries this line once, above its first
+  pointer:
   `Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.`
 
 <a name="hash-canonical-form-v0.1.0-sha256-62477f397e29cf117bc8f39be3ca6e19b79f5bd1d8c5f828432c832b8ee1139c"></a>

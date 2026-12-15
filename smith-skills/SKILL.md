@@ -128,7 +128,7 @@ This distinguishes core skills (always in context) from contextual skills (loade
 
 - A pointer to another skill cites an anchor of a `smith-axiom-*` skill,
   as the pointer rule says:
-  `@smith-axiom-identifier/SKILL.md#pointer-v0.1.0-sha256-fbc4b863255e0989eaa910c036969c2b2823f6636a6e81cb7beb3c8572dc5206`
+  `@smith-axiom-identifier/SKILL.md#pointer-v0.2.0-sha256-3240234306da72e645cf0677adfeb3d95a1a1c443c9a6a991d4340357e6b7501`
 
 ## Skill Loading Mechanics
 

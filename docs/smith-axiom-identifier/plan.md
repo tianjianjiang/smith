@@ -61,7 +61,7 @@ in `spec.md`; decision `adr/2026-12-15-document-anchors.md`.
 
 ### Risks
 
-- The skill is at 1,977 tokens of a 2,000 budget; later additions need room.
+- The skill is at 1,990 tokens of a 2,000 budget; later additions need room.
 - A document reference is recognised by the `-sha256-` marker in its selector,
   so a heading link without a hash is not treated as a reference.
 
