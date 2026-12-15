@@ -73,10 +73,10 @@ Authoritative code: `smith-ctx-claude/scripts/enforce-clear.sh` and
 `smith-ctx-claude/scripts/ctx-reset-state.sh`. Tests:
 `tests/smith-ctx-claude/scripts/ctx-reset-state.sh` (EC-7) and
 `smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh` (EC-8 to
-EC-10), with `claude` and `orca` stubbed on `PATH`. Decisions:
+EC-11), with `claude` and `orca` stubbed on `PATH`. Decisions:
 [2026-12-08-orca-successor-profile-guard](adr/2026-12-08-orca-successor-profile-guard.md)
 and [2026-12-15-state-lock](adr/2026-12-15-state-lock.md). Shipped in two
-units: EC-7, then EC-8 to EC-10.
+units: EC-7, then EC-8 to EC-11.
 
 ## EC-7 Overlapping stops (race)
 
@@ -163,3 +163,19 @@ fails, shall get the block reason and the checkpoint notice they get today.
   [2026-12-15-keep-checkpointing-state](adr/2026-12-15-keep-checkpointing-state.md)
   and [2026-12-15-keep-older-path](adr/2026-12-15-keep-older-path.md).
   The way out of `checkpointing` is any later `checkpoint-written` event.
+
+## EC-11 Notices name the session that was not started (Orca launch)
+
+The notices that say no session was started shall name a new Orca session in
+an Orca host, and a background session elsewhere; the codes and every other
+word stay. They are `SMITH_CTX_TRANSCRIPT_UNREADABLE`,
+`SMITH_CTX_TRANSCRIPT_FORMAT_UNKNOWN`, `SMITH_CTX_PENDING_RELOAD_MISSING`,
+`SMITH_CTX_CONTEXT_UNMEASURED`, `SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL`,
+`SMITH_CTX_NO_CHECKPOINT`, and `SMITH_CTX_ALREADY_CONTINUED` when no
+successor is recorded.
+
+- Given an Orca host and a session blocked at the threshold with no
+  checkpoint written
+- When a continuation stop reaches the hook
+- Then the `SMITH_CTX_NO_CHECKPOINT` notice names a new Orca session; in a
+  background session it still names a background session.

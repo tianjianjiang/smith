@@ -154,4 +154,52 @@ OUT=$(stop_of s1 true)
 [ "$(launches_of_orca)" -eq 1 ] || fail "a failed launch should never be retried"
 pass "a failed Orca launch is reported with its reason, keeps the restore flag and is not retried"
 
+# The notices that say no session was started name the session that would have run
+text_of() { printf '%s' "$1" | jq -r '.systemMessage // .reason // ""'; }
+
+expect_orca_noun() {
+  local description=$1 output=$2 code=$3
+  [ "$(code_of "$output")" = "$code" ] || fail "$description: wanted $code: $output"
+  case "$(text_of "$output")" in *"new Orca session"*) ;; *) fail "$description: the notice should name a new Orca session: $output" ;; esac
+  case "$(text_of "$output")" in *"background session"*) fail "$description: the notice should not name a background session: $output" ;; esac
+}
+
+blocked_once_in_an_orca_host() {
+  new_sandbox
+  make_transcript "$CRITICAL_PCT"
+  FIRST_BLOCK=$(stop_of s1 false)
+}
+
+blocked_once_in_an_orca_host
+mv "$TMP/transcript.jsonl" "$TMP/moved-transcript.jsonl"
+expect_orca_noun "an unreadable transcript" "$(stop_of s1 true)" SMITH_CTX_TRANSCRIPT_UNREADABLE
+
+blocked_once_in_an_orca_host
+make_transcript $((CRITICAL_PCT - 1))
+jq -cn --arg error "$(printf '%s' "$FIRST_BLOCK" | jq -r .reason)" '{type:"system",subtype:"stop_hook_summary",toolUseID:"batch-1",hookErrors:[$error]}' >> "$TMP/transcript.jsonl"
+expect_orca_noun "a context below the threshold after the block" "$(stop_of s1 true)" SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL
+
+blocked_once_in_an_orca_host
+expect_orca_noun "no checkpoint after the block" "$(stop_of s1 true)" SMITH_CTX_NO_CHECKPOINT
+
+new_sandbox
+reach_checkpointed_by_the_hook
+make_transcript 0
+expect_orca_noun "a checkpoint with an unmeasurable context" "$(stop_of s1 false)" SMITH_CTX_CONTEXT_UNMEASURED
+
+new_sandbox
+reach_checkpointed_by_the_hook
+"$STATE_SCRIPT" s1 stop high=1 active=0 dispatch=on worked=0 > /dev/null
+expect_orca_noun "a launch that was never reported" "$(stop_of s1 true)" SMITH_CTX_ALREADY_CONTINUED
+pass "in an Orca host the notices that no session was started name a new Orca session"
+
+new_sandbox
+export CLAUDE_JOB_DIR="$TMP"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+OUT=$(stop_of s1 true)
+[ "$(code_of "$OUT")" = SMITH_CTX_NO_CHECKPOINT ] || fail "a background session: wanted the no-checkpoint code: $OUT"
+case "$(text_of "$OUT")" in *"background session"*) ;; *) fail "a background session: the notice should still name a background session: $OUT" ;; esac
+pass "in a background session the notice still names a background session"
+
 echo "PASS: enforce-clear-orca-launch"

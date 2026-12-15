@@ -72,6 +72,12 @@ auto_reset_dispatch_enabled() {
     [[ "$ORCA_DISPATCH_ENABLED" == yes ]]
 }
 
+# What the notices call the session they did not start: a new Orca session
+# in an Orca host, a background session everywhere else.
+successor_noun() {
+    if hosted_in_orca; then printf 'new Orca session'; else printf 'background session'; fi
+}
+
 successor_runs_in_orca() {
     [[ -z "${CLAUDE_JOB_DIR:-}" ]]
 }
@@ -119,7 +125,7 @@ first_output_line() {
 }
 
 stopped_without_successor() {
-    json_system_message "$1" "Context reset: $2. No background session was started; checkpoint this session if it has not been checkpointed, then type /clear."
+    json_system_message "$1" "Context reset: $2. No $(successor_noun) was started; checkpoint this session if it has not been checkpointed, then type /clear."
 }
 
 transcript_readable() {
@@ -204,7 +210,7 @@ context_still_critical_or_say_why() {
     if [[ $percentage -eq 0 ]]; then
         stopped_without_successor SMITH_CTX_CONTEXT_UNMEASURED "after this hook blocked the stop, the context level could not be measured from the transcript ${TRANSCRIPT_PATH}"
     else
-        json_system_message SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL "Context reset: after this hook blocked the stop, context is at ${percentage}%, below the critical ${CRITICAL_PCT}%, so no background session was started and none is needed."
+        json_system_message SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL "Context reset: after this hook blocked the stop, context is at ${percentage}%, below the critical ${CRITICAL_PCT}%, so no $(successor_noun) was started and none is needed."
     fi
     return 1
 }
@@ -257,7 +263,7 @@ dispatch_successor_session() {
     flag=$(newest_file_of "$eligible_flags")
     if [[ -z "$flag" ]]; then
         block_already_attempted "$attempt_marker" "$pending_reload" && return 0
-        json_system_message SMITH_CTX_NO_CHECKPOINT "Context reset: no checkpoint was written after the block, so no background session was started. Checkpoint this session, or type /clear."
+        json_system_message SMITH_CTX_NO_CHECKPOINT "Context reset: no checkpoint was written after the block, so no $(successor_noun) was started. Checkpoint this session, or type /clear."
         return 0
     fi
     printf '%s\n' "$eligible_flags" >> "$attempt_marker"
@@ -404,7 +410,7 @@ already_continued_text() {
     elif [[ -n "$successor" ]]; then
         printf 'Context reset: the work already continues in background session %s; this stop is allowed.' "$successor"
     else
-        printf 'Context reset: a background session was already tried for this checkpoint and is not tried again; this stop is allowed.'
+        printf 'Context reset: a %s was already tried for this checkpoint and is not tried again; this stop is allowed.' "$(successor_noun)"
     fi
 }
 
@@ -443,7 +449,7 @@ exit_when_a_checkpoint_waits_unmeasured() {
     [[ "$STATE_ACTION" == allow && "$STATE_CODE" == - && "$STATE_NEXT" == checkpointed ]] || return 0
     [[ "$percentage" =~ ^[1-9][0-9]*$ ]] && return 0
     written=$(checkpoint_written_text)
-    json_system_message SMITH_CTX_CONTEXT_UNMEASURED "Context reset: the context level could not be measured from the transcript ${TRANSCRIPT_PATH}, so no background session was started; ${written#Context reset: }"
+    json_system_message SMITH_CTX_CONTEXT_UNMEASURED "Context reset: the context level could not be measured from the transcript ${TRANSCRIPT_PATH}, so no $(successor_noun) was started; ${written#Context reset: }"
     exit 0
 }
 
