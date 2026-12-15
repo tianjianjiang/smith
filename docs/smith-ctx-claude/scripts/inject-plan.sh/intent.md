@@ -128,8 +128,7 @@ behaves as before. The paragraph in `on-session-clear.sh` is removed.
 
 ## Open questions
 
-- None. The wording of the block reason is for the owner to approve before
-  the push.
+- None.
 
 ## Out of scope
 
