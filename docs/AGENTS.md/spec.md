@@ -126,7 +126,9 @@ loaded" line and the "Token budget" line of `AGENTS.md` as they are.
 ### §links-resolve
 
 **EARS**: Every `@` pointer that `AGENTS.md` still holds, and every path
-`smith-ctx-claude/REFERENCE.md` now cites, shall name an existing file.
+`smith-ctx-claude/REFERENCE.md` now cites as a repository file (the `@`
+pointers and `README.md`), shall name an existing file. Paths under the
+user's home folder name local state and are not checked.
 
 **GWT**:
 - Given the branch

@@ -359,10 +359,7 @@ edit it, never as a substitute for invoking.
 
 **Guard hooks.** `branch-guard` and `worktree-dirty-guard` are PreToolUse
 guards registered user-globally in `~/.claude/settings.json` (registration
-snippets in README.md "Hooks"). Rules: `@smith-git/SKILL.md` (create the
-dedicated branch or worktree before the first edit; per-repo opt-out
-`.claude/branch-guard.disabled`) and `@smith-worktree/SKILL.md` (uncommitted
-changes never carry into a new worktree).
+snippets in README.md "Hooks"). Rules: `@smith-git/SKILL.md` and `@smith-worktree/SKILL.md`.
 
 **Checkpoint prerequisites.** MCP servers, the reload-flag hook and cloud
 runs: `@smith-checkpoint/SKILL.md` "Runtime prerequisites".

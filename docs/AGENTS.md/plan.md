@@ -120,7 +120,7 @@ as input.
    prints nothing.
 6. `grep -o -E '@[a-z0-9-]+/[A-Za-z0-9_./-]*' AGENTS.md | sort -u | while read p; do [ -e "${p#@}" ] || echo MISSING $p; done`
    prints nothing.
-7. `grep -o -E '@smith-[a-z-]+/SKILL.md' smith-ctx-claude/REFERENCE.md | sort -u | while read p; do [ -e "${p#@}" ] || echo MISSING $p; done`
+7. `grep -o -E '@smith-[a-z-]+/SKILL.md' smith-ctx-claude/REFERENCE.md | sort -u | while read p; do [ -e "${p#@}" ] || echo MISSING $p; done; [ -e README.md ] || echo MISSING README.md`
    prints nothing.
 8. `git diff origin/main --stat -- smith-ctx-claude ':!smith-ctx-claude/REFERENCE.md'`
    prints nothing.
