@@ -8,7 +8,7 @@ These hooks work together to manage plan execution across context boundaries:
 
 | Hook | Event | Fires | Purpose |
 |------|-------|-------|---------|
-| `inject-plan.sh` | UserPromptSubmit | Every prompt | Load plan, detect flags |
+| `inject-plan.sh` | UserPromptSubmit | Every prompt | Load plan, detect flags, block an ambiguous bare resume |
 | `context-warning.sh` | UserPromptSubmit | Every prompt | Warn above the context threshold (owns this message; `inject-plan.sh` emits none) |
 | `enforce-clear.sh` | Stop | Agent stop | Allow, block or dispatch a continuation as the session's checkpoint state answers; block at high context whether or not tasks are pending |
 | `on-plan-exit.sh` | PostToolUse (ExitPlanMode) | Plan mode exit | Create reload flag for auto-load after `/clear` |
@@ -135,13 +135,15 @@ mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plans"
 
 ### inject-plan.sh (UserPromptSubmit)
 
-Fires on every prompt. Three main paths:
+Fires on every prompt. Four main paths:
 
 1. **Flag detection**: If `.pending-reload-<CWD_KEY>` exists (CWD-keyed, <1hr old), loads the flagged plan and deletes the flag (one-shot). Once `mark-session-restart.sh` has armed its sentinel, this path additionally requires a session-restart marker: without one the flag is left untouched, because nothing was actually cleared or compacted. See "Session-restart marker" below.
 
 2. **Context threshold**: If `transcript_path` file size exceeds `PLAN_CONTEXT_THRESHOLD_KB` (default: 500KB) and an active plan has pending tasks, creates the flag and outputs a CONTEXT CRITICAL warning.
 
 3. **Trigger words**: Matches `execute plan`, `!load-plan`, `!plan`, `!plan-status`, etc.
+
+4. **Ambiguous bare resume**: When the first prompt after `/clear` (the session-restart marker says `clear`) is only `resume` or `continue`, and no pending-reload flag chose, the hook lists the candidates: distinct labels of checkpoint flags still on disk (fresh within 24 hours, same repository, not owned by another session) and plan files that pass `classify_plan_scope` and were modified within 24 hours. With two or more, it answers `{"decision":"block","reason":...}`: the prompt does not reach the agent and the user sees the candidates and types which one (`resume «label»` or `!load-plan «file»`). A flag records no plan path, so a flag and a plan of the same work are listed separately. With fewer, the prompt proceeds as any other. The text is built by `resume_block_reason` in `lib-plan.sh`. `on-session-clear.sh` carries no rule for this case.
 
 **Input JSON fields used:**
 - `prompt` - User's prompt text
