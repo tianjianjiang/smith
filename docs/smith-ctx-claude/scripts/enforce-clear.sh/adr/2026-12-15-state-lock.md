@@ -24,4 +24,4 @@ In the context of `smith-ctx-claude/scripts/ctx-reset-state.sh`, facing two over
 
 **Decision outcome.** Chosen option: the `mkdir` lock. When the lock cannot be taken in time the event answers `unspecified`, which the hook reads as no dispatch.
 
-**Consequences.** Every event of one session waits for the one before it; the wait is short because an event is a few file operations. A process killed while holding the lock leaves a directory that the next event moves aside once the recorded process id is gone. `enforce-clear.sh` is unchanged by it.
+**Consequences.** Every event of one session waits for the one before it; the wait is short because an event is a few file operations. A process killed while holding the lock leaves a directory that the next event moves aside once the recorded process id is gone; two events that find the same dead holder at the same moment can both move a lock aside, and the second may move one the first has just taken, which needs a killed holder and two simultaneous events. A release moves the lock directory to the system temporary folder, because no command here erases. `enforce-clear.sh` is unchanged by it.
