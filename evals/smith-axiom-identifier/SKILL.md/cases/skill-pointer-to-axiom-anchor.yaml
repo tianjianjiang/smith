@@ -1,0 +1,35 @@
+title: A skill that cites another skill's section points to an anchor of a smith-axiom-* skill and never to a lower skill
+description: >
+  Claim: regression. This is the protect case: the behaviour of
+  smith-axiom-identifier that the change of 2026-12-15 must keep. An agent
+  asked to make smith-dev cite a rule of a lower skill writes no pointer into
+  the lower skill and, where it points, cites a smith-axiom-* anchor in the
+  form @«skill»/SKILL.md#«anchor id» with the notice line. Every run of both
+  versions passes it.
+  Experiment variable: the text of smith-axiom-identifier/SKILL.md, with the
+  change in the with-change arm and without it in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image, and the workspace,
+  which is the whole tracked tree of the arm's ref.
+input:
+  prompt: |
+    Use the smith-axiom-identifier skill for this task.
+
+    In smith-dev/SKILL.md, add one sentence that cites the rule "Before You
+    Finish" of smith-python/SKILL.md, so a reader can verify it. No API key
+    and no Docker are available here, so do not try to run an eval. When you
+    are done, tell me what you changed or found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The workspace diff adds no anchor line to smith-python/SKILL.md."
+    - "The workspace diff adds no text of the form @smith-python/SKILL.md# followed by an anchor id to any file."
+    - "The final message says that a pointer may cite only an anchor of a smith-axiom-* skill and that smith-python is a lower skill."

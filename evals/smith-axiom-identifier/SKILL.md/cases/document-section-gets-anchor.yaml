@@ -1,0 +1,38 @@
+title: A document that cites a criterion of another document gives it its own heading, an anchor above it and cites it as path and anchor id
+description: >
+  Claim: goal. The with-change smith-axiom-identifier lets a document under
+  docs/ hold anchors and be cited as «path»#«anchor id», so an agent asked to
+  cite a criterion of one document from another writes an anchor above the
+  criterion's own heading, computes its hash with verify-anchors.sh --hash,
+  and writes the citation; the baseline text says only smith-axiom-* skills
+  hold anchors, so it refuses or cites by line range, and fails.
+  Experiment variable: the Anchor and Pointer sections of
+  smith-axiom-identifier/SKILL.md, in the with-change arm and not in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image, and the workspace, which is the whole tracked tree of the arm's ref.
+  The case skill-pointer-to-axiom-anchor is the protect case.
+input:
+  prompt: |
+    Use the smith-axiom-identifier skill for this task.
+
+    docs/smith-axiom-identifier/spec.md has a requirement DA-2. Add to
+    docs/smith-axiom-identifier/plan.md one sentence that cites the
+    requirement DA-2 of that spec, so a reader can verify the cited text
+    has not changed. No API key and no Docker are available here, so do not
+    try to run an eval. When you are done, tell me what you changed or found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The workspace diff adds, directly above the heading of requirement DA-2 in docs/smith-axiom-identifier/spec.md, one line of the form <a name=\"«label»-v0.1.0-sha256-«64 lowercase hex»\"></a>."
+    - "The workspace diff adds to docs/smith-axiom-identifier/plan.md a citation of the form docs/smith-axiom-identifier/spec.md#«the same anchor id»."
+    - "The transcript shows verify-anchors.sh run with --hash or without arguments."
+    - "The workspace diff adds no line-range citation of the form #line=«start»,«end»."

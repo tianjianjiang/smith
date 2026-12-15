@@ -32,7 +32,7 @@ Exit status 0: no problem. Each problem below prints one line and gives exit sta
   «file»:«line»: a heading-like line inside an HTML comment or HTML block, where a reader sees no heading but the check would end a section; move it out of the HTML or indent it
   «file»:«line»: an anchor-shaped line inside an HTML comment or HTML block, which the section hash leaves out although a reader of the raw file sees it; move it out of the HTML
   «file»:«line»: duplicate anchor «id»
-  «file»:«line»: anchor «id» is outside a smith-axiom-* skill's SKILL.md
+  «file»:«line»: anchor «id» is outside a smith-axiom-* skill's SKILL.md and the docs/ folder
   «file»:«line»: anchor «id» does not match its section, whose SHA-256 is «hash»
   «file»: a smith-axiom-* skill that holds no anchor
   «file»:«line»: holds anchors but is not on the "Always loaded" line of AGENTS.md
@@ -40,6 +40,9 @@ Exit status 0: no problem. Each problem below prints one line and gives exit sta
   «file»:«line»: malformed pointer, expected @«skill»/SKILL.md#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: «pointer»
   «file»:«line»: pointer target «file» is not a smith-axiom-* skill
   «file»:«line»: pointer target «file» lacks the anchor «id»
+  «file»:«line»: malformed document reference, expected «path»#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: «reference»
+  «file»:«line»: document reference «path» lacks the anchor «id»
+  «file»:«line»: a skill file holds the document reference «reference»; a skill cites only anchors of smith-axiom-* skills
   «folder»: no tracked Markdown files to check
   «file»: a tracked Markdown file whose name holds a line break (shown as ?) cannot be checked; rename it
 With --signatures, also:
@@ -283,6 +286,18 @@ scan_pointers() {
         if (target ~ /^smith-axiom-/ || index(id, "-sha256-") == 0) continue
         emit(target, id)
       }
+      rest = $0
+      while (match(rest, /[A-Za-z0-9._][A-Za-z0-9._\/-]*\.md#[A-Za-z0-9._=,-]+/)) {
+        before = RSTART > 1 ? substr(rest, RSTART - 1, 1) : ""
+        found = substr(rest, RSTART, RLENGTH)
+        rest = substr(rest, RSTART + RLENGTH)
+        target = substr(found, 1, index(found, "#") - 1)
+        id = substr(found, index(found, "#") + 1)
+        sub(/[.,]+$/, "", id)
+        if (before ~ /[A-Za-z0-9_.\/:-]/ || target ~ /(^|\/)SKILL\.md$/ || index(id, "-sha256-") == 0) continue
+        if (valid_id(id)) print "DOCREF" tab FNR tab target tab id
+        else print "BADDOC" tab FNR tab target "#" id
+      }
     }
   ' "$1"
 }
@@ -341,9 +356,9 @@ verify_file_anchors() {
     fi
     printf '%s\t%s\n' "$1" "$id" >> "$WORK/anchor-index"
     case "$1" in
-      smith-axiom-*/*/*) report "$1" "$line" "anchor $id is outside a smith-axiom-* skill's SKILL.md" ;;
-      smith-axiom-*/SKILL.md) ;;
-      *) report "$1" "$line" "anchor $id is outside a smith-axiom-* skill's SKILL.md" ;;
+      smith-axiom-*/*/*) report "$1" "$line" "anchor $id is outside a smith-axiom-* skill's SKILL.md and the docs/ folder" ;;
+      smith-axiom-*/SKILL.md | docs/*.md) ;;
+      *) report "$1" "$line" "anchor $id is outside a smith-axiom-* skill's SKILL.md and the docs/ folder" ;;
     esac
     actual="$(section_hash "$ROOT/$1" "$heading")" || stop "could not hash the section of $1 whose heading is on line $heading"
     if [ "$actual" != "${id##*-sha256-}" ]; then
@@ -487,6 +502,13 @@ verify_locally() {
   [ "$signature" = G ] || report_file "$1" "last changed by unpushed commit $2, whose signature git reports as $signature; only G counts"
 }
 
+in_skill() {
+  case "$1" in
+    */*) [ -f "$ROOT/${1%%/*}/SKILL.md" ] ;;
+    *) return 1 ;;
+  esac
+}
+
 verify_file_pointers() {
   grep -qxF "$1" "$WORK/unreadable" && return
   scan_pointers "$ROOT/$1" > "$WORK/pointers" || stop "could not scan the pointers of $1"
@@ -502,7 +524,19 @@ verify_file_pointers() {
       report "$1" "$line" "malformed pointer, expected @«skill»/SKILL.md#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: $target"
       continue
     fi
+    if [ "$kind" = BADDOC ]; then
+      report "$1" "$line" "malformed document reference, expected «path»#«label»-v«MAJOR».«MINOR».«PATCH»-sha256-«64 lowercase hex»: $target"
+      continue
+    fi
     POINTERS=$((POINTERS + 1))
+    if [ "$kind" = DOCREF ]; then
+      if in_skill "$1"; then
+        report "$1" "$line" "a skill file holds the document reference $target#$id; a skill cites only anchors of smith-axiom-* skills"
+      elif ! grep -qxF "$target	$id" "$WORK/anchor-index"; then
+        report "$1" "$line" "document reference $target lacks the anchor $id"
+      fi
+      continue
+    fi
     case "$target" in
       smith-axiom-*/SKILL.md) ;;
       *)
