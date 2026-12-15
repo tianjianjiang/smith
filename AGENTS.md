@@ -18,10 +18,7 @@ DRY, KISS, YAGNI, SOLID — defined in @smith-principles/SKILL.md
 ## Skill Loading
 
 **Skills auto-trigger by their frontmatter `description`** — the native Claude
-Code mechanism. The `skill-router` UserPromptSubmit hook
-(`@smith-ctx-claude/scripts/skill-router.mjs`, table `skill-triggers.json`)
-adds advisory candidate skills from your input, where it is registered. It is
-not relied on to trigger a skill.
+Code mechanism.
 
 Skills stay loaded once invoked; there is no unload step. See
 `@smith-ctx-claude/SKILL.md`.
@@ -40,13 +37,9 @@ do not skip it because the Skill tool already logs the call.
 
 ## Semantic Activation
 
-Skills auto-trigger by frontmatter `description`; the skill-router
-UserPromptSubmit hook (`@smith-ctx-claude/scripts/skill-router.mjs`, table
-`skill-triggers.json`) only adds advisory candidates and is not relied on.
-The full human-readable
-trigger table lives in `smith-ctx-claude/REFERENCE.md` (keep it in sync with
-`skill-triggers.json`). The verify-before-proposing rule for
-external-dependency recommendations lives in `@smith-research/SKILL.md`.
+Skills auto-trigger by frontmatter `description`. The verify-before-proposing
+rule for external-dependency recommendations lives in
+`@smith-research/SKILL.md`.
 
 ## Related
 
