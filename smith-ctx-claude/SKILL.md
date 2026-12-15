@@ -115,12 +115,14 @@ Stop hook `enforce-clear.sh` blocks at 60% context. Uses real token counts from 
 - `[SMITH_CTX_AUTO_RESET_BLOCKED]`, or an uncoded block reason that says
   "Checkpoint this session, then /clear.": checkpoint as above, then stop
   without another tool call
-- `[SMITH_CTX_CONTINUED]`: the work moved to the background session the
-  reason names; end the turn without further work
+- `[SMITH_CTX_CONTINUED]`: the work moved to the new session the reason
+  names, a background session or a new Orca session; end the turn without
+  further work
 - Tell the user to `/clear` when a message of the hook says to, and never
   after `[SMITH_CTX_CONTINUED]`
 
-Automatic continuation runs in background sessions;
+Automatic continuation runs in background sessions, and in a foreground
+session hosted in Orca whose profile is shown to stay the same;
 `CTX_AUTO_RESET_DISPATCH=0` in a settings `env` block turns it off. States,
 transitions and codes: the spec section named above and its "Outcome
 codes". Launch details and limits:

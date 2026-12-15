@@ -49,8 +49,31 @@ IFS=$'\x1f' read -r STOP_HOOK_ACTIVE SESSION_ID HOOK_CWD TRANSCRIPT_PATH < <(
     ] | join("\u001f")' 2>/dev/null
 ) || { STOP_HOOK_ACTIVE="false"; SESSION_ID=""; HOOK_CWD=""; TRANSCRIPT_PATH=""; }
 
+hosted_in_orca() {
+    [[ -n "${ORCA_TERMINAL_HANDLE:-}" && -z "${CLAUDE_JOB_DIR:-}" ]]
+}
+
+# The successor that Orca starts follows the account Orca selects for new
+# launches, not the profile of this session. It is shown to keep the profile
+# only when this session runs under the default profile and Orca selects the
+# provider's own sign-in. Every other case, a failing query included, is not.
+profile_stays_the_same_in_orca() {
+    [[ -z "${CLAUDE_CONFIG_DIR:-}" ]] && command -v orca > /dev/null 2>&1 || return 1
+    orca account list --agent claude --json 2>/dev/null \
+        | jq -e '.ok == true and (.result | type == "object" and has("activeAccountId") and .activeAccountId == null)' > /dev/null 2>&1
+}
+
 auto_reset_dispatch_enabled() {
-    [[ -n "${CLAUDE_JOB_DIR:-}" && "${CTX_AUTO_RESET_DISPATCH:-}" != "0" && -n "${CHECKPOINT_READ_ONE_BACKEND:-}" ]]
+    [[ "${CTX_AUTO_RESET_DISPATCH:-}" != "0" && -n "${CHECKPOINT_READ_ONE_BACKEND:-}" ]] || return 1
+    [[ -n "${CLAUDE_JOB_DIR:-}" ]] && return 0
+    if [[ -z "${ORCA_DISPATCH_ENABLED:-}" ]]; then
+        if hosted_in_orca && profile_stays_the_same_in_orca; then ORCA_DISPATCH_ENABLED=yes; else ORCA_DISPATCH_ENABLED=no; fi
+    fi
+    [[ "$ORCA_DISPATCH_ENABLED" == yes ]]
+}
+
+successor_runs_in_orca() {
+    [[ -z "${CLAUDE_JOB_DIR:-}" ]]
 }
 
 eligible_restore_flags() {
@@ -241,10 +264,24 @@ dispatch_successor_session() {
     label=$(sed -n '4p' "$flag")
     if launch_successor "$label" "$(sed -n '2p' "$flag")"; then
         move_file_to_temp "$flag"
-        json_system_message SMITH_CTX_CONTINUED "Context reset: the work continues in background session ${SUCCESSOR_ID} named \"${SUCCESSOR_NAME}\"."
+        json_system_message SMITH_CTX_CONTINUED "$(continued_text)"
     else
         json_system_message SMITH_CTX_DISPATCH_FAILED "$(dispatch_failed_text "$label")"
     fi
+}
+
+continued_text() {
+    if successor_runs_in_orca; then
+        printf 'Context reset: the work continues in a new Orca session started for this worktree.'
+    else
+        printf 'Context reset: the work continues in background session %s named "%s".' "$SUCCESSOR_ID" "$SUCCESSOR_NAME"
+    fi
+}
+
+launch_successor_in_orca() {
+    local prompt="$1"
+    LAUNCH_OUTPUT=$(cd -- "${HOOK_CWD:-${PWD:-}}" && orca agent launch --agent claude --worktree current --prompt "$prompt" < /dev/null 2>&1) || return 1
+    SUCCESSOR_ID=orca
 }
 
 launch_successor() {
@@ -252,6 +289,7 @@ launch_successor() {
     SUCCESSOR_NAME="${checkpoint_time:+${checkpoint_time:0:16} }${label}"
     SUCCESSOR_ID=""
     prompt="This session continues an earlier session whose context was full. Restore the checkpoint \"${label}\": ${CHECKPOINT_READ_ONE_BACKEND}. Then report the restored context and continue the work thread."
+    successor_runs_in_orca && { launch_successor_in_orca "$prompt"; return; }
     mode=$(jq -r '.permission_mode // empty' <<<"$INPUT" 2>/dev/null)
     local launch_options=(--bg "--name=${SUCCESSOR_NAME}")
     [[ -n "$mode" ]] && launch_options+=(--permission-mode "$mode")
@@ -262,11 +300,13 @@ launch_successor() {
 
 dispatch_failed_text() {
     local reason
+    local starting="dispatching a background session"
+    successor_runs_in_orca && starting="starting a new Orca session"
     reason=$(first_output_line "$LAUNCH_OUTPUT")
     if [[ "${2:-flagged}" == unflagged ]]; then
-        printf 'Context reset: dispatching a background session for checkpoint "%s" failed%s; no restore flag was written for it, so restore it by its label in a new session.' "$1" "${reason:+ (${reason})}"
+        printf 'Context reset: %s for checkpoint "%s" failed%s; no restore flag was written for it, so restore it by its label in a new session.' "$starting" "$1" "${reason:+ (${reason})}"
     else
-        printf 'Context reset: dispatching a background session for checkpoint "%s" failed%s; /clear still restores the checkpoint.' "$1" "${reason:+ (${reason})}"
+        printf 'Context reset: %s for checkpoint "%s" failed%s; /clear still restores the checkpoint.' "$starting" "$1" "${reason:+ (${reason})}"
     fi
 }
 
@@ -295,7 +335,7 @@ dispatch_from_state() {
     if launch_successor "$label" "$(sed -n '2p' "$flag" 2>/dev/null)"; then
         "$STATE_SCRIPT" "$SESSION_ID" dispatched "successor=${SUCCESSOR_ID}" > /dev/null 2>&1
         set_consumed_restore_flag_aside "$flag"
-        json_stop_block "$(coded SMITH_CTX_CONTINUED "Context reset: the work continues in background session ${SUCCESSOR_ID} named \"${SUCCESSOR_NAME}\". End this turn without further work.")"
+        json_stop_block "$(coded SMITH_CTX_CONTINUED "$(continued_text) End this turn without further work.")"
     else
         "$STATE_SCRIPT" "$SESSION_ID" dispatch-unrecognized > /dev/null 2>&1
         json_system_message SMITH_CTX_DISPATCH_FAILED "$(dispatch_failed_text "$label" "$([[ -f "$flag" ]] || echo unflagged)")"
@@ -336,7 +376,7 @@ stop_answer_of_state() {
     local percentage="$1" active="$2" high=0 dispatch=off answer
     [[ -n "$SESSION_ID" && -x "$STATE_SCRIPT" ]] || { echo "$STATE_UNSPECIFIED"; return; }
     [[ "$percentage" =~ ^[0-9]+$ && $percentage -ge $CRITICAL_PCT ]] && high=1
-    auto_reset_dispatch_enabled && dispatch=on
+    [[ $high -eq 1 ]] && auto_reset_dispatch_enabled && dispatch=on
     answer=$("$STATE_SCRIPT" "$SESSION_ID" stop "high=${high}" "active=${active}" "dispatch=${dispatch}" "worked=$(worked_since_the_checkpoint)" 2>/dev/null) || answer="$STATE_UNSPECIFIED"
     echo "$answer"
 }
@@ -359,7 +399,9 @@ state_records_this_session() {
 already_continued_text() {
     local successor
     successor=$(state_field successor)
-    if [[ -n "$successor" ]]; then
+    if [[ "$successor" == orca ]]; then
+        printf 'Context reset: the work already continues in a new Orca session; this stop is allowed.'
+    elif [[ -n "$successor" ]]; then
         printf 'Context reset: the work already continues in background session %s; this stop is allowed.' "$successor"
     else
         printf 'Context reset: a background session was already tried for this checkpoint and is not tried again; this stop is allowed.'
@@ -545,7 +587,11 @@ block_reason_is_coded() {
 }
 
 if block_reason_is_coded; then
-    REASON=$(coded "$AUTO_RESET_BLOCKED" "${STATUS}. Checkpoint this session; a fresh background session then continues from the checkpoint.")
+    if successor_runs_in_orca; then
+        REASON=$(coded "$AUTO_RESET_BLOCKED" "${STATUS}. Checkpoint this session; a new Orca session then continues from the checkpoint.")
+    else
+        REASON=$(coded "$AUTO_RESET_BLOCKED" "${STATUS}. Checkpoint this session; a fresh background session then continues from the checkpoint.")
+    fi
 else
     REASON="${STATUS}. Checkpoint this session, then /clear."
 fi

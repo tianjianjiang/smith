@@ -70,7 +70,10 @@ successor and print nothing.
 ## Update of 2026-12-15
 
 Authoritative code: `smith-ctx-claude/scripts/enforce-clear.sh` and
-`smith-ctx-claude/scripts/ctx-reset-state.sh`. Decisions:
+`smith-ctx-claude/scripts/ctx-reset-state.sh`. Tests:
+`tests/smith-ctx-claude/scripts/ctx-reset-state.sh` (EC-7) and
+`smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh` (EC-8 to
+EC-10), with `claude` and `orca` stubbed on `PATH`. Decisions:
 [2026-12-08-orca-successor-profile-guard](adr/2026-12-08-orca-successor-profile-guard.md)
 and [2026-12-15-state-lock](adr/2026-12-15-state-lock.md). Shipped in two
 units: EC-7, then EC-8 to EC-10.
@@ -142,8 +145,8 @@ shall start no successor.
 - Then `orca agent launch` is not called, and the answer is the text of a
   foreground session today: the user is told to `/clear`.
 
-The same holds when `orca` is missing, when the account query fails, and when
-`activeAccountId` is not null.
+The same holds when `orca` is missing or does not answer, and when
+`activeAccountId` is not null or absent.
 
 ## EC-10 Fallback (Orca launch)
 
