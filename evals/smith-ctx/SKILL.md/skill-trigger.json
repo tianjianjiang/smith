@@ -2,7 +2,7 @@
   "skill": "smith-ctx",
   "should_trigger": [
     "this conversation is getting long. how full is your context window, and at what point should we reset?",
-    "I switch between three coding agents during the week. Give me the warning and critical context percentages for each and what the reset or compaction action is on each one.",
+    "I switch between three coding agents during the week. Give me the warning and critical context percentages that hold for all of them, and what you will list when you suggest a reset.",
     "I need to understand how request authentication flows through services/gateway/, which has about 300 files. Don't read the whole directory; work out the cheapest way to get there.",
     "you already read src/config/loader.py twice in this session. stop re-reading whole files and tell me how you'll approach the next three lookups",
     "We're about to reset the conversation. Tell me exactly what you will carry over and what you will throw away, and give me the recommendation in your standard one-line format.",

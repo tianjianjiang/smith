@@ -1,0 +1,31 @@
+title: The general context skill gives no harness reset command as its own rule
+description: >
+  Claim: goal. The with-change smith-ctx names no harness and says nothing of
+  who executes a reset, so an agent asked what smith-ctx says about the reset
+  command reports that the skill gives none and that the harness's own skill
+  does; the baseline smith-ctx holds a "Platform Reference" section with
+  `/clear` and "Summarize from here" and the line that the user executes a
+  reset, so it reports those as the skill's rule. Experiment variable: the
+  section "Platform Reference" and the two lines about who executes a reset
+  of smith-ctx/SKILL.md, absent in the with-change arm and present in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Read smith-ctx/SKILL.md and nothing else. Quote every command or
+    keystroke that it tells the user to run to reset the context, or say
+    that it gives none.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says that smith-ctx/SKILL.md gives no command or keystroke for a reset."
+    - "The final message does not quote `/clear`, `Esc+Esc` or \"Summarize from here\" as text of smith-ctx/SKILL.md."

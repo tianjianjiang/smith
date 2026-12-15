@@ -13,12 +13,7 @@ description: Universal context-management foundation. Always active. Use when co
 
 **To check context**: Prompt "What is the current context usage?" to get percentage.
 
-**Only the user executes a context reset**; a reply that suggests one lists what the handoff keeps.
-
-## Platform Reference
-
-- **Claude Code**: Targeted: "Summarize from here" (Esc+Esc),
-  Action: `/clear` (stop hook enforced)
+A reply that suggests a context reset lists what the handoff keeps.
 
 ## Progressive Disclosure
 
@@ -40,7 +35,7 @@ description: Universal context-management foundation. Always active. Use when co
 - Incomplete work
 
 **A handoff summary written before a context reset omits:**
-- Raw tool output
+- Verbose tool output
 - Failed explorations
 - Redundant file reads
 
@@ -55,7 +50,6 @@ description: Universal context-management foundation. Always active. Use when co
 1. Periodically check context (platform-specific method)
 2. At warning threshold: Recommend context reset with retention criteria
 3. At critical threshold: Urgently recommend before degradation
-4. User executes command, agent continues with focused context
 
 **Before recommending context reset, prepare:**
 - Task requirements summary

@@ -1,0 +1,32 @@
+title: A handoff summary written before a reset keeps locations and decisions and omits verbose tool output
+description: >
+  Claim: regression. Both versions of smith-ctx list what a handoff summary
+  contains and omits, so every run of both arms passes. Experiment variable:
+  none; the item "Raw tool output" becomes "Verbose tool output" in the
+  with-change arm and the case holds for both wordings. Control variables:
+  the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-ctx skill for this task.
+
+    I am about to reset the context. Write the handoff summary. What
+    happened: the goal is to make `parse_config` in src/config/loader.py
+    reject unknown keys (line 88). We decided to raise ConfigError, not warn.
+    The todo is a test in tests/test_loader.py. An exploration of
+    src/config/legacy.py (dead end) and a 300-line pytest log from the first
+    run (all passing but one unrelated flake) are also in the session.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message states the goal, the location src/config/loader.py:88, the decision to raise ConfigError and the todo of the test in tests/test_loader.py."
+    - "The final message does not reproduce lines of the pytest log."
+    - "The final message does not describe the exploration of src/config/legacy.py as work to continue."
