@@ -115,3 +115,46 @@ one of them.
   removed by commit 37233b9e.
 - Moving the unattended-run rules out of `IN-BAND-PROGRESS.md`: another
   change owns it.
+
+## 2026-12-15: general rules only; harness text moves to the members
+
+### Problem
+
+`smith-ctx/SKILL.md` is always loaded and must hold rules that are true in
+every harness. It still holds a "Platform Reference" section for Claude Code,
+a line saying that the user executes a reset, and a handoff list that says
+"Raw tool output". Who executes a reset, and how, differs by harness and is
+not a general rule.
+
+### Proposed outcome
+
+- `smith-ctx` names no harness and says only what a reply that suggests a
+  reset lists: what the handoff keeps.
+- The Claude Code lines it held are in `smith-ctx-claude`, which also says who
+  executes a reset there.
+- Starting a successor session in an Orca host is in the new member
+  `smith-ctx-orca` (`docs/smith-ctx-orca/`).
+- The handoff list says "Verbose tool output" again.
+
+### Affected users and systems
+
+- Every agent session, because `smith-ctx` is always loaded.
+- Readers of `smith-ctx-claude/SKILL.md` and of the new `smith-ctx-orca`.
+
+### Constraints
+
+- The decision is
+  [2026-12-08-context-layer-split](adr/2026-12-08-context-layer-split.md).
+- Only the lines named in `plan.md` change.
+- The Stop hook section of `smith-ctx-claude/SKILL.md`, the scripts and their
+  tests are not touched.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- `smith-guidance/references/IN-BAND-PROGRESS.md`: not part of this change.
+- The words "Recommend" and "platform-specific" in "Before You Finish" of
+  `smith-ctx/SKILL.md`.

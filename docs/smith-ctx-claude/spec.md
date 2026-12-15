@@ -79,3 +79,9 @@ shall not change.
 - Given the branch and `origin/main`
 - When Proof command 8 diffs `smith-ctx-claude` except `REFERENCE.md`
 - Then it prints nothing
+
+## 2026-12-15: who executes a reset in Claude Code
+
+The requirement is §claude-reset-actor of `docs/smith-ctx/spec.md`, section
+dated 2026-12-15; its scenario is carried out by Proof command 4 of
+`docs/smith-ctx/plan.md`, section of the same date.
