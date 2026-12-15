@@ -67,3 +67,73 @@ harnesses that the repository no longer supports.
 - Whether pi reads `AGENTS.md`, exposes a context-usage percentage and
   loads loose `.md` files at a skills root: verification only, reported
   with the pull request; no line of this change depends on it.
+
+## 2026-12-15: AGENTS.md keeps only what every harness needs
+
+This section settles the open question above about "Checkpoint & Reload
+Prerequisites", "Claude Code Skills Integration" and "Platform
+Compatibility"; the Serena question stays open only for the personal skill
+outside this repository.
+
+### Problem
+
+Every harness reads `AGENTS.md`, pi included. Five of its sections, and part
+of two more, speak to Claude Code alone or repeat a skill that already holds
+the rule:
+
+- "Claude Code Skills Integration" gives the symlink for Claude Code skill
+  discovery.
+- "Serena MCP Integration" restates tool preferences that `smith-serena`
+  holds, and carries a Claude Code fact (it auto-loads `CLAUDE.md`, not a
+  bare `AGENTS.md`).
+- "Checkpoint & Reload Prerequisites" and "Guard Hooks" describe Claude Code
+  hooks; `smith-checkpoint`, `smith-git` and `smith-worktree` hold the rules.
+- "Skill Loading" tells the reader to invoke a skill via the Skill tool,
+  which pi does not have.
+- "Available Skills" points to a catalog that lives in a Claude Code skill.
+- "Platform Compatibility" lists the harnesses that read `AGENTS.md`; the
+  list is not a rule for an agent and ages quickly.
+
+The earlier decision on platform sections left these in place until a
+decision covered them. Each costs tokens in every session of every harness.
+
+### Proposed outcome
+
+- `AGENTS.md` holds only content that every harness needs.
+- The Claude Code-only content is in `smith-ctx-claude/REFERENCE.md`, where
+  a rule has no home yet; where `smith-checkpoint`, `smith-git`,
+  `smith-worktree` or `smith-skills` holds it, `REFERENCE.md` points there
+  and copies nothing.
+- "Serena MCP Integration" is one pointer to `smith-serena`.
+- "Platform Compatibility" is deleted whole.
+- Every pointer and link that was removed or moved still resolves.
+
+### Affected users and systems
+
+- Every session of every harness, which loads `AGENTS.md`.
+- Readers of `smith-ctx-claude/REFERENCE.md`, a skill file read on demand.
+
+### Constraints
+
+- The `skill-router` sentences of "Skill Loading" and "Semantic
+  Activation" do not change: another open change removes the router and
+  edits those lines.
+- The "Always loaded" line and the "Token budget" line do not change:
+  packaging is decided separately.
+- No text of this change states a number of skills.
+
+### Open questions
+
+- The first paragraph of "Skill Loading" still calls description triggering
+  "the native Claude Code mechanism", and "Skill Notification" still
+  mentions the Skill tool. Both sit beside the router sentences or outside
+  the sections named above; they stay.
+
+### Out of scope
+
+- The router sentences, the "Always loaded" line and the "Token budget"
+  line (see Constraints).
+- Whether the curated catalog in `smith-ctx-claude/REFERENCE.md` matches the
+  skill folders today.
+- The sections "Skill Notification", "Proactive Context Management",
+  "Core Principles" and "Related".

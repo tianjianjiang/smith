@@ -43,3 +43,39 @@ shall still name the stop hook.
 - Given the eval file
 - When Proofs 4 and 5 search its `should_trigger` queries
 - Then none holds `handed me a label`, and one holds `stop hook`
+
+## 2026-12-15: Claude Code-only content from AGENTS.md
+
+Ids below belong to this section; "Proof command" is the numbered command of
+the section of `docs/AGENTS.md/plan.md` dated 2026-12-15.
+
+### §reference-skill-tool
+
+**EARS**: The section "Skills Directory Integration" of `REFERENCE.md` shall
+tell the reader to invoke a skill via the Skill tool and to read a `SKILL.md`
+by hand only to quote or edit it.
+
+**GWT**:
+- Given `smith-ctx-claude/REFERENCE.md`
+- When Proof command 2 searches for "invoke the skill via the Skill tool"
+- Then it prints one line of `REFERENCE.md`
+
+### §reference-pointers
+
+**EARS**: The same section shall point to `smith-skills`, `smith-git`,
+`smith-worktree` and `smith-checkpoint` without restating their rules.
+
+**GWT**:
+- Given `smith-ctx-claude/REFERENCE.md`
+- When Proof command 4 searches that section
+- Then it finds the four pointers and no "auto-loads"
+
+### §skill-unchanged
+
+**EARS**: `smith-ctx-claude/SKILL.md` and the scripts of `smith-ctx-claude`
+shall not change.
+
+**GWT**:
+- Given the branch and `origin/main`
+- When Proof command 8 diffs `smith-ctx-claude` except `REFERENCE.md`
+- Then it prints nothing
