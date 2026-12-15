@@ -85,3 +85,55 @@ ends green.
 ## Out of scope
 
 - Any other case of the file.
+
+# 2026-12-08: A bare resume with several candidates is blocked
+
+## Problem
+
+After `/clear`, a first message of only "resume" or "continue" leaves the
+agent with nothing to say which work to restore. When several checkpoints or
+plans could be meant, the agent has picked one. In three of 172 recorded bare
+resumes the pick was wrong and drew a complaint. One of them is the case that
+the `on-session-clear.sh` paragraph for a bare resume (#428) targets: no
+reload flag existed, and the agent took a label from a `CLAUDE.md` of the
+worktree. That paragraph is only a sentence for the agent to follow, and the
+agent can ignore it. The `SessionStart` hook also cannot read the first
+message, so it cannot tell a bare resume from any other opening.
+
+## Proposed outcome
+
+When the first message after `/clear` is a bare resume and two or more
+distinct candidates exist, the `UserPromptSubmit` hook `inject-plan.sh` blocks
+the message and shows the user the candidates by name, so the user types which
+one. Nothing reaches the agent for that message. In every other case the hook
+behaves as before. The paragraph in `on-session-clear.sh` is removed.
+
+## Affected users and systems
+
+- Users who open a session with "resume" or "continue" after `/clear`.
+- `smith-ctx-claude/scripts/inject-plan.sh`, `lib-plan.sh` and
+  `on-session-clear.sh`, their tests, and the hook table in
+  `smith-mode-plan-claude/references/HOOKS.md`.
+- Claude Code only. The smith hooks do not run in pi.
+
+## Constraints
+
+- A block shows the user a reason and adds nothing to the agent's context.
+- Candidates are counted by distinct name, not by the five entries that
+  `on-session-clear.sh` lists, because that list always has five.
+- A checkpoint flag records a free-text label and no plan path, so a flag and
+  a plan are counted separately even when they are the same work.
+- The `smith-guidance` rule to ask instead of assuming stays.
+- No change to hook registration.
+
+## Open questions
+
+- None.
+
+## Out of scope
+
+- A bare resume in the middle of a session, or with no restart marker.
+- Checkpoint flags that `SessionStart` already consumed: it asks for two or
+  more of them itself.
+- Choosing among candidates for the user, and any change to the tool that
+  writes checkpoints.

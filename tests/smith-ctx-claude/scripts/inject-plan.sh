@@ -83,7 +83,7 @@ export _SMITH_PPID=$$
 
 PASS=0
 FAIL=0
-TOTAL=211
+TOTAL=223
 
 # Two keys, deliberately different -- mirroring lib-context.sh.
 # .plan-state-* files are keyed by CWD alone (plan_state_key), so every session
@@ -2114,8 +2114,7 @@ mkdir -p "$CWD_71" "$CWD_71_FOREIGN"
 # fixture, not the code, would be carrying the false claim.
 git -C "$CWD_71_FOREIGN" init -q 2>/dev/null
 git -C "$CWD_71" init -q 2>/dev/null
-# Plans are set aside too: two listed plans make the hook ask on a bare resume, which
-# is a different question from the offer of a flag this test asserts against.
+# Plans are set aside too, so the output holds only the offer of the flag.
 set_aside "$PLANS_DIR"/.pending-memory-restore-* "$PLANS_DIR"/*.md
 MR_FLAG_71="$PLANS_DIR/.pending-memory-restore-20260815T000071-71071"
 printf '%s\n%s\n%s\n%s\n' "sess_71" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$CWD_71_FOREIGN" "checkpoint-71" > "$MR_FLAG_71"
@@ -5805,8 +5804,8 @@ else
     echo "  FAIL (stderr: $(cat "$TEST_DIR/err-216.txt"))"; FAIL=$((FAIL + 1))
 fi
 
-# --- Tests 219-220: a bare resume with several plans and no flag asks which ---
-echo "Test 219: on-session-clear: two plans, no flag -> rule to ask which on a bare resume, headless fallback"
+# --- Tests 219-220: SessionStart lists plans and carries no bare-resume rule (inject-plan.sh blocks it, Tests 221-232) ---
+echo "Test 219: on-session-clear: two plans, no flag -> plans listed, no ask paragraph for a bare resume"
 CWD_219="$TEST_DIR/worktree-219"
 mkdir -p "$CWD_219"
 set_aside "$PLANS_DIR"/*.md "$PLANS_DIR"/.plan-state-* "$PLANS_DIR"/.pending-reload-* "$PLANS_DIR"/.pending-memory-restore-*
@@ -5815,9 +5814,8 @@ printf '%s\n' '# Plan B' '' '- [ ] Task B' > "$PLANS_DIR/plan-219-b.md"
 OUTPUT=$(echo '{"cwd":"'"$CWD_219"'"}' | bash "$TEST_DIR/on-session-clear.sh")
 if assert_contains "219" "$OUTPUT" "plan-219-a.md" && \
    assert_contains "219" "$OUTPUT" "plan-219-b.md" && \
-   assert_contains "219" "$OUTPUT" "only asks to resume" && \
-   assert_contains "219" "$OUTPUT" "AskUserQuestion" && \
-   assert_contains "219" "$OUTPUT" "resume none" && \
+   assert_not_contains "219" "$OUTPUT" "only asks to resume" && \
+   assert_not_contains "219" "$OUTPUT" "AskUserQuestion" && \
    assert_contains "219" "$OUTPUT" "Signal: fresh-start"; then
     echo "  PASS"; PASS=$((PASS + 1))
 else
@@ -5833,6 +5831,196 @@ if assert_contains "220" "$OUTPUT" "plan-219-a.md" && \
 else
     echo "  FAIL"; FAIL=$((FAIL + 1))
 fi
+
+# --- Tests 221-232: inject-plan.sh blocks an ambiguous bare resume (BR-1 to BR-7) ---
+# Fixture: a fresh directory, no plans, no flags, and the restart marker `clear` that
+# mark-session-restart.sh writes at /clear, consumed by the first prompt after it.
+br_setup() {
+    BR_CWD="$TEST_DIR/worktree-br-$1"
+    mkdir -p "$BR_CWD"
+    set_aside "$PLANS_DIR"/*.md "$PLANS_DIR"/.plan-state-* "$PLANS_DIR"/.pending-reload-* \
+        "$PLANS_DIR"/.pending-memory-restore-* "$PLANS_DIR"/.session-restart-*
+    BR_KEY=$(compute_session_key "$BR_CWD")
+}
+br_marker() {
+    printf '%s\n%s\n%s\n' "clear" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$BR_CWD" > "$PLANS_DIR/.session-restart-${BR_KEY}"
+}
+br_plan() {
+    printf '%s\n' "# $1" '' '- [ ] Task' > "$PLANS_DIR/$1.md"
+}
+# $1 = id, $2 = label, $3 = cwd the flag records, $4 = optional owner key
+br_flag() {
+    printf '%s\n%s\n%s\n%s\n%s\n' "sess_$1" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$3" "$2" "${4:-}" \
+        > "$PLANS_DIR/.pending-memory-restore-20261208T0000${1}-${1}"
+}
+br_run() {
+    echo '{"prompt":"'"$1"'","session_id":"sess_br","cwd":"'"$BR_CWD"'"}' | bash "$TEST_DIR/inject-plan.sh"
+}
+# Passes when the output is one block whose reason holds every needle after $2.
+br_blocks() {
+    local out="$1" decision reason
+    shift
+    decision=$(echo "$out" | jq -r '.decision // empty' 2>/dev/null)
+    reason=$(echo "$out" | jq -r '.reason // empty' 2>/dev/null)
+    [[ "$decision" == "block" ]] || { echo "  ASSERT FAILED: no block, got: $(echo "$out" | head -3)"; return 1; }
+    echo "$out" | jq -e 'has("hookSpecificOutput") | not' >/dev/null 2>&1 \
+        || { echo "  ASSERT FAILED: block carries hookSpecificOutput"; return 1; }
+    local needle
+    for needle in "$@"; do
+        assert_contains "br" "$reason" "$needle" || return 1
+    done
+    echo "  Reason shown to the user:"
+    echo "$reason" | sed 's/^/    | /'
+}
+
+echo "Test 221: two checkpoints, bare resume after /clear -> block listing both labels"
+br_setup 221; br_marker
+br_flag 221a "auth-refactor" "$BR_CWD"
+br_flag 221b "hook-docs" "$BR_CWD"
+OUTPUT=$(br_run "continue.")
+if br_blocks "$OUTPUT" "2 candidates" "checkpoint: auth-refactor" "checkpoint: hook-docs" \
+       "for example: resume " "(Nothing was sent to the agent.)"; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 222: no flag, two fresh plans, bare resume after /clear -> block listing both plans"
+br_setup 222; br_marker
+br_plan plan-auth; br_plan plan-hooks
+OUTPUT=$(br_run "resume")
+if br_blocks "$OUTPUT" "2 candidates" "plan: plan-auth.md" "plan: plan-hooks.md" \
+       "for example: !load-plan plan-" "(Nothing was sent to the agent.)"; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 223: one flag and one other fresh plan, 'Resume!' -> block listing one of each"
+br_setup 223; br_marker
+br_flag 223a "auth-refactor" "$BR_CWD"
+br_plan plan-hooks
+OUTPUT=$(br_run "Resume!")
+if br_blocks "$OUTPUT" "2 candidates" "checkpoint: auth-refactor" "plan: plan-hooks.md" \
+       "for example: resume auth-refactor" "(Nothing was sent to the agent.)"; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 224: padded, upper-case bare resume still blocks"
+br_setup 224; br_marker
+br_plan plan-one; br_plan plan-two
+OUTPUT=$(br_run "  CONTINUE  ")
+if br_blocks "$OUTPUT" "plan: plan-one.md" >/dev/null; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 225: a label with control characters is shown on one line, cleaned"
+br_setup 225; br_marker
+br_flag 225a "$(printf 'bad\033label')" "$BR_CWD"
+br_flag 225b "second" "$BR_CWD"
+OUTPUT=$(br_run "resume")
+REASON_225=$(echo "$OUTPUT" | jq -r '.reason // empty' 2>/dev/null)
+if br_blocks "$OUTPUT" "checkpoint: badlabel" >/dev/null && \
+   [[ "$REASON_225" != *$'\033'* ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 226: no flag, one fresh plan -> no block, no output"
+br_setup 226; br_marker
+br_plan plan-only
+OUTPUT=$(br_run "resume")
+if [[ -z "$OUTPUT" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL (got: $OUTPUT)"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 227: two plans of which one is older than 24 hours -> no block"
+br_setup 227; br_marker
+br_plan plan-new; br_plan plan-old
+touch -t "$(date -v-2d +%Y%m%d%H%M 2>/dev/null || date -d '2 days ago' +%Y%m%d%H%M)" "$PLANS_DIR/plan-old.md"
+OUTPUT=$(br_run "resume")
+if [[ -z "$OUTPUT" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL (got: $OUTPUT)"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 228: same label twice, another session's flag, another repository's flag -> not counted"
+br_setup 228; br_marker
+CWD_228_FOREIGN="$TEST_DIR/worktree-br-228-foreign"
+mkdir -p "$CWD_228_FOREIGN"
+git -C "$CWD_228_FOREIGN" init -q 2>/dev/null
+git -C "$BR_CWD" init -q 2>/dev/null
+br_flag 228a "same-label" "$BR_CWD"
+br_flag 228b "same-label" "$BR_CWD"
+br_flag 228c "other-session" "$BR_CWD" "feedfacefeedface"
+br_flag 228d "other-repo" "$CWD_228_FOREIGN"
+OUTPUT=$(br_run "resume")
+if [[ -z "$OUTPUT" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL (got: $OUTPUT)"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 229: a valid pending-reload flag loads its plan and does not block"
+br_setup 229; br_marker
+br_plan plan-flagged; br_plan plan-other
+printf '%s\n%s\n%s\n%s\n%s\n' "$PLANS_DIR/plan-flagged.md" "sess_229" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$BR_CWD" "plan-pending" \
+    > "$PLANS_DIR/.pending-reload-${BR_KEY}"
+OUTPUT=$(br_run "resume")
+if assert_contains "229" "$OUTPUT" "POST-CLEAR RESUME" && \
+   assert_contains "229" "$OUTPUT" "plan-flagged.md" && \
+   assert_not_contains "229" "$OUTPUT" '"decision"'; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 230: a prompt that names a plan, 'reload', or any other prompt, with two plans -> no block"
+br_setup 230
+br_plan plan-aaa; br_plan plan-bbb
+T230_OK=1
+for prompt in "resume the plan plan-aaa" "!load-plan plan-bbb" "reload" "resume it" "please continue the refactor" "hello"; do
+    br_marker
+    OUT_230=$(br_run "$prompt")
+    if [[ "$OUT_230" == *'"decision"'* ]]; then
+        echo "  ASSERT FAILED: '$prompt' was blocked"; T230_OK=0
+    fi
+done
+if [[ "$T230_OK" == "1" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 231: bare resume with no restart marker (mid-session) -> no block"
+br_setup 231
+br_plan plan-aaa; br_plan plan-bbb
+OUTPUT=$(br_run "continue")
+if [[ -z "$OUTPUT" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL (got: $OUTPUT)"; FAIL=$((FAIL + 1))
+fi
+
+echo "Test 232: marker 'compact' (not /clear) with two plans -> no block"
+br_setup 232
+br_plan plan-aaa; br_plan plan-bbb
+printf '%s\n%s\n%s\n' "compact" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$BR_CWD" > "$PLANS_DIR/.session-restart-${BR_KEY}"
+OUTPUT=$(br_run "resume")
+if [[ -z "$OUTPUT" ]]; then
+    echo "  PASS"; PASS=$((PASS + 1))
+else
+    echo "  FAIL (got: $OUTPUT)"; FAIL=$((FAIL + 1))
+fi
+set_aside "$PLANS_DIR"/*.md "$PLANS_DIR"/.pending-memory-restore-* "$PLANS_DIR"/.session-restart-*
 
 # --- Summary ---
 echo ""

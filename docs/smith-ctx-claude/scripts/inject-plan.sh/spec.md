@@ -115,3 +115,101 @@ A failing case still fails the run:
 IP-3 reads `211/211` as before: the count of cases that run is 211 after
 this change, one fewer than the 212 that ran before it (Test 22 is removed
 with the others).
+
+# 2026-12-08: A bare resume with several candidates is blocked
+
+Authoritative code: `smith-ctx-claude/scripts/inject-plan.sh`,
+`smith-ctx-claude/scripts/lib-plan.sh`,
+`smith-ctx-claude/scripts/on-session-clear.sh`, and the flag writer
+`smith-ctx-claude/scripts/write-reload-flag.sh` for the flag format. The hook
+output contract is the section "UserPromptSubmit decision control" of
+https://code.claude.com/docs/en/hooks (retrieved 2026-12-15).
+
+Terms. A bare resume is a prompt that, with surrounding whitespace and
+trailing `.`, `!`, `?` removed and lowercased, is `resume` or `continue`. A
+candidate is a distinct non-empty label of a checkpoint flag still on disk
+(fresh within 24 hours, same repository, not owned by another session) or a
+distinct plan file that passes `classify_plan_scope` and was modified within
+24 hours. The first prompt after `/clear` is the one that finds the
+`.session-restart` marker with the source `clear`.
+
+## BR-1 Two checkpoints block
+
+When the first prompt after `/clear` is a bare resume, no valid
+pending-reload flag exists and two distinct checkpoint labels are candidates,
+the hook shall answer with `decision` `block` and a reason that lists both.
+
+- Given two fresh same-repository flags with labels `auth-refactor` and
+  `hook-docs`, and the restart marker `clear`
+- When the prompt `continue.` is submitted
+- Then the output is JSON with `"decision":"block"`, the reason holds both
+  labels, and the output has no `additionalContext`.
+
+## BR-2 Two plans block
+
+When there is no flag and two fresh in-scope plans are candidates, the hook
+shall block on a bare resume and list the plan file names.
+
+- Given two plans modified within 24 hours and no flag
+- When the prompt `resume` is submitted as the first prompt after `/clear`
+- Then the output blocks and the reason holds both file names.
+
+## BR-3 One of each blocks
+
+When one checkpoint label and one other plan are candidates, the hook shall
+block and list both.
+
+- Given one fresh flag and one fresh plan
+- When the prompt `Resume!` is submitted as the first prompt after `/clear`
+- Then the output blocks and the reason holds the label and the file name.
+
+## BR-4 The reason is one text with a usable example
+
+The hook shall build the reason from one function in `lib-plan.sh`. The last
+line shall be `Type which one, for example: resume «label»` when the first
+candidate is a checkpoint, and `Type which one, for example: !load-plan
+«file»` when it is a plan, and the last line shall read `(Nothing was sent to
+the agent.)`. Control characters in a label are removed and a label is cut at
+300 characters.
+
+- Given a flag whose label holds a newline and an escape character
+- When the hook blocks
+- Then the reason holds the label on one line without the control characters.
+
+## BR-5 A single candidate proceeds as before
+
+When fewer than two candidates exist, the hook shall not block.
+
+- Given one fresh plan and no flag, or two plans of which one is older than 24
+  hours, or two flags with the same label, or a flag of another session or
+  another repository
+- When the prompt `resume` is submitted as the first prompt after `/clear`
+- Then the output is the same as before this change and holds no `decision`.
+
+## BR-6 A pending-reload flag proceeds as before
+
+When a valid pending-reload flag exists, the hook shall load the flagged plan
+and not block.
+
+- Given a valid pending-reload flag and two fresh plans
+- When the prompt `resume` is submitted as the first prompt after `/clear`
+- Then the plan of the flag is loaded and the output holds no `decision`.
+
+## BR-7 Anything else proceeds as before
+
+When the prompt is not a bare resume, or is a bare resume that is not the
+first prompt after `/clear`, the hook shall not block.
+
+- Given two fresh plans
+- When `resume the plan X`, `!load-plan X`, `reload`, an ordinary prompt, or
+  `resume` with no restart marker is submitted
+- Then the output holds no `decision`.
+
+## BR-8 SessionStart no longer carries the ask paragraph
+
+The `on-session-clear.sh` output shall not hold the paragraph that tells the
+agent to use `AskUserQuestion` on a bare resume.
+
+- Given two plans and no flag
+- When `on-session-clear.sh` runs
+- Then the output lists the plans and does not hold `only asks to resume`.

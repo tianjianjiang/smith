@@ -77,3 +77,55 @@ What the repository requires of every change: `smith-dev` quality gates,
   `SKIPPED:` line.
 - `git grep -n -i ralph -- tests/smith-ctx-claude/scripts/inject-plan.sh`
   prints nothing.
+
+# 2026-12-08: A bare resume with several candidates is blocked
+
+## Files that change
+
+- `smith-ctx-claude/scripts/inject-plan.sh`: the block on an ambiguous bare
+  resume, before the trigger checks.
+- `smith-ctx-claude/scripts/lib-plan.sh`: the bare-resume test, the candidate
+  list, the reason text, and the label cleaner moved from `on-session-clear.sh`.
+- `smith-ctx-claude/scripts/on-session-clear.sh`: the paragraph for
+  `PLAN_COUNT -ge 2` removed, and `_mr_clean` taken from `lib-plan.sh`.
+- `tests/smith-ctx-claude/scripts/inject-plan.sh`: Tests 219 and 220 replaced
+  and cases for BR-1 to BR-8 added.
+- `smith-mode-plan-claude/references/HOOKS.md`: the rows of the two hooks.
+- `docs/smith-ctx-claude/scripts/inject-plan.sh/adr/`: one ADR. The ADR in
+  `docs/smith-ctx-claude/scripts/on-session-clear.sh/adr/` it replaces is
+  marked superseded.
+
+## Order of work
+
+1. This section, the spec section, the intent section and the ADR.
+2. The failing tests for BR-1 to BR-3, shown failing at `origin/main`, then the
+   tests for BR-4 to BR-8.
+3. The library functions and the block in `inject-plan.sh`.
+4. The removal in `on-session-clear.sh` and the move of `_mr_clean`.
+5. `HOOKS.md`.
+
+## Risks
+
+- A mid-session "continue" blocked by old flags. The restart marker limits the
+  block to the first prompt after `/clear`.
+- A flag and a plan of the same work counted twice. The flag holds no plan
+  path, so this stays and the ADR says so.
+- Moving `_mr_clean` changes a function the flag scan uses. The existing
+  tests of the scan run whole.
+- Where the restart marker is not installed, there is no block.
+
+## Proof
+
+- Before the change, the new BR-1 to BR-3 cases fail:
+  `sh tools/test/run.sh tests/smith-ctx-claude/scripts/inject-plan.sh` shows
+  `FAIL` for them.
+- After it, the same command ends with `ALL PASS` and no `FAIL`.
+- `git grep -n "only asks to resume" -- smith-ctx-claude` prints nothing.
+- `sh tools/test/run.sh tests/smith-ctx-claude/scripts/on-session-clear.sh`
+  does not exist as a file: the scan of that hook is tested in
+  `tests/smith-ctx-claude/scripts/inject-plan.sh`, which runs whole.
+
+## Definition of done
+
+What the repository requires of every change: `smith-dev` quality gates,
+`smith-preflight` GO, and a converged `smith-review` with its receipt.

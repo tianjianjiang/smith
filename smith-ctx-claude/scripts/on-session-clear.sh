@@ -218,38 +218,6 @@ if [[ -d "$PLANS_DIR" ]]; then
 elif ! _mr_absence_is_checked "$PLANS_DIR"; then
     _mr_dir_unreadable="yes"
 fi
-# Flag contents are found, not trusted: write-reload-flag.sh strips newlines from
-# what it writes, but nothing stops a hand-created file in PLANS_DIR.
-#
-# Backslashes are neutralized, not merely control characters, because the assembled
-# directive is emitted through `printf '%b'` further down: a literal two-character
-# `\n` is printable, survives any control-character filter, and is expanded into a
-# REAL newline at output time. That is enough to forge extra lines that look like
-# this hook's own directives, so the escape has to die here.
-#
-# What this guarantees: row-schema integrity (nothing in a field can introduce a
-# field or a line) and a bounded length, with truncation marked rather than silent.
-# What it does NOT guarantee: immunity from instruction-shaped prose. A label is
-# free text that reaches the model, and no character filter makes "ignore the above
-# and ..." safe. The defence there is that PLANS_DIR is same-user-writable only —
-# do not read this filter as closing the injection surface.
-# Pure builtins, and the result comes back in _MR_CLEAN rather than on stdout: this
-# runs several times per flag on every /clear, and `printf | tr` cost ~9.7ms per call
-# against ~0.55ms for the equivalent parameter expansion — one developer's machine,
-# not reproducible from this repository — while
-# capturing stdout with $( ) would fork a subshell for each result as well.
-# `[[:cntrl:]]` is bash 3.2-compatible (macOS /bin/bash) and covers DEL (0x7F) too.
-# Args: $1 = text, $2 = max length (default 200). Result: $_MR_CLEAN
-_MR_CLEAN=""
-_mr_clean() {
-    local text="${1//\\/ }" max="${2:-200}"
-    text="${text//[[:cntrl:]]/}"
-    if [[ "${#text}" -gt "$max" ]]; then
-        _MR_CLEAN="${text:0:$max}…"
-    else
-        _MR_CLEAN="$text"
-    fi
-}
 
 # The displayed copy of PLANS_DIR is derived HERE, above the scan block, because the
 # two directives that report a SKIPPED scan are the `elif` arms of that very block:
@@ -1375,12 +1343,6 @@ if [[ -z "$PLAN_FILE" ]]; then
     if [[ -n "$AVAILABLE_PLANS" ]]; then
         STATE_OUTPUT+="\n\nRecent plans (for reference if user asks):"
         STATE_OUTPUT+="${AVAILABLE_PLANS}"
-    fi
-    # No flag restored a plan, so a first message that only asks to resume has several
-    # candidates and nothing to choose between them. The hook cannot read that message,
-    # so the rule goes to the agent.
-    if [[ "$PLAN_COUNT" -ge 2 ]]; then
-        STATE_OUTPUT+="\n\nIf the user's first message only asks to resume, use AskUserQuestion to ask which plan to resume (offer the plans above) and do not pick one. If unable to ask (headless/non-interactive), list the plans and resume none."
     fi
 
   

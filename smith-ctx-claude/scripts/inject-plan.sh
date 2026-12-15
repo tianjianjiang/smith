@@ -166,6 +166,19 @@ if [[ -f "$FLAG_FILE" ]] && [[ "$PERMISSION_MODE" != "plan" ]] \
     fi
 fi
 
+# --- Ambiguous bare resume: block, and let the user say which ---
+# Only the first prompt after /clear (the restart marker says so), and only when no
+# pending-reload flag already chose. Two or more distinct candidates (checkpoint labels
+# and fresh plans, see resume_candidates in lib-plan.sh) cannot be told apart, so the
+# prompt does not reach the agent; the reason shown to the user lists them.
+if [[ -z "$ACTION" ]] && [[ "$RESTART_SOURCE" == "clear" ]] && is_bare_resume "$PROMPT"; then
+    resume_candidates "$STATE_BASENAME" "$OWN_SCOPE" "$CWD_KEY" "${HOOK_CWD:-${PWD:-}}"
+    if [[ "${#RC_NAME[@]}" -ge 2 ]]; then
+        json_user_prompt_block "$(resume_block_reason)"
+        exit 0
+    fi
+fi
+
 # --- Trigger word checks (highest priority after flag reload) ---
 if [[ -z "$ACTION" ]]; then
     if [[ "$PROMPT_LOWER" == *"!plan-status"* ]] || \
