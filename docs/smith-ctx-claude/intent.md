@@ -37,3 +37,38 @@ None.
 - The recorded eval runs hold the prompt fingerprint of the old query. They
   stay, and no longer match the reworded query until the eval is run again.
 - Other lines of the context skill (another change edits them).
+
+## 2026-12-15: Claude Code-only content from AGENTS.md lands in REFERENCE.md
+
+### Problem
+
+`AGENTS.md` is read by every harness. It holds Claude Code-only parts that
+belong in this skill. The decision is
+[2026-12-08-claude-code-parts-out](../AGENTS.md/adr/2026-12-08-claude-code-parts-out.md).
+
+### Proposed outcome
+
+- `REFERENCE.md` "Skills Directory Integration" states how to invoke a skill
+  in Claude Code, and where the instruction-file loading, the guard hooks and
+  the checkpoint prerequisites are documented, by pointer to the owning
+  skills.
+- `SKILL.md` and the skill description do not change.
+
+### Affected users and systems
+
+- Readers of `REFERENCE.md` in Claude Code; the read is on demand.
+
+### Constraints
+
+- No rule that `smith-checkpoint`, `smith-git` or `smith-worktree` holds is
+  copied.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- Whether the curated catalog in `REFERENCE.md` matches the skill folders.
+- The Stop-hook text and the always-loaded list, settled by the sections
+  above.

@@ -73,3 +73,10 @@ Checked for every change of this repository:
 ## 2026-12-13: correction of the always-loaded list
 
 `smith-ctx-claude/skill-gate.json` lists `smith-axiom-identifier`, `smith-axiom-objective` and `smith-removal` under `alwaysLoaded`, as `AGENTS.md` lists them; `tests/smith-ctx-claude/scripts/lib/skills-invoked.sh` carries the case.
+
+## 2026-12-15: Claude Code-only content from AGENTS.md
+
+Files that change: `smith-ctx-claude/REFERENCE.md` only. Order of work, risks
+and Proof commands are those of the section of `docs/AGENTS.md/plan.md` dated
+2026-12-15, which carries the same change. The definition of done above
+applies unchanged.

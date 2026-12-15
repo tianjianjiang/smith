@@ -57,3 +57,78 @@ and no platform name next to a threshold.
 - Given the branch and `origin/main`
 - When Proof command 5 diffs `smith-ctx-claude`
 - Then it prints nothing
+
+## 2026-12-15: AGENTS.md keeps only what every harness needs
+
+The requirements below carry the ids of this section. "Proof command" names
+the numbered command in the section of `plan.md` dated 2026-12-15.
+`§hooks-unchanged` above still holds for the scripts: this change edits
+`smith-ctx-claude/REFERENCE.md` only, and Proof command 8 limits the diff to
+the scripts.
+
+### §shared-only
+
+**EARS**: `AGENTS.md` shall not hold the sections "Claude Code Skills
+Integration", "Checkpoint & Reload Prerequisites", "Guard Hooks", "Available
+Skills" and "Platform Compatibility".
+
+**GWT**:
+- Given `AGENTS.md`
+- When Proof command 1 searches for those five headings
+- Then it prints nothing
+
+### §skill-tool-moved
+
+**EARS**: `AGENTS.md` shall not tell the reader to invoke a skill via the
+Skill tool, and `smith-ctx-claude/REFERENCE.md` shall.
+
+**GWT**:
+- Given `AGENTS.md` and `smith-ctx-claude/REFERENCE.md`
+- When Proof command 2 searches both for the sentence "invoke the skill via
+  the Skill tool"
+- Then it prints no line of `AGENTS.md` and one line of `REFERENCE.md`
+
+### §serena-pointer
+
+**EARS**: The section "Serena MCP Integration" of `AGENTS.md` shall consist of
+one pointer to `smith-serena` and no other text.
+
+**GWT**:
+- Given `AGENTS.md`
+- When Proof command 3 prints the section body
+- Then it prints one non-blank line, which is `See \`@smith-serena/SKILL.md\`.`
+
+### §claude-facts-home
+
+**EARS**: The section "Skills Directory Integration" of
+`smith-ctx-claude/REFERENCE.md` shall point to `smith-skills` "Skill Loading
+Mechanics" for how Claude Code loads `CLAUDE.md` and `AGENTS.md`, and to
+`smith-git`, `smith-worktree` and `smith-checkpoint` for the guard hooks and
+the checkpoint prerequisites, without restating their rules.
+
+**GWT**:
+- Given `smith-ctx-claude/REFERENCE.md`
+- When Proof command 4 searches that section for the word "auto-loads" and
+  for the four pointers
+- Then it prints `0` for the word and four lines for the pointers
+
+### §untouched
+
+**EARS**: The change shall leave the `skill-router` sentences, the "Always
+loaded" line and the "Token budget" line of `AGENTS.md` as they are.
+
+**GWT**:
+- Given the branch and `origin/main`
+- When Proof command 5 lists the removed and added lines of `AGENTS.md` that
+  match `skill-router`, `Always loaded` or `Token budget`
+- Then it prints nothing
+
+### §links-resolve
+
+**EARS**: Every `@` pointer that `AGENTS.md` still holds, and every path
+`smith-ctx-claude/REFERENCE.md` now cites, shall name an existing file.
+
+**GWT**:
+- Given the branch
+- When Proof commands 6 and 7 run
+- Then every path exists and `verify-anchors.sh` exits 0
