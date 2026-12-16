@@ -255,6 +255,18 @@ correction_paragraph_of_the_audit | grep -qxF -- "$START_LINE" || fail "smith-ch
 ! grep -qE 'checkpoint-requested|typed-prompt' "$CHECKPOINT_SKILL" || fail "smith-checkpoint/SKILL.md: no command of the earlier design should remain"
 pass "smith-checkpoint/SKILL.md: the audit and its re-run after a correction record the start with the same command"
 
+# On a failed round, show what each stop answered and what the flags folder holds,
+# so that a failure seen only in CI shows the interleaving.
+show_round() {
+  local answers=$1 file
+  for file in $(ls "$answers" | sort -n); do
+    echo "stop $file: $(cat "$answers/$file")"
+  done
+  echo "flags folder, lock, recovery and set-aside entries:"
+  find "$TMP/plans" -maxdepth 2 \( -name '*.lock*' -o -name '*.recover*' -o -name '.set-aside.*' \) -exec ls -ld {} \;
+  find "$TMP/plans" -maxdepth 2 -name pid -exec sh -c 'echo "pid file $1: $(cat "$1")"' _ {} \;
+}
+
 readonly OVERLAPPING_STOPS=20
 readonly OVERLAPPING_ROUNDS=8
 
@@ -269,6 +281,7 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   wait
   DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
   CONTINUED=$(cat "$answers"/* | grep -cx 'allow SMITH_CTX_ALREADY_CONTINUED continued')
+  [ "$DISPATCHED" -eq 1 ] && [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || show_round "$answers"
   [ "$DISPATCHED" -eq 1 ] || fail "round $round: $OVERLAPPING_STOPS overlapping stops should dispatch once, dispatched $DISPATCHED times"
   [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || fail "round $round: the other stops should answer already continued, $CONTINUED did"
 done
@@ -301,6 +314,7 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   done
   wait
   DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
+  [ "$DISPATCHED" -eq 1 ] || show_round "$answers"
   [ "$DISPATCHED" -eq 1 ] || fail "recovery round $round: $OVERLAPPING_STOPS stops that all find a dead holder should dispatch once, dispatched $DISPATCHED times"
 done
 pass "stops that all find a dead holder's lock dispatch exactly once"
