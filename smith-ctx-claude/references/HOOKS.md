@@ -1185,7 +1185,7 @@ above (`` X=$(git commit --amend) ``) — permanent, not tracked-fixable.
 ## erase-guard
 
 **erase-guard** (`smith-ctx-claude/scripts/erase-guard.mjs`, reading the
-command through `smith-ctx-claude/scripts/lib/shell-scan.mjs`) — PreToolUse
+command through `smith-git/scripts/lib/shell-scan.mjs`) — PreToolUse
 guard (matcher `Bash`) that enforces `smith-removal/SKILL.md` on the
 agent's own commands. It denies, with a reason that names a move into a
 `mktemp -d` folder or `/usr/bin/trash`:
@@ -1348,7 +1348,7 @@ payload pass without a check: reused messages (`git commit --amend
 --no-edit`, `-C`, `--fixup`, `--squash`), `git merge --ff-only`, `git pull
 --ff-only|--rebase`, `git revert --no-commit`, `gh pr merge` without a body,
 `gh pr review --approve` without a body, and `gh pr-review review --submit`
-without a body. The adapter finds git and gh through `lib/shell-scan.mjs`, the
+without a body. The adapter finds git and gh through `smith-git/scripts/lib/shell-scan.mjs`, the
 scanner `skill-load-gate` also uses: inside `sh -c`, after `env`, `sudo`,
 `timeout` or similar, and inside a command or process substitution. The
 fence rule approximates CommonMark (https://spec.commonmark.org/0.31.2/): a

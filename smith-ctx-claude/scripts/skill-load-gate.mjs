@@ -5,7 +5,7 @@ import {
   gitSubcommandArguments,
 } from "../../smith-git/scripts/lib/git-command-tokenizer.mjs";
 import { nonFlagTokensAfterGh } from "../../smith-guidance/scripts/lib/gh-command.mjs";
-import { invocationsOf, scansUnderEitherShellReading } from "./lib/shell-scan.mjs";
+import { invocationsOf, scansUnderEitherShellReading } from "../../smith-git/scripts/lib/shell-scan.mjs";
 import {
   READING_IS_NOT_LOADING,
   readGateTable,

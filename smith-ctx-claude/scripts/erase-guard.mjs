@@ -4,7 +4,7 @@ import {
   UNWRAP_DEPTH_EXCEEDED,
   gitSubcommandArguments,
 } from "../../smith-git/scripts/lib/git-command-tokenizer.mjs";
-import { invocationsOf, scansUnderEitherShellReading, simpleCommands } from "./lib/shell-scan.mjs";
+import { invocationsOf, scansUnderEitherShellReading, simpleCommands } from "../../smith-git/scripts/lib/shell-scan.mjs";
 
 const ERASING_PROGRAMS = new Set(["rm", "unlink", "shred", "truncate"]);
 const FIND_ACTIONS_THAT_RUN_A_PROGRAM = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
