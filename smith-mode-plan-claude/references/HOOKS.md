@@ -192,8 +192,10 @@ the hook starts a successor only when both hold: `CLAUDE_CONFIG_DIR` is unset
 in the hook, and `orca account list --agent claude --json` reports
 `activeAccountId` as null, the provider's own sign-in. Every other case,
 including `orca` missing or not answering, starts no successor and gives the
-text of a foreground session outside Orca. The hook asks Orca only on a stop
-at or above the threshold. Limit: a shell function or alias that remaps
+text of a foreground session outside Orca. On the state path the hook asks
+Orca only on a stop at or above the threshold; on the older path it asks on a
+continuation stop of a session with no state record, at any level. The answer
+is kept for the rest of that stop. Limit: a shell function or alias that remaps
 `claude` in the terminal Orca opens cannot be seen from the hook, so a launch
 it remaps may run under another profile. Decision:
 `docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-08-orca-successor-profile-guard.md`.
