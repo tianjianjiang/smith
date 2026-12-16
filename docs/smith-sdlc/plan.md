@@ -150,3 +150,14 @@ One commit with the member, since the pointer needs its anchor.
 - `sh tools/eval/run.sh --list` lists `evals/smith-sdlc/SKILL.md/eval.yaml` as a behaviour evaluation.
 - Mutual citation, the ground of the last clause of the bullet: in a scratch git checkout, two tracked documents under `docs/` whose sections cite each other's anchors, with each anchor hash rewritten from the section's current text, make `sh smith-axiom-identifier/scripts/verify-anchors.sh «scratch»` exit 1 in each of five rounds, with the line `document reference docs/b.md lacks the anchor «id»`.
 - `sh tools/test/run-affected.sh origin/main` passes.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
