@@ -126,4 +126,13 @@ if printf '%s' "$out" | grep -q 'second line'; then fail "only the first line of
 # §independent
 if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE_(CONFIG|PROJECT)' "$EXTENSION" "$CORE" > /dev/null; then fail "the extension or the core names Claude Code"; fi
 
-echo "PASS: pi erase-guard"
+# pi loads the extension with its own loader (skipped when pi is not installed)
+. "$HERE/../../../tools/test/helpers/pi-loader.sh"
+pi_loads "$EXTENSION"; status=$?
+case "$status" in
+  0) loaded="; pi loads it" ;;
+  2) loaded="; pi is not installed, so the loader check was skipped" ;;
+  *) fail "pi does not load the extension" ;;
+esac
+
+echo "PASS: pi erase-guard$loaded"

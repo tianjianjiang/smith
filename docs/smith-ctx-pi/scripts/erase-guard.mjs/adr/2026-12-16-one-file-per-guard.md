@@ -21,6 +21,6 @@ In the context of several pi guards, facing a choice between one entry file that
 - One file per guard. Pro: no coupling, individual switching in the settings.
 - One entry file importing each adapter. Con: couples the guards and needs a stub to keep a failed adapter blocking.
 
-**Decision outcome.** Chosen option: one file per guard. `smith-ctx-pi/references/EXTENSIONS.md` says that a guard which fails to load is skipped with a warning, and `tests/smith-ctx-pi/scripts/pi-loader.sh` loads every pi extension of the skill with pi's own loader and fails when one does not load.
+**Decision outcome.** Chosen option: one file per guard. `smith-ctx-pi/references/EXTENSIONS.md` says that a guard which fails to load is skipped with a warning, and the test of each pi extension of the skill (`tests/smith-ctx-pi/scripts/`) loads it with pi's own loader, through `tools/test/helpers/pi-loader.sh`, and fails when one does not load.
 
 **Consequences.** The settings list one path per guard, which the person who installs them writes. A load failure on a machine without the test shows only as pi's warning.

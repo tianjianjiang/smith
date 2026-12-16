@@ -103,4 +103,13 @@ out=$(run '{"toolName":"bash","input":{"command":"gh pr-review comments reply --
 # the adapter depends on no Claude Code member
 if grep -n "smith-ctx-claude" "$EXTENSION" > /dev/null; then fail "the pi extension names smith-ctx-claude"; fi
 
-echo "PASS: pi external-write-guard"
+# pi loads the extension with its own loader (skipped when pi is not installed)
+. "$HERE/../../../tools/test/helpers/pi-loader.sh"
+pi_loads "$EXTENSION"; status=$?
+case "$status" in
+  0) loaded="; pi loads it" ;;
+  2) loaded="; pi is not installed, so the loader check was skipped" ;;
+  *) fail "pi does not load the extension" ;;
+esac
+
+echo "PASS: pi external-write-guard$loaded"

@@ -1,0 +1,31 @@
+# Loads a pi extension with pi's own loader (discoverAndLoadExtensions), with
+# a scratch folder as the agent folder, so nothing of the user's pi
+# configuration is read or written. Pi's package is found from the pi on PATH:
+# its launcher's agent folder holds install/current-version.
+#
+# pi_loads EXTENSION_PATH: prints the reason and returns 1 when pi does not
+# load the extension or the extension registers no tool_call handler; returns
+# 2 when pi is not installed (the caller skips).
+pi_loads() {
+  pi_launcher="$(command -v pi)" || return 2
+  while [ -L "$pi_launcher" ]; do
+    pi_link="$(readlink "$pi_launcher")"
+    case "$pi_link" in /*) pi_launcher="$pi_link" ;; *) pi_launcher="$(dirname "$pi_launcher")/$pi_link" ;; esac
+  done
+  pi_agent_dir="$(dirname "$(dirname "$pi_launcher")")"
+  pi_version="$(head -n 1 "$pi_agent_dir/install/current-version" 2>/dev/null)"
+  pi_package="$pi_agent_dir/install/releases/$pi_version/node_modules/@earendil-works/pi-coding-agent/dist/index.js"
+  [ -n "$pi_version" ] && [ -f "$pi_package" ] || return 2
+  pi_scratch="$(mktemp -d)" || { echo "mktemp failed"; return 1; }
+  pi_out=$(node --input-type=module -e "
+    import { discoverAndLoadExtensions } from '$pi_package';
+    const result = await discoverAndLoadExtensions([process.argv[1]], process.argv[2], process.argv[2] + '/agent');
+    console.log(JSON.stringify({
+      errors: result.errors,
+      handlers: result.extensions.flatMap((loaded) => [...loaded.handlers.keys()]),
+    }));
+  " "$1" "$pi_scratch" 2>&1) || { echo "pi's loader crashed on $1: $pi_out"; return 1; }
+  printf '%s' "$pi_out" | grep -qF '"errors":[]' || { echo "pi did not load $1: $pi_out"; return 1; }
+  printf '%s' "$pi_out" | grep -qF '"tool_call"' || { echo "$1 registered no tool_call handler: $pi_out"; return 1; }
+  return 0
+}

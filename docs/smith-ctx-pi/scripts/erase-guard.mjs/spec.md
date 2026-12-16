@@ -2,8 +2,8 @@
 
 > The why is in `intent.md`; the decisions are in `adr/`. The code is
 > `smith-ctx-pi/scripts/erase-guard.mjs`; the tests are
-> `tests/smith-ctx-pi/scripts/erase-guard.sh` and
-> `tests/smith-ctx-pi/scripts/pi-loader.sh`. The core is
+> `tests/smith-ctx-pi/scripts/erase-guard.sh`, which sources
+> `tools/test/helpers/pi-loader.sh`. The core is
 > `smith-removal/scripts/lib/erasing-commands.mjs`. Pi's `tool_call` event
 > can block with `{ block: true, reason }`
 > (https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/extensions.md,

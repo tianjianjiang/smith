@@ -58,3 +58,6 @@ tests/smith-skills/scripts/behaviour-eval.sh	removal_line=$(first_line '^docker 
 tests/smith-skills/scripts/behaviour-eval.sh	log_has '^docker rm' && fail "a container that existed before the run	mention	an assertion on the fake docker's log
 tests/smith-git/scripts/hooks/branch-name-guard.sh	git checkout -f main	mention	a command the branch-name hook is fed, to check it stays silent
 tests/smith-git/scripts/hooks/branch-name-guard.sh	git checkout -fb feat/user_bad	mention	a command the branch-name hook is fed, to check it denies the branch name
+tests/smith-ctx-pi/scripts/erase-guard.sh	HARD_RESET=$(case_command "git reset --hard"	mention	the label of the git form whose notify line the test checks
+tests/smith-ctx-pi/scripts/erase-guard.sh	= "erase-guard blocked: git reset --hard"	mention	the notify line the extension shows for that form
+tests/smith-ctx-pi/scripts/erase-guard.sh	"$(bash_event 'rmdir empty-folder')"	mention	a command handed to the extension that it must allow: rmdir only removes an empty folder

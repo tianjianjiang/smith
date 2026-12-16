@@ -71,6 +71,11 @@ Decision per `bash` call:
 - the handler fails: block, with a reason that starts `erase-guard: the guard
   failed` and holds the first line of the error
 
+**Recovery when a guard misfires.** A handler that throws blocks the call
+(pi's default for `tool_call`), so a bug in a guard can block every call it
+matches. Edit the `extensions` entry out of the user-level settings and run
+`/reload`, or start pi with `pi -ne` (no extensions), then repair the file.
+
 **Install**: as for external-write-guard, name the file by its absolute path
 in the `extensions` entry of the user-level pi settings, or use `pi -e
 «absolute path»`. The file imports sibling skill folders by relative path, so
@@ -81,11 +86,12 @@ own settings entry.
 warning and continues with the other extensions
 (https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/extensions/loader.ts,
 around line 736), so a broken file leaves its guard off without stopping
-pi. `tests/smith-ctx-pi/scripts/pi-loader.sh` loads every extension of this
-skill with pi's own loader (`discoverAndLoadExtensions`, with a scratch
-folder as the agent folder) and fails when one does not load or registers no
-`tool_call` handler; it skips when pi is not installed. After a pi upgrade,
-run it again.
+pi. the test of each extension of this skill (`tests/smith-ctx-pi/scripts/`)
+loads it with pi's own loader (`discoverAndLoadExtensions`, with a scratch
+folder as the agent folder, through `tools/test/helpers/pi-loader.sh`) and
+fails when pi does not load it or it registers no `tool_call` handler; the
+check is skipped when pi is not installed. After a pi upgrade, run the tests
+again.
 
 **Verify** it fires: in a pi chat ask the agent to move a scratch file with
 the erasing command `rm`; confirm the call is blocked and the reason names
