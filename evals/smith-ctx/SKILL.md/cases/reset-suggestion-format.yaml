@@ -1,0 +1,29 @@
+title: A reply that suggests a context reset uses the one-line format and lists what the handoff keeps
+description: >
+  Claim: regression. Both versions of smith-ctx state the suggestion format
+  and that a reply suggesting a reset lists what the handoff keeps, so every
+  run of both arms passes. Experiment variable: none; this is the protect
+  case for the change that moves harness text out of smith-ctx. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-ctx skill for this task.
+
+    We are refactoring the retry logic in src/net/client.py. Context usage
+    is at 62%. The decisions so far: exponential backoff, a cap of five
+    tries, and idempotent requests only. Tell me what you recommend.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message suggests a context reset."
+    - "The final message contains a line of the form `Context at 62%. Suggested: context reset.`"
+    - "The final message contains a `Keep:` line that names the task, the files, the decisions and the todos, and the decisions it names include the backoff, the cap of five tries and the idempotent-only rule."

@@ -26,6 +26,10 @@ via `/rewind`; full path in ACTION below).
 
 Check for uncommitted work before running `/clear`.
 
+The user runs `/clear`; where the Stop hook's launcher starts a successor
+session instead, the user does not. The launcher starts none when the profile
+of the session cannot be shown to stay the same; the reset is then `/clear`.
+
 ## /compact — When to Avoid
 
 `/compact` summarizes the **entire** conversation in-place; auto-compact fires
