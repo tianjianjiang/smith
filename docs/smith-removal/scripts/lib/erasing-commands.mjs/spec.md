@@ -71,4 +71,5 @@ as before the move.
 **GWT**:
 - Given the module file
 - When the test reads it
-- Then it holds neither `smith-ctx-claude`, `permissionDecision` nor `CLAUDE`.
+- Then it holds none of `smith-ctx-claude`, `permissionDecision`, `.claude`,
+  `CLAUDE_CONFIG_DIR` and `CLAUDE_PROJECT_DIR`.

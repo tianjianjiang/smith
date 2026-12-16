@@ -1184,8 +1184,11 @@ above (`` X=$(git commit --amend) ``) — permanent, not tracked-fixable.
 
 ## erase-guard
 
-**erase-guard** (`smith-ctx-claude/scripts/erase-guard.mjs`, reading the
-command through `smith-git/scripts/lib/shell-scan.mjs`) — PreToolUse
+**erase-guard** (`smith-ctx-claude/scripts/erase-guard.mjs`, the Claude
+Code adapter of the harness-neutral core
+`smith-removal/scripts/lib/erasing-commands.mjs`, which reads the command
+through `smith-git/scripts/lib/shell-scan.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/erase-guard.mjs`) — PreToolUse
 guard (matcher `Bash`) that enforces `smith-removal/SKILL.md` on the
 agent's own commands. It denies, with a reason that names a move into a
 `mktemp -d` folder or `/usr/bin/trash`:

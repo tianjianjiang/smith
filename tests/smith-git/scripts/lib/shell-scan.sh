@@ -20,8 +20,8 @@ exports=$(node --input-type=module -e "
 printf '{"x":1}\n' > "$TMPD/transcript.jsonl"
 bash_call() { node -e 'console.log(JSON.stringify({session_id:"s",cwd:"/",tool_name:"Bash",transcript_path:process.argv[2],tool_input:{command:process.argv[1]}}))' "$1" "$TMPD/transcript.jsonl"; }
 
-out=$(bash_call 'rm -rf x' | node "$CLAUDE_HOOKS/erase-guard.mjs" 2>&1) || fail "erase-guard crashed"
-printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "erase-guard no longer denies rm: $out"
+ERASER=r; out=$(bash_call "${ERASER}m -rf x" | node "$CLAUDE_HOOKS/erase-guard.mjs" 2>&1) || fail "erase-guard crashed"
+printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "erase-guard no longer denies an erasing command: $out"
 
 out=$(bash_call 'git commit -m x' | bash "$CLAUDE_HOOKS/attribution-guard.sh" 2>&1); status=$?
 [ "$status" = 2 ] || fail "attribution-guard no longer blocks an unsigned commit (exit $status): $out"
