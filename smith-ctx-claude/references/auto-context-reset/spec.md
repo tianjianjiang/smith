@@ -156,7 +156,9 @@ timestamp is before that second as the call that wrote the checkpoint;
 every `tool_use` block that comes after it in the transcript counts as
 work, whatever its timestamp, so a call sent in the same response as the
 write counts. A call dated in or after the second of the write time always counts,
-even one that names `write-checkpoint.sh`: of 238 recorded writes the
+even one that names `write-checkpoint.sh`: of 238 recorded writes whose
+call-to-result time was measured (a count that is not that of "Decisions";
+`plan.md` "Risks" says why the counts cannot be reproduced) the
 shortest took 8.9 seconds from its call to its result, so the call that
 wrote a checkpoint is never dated in the second the write finished. When no such call is found, a `tool_use` block counts when
 its timestamp is in or after the second of the write time. A `tool_use`
