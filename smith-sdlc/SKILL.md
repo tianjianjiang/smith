@@ -71,6 +71,12 @@ chain:
 - A work item's own criteria are the success criteria of `intent.md` and
   the EARS requirements of `spec.md` with their Given-When-Then acceptance
   scenarios
+- Each success criterion of `intent.md` and each requirement of `spec.md`
+  stands on its own: it restates a short condition rather than relying on
+  its neighbours or on a position ("below", "the same condition"). Where it
+  must rely on another item's definition, it cites that item's anchor as
+  `«path»#«anchor id»`; the cited item has its own heading, and no two items
+  cite each other.
 - The `plan.md` section "Proof" shows them met
 - An ADR records a decision, not a criterion
 

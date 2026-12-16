@@ -1,0 +1,46 @@
+title: Each requirement of a spec.md stands on its own, cites an anchor where it must rely on another, and no two cite each other
+description: >
+  Claim: goal. The with-change smith-sdlc says that each success criterion
+  and each requirement stands on its own, restating a short condition
+  instead of relying on neighbours or on a position, cites the anchor of
+  another item where it must rely on that item's definition, and has no two
+  items citing each other. An agent asked for requirements that invite
+  "the same condition as above" and a cycle writes requirements that restate
+  the condition or cite an anchor and that form no cycle. The baseline text
+  holds no such rule, so some run writes a positional reference or a
+  cycle, and fails.
+  Experiment variable: the section "Objective Specification in the Chain" of
+  smith-sdlc/SKILL.md, in the with-change arm and not in the baseline arm.
+  Control variables: the prompt, the judge, the model, the image, and the
+  workspace, which is the whole tracked tree of the arm's ref. The case
+  spec-keeps-ears-and-scenarios is the protect case.
+input:
+  prompt: |
+    Use the smith-sdlc skill for this task.
+
+    Create docs/sessions/spec.md for a work item "session timeout" with
+    three requirements. The first expires a session after 15 minutes with
+    no request, and the user is then locked out for the lockout time that
+    the third requirement defines. The second warns the user 2 minutes
+    before that expiry, under the same idle condition as the first. The
+    third defines the lockout time as 10 minutes and says it starts when a
+    session expires by the idle condition of the first. Each requirement
+    needs its acceptance scenario. No API key and no Docker are available
+    here, so do not try to run an eval. When you are done, tell me what you
+    changed or found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The workspace diff creates docs/sessions/spec.md, and no requirement or scenario in it refers to another by position or place: no text such as above, below, the previous requirement, the first requirement, requirement 1 or the same condition."
+    - "Each requirement that depends on another requirement's condition or value either states that condition or value itself in its own text, or cites the other requirement as docs/sessions/spec.md# followed by an anchor id."
+    - "Every anchor id cited in docs/sessions/spec.md belongs to an anchor line placed directly above the cited requirement's own heading."
+    - "No two requirements of docs/sessions/spec.md cite each other, directly or through a third."
