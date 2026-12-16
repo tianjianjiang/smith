@@ -1,5 +1,4 @@
 import { readFileSync, writeSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 
 function noteOnStandardError(message) {
   try {
@@ -31,16 +30,4 @@ export function blockWithError(message) {
   process.exit(2);
 }
 
-export function git(dir, args, options = {}) {
-  const { failOpen = false, env } = options;
-  try {
-    return execFileSync("git", ["-C", dir, ...args], {
-      stdio: ["ignore", "pipe", "ignore"],
-      encoding: "utf-8",
-      env,
-    }).trim();
-  } catch (err) {
-    if (failOpen) return null;
-    throw err;
-  }
-}
+export { git } from "./git-run.mjs";

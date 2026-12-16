@@ -1,0 +1,48 @@
+# Spec: the frame of the pi guards
+
+> The why is in `intent.md`; the decision is in `adr/`. The code is
+> `smith-ctx-pi/scripts/lib/guard.mjs`; the tests are the tests of the guards
+> in `tests/smith-ctx-pi/scripts/`.
+
+## §deny
+
+**EARS**: When a guard's verdict is `deny`, the frame shall return `block` with
+the verdict's reason, open no dialog, and, while `ctx.hasUI` is true, show one
+`ctx.ui.notify` line `«guard» blocked: «summary»` at level `warning`.
+
+**GWT**:
+- Given a verdict `deny` with the summary `rename of 'feat/work', which has an open PR`
+- When the handler runs with `hasUI` true
+- Then it returns `block`, the notice reads `branch-rename-open-pr blocked: rename of 'feat/work', which has an open PR`, and no dialog opened.
+
+## §ask
+
+**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is true, the frame
+shall show `ctx.ui.confirm` titled `«guard»: confirm` with the reason as its
+message, let the call run on a yes, and otherwise return `block` with
+`«guard»: the command was not run: the user did not approve it.`
+
+**GWT**:
+- Given a verdict `ask` and a dialog that answers no
+- When the handler runs
+- Then it returns `block` with that reason.
+
+## §ask-without-ui
+
+**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is false, the frame
+shall return `block` with `«guard»: «reason» No dialog is available to ask the user, so the command was not run.`, and shall try no dialog.
+
+**GWT**:
+- Given a verdict `ask` and `hasUI` false
+- When the handler runs
+- Then it returns `block` and `confirm` was not called.
+
+## §failure
+
+**EARS**: When the guard or the dialog throws, the frame shall return `block`
+with `«guard»: the guard failed, so this call was not checked and is blocked: «first line of the error»`.
+
+**GWT**:
+- Given a dialog that throws `dialog failed`
+- When the handler runs
+- Then it returns `block` with a reason that holds `the guard failed` and `dialog failed`.
