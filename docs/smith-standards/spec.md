@@ -1,8 +1,8 @@
 # smith-standards locator pointer — Spec (the contract)
 
-> The why is in `intent.md`; the order of work is in `plan.md`. The test is
-> `smith-standards/scripts/tests/locator-pointer.test.sh`; the rule is the
-> bullet "Name any referenced work in full on first use" in
+> The why is in `intent.md`; the order of work is in `plan.md`. The Proof
+> commands of `plan.md` for 2026-12-16 carry out the scenarios; the test that
+> once did is gone. The rule is the bullet "Name any referenced work in full on first use" in
 > `smith-standards/SKILL.md`. The pointer form, the notice line and the
 > anchors are defined by `smith-axiom-identifier/SKILL.md`.
 

@@ -82,9 +82,9 @@ reports `GO`.
 - `smith-ctx-claude/scripts/lib-context.sh`: `SET_ASIDE_COUNT`; `move_file_to_temp`
   adds to it and returns a failure when the rename fails.
 - `smith-ctx-claude/scripts/on-session-clear.sh`: see its own folder.
-- Tests: `tests/move-to-temp.test.sh` (new cases) and
-  `tests/inject-plan-sweeps.test.sh` (new), both under
-  `smith-ctx-claude/scripts/`.
+- Tests: the sections of `tests/smith-ctx-claude/scripts/lib-context.sh`
+  that move a file to a temporary folder and that sweep the plans folder
+  (new cases).
 - This folder.
 
 ### Order of work
@@ -102,10 +102,10 @@ reports `GO`.
 
 ### Proof
 
-- `bash smith-ctx-claude/scripts/tests/move-to-temp.test.sh` fails at
+- `bash tests/smith-ctx-claude/scripts/lib-context.sh` fails at
   `SET_ASIDE_COUNT must become 1` before the change and prints
   `PASS: move-to-temp` after it.
-- `bash smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh` prints
-  `PASS: inject-plan-sweeps`; with the `.model-*` sweep line of
+- `bash tests/smith-ctx-claude/scripts/lib-context.sh` prints
+  `PASS: inject-plan-sweeps` as well; with the `.model-*` sweep line of
   `inject-plan.sh` commented out it fails at `.model-sweep-old`.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.

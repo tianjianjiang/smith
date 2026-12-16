@@ -16,7 +16,7 @@ Places searched and left unchanged, each with its reason:
 
 - `.github/workflows/ci.yml`, `smith-preflight/SKILL.md`, `smith-preflight/scripts/anchor-signatures.sh`, `tools/test/hidden-reads.json`: they run or name `verify-anchors.sh`, which finds anchored `smith-axiom-*` skills by itself.
 - `tests/smith-axiom-identifier/`, `tests/smith-preflight/`: fixtures of that script, with their own demo skills.
-- `smith-guidance/`, `smith-standards/` (`SKILL.md` and the two `locator-pointer.test.sh`): they point to the locator anchor of `smith-axiom-identifier` only.
+- `smith-guidance/`, `smith-standards/` (`SKILL.md`, and the two `locator-pointer` tests, erased on 2026-12-16): they point to the locator anchor of `smith-axiom-identifier` only.
 - `smith-skills/SKILL.md`: it states the pointer rule for the family, not a member list.
 - `smith-ctx-claude/skill-gate.json` (`alwaysLoaded`): it lists four skills and omits `smith-axiom-identifier` and `smith-removal`, which were added without it; no rule of the table names the new member.
 

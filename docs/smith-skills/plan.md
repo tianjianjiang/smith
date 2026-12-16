@@ -6,7 +6,8 @@
 ## Files that change
 
 - `smith-skills/SKILL.md`: three bullets under "Critical Rules".
-- `smith-skills/scripts/tests/atomic-hierarchical-names.test.sh`: new.
+- the test of the rule's wording: new; replaced by Proof commands on
+  2026-12-16.
 - `docs/smith-skills/`: these documents.
 
 ## Order of work
@@ -24,10 +25,9 @@
 
 ## Proof
 
-- `sh smith-skills/scripts/tests/atomic-hierarchical-names.test.sh` prints
-  `PASS: atomic-hierarchical-names`.
-- With a clause removed from `smith-skills/SKILL.md`, the same command
-  prints a `FAIL:` line naming it and exits non-zero.
+- the test of the rule's wording printed `PASS: atomic-hierarchical-names`,
+  and with a clause removed from `smith-skills/SKILL.md` it printed a `FAIL:`
+  line naming it; its checks are the Proof of 2026-12-16.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done
@@ -200,3 +200,58 @@ The definition of done above applies unchanged.
 - `sh tools/test/run-affected.sh origin/main` ends with `ALL PASS`.
 
 The definition of done above applies unchanged.
+
+## 2026-12-16: the atomic-names test is erased
+
+The test `atomic-hierarchical-names` searched the "Critical Rules" section of
+one document for twelve phrases, and compared the `name` of every skill with
+its folder. A search of a document is not kept as a test. The twelve phrases
+are Proof command 1. The name check is already made, for every `SKILL.md`, by
+`smith-ctx-claude/scripts/skill-lint.mjs`, and the case `wrong-name` of
+`tests/smith-ctx-claude/scripts/skill-lint.sh` pins it, so it needs no second
+home.
+
+### Files that change
+
+- the test `atomic-hierarchical-names`, in `smith-skills/scripts/tests/`: erased by `git rm` in the
+  reviewable diff.
+- This folder.
+
+### Risks
+
+- A reworded rule makes command 1 name the missing phrase until the command
+  follows the wording.
+
+### Proof
+
+Run in the repository root.
+
+Command 1 is the block below; it prints nothing.
+
+```sh
+rules=$(awk '$0 == "## Critical Rules" { on = 1; next } on && /^## / { exit } on' smith-skills/SKILL.md | tr '\n' ' ' | sed 's/  */ /g')
+for phrase in \
+  'Keep each smith skill atomic' \
+  'one concern that one role asks to change' \
+  'one trigger in its `description`' \
+  'usable when invoked alone' \
+  'A second "Use when" that a reader could want without the first means a second skill' \
+  'Name skills hierarchically, general to specific' \
+  '`smith-«family»-«member»[-«variant»]`' \
+  'folders stay flat because `name` must match the directory' \
+  "A family's root skill exists only when it holds knowledge its members share" \
+  'members point to it instead of restating it' \
+  'Applies to skills created or edited from now on' \
+  'split or renamed only when a change touches them'
+do
+  case "$rules" in *"$phrase"*) ;; *) echo "missing: $phrase" ;; esac
+done
+```
+
+2. `node smith-ctx-claude/scripts/skill-lint.mjs` ends with `0 findings`.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.

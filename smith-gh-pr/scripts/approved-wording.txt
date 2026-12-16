@@ -1,0 +1,27 @@
+# Approved wording of the pull request skill. Checked by verify-wording.sh.
+# Columns: kind, file, section, block, text; the header of verify-wording.sh says what each holds.
+# Media rule of the pull request body.
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	the body is text
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	a screenshot made by a script
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	under What/Why
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	a script committed with the change
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	never depends on
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	goes stale against later code
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	cannot be made again from the commit
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	Mermaid
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	https://claude.dev/blog/solving-code-review-at-anthropic/
+has	smith-gh-pr/SKILL.md	## PR Body Format	Media:	https://x.com/karpathy/status/2105819303471976479
+lacks	smith-gh-pr/SKILL.md	## PR Body Format	Media:	reviewer cannot read
+lacks	smith-gh-pr/SKILL.md	## PR Body Format	Media:	ASD-STE100
+# The "Not touched" line points to the one home of the reading rule.
+has	smith-gh-pr/SKILL.md	-	- `Not touched:	REVIEW-WORKFLOW.md` "Reading a PR"
+lacks	smith-gh-pr/SKILL.md	-	-	against the diff
+# Reading a PR is the first section of the review workflow.
+first	smith-gh-pr/references/REVIEW-WORKFLOW.md	-	-	## Reading a PR
+has	smith-gh-pr/references/REVIEW-WORKFLOW.md	## Reading a PR	-	Not touched:
+has	smith-gh-pr/references/REVIEW-WORKFLOW.md	## Reading a PR	-	against the diff
+has	smith-gh-pr/references/REVIEW-WORKFLOW.md	## Reading a PR	-	is a defect
+# Review scope of the proactive audit, step 4 and its bullet.
+exact	smith-gh-pr/SKILL.md	## Code Review Cycle	4. **Proactively audit similar issues**	4. **Proactively audit similar issues** in other files not explicitly mentioned: fix one labelled Critical or Required (`@smith-review` "Define done first") in code the branch diff changes; report one in code it does not change as pre-existing and record a follow-up citing its `path:line` (`@smith-review` "Review scope")
+exact	smith-gh-pr/SKILL.md	## Code Review Cycle	- Proactive audit:	- Proactive audit: search codebase for similar issues before committing, then fix or record each one as step 4 says
+has	smith-review/SKILL.md	-	-	**Review scope (every round).**

@@ -382,7 +382,7 @@ repository other than its own fixtures.
 ## Placement of the subject-less tests, 2026-12-16
 
 Requirement ids `§wording-verified`, `§merged-sections-run`,
-`§no-document-search-test`, `§four-keep-paths` and `§status-superseded`. The
+`§no-document-search-test`, `§two-keep-paths` and `§status-superseded`. The
 decisions are `adr/2026-12-16-subjectless-tests-placed.md` and
 `adr/2026-12-16-wording-as-data.md`.
 
@@ -411,12 +411,15 @@ cases shall run in a section of that test and fail it when a case fails.
 
 **GWT**:
 - Given `tests/smith-ctx-claude/scripts/lib-context.sh`,
-  `tests/smith-checkpoint/scripts/write-checkpoint.sh` and
+  `tests/smith-checkpoint/scripts/write-checkpoint.sh`,
+  `tests/smith-ctx-claude/scripts/enforce-clear.sh` and
   `tests/smith-ctx-claude/scripts/on-session-clear.sh`
 - When each runs
 - Then the first prints `PASS: move-to-temp` and `PASS: inject-plan-sweeps`
   before `PASS: lib-context`, the second prints the `PASS:
   write-checkpoint-state` lines before `PASS: write-checkpoint`, the third
+  prints the lines of the `enforce-clear-state`, `-dispatch` and `-orca-launch`
+  sections before `PASS: enforce-clear`, the fourth
   prints `PASS: on-session-clear-set-aside`, and each exits 0
 
 ### §no-document-search-test
@@ -429,19 +432,18 @@ subject, or stated as no invariant.
 - Given the default branch after this change
 - When `git ls-files 'smith-*/scripts/tests/*.test.sh'` runs, and the Proof
   of each owning `plan.md` dated 2026-12-16 runs
-- Then the first prints only the four paths of §four-keep-paths, and each
+- Then the first prints only the two paths of §two-keep-paths, and each
   Proof prints what the plan says
 
-### §four-keep-paths
+### §two-keep-paths
 
-**EARS**: `erasing-calls.test.sh`, `invisible-characters.test.sh`,
-`enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh` shall
+**EARS**: `erasing-calls.test.sh` and `invisible-characters.test.sh` shall
 keep their paths, and the runner shall run them.
 
 **GWT**:
 - Given the default branch after this change
 - When `sh tools/test/run.sh --list | grep -c '\.test\.sh$'` runs
-- Then it prints `4`, and `sh tools/test/run.sh --all` prints `ALL PASS`
+- Then it prints `2`, and `sh tools/test/run.sh --all` prints `ALL PASS`
 
 ### §status-superseded
 

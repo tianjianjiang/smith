@@ -340,9 +340,9 @@ carry such a prefix.
 - `smith-ctx-claude/scripts/inject-plan.sh` and
   `smith-ctx-claude/scripts/on-session-clear.sh` send nothing
 - Tests: `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
-  `enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh`
+  `tests/smith-ctx-claude/scripts/enforce-clear.sh`
   in the same folder, and
-  `smith-checkpoint/scripts/tests/write-checkpoint-state.test.sh`
+  `tests/smith-checkpoint/scripts/write-checkpoint.sh`
 - "Stop hook states" in this spec is the only place that says what a stop
   or another event does in a given state. No other document says it again.
 - `smith-ctx-claude/SKILL.md`, read by the model in a session, holds: the
@@ -405,7 +405,7 @@ carry such a prefix.
 
 These state what `smith-ctx-claude/scripts/enforce-clear.sh` does at
 `origin/main`; none is a new decision. Each is carried out by a case of
-`smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`.
+`tests/smith-ctx-claude/scripts/enforce-clear.sh`.
 
 ### §exit-marker-continuation-stop
 

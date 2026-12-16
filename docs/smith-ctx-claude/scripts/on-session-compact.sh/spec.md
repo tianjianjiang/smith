@@ -2,7 +2,8 @@
 
 Authoritative files: `smith-ctx-claude/scripts/on-session-compact.sh` (the hook),
 `smith-mode-plan-claude/references/HOOKS.md` (the registration block and the hook
-table). The test is `smith-ctx-claude/scripts/tests/hooks-registration.test.sh`.
+table). The scenarios are carried out by the Proof commands of `plan.md` (2026-12-16:
+the test that once carried them out is gone).
 
 ## §block-registers-compact-reminder
 

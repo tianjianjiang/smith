@@ -553,9 +553,10 @@ receipt.
 
 Spec: `spec.md` "Placement of the subject-less tests, 2026-12-16". Intent:
 `intent.md` "2026-12-16: the fifteen tests that no file names". This section
-replaces "Tests that keep their path" of stack four step 1 for eleven of the
-fifteen. The list there and `sh tools/test/run.sh --list` at `origin/main`
-give the same fifteen paths. The pull request is one: the moves, the merges and
+replaces "Tests that keep their path" of stack four step 1 for fourteen of the
+sixteen. The list there and `sh tools/test/run.sh --list` at `origin/main`
+gave the same fifteen paths before
+`enforce-clear-orca-launch.test.sh` arrived. The pull request is one: the moves, the merges and
 the erasures read together, and each erasure points at the plan that now
 carries its check.
 
@@ -565,8 +566,9 @@ carries its check.
 |---|---|---|
 | `smith-checkpoint/basic-memory-citations` | erased | searches two documents and one script for names; the checks are Proof commands of `docs/smith-checkpoint/plan.md` |
 | `smith-checkpoint/write-checkpoint-state` | merged into `tests/smith-checkpoint/scripts/write-checkpoint.sh` | tests `write-checkpoint.sh` |
-| `smith-ctx-claude/enforce-clear-state` | stays | the script's test is under an open change; merges later into `tests/smith-ctx-claude/scripts/enforce-clear.sh` |
-| `smith-ctx-claude/enforce-clear-state-dispatch` | stays | same |
+| `smith-ctx-claude/enforce-clear-state` | merged into `tests/smith-ctx-claude/scripts/enforce-clear.sh` | tests `enforce-clear.sh` |
+| `smith-ctx-claude/enforce-clear-state-dispatch` | merged, same | same |
+| `smith-ctx-claude/enforce-clear-orca-launch` (the sixteenth) | merged, same | same |
 | `smith-ctx-claude/erasing-calls` | stays | checks the whole tree; no file carries its name; its documents carry it |
 | `smith-ctx-claude/hooks-registration` | erased | searches one document; the checks are Proof commands of `docs/smith-ctx-claude/scripts/on-session-compact.sh/plan.md` |
 | `smith-ctx-claude/inject-plan-sweeps` | merged into `tests/smith-ctx-claude/scripts/lib-context.sh` | the sweeps are `lib-context.sh` functions, per its spec |
@@ -581,7 +583,7 @@ carries its check.
 
 ### Files that change
 
-- The eleven tests above that move, merge, are erased or are replaced;
+- The fourteen tests above that move, merge, are erased or are replaced;
   `smith-gh-pr/scripts/tests/` is then empty.
 - New: `smith-gh-pr/scripts/verify-wording.sh`,
   `smith-gh-pr/scripts/approved-wording.txt` and
@@ -593,6 +595,7 @@ carries its check.
   `docs/smith-checkpoint/`, `docs/smith-guidance/`, `docs/smith-standards/`,
   `docs/smith-skills/`, `docs/smith-ctx-claude/scripts/lib-context.sh/`,
   `docs/smith-ctx-claude/scripts/on-session-clear.sh/`,
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/`,
   `docs/smith-ctx-claude/scripts/on-session-compact.sh/`,
   `docs/smith-axiom-objective/plan.md`, `docs/smith-szz/plan.md` and
   `smith-ctx-claude/references/auto-context-reset/{plan,spec}.md`.
@@ -626,19 +629,22 @@ carries its check.
 
 Run in the repository root.
 
-- `sh tools/test/run.sh --list | grep -c '\.test\.sh$'` prints `4`.
+- `sh tools/test/run.sh --list | grep -c '\.test\.sh$'` prints `2`.
 - `sh tests/smith-gh-pr/scripts/verify-wording.sh` prints `PASS:
   verify-wording`; with no `verify-wording.sh` it fails.
   `sh smith-gh-pr/scripts/verify-wording.sh .` prints `verify-wording: PASS`.
 - `bash tests/smith-ctx-claude/scripts/lib-context.sh`,
-  `bash tests/smith-checkpoint/scripts/write-checkpoint.sh` and
+  `bash tests/smith-checkpoint/scripts/write-checkpoint.sh`,
+  `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` and
   `bash tests/smith-ctx-claude/scripts/on-session-clear.sh` each exit 0 and
   print the lines of §merged-sections-run.
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` prints
-  `erasing-calls: PASS (59 allowlisted lines)`.
-- `git grep -n -E '(basic-memory-citations|write-checkpoint-state|hooks-registration|inject-plan-sweeps|move-to-temp|on-session-clear-set-aside|media-and-reading|review-scope-alignment|locator-pointer|atomic-hierarchical-names)\.test\.sh' -- . ':!docs/tools/test'`
-  prints only the line of the merged record named above, and `git grep -c
-  verify-wording -- docs` prints a count above `0` as the control.
+  `erasing-calls: PASS (62 allowlisted lines)`.
+- `git grep -n -E '(basic-memory-citations|write-checkpoint-state|hooks-registration|inject-plan-sweeps|move-to-temp|on-session-clear-set-aside|enforce-clear-state|enforce-clear-state-dispatch|enforce-clear-orca-launch|media-and-reading|review-scope-alignment|locator-pointer|atomic-hierarchical-names)\.test\.sh' -- . ':!docs/tools/test'`
+  prints only the line of the merged record named above and two lines of
+  `docs/skill-atomization/plan.md`, which cite line numbers of the merged
+  `move-to-temp` test as history of an audit; `git grep -c verify-wording -- docs` prints a
+  count for each of three files as the control.
 - The Proof of each dated 2026-12-16 section of the five owning plans, which
   `spec.md` §no-document-search-test names.
 - `grep -H '^status:' docs/tools/test/adr/2026-12-16-*.md` prints `proposed`

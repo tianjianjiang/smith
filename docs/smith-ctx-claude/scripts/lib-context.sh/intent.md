@@ -124,8 +124,8 @@ hooks. When `mktemp -d` fails, `move_file_to_temp` renames the file beside its
 old place to `.set-aside.«name».«pid».«random»` and still returns success.
 The hook `on-session-clear.sh` then reports that file as removed, consumed or
 swept, although it is still in the plans folder. The six sweeps of
-`inject-plan.sh` have no test at hook level, and `tests/move-to-temp.test.sh`
-does not cover both moves failing, a name with a space or a newline, an expired
+`inject-plan.sh` have no test at hook level, and the test of the library
+(`tests/smith-ctx-claude/scripts/lib-context.sh`) does not cover both moves failing, a name with a space or a newline, an expired
 link in a sweep, or a library path inherited through `SMITH_CTX_LIB`.
 
 ### Proposed outcome
@@ -152,7 +152,7 @@ where `mktemp -d` fails. The hooks that source `lib-context.sh`.
   `.set-aside.*` files to a temporary folder, or the owner wants them left for
   a person to look at, is not ruled.
 - A sweep leaves a matching empty folder where `find -delete` used to remove
-  it. The test of `move-to-temp.test.sh` pins that a matching folder stays;
+  it. The move-to-temp section of `tests/smith-ctx-claude/scripts/lib-context.sh` pins that a matching folder stays;
   whether an empty one should go is not ruled.
 
 ### Out of scope

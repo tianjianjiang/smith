@@ -2,8 +2,8 @@
 
 > The why is in `intent.md`, the decision in `adr/`, the order of work in
 > `plan.md`. The test is
-> `smith-checkpoint/scripts/tests/basic-memory-citations.test.sh`; the
-> documents under test are in
+> the Proof commands of `plan.md` (the test that once carried them out is
+> gone, "2026-12-16" below); the documents are in
 > `smith-checkpoint/references/checkpoint-state-integrity/`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
@@ -55,3 +55,11 @@ project exists), `cli/commands/project.py:991` (`move_project`) and
 The audit rounds of `smith-checkpoint/SKILL.md` item 5 point to the
 objective anchors. The spec is in
 [`docs/smith-tests/spec.md`](../smith-tests/spec.md) under the same date.
+
+## 2026-12-16: the citations are checked by Proof commands
+
+§unknown-project-citation and §calls-the-script-makes name documents and
+one script and run no code of the repository. The test that carried them out
+is erased; Proof commands 1 to 3 of `plan.md` for this date carry out the
+same scenarios, and "the test" in the scenarios above reads "the command".
+§remaining-line-locators was never carried out by a test.

@@ -2,7 +2,7 @@
 
 Authoritative code: `smith-ctx-claude/scripts/enforce-clear.sh`. Tests:
 `tests/smith-ctx-claude/scripts/enforce-clear.sh`,
-`enforce-clear-state-dispatch.test.sh`.
+`tests/smith-ctx-claude/scripts/enforce-clear.sh`.
 The state machine and codes stay as in
 `smith-ctx-claude/references/auto-context-reset/spec.md`.
 
@@ -72,7 +72,7 @@ successor and print nothing.
 Authoritative code: `smith-ctx-claude/scripts/enforce-clear.sh` and
 `smith-ctx-claude/scripts/ctx-reset-state.sh`. Tests:
 `tests/smith-ctx-claude/scripts/ctx-reset-state.sh` (EC-7) and
-`smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh` (EC-8 to
+`tests/smith-ctx-claude/scripts/enforce-clear.sh` (EC-8 to
 EC-11), with `claude` and `orca` stubbed on `PATH`. Decisions:
 [2026-12-08-orca-successor-profile-guard](adr/2026-12-08-orca-successor-profile-guard.md)
 and [2026-12-15-state-lock](adr/2026-12-15-state-lock.md). Shipped in two

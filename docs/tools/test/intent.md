@@ -220,7 +220,7 @@ unsets three of them.
 
 ### Problem
 
-Fifteen tests keep the suffix `.test.sh` in the folders of their skills,
+Fifteen tests (sixteen, counting `enforce-clear-orca-launch.test.sh`, which arrived later) keep the suffix `.test.sh` in the folders of their skills,
 because no file of the repository carries their name and so no mirrored path
 exists for them. `docs/tools/test/adr/2026-12-06-subjectless-tests-stay.md`
 left them in place. On reading, eleven have a subject: a library, a hook, a
@@ -254,8 +254,6 @@ whose entries name a file by path.
   file, and a check with no such file stays.
 - A test is erased only when its checks are covered by another test, carried
   as Proof commands, or stated here as no invariant.
-- The tests of `smith-ctx-claude/scripts/enforce-clear.sh` are not touched
-  while another open change edits that script and its tests.
 - No skill text changes.
 
 ### Open questions
@@ -265,16 +263,13 @@ whose entries name a file by path.
   They stay. Does either get a script of its own, so that it has a subject
   and moves? That needs a new script name for each, which is for the owner to
   approve.
-- `enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh`
-  test `smith-ctx-claude/scripts/enforce-clear.sh`, whose test already sits
-  at `tests/smith-ctx-claude/scripts/enforce-clear.sh`. They merge into it
-  once the open change of that script has merged.
 
 ### Out of scope
 
-- The four tests above, with the evidence: `sh tools/test/run.sh --list`
-  at `origin/main` prints the same fifteen `.test.sh` paths as `plan.md`
-  "Tests that keep their path", and these four are among them.
+- The two tests above, with the evidence: `sh tools/test/run.sh --list`
+  at `origin/main` before the Orca launch test arrived printed the same
+  fifteen `.test.sh` paths as `plan.md` "Tests that keep their path"; both
+  are among them.
 - Any change of the runner or the selector: `tools/test/run.sh` still runs
-  every `*.test.sh` that git lists, which the four need.
+  every `*.test.sh` that git lists, which the two need.
 - The ctx-claude evaluations and `smith-ctx-claude/scripts/test-inject-plan.sh`.

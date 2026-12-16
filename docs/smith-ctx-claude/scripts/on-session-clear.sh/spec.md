@@ -104,7 +104,7 @@ folder, and that no scan reads them; when none was renamed it shall not mention
 - And the same holds for a flag of this directory older than 24 hours, which
   the report lists as consumed without restoring
 
-The test is `smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`.
+The test is `tests/smith-ctx-claude/scripts/on-session-clear.sh`.
 The count comes from `SET_ASIDE_COUNT` of `lib-context.sh`; the decision is
 `docs/smith-ctx-claude/scripts/lib-context.sh/adr/2026-12-06-count-set-aside.md`.
 

@@ -35,10 +35,9 @@ below is that one.
   command stays.
 - `smith-checkpoint/scripts/write-checkpoint.sh`: unchanged call; the state
   script records the write time itself.
-- Tests: `ctx-reset-state.test.sh`, `enforce-clear-state.test.sh`,
-  `enforce-clear-state-dispatch.test.sh` in
-  `smith-ctx-claude/scripts/tests/`, and
-  `smith-checkpoint/scripts/tests/write-checkpoint-state.test.sh`.
+- Tests: `ctx-reset-state.test.sh` in `smith-ctx-claude/scripts/tests/`,
+  `tests/smith-ctx-claude/scripts/enforce-clear.sh`, and
+  `tests/smith-checkpoint/scripts/write-checkpoint.sh`.
 - Set aside, never committed: `inject-plan-state.test.sh` and
   `fixtures/machine-message-prompts/` in `smith-ctx-claude/scripts/tests/`.
 - Documents: `spec.md` and `intent.md` in this directory,
@@ -96,7 +95,7 @@ the stop.
   `worked=1` and `worked=1`; a late machine message with no tool call does
   not change the answer.
 - Verification:
-  `sh smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`, red
+  `sh tests/smith-ctx-claude/scripts/enforce-clear.sh`, red
   first.
 - Dependencies: tasks 1 and 2. Size: small, 2 files plus fixtures.
 
@@ -110,7 +109,7 @@ is reported and never retried.
   reports `SMITH_CTX_DISPATCH_FAILED`; the restore flag is set aside only on
   a recognized launch.
 - Verification:
-  `sh smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`,
+  `sh tests/smith-ctx-claude/scripts/enforce-clear.sh`,
   red first; `enforce-clear.test.sh`
   passes with no assertion edited.
 - Dependencies: task 3. Size: small, 2 files.
@@ -134,7 +133,7 @@ is reported and never retried.
 
 - Acceptance: `smith-checkpoint/SKILL.md` holds no `checkpoint-requested`
   command; the start command stays before the audit and in the correction
-  paragraph; `write-checkpoint-state.test.sh` pins the write from
+  paragraph; `tests/smith-checkpoint/scripts/write-checkpoint.sh` pins the write from
   `checkpointing` and from `idle`.
 - Verification: `sh tools/test/run.sh --all` prints ALL
   PASS.
@@ -301,7 +300,7 @@ that `spec.md` did not state, and lists what stays open.
   covers today); new cases `§exit-marker-continuation-stop`,
   `§exit-marker-other-stop` and `§transcript-line-not-json`.
 - `intent.md`: "Open questions" and "Out of scope".
-- `smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh`: two cases
+- `tests/smith-ctx-claude/scripts/enforce-clear.sh`: two cases
   that pin the exit-marker behaviour. The behaviour already exists in
   `smith-ctx-claude/scripts/enforce-clear.sh`; the cases pass on the first
   run. The case for a transcript line that is not JSON already exists in
@@ -314,7 +313,7 @@ that `spec.md` did not state, and lists what stays open.
 1. Check each item against `origin/main`: done, recorded in `intent.md`
    "Out of scope".
 2. Correct `plan.md` and `spec.md`, extend `intent.md`, add the two cases to
-   `enforce-clear-state.test.sh`; one commit.
+   `tests/smith-ctx-claude/scripts/enforce-clear.sh`; one commit.
 3. Run the tests below, then ship with `/smith-ship`.
 
 ### Risks
@@ -328,7 +327,7 @@ that `spec.md` did not state, and lists what stays open.
 
 ### Proof
 
-- `bash smith-ctx-claude/scripts/tests/enforce-clear-state.test.sh` ends with
+- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` ends with
   `PASS: enforce-clear-state`, including the two exit-marker cases and
   "a transcript line that is not JSON is skipped and the other lines still
   decide".

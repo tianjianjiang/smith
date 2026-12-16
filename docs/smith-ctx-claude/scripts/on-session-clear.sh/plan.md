@@ -90,7 +90,7 @@ Implements `§set-aside-reported`.
 - `smith-ctx-claude/scripts/on-session-clear.sh`: one sentence each in the
   fallback line, the block tail and the notes, shown when `SET_ASIDE_COUNT`
   is above zero.
-- `smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh` (new).
+- `tests/smith-ctx-claude/scripts/on-session-clear.sh` (new).
 - These documents.
 
 ### Order of work
@@ -105,7 +105,7 @@ Implements `§set-aside-reported`.
 
 ### Proof
 
-- `bash smith-ctx-claude/scripts/tests/on-session-clear-set-aside.test.sh`
+- `bash tests/smith-ctx-claude/scripts/on-session-clear.sh`
   fails at the missing sentence before the change and prints
   `PASS: on-session-clear-set-aside` after it.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
