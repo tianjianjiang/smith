@@ -23,7 +23,9 @@ import from this skill.
 
 ## branch-guard
 
-**branch-guard** (`smith-git/scripts/hooks/branch-guard.mjs`) — PreToolUse
+**branch-guard** (`smith-git/scripts/hooks/branch-guard.mjs`, the Claude Code
+adapter of the core `smith-git/scripts/lib/branch-edit.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/branch-guard.mjs`, without the opt-out marker) — PreToolUse
 guard that blocks file edits while a repo is on its default branch
 (`main`/`master`/`develop`): branch/worktree first. Per-repo opt-out: create
 `.claude/branch-guard.disabled` in that repo. A Serena `relative_path` is
@@ -41,7 +43,9 @@ uncommitted changes (they would not carry into the new worktree).
 
 ## branch-name-guard
 
-**branch-name-guard** (`smith-git/scripts/hooks/branch-name-guard.mjs`)
+**branch-name-guard** (`smith-git/scripts/hooks/branch-name-guard.mjs`, the
+Claude Code adapter of the core `smith-style/scripts/lib/branch-name.mjs`; the
+pi adapter is `smith-ctx-pi/scripts/branch-name-guard.mjs`, for the `Bash` part)
 — PreToolUse guard (matcher `Bash`) that blocks `git checkout -b`/`-B`/
 `--orphan`, `git switch -c`/`-C`/`--create`/`--orphan`, `git branch <name>`/
 `-m`/`-M`/`--move`/`-c`/`-C`/`--copy`, `git stash branch`, and
