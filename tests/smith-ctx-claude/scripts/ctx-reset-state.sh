@@ -288,3 +288,19 @@ cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-row-lock-dead.lock/pid"
 expect "a lock whose process is gone" "dispatch - continued" row-lock-dead stop high=1 active=0 dispatch=on worked=0
 [ ! -e "$TMP/plans/.ctx-reset-state-row-lock-dead.lock" ] || fail "the lock should not stay in place after the event"
 pass "a lock whose process is gone is moved aside and the event is answered"
+
+for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
+  session="row-recover-$round"
+  reach_checkpointed "$session"
+  mkdir "$TMP/plans/.ctx-reset-state-$session.lock"
+  cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-$session.lock/pid"
+  answers="$TMP/recover-answers-$round"
+  mkdir -p "$answers"
+  for n in $(seq 1 "$OVERLAPPING_STOPS"); do
+    send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+  done
+  wait
+  DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
+  [ "$DISPATCHED" -eq 1 ] || fail "recovery round $round: $OVERLAPPING_STOPS stops that all find a dead holder should dispatch once, dispatched $DISPATCHED times"
+done
+pass "stops that all find a dead holder's lock dispatch exactly once"

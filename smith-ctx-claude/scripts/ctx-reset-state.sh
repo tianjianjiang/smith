@@ -171,6 +171,18 @@ lock_holder_is_gone() {
     fi
 }
 
+# Recovery takes its own guard, and the holder is judged gone again inside it,
+# so a stop that saw the old holder never moves a lock a newer stop has taken.
+recover_stale_lock() {
+    local guard="${LOCK_DIR}.recover"
+    if mkdir "$guard" 2>/dev/null; then
+        lock_holder_is_gone && move_file_to_temp "$LOCK_DIR"
+        move_file_to_temp "$guard"
+    elif [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+        move_file_to_temp "$guard"
+    fi
+}
+
 take_lock() {
     local attempt
     mkdir -p "$CTX_FLAGS_DIR" 2>/dev/null
@@ -180,7 +192,7 @@ take_lock() {
             return 0
         fi
         [[ -d "$CTX_FLAGS_DIR" && -w "$CTX_FLAGS_DIR" ]] || { echo "state write failed: ${STATE_FILE}" >&2; exit 1; }
-        lock_holder_is_gone && move_file_to_temp "$LOCK_DIR" && continue
+        lock_holder_is_gone && recover_stale_lock
         sleep "$LOCK_PAUSE_SECONDS"
     done
     return 1

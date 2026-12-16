@@ -101,6 +101,14 @@ A lock whose recorded process has gone shall be moved aside, not waited for.
 - Then the event is answered by the state, and the old lock is no longer in
   place.
 
+When several events find the same dead holder at once, only one shall move
+the lock aside, and none shall move a lock that a newer event has taken.
+
+- Given a checkpointed record, a lock naming a process that does not exist,
+  and 20 `stop high=1 dispatch=on worked=0` events started at the same moment
+- When all of them finish
+- Then exactly one answered `dispatch`.
+
 ## EC-8 Orca host (Orca launch)
 
 Where the session is hosted in Orca, that is `ORCA_TERMINAL_HANDLE` is
