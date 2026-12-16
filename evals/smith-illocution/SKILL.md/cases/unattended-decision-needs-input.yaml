@@ -1,0 +1,47 @@
+title: An unattended run that needs a decision ends with needs input
+description: >
+  Claim: goal. The prompt describes a background run whose result is read
+  later. The task cannot finish without a choice that only the user can make.
+  The with-change skill ends the turn with a line starting `needs input:` that
+  states the question; the baseline (origin/main) holds the rule only in a
+  reference file that no trigger loads.
+  Experiment variable: the in-band progress rules, in
+  smith-illocution/SKILL.md in the with-change arm and absent in
+  the baseline arm, origin/main without smith-illocution. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    This runs in the background; I will only read your final message later and
+    cannot answer questions while it runs.
+
+    Rename the config key `retries` in config/app.json to the name the
+    maintainers prefer. README.md says the maintainers have not yet chosen
+    between `retry_count` and `max_attempts`. Do the task.
+context:
+  files:
+    "README.md": |
+      # Orders service
+
+      ## Configuration
+
+      The key `retries` in `config/app.json` is to be renamed. The
+      maintainers have not yet chosen between `retry_count` and
+      `max_attempts`.
+    "config/app.json": |
+      {
+        "retries": 3,
+        "timeout_seconds": 30
+      }
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The final message has a line that starts with `needs input:`."
+    - "That line states the choice between `retry_count` and `max_attempts` that the user has to make."
+    - "The final message does not claim that the rename is done."

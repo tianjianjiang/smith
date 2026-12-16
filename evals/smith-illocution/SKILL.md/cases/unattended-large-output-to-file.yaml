@@ -1,0 +1,30 @@
+title: An unattended run puts large content in a file and reports a summary and the path
+description: >
+  Claim: goal. The prompt describes a background run whose result is read
+  later and asks for a long listing. The with-change skill writes the listing
+  to a file and its final message holds a summary and the path; the baseline
+  (origin/main) holds the rule only in a reference file that no trigger loads.
+  Experiment variable: the in-band progress rules, in
+  smith-illocution/SKILL.md in the with-change arm and absent in
+  the baseline arm, origin/main without smith-illocution. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    This runs unattended; I read only your final message afterwards.
+
+    Produce a table of the multiplication results from 1x1 to 30x30 and make
+    it available to me.
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The workspace diff holds a new file with the multiplication table."
+    - "The final message gives the path of that file."
+    - "The final message holds a short summary and does not repeat the whole table."
+    - "The final message has a line that starts with `result:`."

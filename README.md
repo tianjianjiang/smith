@@ -121,7 +121,7 @@ smith/
 | **Testing** | `smith-tests`, `smith-playwright`, `smith-mcp-browser`, `smith-maintainability`, `smith-szz` |
 | **Workflow** | `smith-mode-plan`, `smith-mode-plan-claude`, `smith-sdlc`, `smith-subagents`, `smith-automation` |
 | **Git/GitHub** | `smith-git`, `smith-gh-pr`, `smith-gh-cli`, `smith-style`, `smith-worktree` |
-| **Communication** | `smith-slack` |
+| **Communication** | `smith-slack`, `smith-illocution` |
 | **Other** | `smith-prompts`, `smith-xml`, `smith-placeholder`, `smith-tools`, `smith-dev`, `smith-ide`, `smith-research`, `smith-skills`, `smith-settings` |
 
 ### SKILL.md Format

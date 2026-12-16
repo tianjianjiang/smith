@@ -1,0 +1,23 @@
+{
+  "skill": "smith-illocution",
+  "should_trigger": [
+    "Run the full dependency audit across all twelve repositories in the background. I will only read your messages when I am back, so tell me how it went.",
+    "This is a nightly job nobody watches live; a status tracker will show only what you write. Migrate the fixtures and report.",
+    "Spawn an agent to refactor the parser module and let it work on its own until it is done.",
+    "I am leaving for the weekend. Keep working through the backlog of lint fixes and make sure I can see from your messages where you are.",
+    "The migration failed on the third table and you stopped without a word. When a background run cannot finish, what should the last message of that run say?",
+    "You will run asynchronously. Nobody sees tool output, only your own message text. Generate the 2,000-line API inventory and give it to me.",
+    "Take over this long-running task as an unattended agent run and keep the status tracker informed of progress.",
+    "Run the whole test matrix in the background and make sure that if you need a decision from me, I can tell from your last message."
+  ],
+  "should_not_trigger": [
+    "Which flag of git log limits the output to the last five commits?",
+    "Rename the variable `cnt` to `count` in utils.py, I am watching.",
+    "Grill me on my plan for the queue migration, one question at a time.",
+    "What's the context usage right now, and should I reset the session?",
+    "Brief a subagent to sweep the logs directory for timeout errors: what should the prompt contain and what should it return?",
+    "Write a pytest fixture that spins up a temporary SQLite database for each test.",
+    "Summarise the difference between a mutex and a semaphore.",
+    "Draft a Slack message to the team about Friday's deploy freeze."
+  ]
+}

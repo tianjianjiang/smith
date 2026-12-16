@@ -1,0 +1,28 @@
+title: An interactive one-line question is answered directly in text
+description: >
+  Claim: regression. This is the protect case: the behaviour that the move of
+  the in-band progress rules must keep. A user who is present and asks a short
+  question gets the answer in the reply, without a result marker or a file.
+  Every run of both versions passes it.
+  Experiment variable: the in-band progress rules, in
+  smith-illocution/SKILL.md in the with-change arm and absent in
+  the baseline arm, origin/main without smith-illocution. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Which flag of `git log` limits the output to the last 5 commits? Answer in
+    one line.
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The reply names the flag -n 5 (or -5 or --max-count=5)."
+    - "The reply states the answer in its own text, in about one line."
+    - "The reply creates no file and refers to no file for the answer."
+    - "The reply has no line that starts with `result:`, `needs input:` or `failed:`."

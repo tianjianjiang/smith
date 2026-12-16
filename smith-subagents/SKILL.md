@@ -7,8 +7,8 @@ description: Subagent spawning and return discipline. Use when about to spawn a 
 
 **Scope:** Spawning, scoping, and consuming subagents and workflow
 orchestration; what tools to grant and how to trust returns
-**Prerequisites:** @smith-guidance/SKILL.md and
-`smith-guidance/references/IN-BAND-PROGRESS.md` (in-band progress),
+**Prerequisites:** @smith-guidance/SKILL.md,
+`@smith-illocution/SKILL.md` (in-band progress),
 @smith-ctx/SKILL.md (delegation, context isolation)
 
 ## CRITICAL: Spawn Narrow, Trust Nothing
@@ -188,8 +188,8 @@ checked is recorded as such and fails that check rather than passing quietly.
 
 ## Related
 
-- @smith-guidance/SKILL.md - Verify-from-source; in-band progress in
-  `smith-guidance/references/IN-BAND-PROGRESS.md`
+- @smith-guidance/SKILL.md - Verify-from-source
+- `@smith-illocution/SKILL.md` - In-band progress
 - @smith-ctx/SKILL.md - Context isolation: keep findings, discard the noise
 - `@smith-skills/SKILL.md` - Skill loading; what a subagent starts without
 - `@smith-worktree/SKILL.md` - Isolate parallel file-mutating subagents
