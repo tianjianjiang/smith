@@ -117,3 +117,36 @@ One commit with the member, since the pointer needs its anchor.
 
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
 - `git grep -n "Definition of done" -- smith-sdlc` prints two lines, the Stage 3 sentence and the PLAYBOOK note.
+
+## 2026-12-16: each criterion stands on its own and cites an anchor where it must rely on another
+
+### Files that change
+
+- `smith-sdlc/SKILL.md`: one bullet in the section "Objective Specification in the Chain", after the bullet on a work item's own criteria.
+- `evals/smith-sdlc/SKILL.md/`: `eval.yaml`, `arm-tree-fixture.txt` and two cases, a protect case and a goal case.
+- `docs/smith-sdlc/`: this section and `adr/2026-12-16-independent-criteria.md`.
+
+### Order of work
+
+1. `docs(smith-sdlc)`: intent, spec, plan and ADR of this section.
+2. `feat(smith-sdlc)`: the behaviour cases (written before the edit), then the bullet.
+
+### Risks
+
+- The bullet wording is approved text; any reword needs a new approval and the same change of `spec.md`.
+- The behaviour cases are written and parse-checked but not run, because the runner needs a vendor key that this work does not use. The result of a run is open.
+
+### Proof
+
+- Joined lines, because the bullet is wrapped (§criteria-stand-alone); prints `1`:
+
+  ```sh
+  tr '\n' ' ' < smith-sdlc/SKILL.md | tr -s ' ' | grep -c -F -e "- Each success criterion of \`intent.md\` and each requirement of \`spec.md\` stands on its own: it restates a short condition rather than relying on its neighbours or on a position (\"below\", \"the same condition\"). Where it must rely on another item's definition, it cites that item's anchor as \`«path»#«anchor id»\`; the cited item has its own heading, and no two items cite each other. - The \`plan.md\` section \"Proof\""
+  ```
+
+- `git diff --numstat origin/main -- smith-sdlc/SKILL.md` prints `6`, `0` and the path (§bullet-placement).
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
+- `node smith-ctx-claude/scripts/skill-lint.mjs smith-sdlc/SKILL.md` reports 0 findings.
+- `sh tools/eval/run.sh --list` lists `evals/smith-sdlc/SKILL.md/eval.yaml` as a behaviour evaluation.
+- Mutual citation, the ground of the last clause of the bullet: in a scratch git checkout, two tracked documents under `docs/` whose sections cite each other's anchors, with each anchor hash rewritten from the section's current text, make `sh smith-axiom-identifier/scripts/verify-anchors.sh «scratch»` exit 1 in each of five rounds, with the line `document reference docs/b.md lacks the anchor «id»`.
+- `sh tools/test/run-affected.sh origin/main` passes.

@@ -123,3 +123,35 @@ None.
 ### Out of scope
 
 - A rule for the content of the "Definition of done" section beyond naming its sources and not restating them.
+
+## 2026-12-16: each criterion stands on its own and cites an anchor where it must rely on another
+
+### Problem
+
+A success criterion of `intent.md` or a requirement of `spec.md` that says "below" or "the same condition" cannot be read, accepted or tested alone: the reader must find the item it leans on, and a reorder or an edit of that item silently changes its meaning. The skill says what the criteria of a work item are, but not how one criterion may relate to another.
+
+### Proposed outcome
+
+- Each criterion and each requirement states a short condition in its own words.
+- Where it must rely on another item's definition, it cites that item by a permanent anchor, the item has a heading of its own, and no two items cite each other.
+- The skill says this in one bullet of the section "Objective Specification in the Chain", after the bullet that names a work item's own criteria.
+
+### Affected users and systems
+
+- Originators and product owners, who write and accept criteria.
+- Agents that write `intent.md` and `spec.md` by following the SDLC skill.
+
+### Constraints
+
+- The wording of the bullet is the owner's approved text and changes only with the owner's yes.
+- One bullet is added; no other part of the skill changes.
+- No existing `intent.md` or `spec.md` is rewritten by this change.
+
+### Open questions
+
+- The bullet forbids two items citing each other. It does not say whether a cycle through three or more items is allowed. The approved wording is kept as it is.
+
+### Out of scope
+
+- A test of the bullet's wording; the checks are the proof commands of the plan.
+- Rewording any other bullet or section of the skill.

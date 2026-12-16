@@ -96,3 +96,25 @@ directory in a monorepo or a dedicated intent repository as the home of
 - Given `smith-sdlc/SKILL.md` and `smith-sdlc/references/PLAYBOOK.md`
 - When `git grep -n "Definition of done" -- smith-sdlc` runs
 - Then it prints two lines: the Stage 3 sentence and the PLAYBOOK note (the bullet of the section "Objective Specification in the Chain" wraps inside the phrase and is not matched)
+
+## 2026-12-16: each criterion stands on its own and cites an anchor where it must rely on another
+
+### §criteria-stand-alone
+
+**EARS**: The section "Objective Specification in the Chain" of `smith-sdlc/SKILL.md` shall carry a bullet that says: each success criterion of `intent.md` and each requirement of `spec.md` stands on its own, restating a short condition rather than relying on its neighbours or on a position ("below", "the same condition"); where it must rely on another item's definition, it cites that item's anchor as `«path»#«anchor id»`; the cited item has its own heading, and no two items cite each other.
+
+**GWT**:
+- Given `smith-sdlc/SKILL.md`
+- When the section "Objective Specification in the Chain" is read with its line breaks joined
+- Then it holds the bullet below, with line breaks as the only difference:
+
+  > Each success criterion of `intent.md` and each requirement of `spec.md` stands on its own: it restates a short condition rather than relying on its neighbours or on a position ("below", "the same condition"). Where it must rely on another item's definition, it cites that item's anchor as `«path»#«anchor id»`; the cited item has its own heading, and no two items cite each other.
+
+### §bullet-placement
+
+**EARS**: Where the section lists a work item's own criteria, the bullet of §criteria-stand-alone shall follow the bullet that names the success criteria of `intent.md` and the EARS requirements of `spec.md`, and shall precede the bullet on `plan.md` "Proof"; no other line of the skill shall change.
+
+**GWT**:
+- Given the change against `origin/main`
+- When `git diff --numstat origin/main -- smith-sdlc/SKILL.md` runs
+- Then it prints 6 added lines, 0 removed lines and the path, and the 6 lines lie between the criteria bullet and the "Proof" bullet
