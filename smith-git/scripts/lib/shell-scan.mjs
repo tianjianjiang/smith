@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { UNWRAP_DEPTH_EXCEEDED, unwrappedCommandSegments } from "../../../smith-git/scripts/lib/git-command-tokenizer.mjs";
+import { UNWRAP_DEPTH_EXCEEDED, unwrappedCommandSegments } from "./git-command-tokenizer.mjs";
 
 const SHELL_STRING_ARGUMENT =
   /(?:\b(?:ba|z|da|k)?sh\s+(?:[^\s'"]+\s+)*?-[a-zA-Z]*c[a-zA-Z]*|\beval)(?:\s+--)?\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")/g;
