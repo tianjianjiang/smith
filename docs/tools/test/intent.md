@@ -215,3 +215,66 @@ None.
 
 `tools/test/run-affected.sh`, whose caller `tools/test/run.sh` already
 unsets three of them.
+
+## 2026-12-16: the fifteen tests that no file names
+
+### Problem
+
+Fifteen tests keep the suffix `.test.sh` in the folders of their skills,
+because no file of the repository carries their name and so no mirrored path
+exists for them. `docs/tools/test/adr/2026-12-06-subjectless-tests-stay.md`
+left them in place. On reading, eleven have a subject: a library, a hook, a
+script, or a document. Seven of those eleven check a document and no code:
+five search it for words, which is a check of text and not of behaviour, and
+two compare its approved wording with a copy held inside the test.
+
+### Proposed outcome
+
+- A test that has a subject sits at that subject's mirrored path, or is a
+  section of the test of its subject.
+- A test that only searches a document is not kept. Wording that must hold
+  is data that a tool checks. Any other check becomes a Proof command in the
+  plan of the document's subject, or goes when it states no invariant.
+- A test to which no existing file gives a subject stays where it is, and
+  the plan says why.
+- The list of the fifteen in `plan.md` and the list that `tools/test/run.sh
+  --list` prints are the same, so no test is missing from either.
+
+### Affected users and systems
+
+Maintainers and agents who run the tests; the plans and specs of
+`smith-checkpoint`, `smith-guidance`, `smith-standards`, `smith-skills` and
+`smith-ctx-claude/scripts/on-session-compact.sh`, which name the erased
+tests; the allowlist `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`,
+whose entries name a file by path.
+
+### Constraints
+
+- No name or path is invented: a moved test takes the path of an existing
+  file, and a check with no such file stays.
+- A test is erased only when its checks are covered by another test, carried
+  as Proof commands, or stated here as no invariant.
+- The tests of `smith-ctx-claude/scripts/enforce-clear.sh` are not touched
+  while another open change edits that script and its tests.
+- No skill text changes.
+
+### Open questions
+
+- `erasing-calls.test.sh` and `invisible-characters.test.sh` check the whole
+  tree, each has documents named after it, and no file carries their name.
+  They stay. Does either get a script of its own, so that it has a subject
+  and moves? That needs a new script name for each, which is for the owner to
+  approve.
+- `enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh`
+  test `smith-ctx-claude/scripts/enforce-clear.sh`, whose test already sits
+  at `tests/smith-ctx-claude/scripts/enforce-clear.sh`. They merge into it
+  once the open change of that script has merged.
+
+### Out of scope
+
+- The four tests above, with the evidence: `sh tools/test/run.sh --list`
+  at `origin/main` prints the same fifteen `.test.sh` paths as `plan.md`
+  "Tests that keep their path", and these four are among them.
+- Any change of the runner or the selector: `tools/test/run.sh` still runs
+  every `*.test.sh` that git lists, which the four need.
+- The ctx-claude evaluations and `smith-ctx-claude/scripts/test-inject-plan.sh`.

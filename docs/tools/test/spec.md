@@ -378,3 +378,78 @@ repository other than its own fixtures.
 - When the test runs under those variables
 - Then it prints `PASS: run-affected`, and the second repository still has no
   commit.
+
+## Placement of the subject-less tests, 2026-12-16
+
+Requirement ids `§wording-verified`, `§merged-sections-run`,
+`§no-document-search-test`, `§four-keep-paths` and `§status-superseded`. The
+decisions are `adr/2026-12-16-subjectless-tests-placed.md` and
+`adr/2026-12-16-wording-as-data.md`.
+
+### §wording-verified
+
+**EARS**: The approved wording of `smith-gh-pr/SKILL.md`,
+`smith-gh-pr/references/REVIEW-WORKFLOW.md` and `smith-review/SKILL.md` shall
+be data in `smith-gh-pr/scripts/approved-wording.txt`, and
+`smith-gh-pr/scripts/verify-wording.sh` shall exit non-zero and name the check
+when a phrase is missing, a phrase that must be absent is present, an exact
+text differs, a first heading differs, a document cannot be read, or a line of
+the data is malformed.
+
+**GWT**:
+- Given the repository, and planted documents that each differ in one of
+  those ways
+- When `sh tests/smith-gh-pr/scripts/verify-wording.sh` runs the tool on
+  each
+- Then the tool exits 1 and names the failing check for each planted
+  document, exits 0 on the repository, and exits 2 with no argument
+
+### §merged-sections-run
+
+**EARS**: Where a test is merged into the test of its subject, each of its
+cases shall run in a section of that test and fail it when a case fails.
+
+**GWT**:
+- Given `tests/smith-ctx-claude/scripts/lib-context.sh`,
+  `tests/smith-checkpoint/scripts/write-checkpoint.sh` and
+  `tests/smith-ctx-claude/scripts/on-session-clear.sh`
+- When each runs
+- Then the first prints `PASS: move-to-temp` and `PASS: inject-plan-sweeps`
+  before `PASS: lib-context`, the second prints the `PASS:
+  write-checkpoint-state` lines before `PASS: write-checkpoint`, the third
+  prints `PASS: on-session-clear-set-aside`, and each exits 0
+
+### §no-document-search-test
+
+**EARS**: No test shall only search a document for words; the checks of such
+a test shall be data of a tool, Proof commands in the plan of the document's
+subject, or stated as no invariant.
+
+**GWT**:
+- Given the default branch after this change
+- When `git ls-files 'smith-*/scripts/tests/*.test.sh'` runs, and the Proof
+  of each owning `plan.md` dated 2026-12-16 runs
+- Then the first prints only the four paths of §four-keep-paths, and each
+  Proof prints what the plan says
+
+### §four-keep-paths
+
+**EARS**: `erasing-calls.test.sh`, `invisible-characters.test.sh`,
+`enforce-clear-state.test.sh` and `enforce-clear-state-dispatch.test.sh` shall
+keep their paths, and the runner shall run them.
+
+**GWT**:
+- Given the default branch after this change
+- When `sh tools/test/run.sh --list | grep -c '\.test\.sh$'` runs
+- Then it prints `4`, and `sh tools/test/run.sh --all` prints `ALL PASS`
+
+### §status-superseded
+
+**EARS**: The record `2026-12-06-subjectless-tests-stay` shall read
+`status: superseded` and name `2026-12-16-subjectless-tests-placed` in
+`superseded-by`; this replaces its `proposed` of §status-accepted.
+
+**GWT**:
+- Given the default branch after this change
+- When `grep -H '^status:\|^superseded-by:' docs/tools/test/adr/2026-12-06-subjectless-tests-stay.md` runs
+- Then it prints `status: superseded` and the new record's id

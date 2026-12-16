@@ -548,3 +548,105 @@ with `git mv`.
 What the repository requires of every change: the quality gates of
 `smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
 receipt.
+
+## The subject-less tests, planned 2026-12-16
+
+Spec: `spec.md` "Placement of the subject-less tests, 2026-12-16". Intent:
+`intent.md` "2026-12-16: the fifteen tests that no file names". This section
+replaces "Tests that keep their path" of stack four step 1 for eleven of the
+fifteen. The list there and `sh tools/test/run.sh --list` at `origin/main`
+give the same fifteen paths. The pull request is one: the moves, the merges and
+the erasures read together, and each erasure points at the plan that now
+carries its check.
+
+### The fifteen
+
+| Test (all `.test.sh`, in `«skill»/scripts/tests/`) | Placement | Why |
+|---|---|---|
+| `smith-checkpoint/basic-memory-citations` | erased | searches two documents and one script for names; the checks are Proof commands of `docs/smith-checkpoint/plan.md` |
+| `smith-checkpoint/write-checkpoint-state` | merged into `tests/smith-checkpoint/scripts/write-checkpoint.sh` | tests `write-checkpoint.sh` |
+| `smith-ctx-claude/enforce-clear-state` | stays | the script's test is under an open change; merges later into `tests/smith-ctx-claude/scripts/enforce-clear.sh` |
+| `smith-ctx-claude/enforce-clear-state-dispatch` | stays | same |
+| `smith-ctx-claude/erasing-calls` | stays | checks the whole tree; no file carries its name; its documents carry it |
+| `smith-ctx-claude/hooks-registration` | erased | searches one document; the checks are Proof commands of `docs/smith-ctx-claude/scripts/on-session-compact.sh/plan.md` |
+| `smith-ctx-claude/inject-plan-sweeps` | merged into `tests/smith-ctx-claude/scripts/lib-context.sh` | the sweeps are `lib-context.sh` functions, per its spec |
+| `smith-ctx-claude/move-to-temp` | merged into `tests/smith-ctx-claude/scripts/lib-context.sh` | tests `move_file_to_temp` and `move_matching_to_temp` |
+| `smith-ctx-claude/on-session-clear-set-aside` | moved to `tests/smith-ctx-claude/scripts/on-session-clear.sh` | tests `on-session-clear.sh` |
+| `smith-gh-pr/media-and-reading` | replaced by `smith-gh-pr/scripts/verify-wording.sh` | compares approved wording; see the ADR |
+| `smith-gh-pr/review-scope-alignment` | replaced by the same tool | same |
+| `smith-guidance/locator-pointer` | erased | searches one skill file; the notice and anchors are checked by `verify-anchors.sh`, the bullet by a Proof command of `docs/smith-guidance/plan.md` |
+| `smith-preflight/invisible-characters` | stays | checks the whole tree; no file carries its name; its documents carry it |
+| `smith-standards/locator-pointer` | erased | same, for `docs/smith-standards/plan.md` |
+| `smith-skills/atomic-hierarchical-names` | erased | searches one skill file; the phrases are a Proof command of `docs/smith-skills/plan.md`, the names are checked by `skill-lint.mjs` |
+
+### Files that change
+
+- The eleven tests above that move, merge, are erased or are replaced;
+  `smith-gh-pr/scripts/tests/` is then empty.
+- New: `smith-gh-pr/scripts/verify-wording.sh`,
+  `smith-gh-pr/scripts/approved-wording.txt` and
+  `tests/smith-gh-pr/scripts/verify-wording.sh`.
+- `tools/test/hidden-reads.json`: the documents `verify-wording.sh` reads.
+- `smith-ctx-claude/scripts/tests/erasing-calls.allowlist`: the entries of the
+  merged `move-to-temp` test name their new file.
+- The documents that name a moved, merged or erased test:
+  `docs/smith-checkpoint/`, `docs/smith-guidance/`, `docs/smith-standards/`,
+  `docs/smith-skills/`, `docs/smith-ctx-claude/scripts/lib-context.sh/`,
+  `docs/smith-ctx-claude/scripts/on-session-clear.sh/`,
+  `docs/smith-ctx-claude/scripts/on-session-compact.sh/`,
+  `docs/smith-axiom-objective/plan.md`, `docs/smith-szz/plan.md` and
+  `smith-ctx-claude/references/auto-context-reset/{plan,spec}.md`.
+  `docs/smith-skills/adr/2026-12-02-atomic-skills.md` also names an erased
+  test; a merged record is not edited, so its path stays as history.
+- This folder, with the records `adr/2026-12-16-subjectless-tests-placed.md`
+  and `adr/2026-12-16-wording-as-data.md`, and the status of
+  `adr/2026-12-06-subjectless-tests-stay.md`.
+
+### Order of work
+
+1. Commit the documents of this folder.
+2. Layer one, test first: `tests/smith-gh-pr/scripts/verify-wording.sh` fails
+   with no tool; the tool and the data follow.
+3. The moves, merges and erasures, each run alone before the runner runs it,
+   then the references and the allowlist.
+4. Run the proof, then ship.
+
+### Risks
+
+- A merged section that kept a variable of its former file reads the wrong
+  path. Each merged test runs alone and then through the runner.
+- A check carried as a Proof command is run by hand and can drift; each such
+  command prints nothing or a count the plan states.
+- `erasing-calls.allowlist` names a file and a text; the moved text needs its
+  entry moved with it, or the scan reports it unallowed.
+- Another change that adds a test at an old path meets the rule of
+  `docs/tools/test/adr/2026-12-06-tests-mirror-subjects.md` in its own review.
+
+### Proof
+
+Run in the repository root.
+
+- `sh tools/test/run.sh --list | grep -c '\.test\.sh$'` prints `4`.
+- `sh tests/smith-gh-pr/scripts/verify-wording.sh` prints `PASS:
+  verify-wording`; with no `verify-wording.sh` it fails.
+  `sh smith-gh-pr/scripts/verify-wording.sh .` prints `verify-wording: PASS`.
+- `bash tests/smith-ctx-claude/scripts/lib-context.sh`,
+  `bash tests/smith-checkpoint/scripts/write-checkpoint.sh` and
+  `bash tests/smith-ctx-claude/scripts/on-session-clear.sh` each exit 0 and
+  print the lines of §merged-sections-run.
+- `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` prints
+  `erasing-calls: PASS (59 allowlisted lines)`.
+- `git grep -n -E '(basic-memory-citations|write-checkpoint-state|hooks-registration|inject-plan-sweeps|move-to-temp|on-session-clear-set-aside|media-and-reading|review-scope-alignment|locator-pointer|atomic-hierarchical-names)\.test\.sh' -- . ':!docs/tools/test'`
+  prints only the line of the merged record named above, and `git grep -c
+  verify-wording -- docs` prints a count above `0` as the control.
+- The Proof of each dated 2026-12-16 section of the five owning plans, which
+  `spec.md` §no-document-search-test names.
+- `grep -H '^status:' docs/tools/test/adr/2026-12-16-*.md` prints `proposed`
+  for `subjectless-tests-placed` and `accepted` for `wording-as-data`.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.
