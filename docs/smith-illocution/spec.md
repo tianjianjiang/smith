@@ -13,7 +13,7 @@ and the three numbered rules of the removed file with their words unchanged.
 
 **GWT**:
 - Given `smith-illocution/SKILL.md` and the removed file as `git show
-  origin/main:smith-guidance/references/IN-BAND-PROGRESS.md`
+  daf1a62:smith-guidance/references/IN-BAND-PROGRESS.md`
 - When Proof command 1 joins each text's wrapped lines and compares the
   premise paragraph and the three list items
 - Then the two texts are equal

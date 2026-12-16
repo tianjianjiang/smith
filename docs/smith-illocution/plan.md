@@ -38,7 +38,7 @@
 Run in the repository root.
 
 1. Join the wrapped lines of the premise and the three items of
-   `git show origin/main:smith-guidance/references/IN-BAND-PROGRESS.md` and
+   `git show daf1a62:smith-guidance/references/IN-BAND-PROGRESS.md` and
    of `smith-illocution/SKILL.md` (for example with `tr '\n' ' '` and
    `tr -s ' '`) and compare them with `diff`: no difference for the text
    from "In async" to "the path".
