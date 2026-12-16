@@ -161,3 +161,57 @@ such transcript.
 - Other guards, and the `gh` reading gaps of the earlier section above.
 - Rewording `smith-guidance/SKILL.md` "External writes": no sentence there
   names the transcript mechanism.
+
+## 2026-12-16: a `gh api` write of pull request text is refused
+
+### Problem
+
+Pull request text (a title, a body, a review, a comment, a merge message)
+has declared commands: `gh pr create|edit|comment|review|merge|revert`,
+`gh issue comment` and `gh pr-review`, listed in
+`smith-style/scripts/attribution-signatures.json`. The attribution guard
+already refuses the same text written through `gh api`. The external-write
+guard does not refuse it: it asks, showing the payload for comment and
+review endpoints, and it does not see a pull request created, edited or
+merged through `gh api` at all. A person is asked to approve a route that
+the repository declares wrong, and an agent learns nothing about the
+command to use.
+
+### Proposed outcome
+
+- A `gh api` write of pull request text for which a declared command exists
+  is refused at once, in every permission mode and for every harness, with a
+  reason that names the command to use.
+- A `gh api` write for which no command is declared keeps asking, showing
+  its payload.
+- Reads and writes that are not pull request text are unchanged.
+
+### Affected users and systems
+
+- Agents that call `gh api` under Claude Code (hook) or pi (extension), and
+  the people who answered a dialog for such a call.
+- `smith-guidance/scripts/lib/` (core), `smith-ctx-claude/scripts/external-write-guard.mjs`,
+  `smith-ctx-pi/scripts/external-write-guard.mjs`, their three tests, and
+  the `external-write-guard` text of `smith-ctx-claude/references/HOOKS.md`
+  and `smith-ctx-pi/references/EXTENSIONS.md`.
+
+### Constraints
+
+- The command named in a reason is declared in
+  `smith-style/scripts/attribution-signatures.json`, with only flags that
+  signature declares.
+- No core file moves.
+- A command the guard cannot read in full (opaque GraphQL source, a shell
+  reading its commands from standard input) is not refused: it asks, as before.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- Deleting a comment or review, editing a comment or review by its id,
+  update and delete mutations of comments and reviews, and comments on
+  commits or discussions: no command is declared, so they keep asking.
+- The attribution guard and its hint.
+- A `gh issue edit` command: none is declared; this change does not add one.

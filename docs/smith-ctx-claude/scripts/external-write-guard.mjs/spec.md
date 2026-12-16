@@ -291,3 +291,102 @@ goes through the dialog like any write.
   and once with a turn that has no `origin`
 - When the hook reads each
 - Then the first proceeds and the second asks.
+
+## 2026-12-16: a `gh api` write of pull request text is refused
+
+> The code is `smith-guidance/scripts/lib/gh-command.mjs` and `gh-writes.mjs`
+> (which write is refused and with which command), `write-preview.mjs`
+> (`deniedReason`, the text), `external-write.mjs` (the `denials` field), and
+> the adapters `smith-ctx-claude/scripts/external-write-guard.mjs` and
+> `smith-ctx-pi/scripts/external-write-guard.mjs`. The commands named are
+> those declared in `smith-style/scripts/attribution-signatures.json`. The
+> tests are `tests/smith-guidance/scripts/lib/external-write.sh`,
+> `tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+> `tests/smith-ctx-pi/scripts/external-write-guard.sh`.
+
+## §api-pr-text-deny
+
+**EARS**: When a `gh api` call writes pull request text through a REST
+endpoint or GraphQL mutation for which a `gh` command is declared, the core
+shall mark the call as denied with that command, and each adapter shall
+refuse the call without a dialog.
+
+**GWT**:
+- Given `gh api repos/o/r/pulls -f title=t` (POST), once in the Claude Code
+  hook and once in the pi extension
+- When each reads it
+- Then the hook returns `deny` and the extension returns `block`, each with a
+  reason that holds `gh pr create`, and no dialog is shown.
+
+## §api-pr-text-endpoints
+
+**EARS**: The core shall deny these calls and name these commands: POST
+`pulls` (`gh pr create`); PATCH `pulls/«n»` (`gh pr edit`); PUT
+`pulls/«n»/merge` (`gh pr merge`); POST `pulls/«n»/reviews` (`gh pr
+review`, `gh pr-review review --submit`); POST `pulls/«n»/comments` (`gh
+pr-review review --add-comment`, `gh pr-review comments reply`); POST
+`issues/«n»/comments` (`gh pr comment`, `gh issue comment`); PATCH
+`issues/«n»` (`gh pr edit`, with the note that no command is declared for
+editing an issue); and the GraphQL mutations `createPullRequest`,
+`updatePullRequest`, `mergePullRequest`, `enablePullRequestAutoMerge`,
+`revertPullRequest`, `addComment`, `addPullRequestReview`,
+`submitPullRequestReview`, `addPullRequestReviewComment`,
+`addPullRequestReviewThread`, `addPullRequestReviewThreadReply`.
+
+**GWT**:
+- Given `gh api -X PATCH repos/o/r/issues/9 -f body=x`
+- When the core classifies it
+- Then the reason names `gh pr edit` and says that no command is declared for
+  editing an issue.
+
+## §api-pr-text-reason
+
+**EARS**: The denial reason shall read `External write '«subject»' blocked:
+gh api is not the declared way to «verb» pull request text. Use «command»
+instead (declared in smith-style/scripts/attribution-signatures.json); pass
+the text with --body-file and an absolute path where the command has it.`
+and, for an issue edit, end with the note.
+
+**GWT**:
+- Given `gh api repos/o/r/pulls -f title=t`
+- When the reason is built
+- Then it holds `External write 'gh api repos/o/r/pulls' blocked: gh api is
+  not the declared way to create pull request text.` and `Use gh pr create
+  --title`.
+
+## §api-pr-text-modes
+
+**EARS**: The denial shall not depend on `permission_mode`, on a subagent
+caller or on an approval, and shall offer no approval question.
+
+**GWT**:
+- Given the same `gh api repos/o/r/pulls -f title=t` in `default`,
+  `bypassPermissions` and `dontAsk` modes and from a subagent
+- When the hook reads each
+- Then each returns `deny` with `gh pr create` in the reason, and none holds
+  `Approve once`.
+
+## §api-pr-text-asks
+
+**EARS**: A `gh api` write for which no command is declared shall keep its
+`ask`: a DELETE, a PATCH of a comment or review by its id, a GraphQL update
+or delete of a comment or review, a discussion comment, a mutation that
+names a refused and an unlisted write, a GraphQL source the guard cannot
+read, and a comment on a commit.
+
+**GWT**:
+- Given `gh api -X DELETE repos/o/r/issues/comments/9`, and a mutation
+  holding `addComment` and `updateIssueComment`
+- When the hook reads each in `default` mode
+- Then each asks.
+
+## §api-pr-text-spared
+
+**EARS**: A `gh api` read, a write that is not pull request text, and
+`resolveReviewThread` shall stay as they were: silent.
+
+**GWT**:
+- Given `gh api repos/o/r/pulls`, `gh api -X POST repos/o/r/labels -f name=bug`
+  and a `resolveReviewThread` mutation
+- When the hook reads each
+- Then none prints anything.

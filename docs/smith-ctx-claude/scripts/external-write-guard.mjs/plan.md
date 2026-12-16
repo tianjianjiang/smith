@@ -135,3 +135,77 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-16: a `gh api` write of pull request text is refused
+
+### Files that change
+
+- `smith-guidance/scripts/lib/gh-command.mjs`: which `gh api` calls are
+  pull request text with a declared command, and that command.
+- `smith-guidance/scripts/lib/gh-writes.mjs`: such a call is an external
+  write.
+- `smith-guidance/scripts/lib/external-write.mjs`: the result carries
+  `denials`.
+- `smith-guidance/scripts/lib/write-preview.mjs`: `deniedReason`.
+- `smith-ctx-claude/scripts/external-write-guard.mjs` and
+  `smith-ctx-pi/scripts/external-write-guard.mjs`: refuse a result with
+  `denials` before any other decision.
+- `tests/smith-guidance/scripts/lib/external-write.sh`,
+  `tests/smith-ctx-claude/scripts/external-write-guard.sh`,
+  `tests/smith-ctx-pi/scripts/external-write-guard.sh`: the cases of `spec.md`.
+- `smith-ctx-claude/references/HOOKS.md` and
+  `smith-ctx-pi/references/EXTENSIONS.md`: the new decision.
+- `docs/smith-ctx-claude/scripts/external-write-guard.mjs/`: these documents
+  and `adr/2026-12-16-gh-api-pr-text-deny.md`. The change sits in the core
+  and in both adapters; the folder of this guard already holds the core's
+  decisions (`adr/2026-12-09-neutral-core-home.md`), so no folder under
+  `docs/smith-guidance/scripts/lib/` is created.
+
+### Order of work
+
+1. Commit these documents.
+2. Change the cases of the three tests and add the new ones; run them; the
+   new and changed cases fail on the current code.
+3. Core: the table of endpoints and mutations, `denials`, `deniedReason`.
+4. The two adapters.
+5. `HOOKS.md` and `EXTENSIONS.md`.
+6. Run the three tests, then the affected and full runners.
+7. Ship with `/smith-ship`.
+
+### Risks
+
+- A `gh api` call of an older habit is now refused where it was approved
+  once: intended; the reason names the command.
+- `PATCH issues/«n»` cannot tell a pull request from an issue: the reason
+  says that no command is declared for an issue.
+- A pull request created, edited or merged through `gh api` was silent
+  before; it is now refused. A call the table does not list stays as it was.
+- A command named in a reason that its signature does not declare: the
+  commands of the reason texts are checked against the signatures in
+  `smith-style/scripts/attribution-signatures.json`, flag by flag.
+
+### Proof
+
+- `sh tests/smith-guidance/scripts/lib/external-write.sh`,
+  `sh tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+  `sh tests/smith-ctx-pi/scripts/external-write-guard.sh`: each prints
+  `PASS`; before the change each fails.
+- `printf '%s' '{"tool_name":"Bash","cwd":"/","permission_mode":"default","tool_input":{"command":"gh api repos/o/r/pulls -f title=t"}}' | node smith-ctx-claude/scripts/external-write-guard.mjs`:
+  prints a `deny` decision whose reason holds `gh pr create`.
+- `sh tools/test/run-affected.sh origin/main` and `sh tools/test/run.sh --all`:
+  print `ALL PASS`.
+- The behaviour eval of `smith-skills/SKILL.md` ("Quality Assurance for a
+  Skill Change") applies to a change of a SKILL.md body; this change edits
+  hooks and a reference, so it does not apply.
+
+### Definition of done
+
+What the repository requires of every change:
+
+- Formatters, linters and tests pass (`smith-dev/SKILL.md`, "Code Quality").
+- `/smith-preflight` gives GO (`smith-preflight/SKILL.md`).
+- `/smith-review` reports converged and its receipt is recorded
+  (`smith-review/SKILL.md`, steps 5 and 6).
+- Commit messages, branch name and pull request body follow
+  `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
+- This plan matches what was built.
