@@ -100,6 +100,42 @@ again.
 file with `rm`; confirm the call is blocked and the reason names
 `/usr/bin/trash`.
 
+## Git guards
+
+Six extensions guard git and pull request commands and file edits. Each is the
+pi adapter of a neutral core and the pi counterpart of a Claude Code hook
+(`smith-ctx-claude/references/HOOKS.md`, `smith-git/references/HOOKS.md`),
+and each is its own file with its own settings entry. They share
+`smith-ctx-pi/scripts/lib/guard.mjs`, which gives every one the same frame:
+
+- **deny** (the guard blocks): `{ block: true, reason }` with the core's reason, in
+  every mode; with `ctx.hasUI` true one `ctx.ui.notify` line
+  `«guard» blocked: «what»` at level `warning` also shows; no dialog opens
+- **ask** (the guard asks): with `ctx.hasUI` true, `ctx.ui.confirm` titled
+  `«guard»: confirm` with the core's reason as its message, waiting until the
+  user answers; a yes lets the call run, a no blocks with `«guard»: the
+  command was not run: the user did not approve it.`; with `ctx.hasUI` false the
+  call is blocked with `«guard»: «reason» No dialog is available to ask the
+  user, so the command was not run.`
+- **failure** (the handler throws): block, with `«guard»: the guard failed, so
+  this call was not checked and is blocked: «first line of the error»`
+
+| File | Core | Tool | Decision |
+| --- | --- | --- | --- |
+| `branch-guard.mjs` | `smith-git/scripts/lib/branch-edit.mjs` | `edit`, `write` | deny an edit while the repository is on its default branch |
+| `branch-name-guard.mjs` | `smith-style/scripts/lib/branch-name.mjs` | `bash` | deny a branch name that breaks the Conventional Branch pattern |
+| `branch-rename-open-pr.mjs` | `smith-git/scripts/lib/branch-rename.mjs` | `bash` | deny the rename of a branch with an open pull request; ask when that cannot be verified |
+| `stack-merge-guard.mjs` | `smith-gh-pr/scripts/lib/stack-merge.mjs` | `bash` | ask before `gh pr merge --delete-branch` orphans an open pull request |
+| `amend-shared-commit-guard.mjs` | `smith-git/scripts/lib/amend-shared.mjs` | `bash` | ask before `git commit --amend` rewrites a commit another branch points at |
+| `gh-stack-guard.mjs` | `smith-gh-pr/scripts/lib/gh-stack.mjs` | `bash` | ask before a hand-rolled stack rebase, while the `gh stack` extension is installed |
+
+The pi guards take the working directory from `ctx.cwd`. The pi
+`branch-guard` has no per-repository opt-out file and its reason names no
+Claude Code tool; it judges the `edit` and `write` tools only, since no Serena
+server is configured in pi. The Claude Code hook has more parts that pi does
+not have: `EnterWorktree` in `branch-name-guard`, and the suggestion of
+`gh-stack-guard` for a non-default `--base`.
+
 ## What this does not cover
 
 A guard sees the calls that pass through pi's `tool_call` event of the
