@@ -368,7 +368,7 @@ mkdir -p "$NO_TOKENIZER/smith-ctx-claude/scripts/lib" "$NO_TOKENIZER/smith-guida
 cp "$HOOK" "$NO_TOKENIZER/smith-ctx-claude/scripts/"
 cp "$HERE/../../../smith-ctx-claude/scripts/lib/typed-ship-or-review.mjs" "$NO_TOKENIZER/smith-ctx-claude/scripts/lib/"
 cp "$HERE/../../../smith-guidance/scripts/lib"/*.mjs "$NO_TOKENIZER/smith-guidance/scripts/lib/"
-cp "$HERE/../../../smith-git/scripts/lib/hook-utils.mjs" "$NO_TOKENIZER/smith-git/scripts/lib/"
+cp "$HERE/../../../smith-git/scripts/lib/hook-utils.mjs" "$HERE/../../../smith-git/scripts/lib/git-run.mjs" "$NO_TOKENIZER/smith-git/scripts/lib/"
 HOOK="$NO_TOKENIZER/smith-ctx-claude/scripts/external-write-guard.mjs"
 asks   "no tokenizer: a gh write asks"          "$(bash_cmd 'gh pr comment 1 --body hi')"
 asks   "no tokenizer: a gh read asks too"       "$(bash_cmd 'gh pr view 1')"
