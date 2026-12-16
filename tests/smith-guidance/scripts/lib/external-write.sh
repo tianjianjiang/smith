@@ -15,7 +15,7 @@ js() {
   shift
   node --input-type=module -e "
     import { classifyCall, loadTokenizer } from '$lib/external-write.mjs';
-    import { previewText, askReason, dictatedReason } from '$lib/write-preview.mjs';
+    import { previewText, askReason, dictatedReason, deniedReason } from '$lib/write-preview.mjs';
     import * as approval from '$lib/write-approval.mjs';
     const tokenizer = await loadTokenizer();
     const bash = (command, cwd = '/') => ({ cwd, toolName: 'Bash', toolInput: { command } });
@@ -144,5 +144,17 @@ got=$(js "$LIB" 'approval.recordApproval("sess", "call-a"); console.log([approva
 mode=$(stat -c '%a' "$TMPDIR/smith-external-write-approvals/sess" 2>/dev/null || stat -f '%Lp' "$TMPDIR/smith-external-write-approvals/sess")
 [ "$mode" = 700 ] || fail "the session folder must be private (mode $mode)"
 [ "$(ls "$TMPDIR/smith-external-write-approvals/sess" | grep -c '\.used$')" = 1 ] || fail "a consumed approval must be renamed, not erased"
+
+# §gh-api-pr-text-deny: the core says which commands to use instead; every harness's adapter reads the same field
+got=$(js "$LIB" 'const w = classifyCall(bash("gh api repos/o/r/pulls -f title=t"), { tokenizer }); console.log(w.denials.map((d) => d.subject + "|" + d.command).join(";"))')
+expect "a pull request create is denied with its subject" "gh api repos/o/r/pulls|gh pr create" "$got"
+got=$(js "$LIB" 'console.log(deniedReason(classifyCall(bash("gh api repos/o/r/pulls -f title=t"), { tokenizer })))')
+expect "the denied reason names the subject" "External write 'gh api repos/o/r/pulls' blocked: gh api is not the declared way to create pull request text." "$got"
+expect "the denied reason names the command" "Use gh pr create --title " "$got"
+expect "the denied reason names the declaring file" "(declared in smith-style/scripts/attribution-signatures.json)" "$got"
+got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh api -X DELETE repos/o/r/issues/comments/9"), { tokenizer }).denials))')
+[ "$got" = "undefined" ] || fail "a delete has no declared command and must not be denied (got $got)"
+got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh pr comment 7 --body hi"), { tokenizer }).denials))')
+[ "$got" = "undefined" ] || fail "a gh pr comment must not be denied (got $got)"
 
 echo "PASS: external-write core"

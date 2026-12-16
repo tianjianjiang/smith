@@ -245,6 +245,97 @@ function ghApiPullRequestAction(normalized) {
   return method === "PATCH" ? { ...create, action: "edit" } : null;
 }
 
+const GH_API_PULL_COLLECTION_PATH = /\/pulls\/?([?#]|$)/i;
+const GH_API_PULL_ONE_PATH = /\/pulls\/[^/?#]+\/?([?#]|$)/i;
+const GH_API_PULL_REVIEWS_PATH = /\/pulls\/[^/?#]+\/reviews\/?([?#]|$)/i;
+const GH_API_PULL_COMMENTS_PATH = /\/pulls\/[^/?#]+\/comments\/?([?#]|$)/i;
+const GH_API_ISSUE_COMMENTS_PATH = /\/issues\/[^/?#]+\/comments\/?([?#]|$)/i;
+
+// The commands below are declared in smith-style/scripts/attribution-signatures.json,
+// each with only flags its signature declares.
+const CREATE = { verb: "create", command: "gh pr create --title «title» --body-file «file»" };
+const EDIT = { verb: "edit", command: "gh pr edit «n» --title «title» --body-file «file»" };
+const MERGE = { verb: "merge", command: "gh pr merge «n» --squash --subject «title» --body-file «file»" };
+const AUTO_MERGE = { verb: "merge", command: "gh pr merge «n» --auto" };
+const REVERT = { verb: "revert", command: "gh pr revert «n» --body-file «file»" };
+const REVIEW = {
+  verb: "review",
+  command: "gh pr review «n» --approve|--request-changes|--comment --body-file «file», or gh pr-review review --submit",
+};
+const REVIEW_COMMENT = { verb: "write", command: "gh pr-review review --add-comment --body «text»" };
+const THREAD_REPLY = { verb: "write", command: "gh pr-review comments reply --thread-id «id» --body «text»" };
+const PULL_COMMENT = {
+  verb: "write",
+  command: `${REVIEW_COMMENT.command} for a new comment, or ${THREAD_REPLY.command} for a reply`,
+};
+const COMMENT = {
+  verb: "write",
+  command: "gh pr comment «n» --body-file «file» for a pull request, or gh issue comment «n» --body-file «file» for an issue",
+};
+const EDIT_OF_AN_ISSUE = {
+  ...EDIT,
+  command: `${EDIT.command} for a pull request`,
+  note: "Note: no command is declared for editing an issue.",
+};
+const GH_API_REST_DENIALS = [
+  [GH_API_PULL_COLLECTION_PATH, "POST", CREATE],
+  [GH_API_PULL_ONE_PATH, "PATCH", EDIT],
+  [GH_API_PULL_MERGE_PATH, "PUT", MERGE],
+  [GH_API_PULL_REVIEWS_PATH, "POST", REVIEW],
+  [GH_API_PULL_COMMENTS_PATH, "POST", PULL_COMMENT],
+  [GH_API_ISSUE_COMMENTS_PATH, "POST", COMMENT],
+  [GH_API_ISSUE_PATH, "PATCH", EDIT_OF_AN_ISSUE],
+];
+const GH_API_GRAPHQL_DENIALS = {
+  createPullRequest: CREATE,
+  updatePullRequest: EDIT,
+  mergePullRequest: MERGE,
+  enablePullRequestAutoMerge: AUTO_MERGE,
+  revertPullRequest: REVERT,
+  addComment: COMMENT,
+  addPullRequestReview: REVIEW,
+  submitPullRequestReview: REVIEW,
+  addPullRequestReviewComment: REVIEW_COMMENT,
+  addPullRequestReviewThread: REVIEW_COMMENT,
+  addPullRequestReviewThreadReply: THREAD_REPLY,
+};
+
+function graphqlMutationNames(text) {
+  const pullRequestNames = new RegExp(GH_GRAPHQL_PULL_REQUEST_MUTATIONS.source, "g");
+  return [...text.matchAll(GH_GRAPHQL_COMMENT_MUTATIONS), ...text.matchAll(pullRequestNames)].map((match) => match[1]);
+}
+
+function opaqueGraphqlSource(rest, expands) {
+  return (
+    rest.includes("--input") ||
+    rest.some((token) => token.startsWith("query=@") || (expands && token.startsWith("query=") && /[$`]/.test(token)))
+  );
+}
+
+function graphqlDenial(normalized, rest, expands) {
+  if (opaqueGraphqlSource(rest, expands)) return null;
+  const mutation = graphqlMutationText(normalized.join(" "));
+  if (mutation === null) return null;
+  const names = graphqlMutationNames(mutation);
+  if (names.length === 0 || !names.every((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name))) return null;
+  const entries = [...new Set(names.map((name) => GH_API_GRAPHQL_DENIALS[name]))];
+  return {
+    subject: "gh api graphql",
+    verb: [...new Set(entries.map((entry) => entry.verb))].join(" or "),
+    command: entries.map((entry) => entry.command).join(", or "),
+  };
+}
+
+// A gh api write of pull request text for which a gh command is declared; null otherwise.
+export function ghApiDenial(normalized, expands) {
+  const rest = ghApiArgs(normalized);
+  const { endpoint, method } = ghApiEndpointAndMethod(rest);
+  if (!endpoint) return null;
+  if (GRAPHQL_ENDPOINT.test(endpoint)) return graphqlDenial(normalized, rest, expands);
+  const found = GH_API_REST_DENIALS.find(([path, verb]) => verb === method && path.test(endpoint));
+  return found ? { subject: `gh api ${endpoint}`, ...found[2] } : null;
+}
+
 export function ghApiPrTextAction(normalized, expands) {
   return ghApiPullRequestAction(normalized) || ghApiCommentAction(normalized, expands);
 }

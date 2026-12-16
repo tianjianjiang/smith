@@ -5,6 +5,7 @@ import { consumeApproval } from "../../smith-guidance/scripts/lib/write-approval
 import {
   askReason,
   bindingOf,
+  deniedReason,
   dictatedReason,
   storeErrorReason,
   subagentReason,
@@ -39,6 +40,7 @@ function approvalFound(input, write, call) {
 
 function judgeWrite(input, write, call) {
   const mode = input.permission_mode;
+  if (write.denials) return decide("deny", deniedReason(write));
   if (input.agent_id) return decide("deny", subagentReason(write));
   if (mode === NO_QUESTION_MODE) return decide("deny", unconfirmableReason(write, mode));
   const { approved, error } = approvalFound(input, write, call);

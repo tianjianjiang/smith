@@ -56,6 +56,7 @@ Decision per matched call:
 
 | Situation | Decision |
 | --- | --- |
+| A `gh api` write of pull request text for which a `gh` command is declared (below) | `deny`, in every mode and from a subagent, before any other row: the reason names the declared command; no approval question is offered |
 | Called from a subagent (`agent_id` set) | `deny`: return the draft to the main thread |
 | `permission_mode` is `dontAsk` (the host denies `AskUserQuestion` too, so nothing can approve the call) | `deny`: the reason says the write cannot be confirmed in this mode |
 | An approval for this exact call and payload exists (below) | `allow`, and the approval is consumed |
@@ -167,7 +168,27 @@ review verdict (`approve`, `request-changes`, `comment`, or the
 on close, and the `gh api` HTTP method (`POST`, `PATCH`, `DELETE`). A
 body file must be a regular file (not a link or FIFO); a background
 process that rewrites it after the check is not detected. A `gh api` endpoint ending in `graphql`
-(a bare name, a path or a full URL) is GraphQL. A write
+(a bare name, a path or a full URL) is GraphQL. A `gh api` write of
+pull request text is denied at once, with the declared command named, when
+the core knows one (commands of `smith-style/scripts/attribution-signatures.json`):
+POST `pulls` (`gh pr create`); PATCH `pulls/«n»` (`gh pr edit`); PUT
+`pulls/«n»/merge` (`gh pr merge`); POST `pulls/«n»/reviews` (`gh pr review`,
+`gh pr-review review --submit`); POST `pulls/«n»/comments` (`gh pr-review
+review --add-comment`, `gh pr-review comments reply`); POST
+`issues/«n»/comments` (`gh pr comment`, `gh issue comment`); PATCH
+`issues/«n»` (`gh pr edit`; the reason adds that no command is declared for
+editing an issue); and the GraphQL mutations `createPullRequest`,
+`updatePullRequest`, `mergePullRequest`, `enablePullRequestAutoMerge`,
+`revertPullRequest`, `addComment`, `addPullRequestReview`,
+`submitPullRequestReview`, `addPullRequestReviewComment`,
+`addPullRequestReviewThread` and `addPullRequestReviewThreadReply`. The core
+returns them in a `denials` field and `deniedReason` of
+`write-preview.mjs` words the reason, for this hook and for the pi
+adapter alike. Every other `gh api` write keeps the dialog: a DELETE, a
+PATCH by comment or review id, a GraphQL update or delete of a comment or
+review, a discussion comment, a mutation that mixes a listed and an
+unlisted name, a query source the guard cannot read (`--input`,
+`query=@file`, expansion) and a comment on a commit. A write
 whose leaves are all targets counts as a write with no text. Every
 positional argument after the subcommand, skipping the values of body
 and global flags, is a target leaf, so the value of an allowed flag the

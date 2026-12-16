@@ -1,5 +1,6 @@
 import {
   ghApiCommentWrite,
+  ghApiDenial,
   isCloseOrReopen,
   nonFlagTokensAfterGh,
   valueFlagsFor,
@@ -58,6 +59,6 @@ export function ghExternalWriteCommand(tokens, expands) {
   if (resource === "pr-review" && subcommand === "review" && normalized.some((token) => PR_REVIEW_PUBLISHING_FLAGS.has(token))) {
     return "gh pr-review review";
   }
-  if (resource === "api") return ghApiCommentWrite(normalized, expands);
+  if (resource === "api") return ghApiDenial(normalized, expands)?.subject ?? ghApiCommentWrite(normalized, expands);
   return null;
 }
