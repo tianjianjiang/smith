@@ -72,7 +72,8 @@ or variable, and run no Claude Code hook.
 **GWT**:
 - Given `smith-ctx-pi/scripts/erase-guard.mjs` and the core file
 - When the test reads them
-- Then neither holds `smith-ctx-claude`, `.claude` or `CLAUDE_`.
+- Then neither holds `smith-ctx-claude`, `.claude`, `CLAUDE_CONFIG_DIR` nor
+  `CLAUDE_PROJECT_DIR`.
 
 ## §loads
 

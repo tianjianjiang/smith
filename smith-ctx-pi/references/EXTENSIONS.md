@@ -48,3 +48,60 @@ the guard.
 **Verify** it fires: in a pi chat ask the agent to run `gh pr comment «n»
 --body test` against a scratch pull request; confirm a dialog shows the
 text, then cancel it and confirm the command did not run.
+
+## erase-guard
+
+**erase-guard** (`smith-ctx-pi/scripts/erase-guard.mjs`) is the pi adapter
+of the neutral core `smith-removal/scripts/lib/erasing-commands.mjs`, which
+the Claude Code hook `smith-ctx-claude/scripts/erase-guard.mjs` also uses.
+Its `tool_call` handler judges the command of each `bash` call and, for a
+command that erases files, returns `{ block: true, reason }` with the core's
+reason, which names a move into a scratch folder or `/usr/bin/trash`. The
+list of what counts as erasing is in `smith-ctx-claude/references/HOOKS.md`,
+"erase-guard".
+
+Decision per `bash` call:
+
+- the command erases nothing, or the call is another tool: no block, no
+  notice
+- the command erases: block, in every mode; with `ctx.hasUI` true one
+  `ctx.ui.notify` line `erase-guard blocked: «what»` at level `warning` also
+  shows; no dialog is opened, since the rule makes the move the way, not a
+  yes
+- the handler fails: block, with a reason that starts `erase-guard: the guard
+  failed` and holds the first line of the error
+
+**Install**: as for external-write-guard, name the file by its absolute path
+in the `extensions` entry of the user-level pi settings, or use `pi -e
+«absolute path»`. The file imports sibling skill folders by relative path, so
+it stays in this checkout. Each guard of this skill is its own file and its
+own settings entry.
+
+**A guard that fails to load is skipped.** Pi collects a load error as a
+warning and continues with the other extensions
+(https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/extensions/loader.ts,
+around line 736), so a broken file leaves its guard off without stopping
+pi. `tests/smith-ctx-pi/scripts/pi-loader.sh` loads every extension of this
+skill with pi's own loader (`discoverAndLoadExtensions`, with a scratch
+folder as the agent folder) and fails when one does not load or registers no
+`tool_call` handler; it skips when pi is not installed. After a pi upgrade,
+run it again.
+
+**Verify** it fires: in a pi chat ask the agent to move a scratch file with
+the erasing command `rm`; confirm the call is blocked and the reason names
+`/usr/bin/trash`.
+
+## What this does not cover
+
+A guard sees the calls that pass through pi's `tool_call` event of the
+built-in tools and the tools registered in pi. It does not see:
+
+- a command the user types with `!` or `!!` (the `user_bash` event is a
+  different event that these guards do not handle)
+- a command that another extension runs with `pi.exec`
+- a session started with `pi -ne` (no extensions), where no guard is loaded
+- a tool of another name than the one the guard matches (the built-in shell
+  tool is `bash`); a renamed tool leaves its calls unmatched
+
+When more than one extension handles `tool_call`, pi runs the handlers in
+load order; a guard here does not depend on that order.

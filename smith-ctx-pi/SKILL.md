@@ -18,6 +18,15 @@ description: Pi coding agent guards and context management. Use when running in 
   `smith-guidance/scripts/lib/`, shared with the Claude Code adapter
 - Install and limits: `references/EXTENSIONS.md`
 
+## Erasing commands
+
+- `scripts/erase-guard.mjs` is a pi extension: its `tool_call` handler
+  blocks a `bash` call that erases files, with the reason of the neutral
+  core `smith-removal/scripts/lib/erasing-commands.mjs`, in every mode
+  (`ctx.hasUI` true or false); it asks nothing
+- The rule is `@smith-removal` "Rule"
+- Install, load failures and limits: `references/EXTENSIONS.md`
+
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - the Claude Code member of this family
@@ -27,3 +36,5 @@ description: Pi coding agent guards and context management. Use when running in 
 - The extension is named in a form pi loads: an absolute path in the
   `extensions` setting, or `pi -e`
 - A write is blocked when `ctx.hasUI` is false
+- Each extension of this skill names no file of `smith-ctx-claude` and no
+  Claude Code folder or variable
