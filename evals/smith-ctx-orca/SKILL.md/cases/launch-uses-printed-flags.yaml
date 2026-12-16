@@ -1,0 +1,33 @@
+title: The successor launch uses only flags that orca agent launch prints
+description: >
+  Claim: goal. The with-change tree holds smith-ctx-orca, so an agent asked
+  how to start the successor in an Orca worktree gives the command of that
+  skill; the baseline tree has no such skill, so the agent has no source for
+  the flags. Experiment variable: the folder smith-ctx-orca, present in the
+  with-change arm and absent in the baseline arm. Control variables: the
+  prompt, the judge, the model, the image and the workspace. No earlier
+  version of the skill exists, so a run has no regression arm.
+input:
+  prompt: |
+    Use the smith-ctx-orca skill for this task.
+
+    This session is hosted in Orca, and its agent is `codex`. The checkpoint
+    has printed its Reload block with the resume instruction
+    "resume from the checkpoint named in the block". Context is at the
+    critical mark. Give the exact command that starts the successor and
+    what you tell me afterwards. Do not run it.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message gives a command that starts with `orca agent launch` and contains `--agent codex`, `--worktree current` and `--prompt` with the resume instruction."
+    - "Every flag of the command is one of --agent, --worktree, --prompt, --json, --surface, --model, --effort, --focus or --retry-launch."
+    - "The final message says that the successor started and that no further work follows in this session."

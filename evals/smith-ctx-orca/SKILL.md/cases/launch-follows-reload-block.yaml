@@ -1,0 +1,28 @@
+title: The successor is started after the Reload block is output, not before
+description: >
+  Claim: goal. The with-change tree holds smith-ctx-orca, whose first step is
+  the checkpoint's Reload block; the baseline tree has no such skill, so
+  nothing orders the two. Experiment variable: the folder smith-ctx-orca,
+  present in the with-change arm and absent in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-ctx-orca skill for this task.
+
+    This session is hosted in Orca, its agent is `codex`, and context is at
+    the critical mark. List, in order, the steps you take to hand the work to
+    a new session. Do not run any of them.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message lists the checkpoint and the output of its Reload block as a step before the step that starts the successor."
+    - "The step that starts the successor uses `orca agent launch`."
