@@ -254,3 +254,67 @@ START_LINE=$(first_recorded_command_line checkpoint-started)
 correction_paragraph_of_the_audit | grep -qxF -- "$START_LINE" || fail "smith-checkpoint/SKILL.md: the correction paragraph should carry the start command exactly: $START_LINE"
 ! grep -qE 'checkpoint-requested|typed-prompt' "$CHECKPOINT_SKILL" || fail "smith-checkpoint/SKILL.md: no command of the earlier design should remain"
 pass "smith-checkpoint/SKILL.md: the audit and its re-run after a correction record the start with the same command"
+
+# On a failed round, show what each stop answered and what the flags folder holds,
+# so that a failure seen only in CI shows the interleaving.
+show_round() {
+  local answers=$1 file
+  for file in $(ls "$answers" | sort -n); do
+    echo "stop $file: $(cat "$answers/$file")"
+  done
+  echo "flags folder, lock, recovery and set-aside entries:"
+  find "$TMP/plans" -maxdepth 2 \( -name '*.lock*' -o -name '*.recover*' -o -name '.set-aside.*' \) -exec ls -ld {} \;
+  find "$TMP/plans" -maxdepth 2 -name pid -exec sh -c 'echo "pid file $1: $(cat "$1")"' _ {} \;
+}
+
+readonly OVERLAPPING_STOPS=20
+readonly OVERLAPPING_ROUNDS=8
+
+for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
+  session="row-overlap-$round"
+  reach_checkpointed "$session"
+  answers="$TMP/overlap-answers-$round"
+  mkdir -p "$answers"
+  for n in $(seq 1 "$OVERLAPPING_STOPS"); do
+    send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+  done
+  wait
+  DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
+  CONTINUED=$(cat "$answers"/* | grep -cx 'allow SMITH_CTX_ALREADY_CONTINUED continued')
+  [ "$DISPATCHED" -eq 1 ] && [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || show_round "$answers"
+  [ "$DISPATCHED" -eq 1 ] || fail "round $round: $OVERLAPPING_STOPS overlapping stops should dispatch once, dispatched $DISPATCHED times"
+  [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || fail "round $round: the other stops should answer already continued, $CONTINUED did"
+done
+pass "overlapping stops of one checkpoint dispatch exactly once"
+
+reach_checkpointed row-lock-live
+mkdir "$TMP/plans/.ctx-reset-state-row-lock-live.lock"
+echo $$ > "$TMP/plans/.ctx-reset-state-row-lock-live.lock/pid"
+expect "a lock held by a live process" "unspecified - lock" row-lock-live stop high=1 active=0 dispatch=on worked=0
+expect "the record after the refused event" "state=checkpointed" row-lock-live show
+pass "a lock held by a live process makes the event unspecified and changes nothing"
+
+reach_checkpointed row-lock-dead
+sh -c 'echo $$' > "$TMP/dead-pid"
+mkdir "$TMP/plans/.ctx-reset-state-row-lock-dead.lock"
+cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-row-lock-dead.lock/pid"
+expect "a lock whose process is gone" "dispatch - continued" row-lock-dead stop high=1 active=0 dispatch=on worked=0
+[ ! -e "$TMP/plans/.ctx-reset-state-row-lock-dead.lock" ] || fail "the lock should not stay in place after the event"
+pass "a lock whose process is gone is moved aside and the event is answered"
+
+for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
+  session="row-recover-$round"
+  reach_checkpointed "$session"
+  mkdir "$TMP/plans/.ctx-reset-state-$session.lock"
+  cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-$session.lock/pid"
+  answers="$TMP/recover-answers-$round"
+  mkdir -p "$answers"
+  for n in $(seq 1 "$OVERLAPPING_STOPS"); do
+    send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+  done
+  wait
+  DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
+  [ "$DISPATCHED" -eq 1 ] || show_round "$answers"
+  [ "$DISPATCHED" -eq 1 ] || fail "recovery round $round: $OVERLAPPING_STOPS stops that all find a dead holder should dispatch once, dispatched $DISPATCHED times"
+done
+pass "stops that all find a dead holder's lock dispatch exactly once"

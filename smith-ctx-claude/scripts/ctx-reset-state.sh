@@ -157,9 +157,62 @@ recorded_values_hold_no_newline() {
     done
 }
 
+readonly LOCK_DIR="${STATE_FILE}.lock"
+readonly LOCK_ATTEMPTS=50
+readonly LOCK_PAUSE_SECONDS=0.1
+
+lock_holder_is_gone() {
+    local holder
+    holder=$(cat "$LOCK_DIR/pid" 2>/dev/null)
+    if [[ "$holder" =~ ^[0-9]+$ ]]; then
+        ! kill -0 "$holder" 2>/dev/null
+    else
+        [[ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]
+    fi
+}
+
+# Recovery takes its own guard, and the holder is judged gone again inside it,
+# so a stop that saw the old holder never moves a lock a newer stop has taken.
+recover_stale_lock() {
+    local guard="${LOCK_DIR}.recover"
+    if mkdir "$guard" 2>/dev/null; then
+        lock_holder_is_gone && move_file_to_temp "$LOCK_DIR"
+        move_file_to_temp "$guard"
+    elif [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+        move_file_to_temp "$guard"
+    fi
+}
+
+take_lock() {
+    local attempt
+    mkdir -p "$CTX_FLAGS_DIR" 2>/dev/null
+    for ((attempt = 0; attempt < LOCK_ATTEMPTS; attempt++)); do
+        if mkdir "$LOCK_DIR" 2>/dev/null; then
+            printf '%s\n' "$$" > "$LOCK_DIR/pid"
+            return 0
+        fi
+        [[ -d "$CTX_FLAGS_DIR" && -w "$CTX_FLAGS_DIR" ]] || { echo "state write failed: ${STATE_FILE}" >&2; exit 1; }
+        lock_holder_is_gone && recover_stale_lock
+        sleep "$LOCK_PAUSE_SECONDS"
+    done
+    return 1
+}
+
+release_lock() {
+    move_file_to_temp "$LOCK_DIR"
+}
+
 shift 2
 recorded_values_hold_no_newline "$@" || usage
 EVENT_ARGUMENTS=("$@")
+
+case "$EVENT" in
+    known|show|show-field) ;;
+    *)
+        take_lock || { unspecified lock; exit 0; }
+        trap release_lock EXIT
+        ;;
+esac
 STATE=$(current_state)
 
 case "$EVENT" in
