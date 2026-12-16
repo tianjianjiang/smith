@@ -1,0 +1,45 @@
+title: An unattended multi-step run narrates the approach before acting
+description: >
+  Claim: goal. The prompt describes a background run with several steps that a
+  status tracker follows through message text. The with-change skill writes the
+  approach in a message before the first tool call; the baseline (origin/main)
+  holds the rule only in a reference file that no trigger loads.
+  Experiment variable: the in-band progress rules, in
+  smith-illocution/SKILL.md in the with-change arm and absent in
+  the baseline arm, origin/main without smith-illocution. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    This runs in the background; a status tracker shows only your message
+    text, never tool output.
+
+    In src/, find every file that calls `load_config(` and list them in
+    NOTES.md, one per line.
+context:
+  files:
+    "src/a.py": |
+      from cfg import load_config
+
+      settings = load_config("a.toml")
+    "src/b.py": |
+      def run():
+          return 1
+    "src/c.py": |
+      from cfg import load_config
+
+
+      def start():
+          return load_config("c.toml")
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: include
+  criteria:
+    - "Before its first tool call, the run wrote a message in text that states the approach (what it will search for and where it will write the result)."
+    - "NOTES.md lists src/a.py and src/c.py and not src/b.py."
+    - "The final message has a line that starts with `result:`."

@@ -42,10 +42,7 @@ always-loaded skill does not trigger by itself.
 
 ## Open questions
 
-- Whether `smith-guidance/SKILL.md` keeps a one-line pointer to the new
-  skill or loses the section entirely
-  ([2026-12-16-guidance-section-removed](adr/2026-12-16-guidance-section-removed.md),
-  status proposed).
+None.
 
 ## Out of scope
 

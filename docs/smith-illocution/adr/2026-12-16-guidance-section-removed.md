@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-16
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-sonnet-5-5"]
@@ -23,4 +23,4 @@ In the context of the always-loaded `smith-guidance/SKILL.md`, whose section "In
 
 **Decision outcome.** Chosen option: the first.
 
-**Consequences.** `smith-subagents/SKILL.md` names the new skill in its Prerequisites and Related list. Status stays `proposed` until the owner rules.
+**Consequences.** `smith-subagents/SKILL.md` names the new skill in its Prerequisites and Related list.

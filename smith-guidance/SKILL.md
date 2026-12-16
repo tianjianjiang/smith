@@ -172,10 +172,6 @@ repeated mistake are signs.
 - Prefer a scripted full scan that reports the total and exact counts over
   sampling, especially for corpus, log or history analysis
 
-## In-Band Progress
-
-`references/IN-BAND-PROGRESS.md`
-
 ## Related
 
 - `@smith-validation/SKILL.md` - Adversarial verification, deviation is
