@@ -110,8 +110,7 @@ command; the tests of `smith-ctx-claude/scripts/tests/enforce-clear*.test.sh`.
 
 ### Open questions
 
-- None for the owner beyond the wording of the new Orca messages, which the
-  owner approves before they are committed.
+- None.
 
 ### Out of scope
 

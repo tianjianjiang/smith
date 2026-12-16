@@ -54,8 +54,7 @@ Source: "Update of 2026-12-15" in `intent.md` and `spec.md`.
 - `smith-ctx-claude/scripts/ctx-reset-state.sh` (lock)
 - `smith-ctx-claude/scripts/enforce-clear.sh` (launcher, profile guard)
 - `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
-  `tests/smith-ctx-claude/scripts/enforce-clear.sh`,
-  `smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`
+  `smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh` (new)
 - `smith-ctx-claude/SKILL.md` "Stop Hook (60%)" and
   `smith-mode-plan-claude/references/HOOKS.md` "enforce-clear.sh (Stop)"
 - `smith-ctx-claude/references/auto-context-reset/` (open questions answered,
@@ -86,7 +85,8 @@ A stack of three pull requests, each one signed commit:
 
 - `bash tests/smith-ctx-claude/scripts/ctx-reset-state.sh`: every line
   `PASS`, including the overlapping stops.
-- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` and
+- `bash smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh`,
+  `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` and
   `bash smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`:
   every line `PASS`, none `FAIL`.
 - `sh tools/test/run-affected.sh origin/main` and

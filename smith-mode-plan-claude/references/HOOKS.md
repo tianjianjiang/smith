@@ -177,11 +177,30 @@ returns the session facts as additional context.
 background session, one with `CLAUDE_JOB_DIR` set, unless
 `CTX_AUTO_RESET_DISPATCH=0` is in the `env` block of a settings file; a
 variable exported by the launching shell does not reach a background
-session's hooks. It is off in a session that its terminal hosts, and in
-every session when `lib-plan.sh`, which holds the restore wording, is
-missing.
+session's hooks. It is off in every session when `lib-plan.sh`, which
+holds the restore wording, is missing. It is also on in a foreground session
+hosted in Orca (`ORCA_TERMINAL_HANDLE` non-empty in the hook) when the
+profile is shown to stay the same; in any other foreground session it is off,
+and the user is told to `/clear`.
 
-The launch command is
+**Orca successor and the profile guard.** In an Orca host the launch command
+is `orca agent launch --agent claude --worktree current --prompt «restore
+prompt»`, and an exit status of zero is a recognized launch; the launch
+carries no name and no permission mode. Orca starts the agent under the
+account it selects for new launches, not under the profile of the session, so
+the hook starts a successor only when both hold: `CLAUDE_CONFIG_DIR` is unset
+in the hook, and `orca account list --agent claude --json` reports
+`activeAccountId` as null, the provider's own sign-in. Every other case,
+including `orca` missing or not answering, starts no successor and gives the
+text of a foreground session outside Orca. On the state path the hook asks
+Orca only on a stop at or above the threshold; on the older path it asks on a
+continuation stop of a session with no state record, at any level. The answer
+is kept for the rest of that stop. Limit: a shell function or alias that remaps
+`claude` in the terminal Orca opens cannot be seen from the hook, so a launch
+it remaps may run under another profile. Decision:
+`docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-08-orca-successor-profile-guard.md`.
+
+In a background session the launch command is
 `claude --bg "--name=«time» «label»"` with the session's permission mode
 when the hook input carries one, and a prompt that restores the recorded
 checkpoint; «time» is the checkpoint's time to the minute, so each
