@@ -25,6 +25,8 @@ printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "erase-guard 
 
 out=$(bash_call 'git commit -m x' | bash "$CLAUDE_HOOKS/attribution-guard.sh" 2>&1); status=$?
 [ "$status" = 2 ] || fail "attribution-guard no longer blocks an unsigned commit (exit $status): $out"
+printf '%s' "$out" | grep -qF 'git commit blocked: it does not match a declared write signature' || fail "attribution-guard must refuse with its own text, not fail: $out"
+if printf '%s' "$out" | grep -qF 'the guard failed'; then fail "attribution-guard failed instead of refusing: $out"; fi
 
 out=$(bash_call 'git commit -m x' | node "$CLAUDE_HOOKS/skill-load-gate.mjs" 2>&1) || fail "skill-load-gate crashed"
 printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "skill-load-gate no longer denies a governed commit: $out"

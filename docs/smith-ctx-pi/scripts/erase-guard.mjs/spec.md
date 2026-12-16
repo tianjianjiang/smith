@@ -85,4 +85,5 @@ handler registered.
   its absolute path
 - When pi's `discoverAndLoadExtensions` runs
 - Then it reports no error and the handlers include `tool_call`; the test
-  skips when pi is not installed.
+  skips when no pi is on `PATH` and fails when pi is on `PATH` but its
+  package is not found.

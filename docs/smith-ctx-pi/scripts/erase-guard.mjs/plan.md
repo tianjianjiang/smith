@@ -7,7 +7,8 @@
 
 - `smith-ctx-pi/scripts/erase-guard.mjs` (new): the extension.
 - `tests/smith-ctx-pi/scripts/erase-guard.sh` (new) and
-  `tools/test/helpers/pi-loader.sh` (new), which the tests of the pi
+  `tools/test/helpers/pi-loader.sh` (new) with its test
+  `tests/tools/test/helpers/pi-loader.sh`, which the tests of the pi
   extensions source; `tests/smith-ctx-pi/scripts/external-write-guard.sh`
   sources it too.
 - `smith-ctx-pi/SKILL.md` and `smith-ctx-pi/references/EXTENSIONS.md`: the
@@ -40,7 +41,10 @@
   `PASS: pi erase-guard; pi loads it`; before the extension exists it fails.
 - The same run of `tests/smith-ctx-pi/scripts/external-write-guard.sh`
   prints `PASS: pi external-write-guard; pi loads it`; both say that the
-  loader check was skipped when pi is not installed.
+  loader check was skipped when no pi is on `PATH`.
+- `sh tests/tools/test/helpers/pi-loader.sh` prints `PASS: pi-loader`: a pi
+  that loads passes, a scratch `pi` on `PATH` that resolves to no package
+  fails with `layout not supported`, and no pi on `PATH` skips.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
 ## Definition of done

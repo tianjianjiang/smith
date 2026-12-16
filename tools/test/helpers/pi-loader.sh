@@ -4,8 +4,9 @@
 # its launcher's agent folder holds install/current-version.
 #
 # pi_loads EXTENSION_PATH: prints the reason and returns 1 when pi does not
-# load the extension or the extension registers no tool_call handler; returns
-# 2 when pi is not installed (the caller skips).
+# load the extension, the extension registers no tool_call handler, or pi is
+# on PATH but its package is not found in the managed install layout; returns
+# 2 only when no pi is on PATH (the caller skips).
 pi_loads() {
   pi_launcher="$(command -v pi)" || return 2
   while [ -L "$pi_launcher" ]; do
@@ -15,7 +16,10 @@ pi_loads() {
   pi_agent_dir="$(dirname "$(dirname "$pi_launcher")")"
   pi_version="$(head -n 1 "$pi_agent_dir/install/current-version" 2>/dev/null)"
   pi_package="$pi_agent_dir/install/releases/$pi_version/node_modules/@earendil-works/pi-coding-agent/dist/index.js"
-  [ -n "$pi_version" ] && [ -f "$pi_package" ] || return 2
+  [ -n "$pi_version" ] && [ -f "$pi_package" ] || {
+    echo "pi is installed at $pi_launcher but its package was not found: layout not supported"
+    return 1
+  }
   pi_scratch="$(mktemp -d)" || { echo "mktemp failed"; return 1; }
   pi_out=$(node --input-type=module -e "
     import { discoverAndLoadExtensions } from '$pi_package';

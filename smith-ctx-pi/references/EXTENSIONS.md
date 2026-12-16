@@ -86,15 +86,18 @@ own settings entry.
 warning and continues with the other extensions
 (https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/extensions/loader.ts,
 around line 736), so a broken file leaves its guard off without stopping
-pi. the test of each extension of this skill (`tests/smith-ctx-pi/scripts/`)
+pi. The test of each extension of this skill (`tests/smith-ctx-pi/scripts/`)
 loads it with pi's own loader (`discoverAndLoadExtensions`, with a scratch
 folder as the agent folder, through `tools/test/helpers/pi-loader.sh`) and
 fails when pi does not load it or it registers no `tool_call` handler; the
-check is skipped when pi is not installed. After a pi upgrade, run the tests
+check is skipped only when no `pi` is on `PATH`. It resolves the package of
+pi's managed install layout (`install/current-version` next to the launcher);
+when pi is on `PATH` and that package is not found, the test fails with
+"layout not supported" instead of skipping. After a pi upgrade, run the tests
 again.
 
-**Verify** it fires: in a pi chat ask the agent to move a scratch file with
-the erasing command `rm`; confirm the call is blocked and the reason names
+**Verify** it fires: in a pi chat ask the agent to remove a disposable scratch
+file with `rm`; confirm the call is blocked and the reason names
 `/usr/bin/trash`.
 
 ## What this does not cover
@@ -109,5 +112,10 @@ built-in tools and the tools registered in pi. It does not see:
 - a tool of another name than the one the guard matches (the built-in shell
   tool is `bash`); a renamed tool leaves its calls unmatched
 
-When more than one extension handles `tool_call`, pi runs the handlers in
-load order; a guard here does not depend on that order.
+A guard judges the command it receives. When more than one extension handles
+`tool_call`, pi runs the handlers in load order, and a change that a later
+handler makes to `event.input` is run without a new check: pi documents that
+mutations of the input affect the tool and that no re-validation follows
+(https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/extensions.md#L984-L986).
+An extension that rewrites `event.input.command` therefore has to load before
+the guards, or not be installed.

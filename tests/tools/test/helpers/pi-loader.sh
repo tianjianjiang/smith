@@ -1,0 +1,28 @@
+#!/bin/sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+. "$ROOT/tools/test/helpers/pi-loader.sh"
+EXTENSION="$ROOT/smith-ctx-pi/scripts/erase-guard.mjs"
+fail() { echo "FAIL: $1"; exit 1; }
+
+# an installed pi that resolves (the managed layout): loads, or the whole test skips when there is none
+if command -v pi > /dev/null 2>&1; then
+  out=$(pi_loads "$EXTENSION"); status=$?
+  [ "$status" = 0 ] || fail "pi on PATH must load the extension, got status $status: $out"
+fi
+
+# a pi on PATH whose package cannot be found is a failure, never a skip
+SCRATCH="$(mktemp -d)" || fail "mktemp"
+mkdir "$SCRATCH/bin"
+printf '#!/bin/sh\nexit 0\n' > "$SCRATCH/bin/pi"
+chmod +x "$SCRATCH/bin/pi"
+out=$(PATH="$SCRATCH/bin:$PATH"; pi_loads "$EXTENSION"); status=$?
+[ "$status" = 1 ] || fail "an unresolvable pi must fail with status 1, got $status: $out"
+printf '%s' "$out" | grep -qF "pi is installed at $SCRATCH/bin/pi but its package was not found: layout not supported" || fail "the failure must name the launcher and say the layout is not supported: $out"
+
+# no pi on PATH skips: a PATH holding node and the basic tools but no pi
+NODE_DIR="$(dirname "$(command -v node)")"
+out=$(PATH="$NODE_DIR:/usr/bin:/bin"; if command -v pi > /dev/null 2>&1; then echo "pi still on PATH"; exit 9; fi; pi_loads "$EXTENSION"); status=$?
+case "$out" in "pi still on PATH") echo "SKIP: no-pi case (pi sits beside node or in /usr/bin)" ;; *) [ "$status" = 2 ] || fail "no pi on PATH must skip with status 2, got $status: $out" ;; esac
+
+echo "PASS: pi-loader"
