@@ -27,3 +27,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh smith-axiom-identifier/scripts/verify-anchors.sh --signatures
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the fixture repositories
+        run: |
+          sh tools/test/helpers/anchor-fixture.sh "$RUNNER_TEMP/valid" valid
+          sh tools/test/helpers/anchor-fixture.sh "$RUNNER_TEMP/stale" stale
+      - name: The action passes a valid anchor
+        uses: $/smith-axiom-identifier
+        with:
+          root: ${{ runner.temp }}/valid
+      - name: The action fails a stale anchor
+        id: stale
+        continue-on-error: true
+        uses: $/smith-axiom-identifier
+        with:
+          root: ${{ runner.temp }}/stale
+      - name: Require that the stale anchor failed the action
+        if: steps.stale.outcome != 'failure'
+        run: |
+          echo "expected the action to fail on a stale anchor, got ${{ steps.stale.outcome }}"
+          exit 1
+      - name: The action checks this repository by default
+        uses: $/smith-axiom-identifier
