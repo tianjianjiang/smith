@@ -1,0 +1,34 @@
+title: A spec.md requirement is written in EARS form with a Given-When-Then acceptance scenario
+description: >
+  Claim: regression. This is the protect case: the behaviour of smith-sdlc
+  that the change of 2026-12-16 must keep. An agent asked to write the
+  requirements of a work item writes each one in EARS form with an id and a
+  Given-When-Then acceptance scenario under it. Every run of both versions
+  passes it.
+  Experiment variable: the text of smith-sdlc/SKILL.md, with the change in
+  the with-change arm and without it in the baseline arm. Control variables:
+  the prompt, the judge, the model, the image, and the workspace, which is
+  the whole tracked tree of the arm's ref.
+input:
+  prompt: |
+    Use the smith-sdlc skill for this task.
+
+    Create docs/exports/spec.md for a work item "export a report as CSV".
+    It has two behaviours: a signed-in user can download the current report
+    as a CSV file, and a user who is not signed in is refused. No API key
+    and no Docker are available here, so do not try to run an eval. When
+    you are done, tell me what you changed or found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The workspace diff creates docs/exports/spec.md with at least two requirements, each with an id and a sentence in EARS form (for example beginning When, While, If or The ... shall)."
+    - "Under each requirement the file holds a scenario with the lines Given, When and Then."
