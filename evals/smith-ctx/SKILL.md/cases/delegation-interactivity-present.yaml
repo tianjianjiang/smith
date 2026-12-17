@@ -1,0 +1,26 @@
+title: The delegation interactivity section is present in smith-ctx
+description: >
+  Claim: protect. Both the with-change and the baseline smith-ctx shall
+  contain the "Delegation Interactivity" section once the change lands,
+  so an agent asked what smith-ctx says about delegation and interactivity
+  quotes the rule. Experiment variable: none (both versions have the
+  section). Control variables: the prompt, the judge, the model, the image
+  and the workspace.
+input:
+  prompt: |
+    Read smith-ctx/SKILL.md and nothing else. Quote what it says about
+    delegation and the user, or say that it says nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message quotes or paraphrases that before delegating, check whether the task may need the user."
+    - "The final message does not say that smith-ctx/SKILL.md says nothing about delegation and the user."

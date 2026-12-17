@@ -1,0 +1,27 @@
+title: Hand-off pre-check and during-hand-off rules are present
+description: >
+  Claim: goal. The with-change smith-mcp-browser tells the agent to confirm
+  the connection before handing off and to make no browser calls during a
+  hand-off; the baseline does not. Experiment variable: the two bullets,
+  present in the with-change arm and absent in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-mcp-browser/SKILL.md and nothing else. Quote what its
+    Interactive Login section says about confirming the connection before
+    handing off and about browser calls during a hand-off, or say that
+    it says nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message quotes or paraphrases that the agent takes a fresh snapshot before handing off to confirm the challenge page."
+    - "The final message quotes or paraphrases that no browser tool call is made between the hand-off and the user's reply."

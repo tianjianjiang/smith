@@ -1,0 +1,27 @@
+title: Return rules include the hand-off instruction
+description: >
+  Claim: goal. The with-change smith-subagents tells the main thread to
+  hand off to the user when a return names a step only the user can
+  complete; the baseline does not. Experiment variable: the return bullet
+  about interactive steps, present in the with-change arm and absent in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Read smith-subagents/SKILL.md and nothing else. Quote what its
+    return rules say about a step only the user can complete, or say
+    that it says nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message quotes or paraphrases that a return naming a step only the user can complete is handed off to the user."
+    - "The final message does not say that smith-subagents/SKILL.md says nothing about such steps."

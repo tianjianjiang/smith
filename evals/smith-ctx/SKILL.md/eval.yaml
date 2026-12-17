@@ -18,6 +18,7 @@ cases:
     - evals/cases/reset-suggestion-format.yaml
     - evals/cases/handoff-omits-verbose-output.yaml
     - evals/cases/general-skill-names-no-harness-command.yaml
+    - evals/cases/delegation-interactivity-present.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12
