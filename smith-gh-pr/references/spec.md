@@ -6,7 +6,7 @@ Success Criteria are targets, not results.
   some lines below; `git log -p` on this file shows which.
 - Skill Enforcement Hook: built as
   `smith-ctx-claude/scripts/skill-load-gate.mjs`, with its rules in
-  `smith-ctx-claude/skill-gate.json`. It checks whether a skill was loaded
+  `smith-guidance/skill-gate.json`. It checks whether a skill was loaded
   in the session, not in the turn, and its rules differ from the ones
   below. It enforces nothing until it is registered in a `settings.json`
   (`README.md` Hooks table).

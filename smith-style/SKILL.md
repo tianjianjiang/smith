@@ -83,7 +83,9 @@ the format drifts (a parenthetical instead of the colon form).
 `Assisted-by: «AGENT_NAME»:«MODEL_VERSION»` from the first model source listed
 in `smith-style/scripts/attribution-model-sources.txt` that knows the session
 (for Claude Code, `smith-ctx-claude/scripts/attribution-model-source.sh`, kept
-current by the `attribution-model-stamp` hook). Pull it, never type it. For a
+current by the `attribution-model-stamp` hook; for pi,
+`smith-ctx-pi/scripts/attribution-model-source.sh`, from the model that pi gives
+the shell). Pull it, never type it. For a
 commit message, PR body or review comment, write the body to a draft file,
 append the trailer in a separate shell call with `…/attribution.sh >> «file»`,
 show the file, and pass its absolute path with `git commit -F «file»` or

@@ -1,1 +1,2 @@
 smith-ctx-claude/scripts/attribution-model-source.sh
+smith-ctx-pi/scripts/attribution-model-source.sh

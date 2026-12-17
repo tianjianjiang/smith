@@ -15,6 +15,7 @@ TMP=$(mktemp -d) || fail "mktemp"
 CLAUDE_CONFIG_DIR="$TMP/config"
 export CLAUDE_CONFIG_DIR
 unset CLAUDE_CODE_SESSION_ID
+unset PI_MODEL
 mkdir -p "$CLAUDE_CONFIG_DIR/plans"
 WORK="$TMP/work"
 mkdir -p "$WORK"
@@ -30,7 +31,17 @@ out=$(run 2>/dev/null); rc=$?
 [ "$rc" = 1 ] || fail "no model file: expected exit 1, got $rc"
 [ -z "$out" ] || fail "no model file: expected no output, got: $out"
 
+# pi tells its model through the environment of the shell it runs: the pi source gives Pi:«id»
+out=$(PI_MODEL=model-x run value); rc=$?
+[ "$rc" = 0 ] && [ "$out" = "Pi:model-x" ] || fail "pi model source: expected Pi:model-x, got exit $rc and: $out"
+out=$(PI_MODEL="not a model" run value 2>/dev/null); rc=$?
+[ "$rc" = 1 ] || fail "a pi model id that breaks the value format must give no value, got exit $rc and: $out"
+
 stamp "$TR" || fail "stamper crashed"
+
+# the Claude Code source comes first: a stamped session keeps its Claude value even with PI_MODEL set
+out=$(PI_MODEL=model-x run value)
+[ "$out" = "Claude:claude-opus-4-8" ] || fail "a stamped Claude model must win over PI_MODEL, got: $out"
 
 out=$(run); rc=$?
 [ "$rc" = 0 ] || fail "full line: expected exit 0, got $rc"
@@ -160,6 +171,24 @@ out=$("$CMD" value s7)
 [ "$out" = "Other:model-s7" ] || fail "value mode: got: $out"
 out=$("$CMD" line s7)
 [ "$out" = "Assisted-by: Other:model-s7" ] || fail "line mode: got: $out"
+
+# --only names the one source to ask: it must be a line of the list, and nothing else runs
+out=$("$CMD" value --only agents/other.sh s8)
+[ "$out" = "Other:model-s8" ] || fail "--only asks the named source, arguments pass through: got: $out"
+out=$("$CMD" line --only agents/other.sh s8)
+[ "$out" = "Assisted-by: Other:model-s8" ] || fail "--only in line mode: got: $out"
+out=$("$CMD" value --only agents/silent.sh 2>/dev/null); rc=$?
+[ "$rc" = 1 ] && [ -z "$out" ] || fail "--only a source that knows nothing: expected exit 1 and no output, got $rc and: $out"
+printf '#!/bin/sh\ntouch "%s"\necho "Ran:model"\n' "$TMP/ran" > "$ROOT/agents/outside.sh"
+chmod +x "$ROOT/agents/outside.sh"
+for path in agents/outside.sh "$ROOT/agents/other.sh" ../agents/other.sh "agents/other.sh " ""; do
+  out=$("$CMD" value --only "$path" 2>"$TMP/err"); rc=$?
+  [ "$rc" = 2 ] && [ -z "$out" ] || fail "--only a path that is no line of the list ($path): expected exit 2 and no value, got $rc and: $out"
+  [ "$(wc -l < "$TMP/err" | tr -d " ")" = 1 ] || fail "--only a path that is no line of the list ($path): expected one line on standard error, got: $(cat "$TMP/err")"
+done
+[ ! -e "$TMP/ran" ] || fail "--only ran a script that is not a line of the list"
+out=$("$CMD" value --only 2>/dev/null); rc=$?
+[ "$rc" = 2 ] && [ -z "$out" ] || fail "--only without a path: expected exit 2 and no value, got $rc and: $out"
 
 command -v node >/dev/null 2>&1 || { echo "SKIP: attribution core check (node not installed)"; exit 0; }
 

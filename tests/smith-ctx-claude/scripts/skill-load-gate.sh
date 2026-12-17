@@ -1,7 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/skill-load-gate.mjs"
-TABLE="$HERE/../../../smith-ctx-claude/skill-gate.json"
+TABLE="$HERE/../../../smith-guidance/skill-gate.json"
 
 TMPD="$(mktemp -d)"
 fail() { echo "FAIL: $1"; exit 1; }

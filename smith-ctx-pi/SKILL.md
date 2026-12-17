@@ -37,6 +37,13 @@ description: Pi coding agent guards and context management. Use when running in 
 - The rules are `@smith-git`, `@smith-style` and `@smith-gh-pr`; the table of
   cores is in `references/EXTENSIONS.md`, "Git guards"
 
+## Content guards
+
+- `attribution-guard`, `personal-data-guard` and `skill-load-gate` in `scripts/`
+  block a call by what it carries or what is loaded; the details are in
+  `references/EXTENSIONS.md`, "Content guards"
+- The attribution line in pi is `Assisted-by: Pi:«model id»`
+
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - the Claude Code member of this family

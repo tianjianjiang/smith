@@ -606,7 +606,9 @@ personal-data sentence fails open with an advisory instead.
 
 ## personal-data-guard
 
-**personal-data-guard** (`smith-ctx-claude/scripts/personal-data-guard.mjs`)
+**personal-data-guard** (`smith-ctx-claude/scripts/personal-data-guard.mjs`,
+the Claude Code adapter of the core `smith-guidance/scripts/lib/personal-data.mjs`;
+the pi adapter is `smith-ctx-pi/scripts/personal-data-guard.mjs`)
 — PreToolUse guard (matcher `*`) that **blocks** a tool call whose input
 spells out one of the user's protected strings. It runs for the main thread
 and for every subagent alike: hooks from `settings.json` fire inside
@@ -714,10 +716,12 @@ skill is refused once.
 
 ## skill-load-gate
 
-**skill-load-gate** (`smith-ctx-claude/scripts/skill-load-gate.mjs`) —
+**skill-load-gate** (`smith-ctx-claude/scripts/skill-load-gate.mjs`, the Claude
+Code adapter of the core `smith-guidance/scripts/lib/skill-gate.mjs`; the pi
+adapter is `smith-ctx-pi/scripts/skill-load-gate.mjs`) —
 PreToolUse guard that **denies** a governed action while the skill that
 governs it is not loaded in the session. The table is
-`smith-ctx-claude/skill-gate.json`: one rule per governed action, naming
+`smith-guidance/skill-gate.json`: one rule per governed action, naming
 its skill and how to recognise it.
 
 - A `tool` rule is a regular expression on the tool name; with `path`, the
@@ -1324,7 +1328,8 @@ it emits no permission decision and never blocks a Bash call. Needs `jq`.
 `smith-style/scripts/attribution.sh` (the single source of truth, `@smith-style`
 "Assisted-by attribution") asks each model source listed in
 `smith-style/scripts/attribution-model-sources.txt`; the Claude source reads that
-file and answers `Claude:<model>`. The script prints `Assisted-by: Claude:<model>`
+file and answers `Claude:<model>`; the pi source `smith-ctx-pi/scripts/attribution-model-source.sh`
+reads `PI_MODEL` and answers `Pi:<model>`. The script prints `Assisted-by: Claude:<model>`
 (or `Claude:<model>` with the `value` argument), or exits non-zero printing
 nothing if no source knows the model — so a trailer is never guessed. Every target **pulls** it, so the line is never hand-typed:
 - git commit, gh PR body, review or comment → write the body to a draft file with
@@ -1349,7 +1354,8 @@ nothing if no source knows the model — so a trailer is never guessed. Every ta
 
 **The trailer is enforced, not just documented above.** One Claude Code
 adapter, `smith-ctx-claude/scripts/attribution-guard.mjs` (run by
-`attribution-guard.sh`), applies the one rule in
+`attribution-guard.sh`; the pi adapter is `smith-ctx-pi/scripts/attribution-guard.mjs`,
+over the same core `smith-style/scripts/lib/attribution-check.mjs`), applies the one rule in
 `smith-style/scripts/lib/attribution.mjs` before the call. It first recognises
 a covered write from the registry `smith-style/scripts/attribution-signatures.json`
 (data, read by `smith-style/scripts/lib/attribution-signatures.mjs`): a git

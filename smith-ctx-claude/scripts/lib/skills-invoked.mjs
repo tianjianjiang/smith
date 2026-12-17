@@ -1,24 +1,12 @@
-import { readFileSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename } from "node:path";
+import { readGateTable } from "../../../smith-guidance/scripts/lib/skill-gate.mjs";
 import { readTranscriptEvents } from "../../../smith-git/scripts/lib/transcript-turns.mjs";
+
+export { readGateTable };
 
 const SKILL_BODY_OPENING = "Base directory for this skill: ";
 export const READING_IS_NOT_LOADING =
   "Reading a SKILL.md or recalling it does not load the skill.";
-const GATE_TABLE_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "skill-gate.json");
-
-export function readGateTable() {
-  try {
-    const table = JSON.parse(readFileSync(GATE_TABLE_PATH, "utf-8"));
-    return {
-      alwaysLoaded: Array.isArray(table.alwaysLoaded) ? table.alwaysLoaded : [],
-      rules: Array.isArray(table.rules) ? table.rules : [],
-    };
-  } catch {
-    return null;
-  }
-}
 
 function rememberSkillCalls(content, pendingCalls) {
   for (const block of content) {
