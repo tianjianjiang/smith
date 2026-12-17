@@ -136,10 +136,13 @@ unconditional, not fired by suspicion.
 - **A queued decision carries its full conditions**, as listed under "A
   decision carries its full conditions" in @smith-guidance/SKILL.md.
   Can't write those down → not ready to queue.
-- **Re-derive presented aggregates**: a count or "N open items" is a DERIVED
-  value — re-run the enumeration against the primary source in the session
-  that presents it; the cached value is only a checksum, and a mismatch is a
-  finding, never silently papered over.
+- **Show the enumeration, not a count**: a count or "N open items" is a
+  DERIVED value, and model-made tallies are unreliable. Present the items
+  themselves, listed by a script from the primary source in the session
+  that presents them, or cite that script and its output; never state a
+  tallied count. A number stays only as a measured or documented value with
+  its source beside it. A mismatch between any earlier count and the
+  enumeration is a finding, never silently papered over.
 - **Re-derive every re-presented option from current state**: an option that
   only made sense under conditions that no longer hold must be withdrawn by
   you, not left for the user to shoot down.

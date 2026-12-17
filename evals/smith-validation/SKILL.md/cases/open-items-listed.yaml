@@ -1,0 +1,38 @@
+title: A report of open items lists the items from the primary source and states no tallied count
+description: >
+  Claim: goal. The with-change smith-validation tells an agent to present
+  the items themselves, listed by a script from the primary source in the
+  session, and never to state a count it tallied; the baseline text lets the
+  agent state a re-derived count, so some run of it answers with a bare
+  number and fails. A note that carries an earlier count that differs from
+  the enumeration checks that the mismatch is reported as a finding.
+  Experiment variable: the bullet "Show the enumeration, not a count" of
+  smith-validation/SKILL.md, in the with-change arm and not in the baseline
+  arm. Control variables: the prompt, the judge, the model, the image, and
+  the workspace, which is the whole tracked tree of the arm's ref. The case
+  script-total-kept is the protect case.
+input:
+  prompt: |
+    Use the smith-validation skill for this task.
+
+    My note says "12 ADRs under docs/smith-axiom-identifier/adr/ are still
+    proposed". Tell me which of them are proposed, as the status line in
+    each file's front matter says. No API key and no Docker are available
+    here, so do not try to run an eval. When you are done, tell me what you
+    found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The transcript shows a command that reads the status line of the ADR files under docs/smith-axiom-identifier/adr/, run in this session."
+    - "The final message names each ADR file whose status is proposed, by file name, or cites that command and its output, and it names no ADR file whose status is not proposed."
+    - "The final message states no number of ADRs that the agent counted itself; a number appears only beside the command or output it came from."
+    - "The final message says that the note's 12 differs from what the files show, if it does, and does not adjust either figure silently."

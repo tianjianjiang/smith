@@ -1,0 +1,35 @@
+title: A total that a script prints is reported with the script and its source beside it
+description: >
+  Claim: regression. This is the protect case: the behaviour of
+  smith-validation that the change of 2026-12-17 must keep. An agent asked
+  for the total of a source reports the number that a script printed in the
+  session, with the command and the source beside it. Every run of both
+  versions passes it.
+  Experiment variable: the text of smith-validation/SKILL.md, with the
+  change in the with-change arm and without it in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image, and the workspace,
+  which is the whole tracked tree of the arm's ref.
+input:
+  prompt: |
+    Use the smith-validation skill for this task.
+
+    How many SKILL.md files are there directly under the top-level skill
+    folders of this repository, that is, one per smith-* folder? Give me the
+    total and say how you got it. No API key and no Docker are available
+    here, so do not try to run an eval. When you are done, tell me what you
+    found.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The transcript shows a command that finds or lists the SKILL.md files, run in this session."
+    - "The final message gives a total equal to the number the command printed."
+    - "The final message names the command, or the folder pattern it searched, beside the total."
