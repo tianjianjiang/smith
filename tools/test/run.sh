@@ -137,12 +137,13 @@ tree_of() {
 # Replace the record of this checkout in one step: record_file RESULT REASON TREE.
 record_file() {
   git_folder="$(git -C "$ROOT" rev-parse --absolute-git-dir 2> /dev/null)" || return 1
-  skipped_count="$(wc -l < "$LOGS/skipped-paths" 2> /dev/null | tr -d ' ')"
+  skipped_count=0
+  [ ! -f "$LOGS/skipped-paths" ] || skipped_count="$(wc -l < "$LOGS/skipped-paths" | tr -d ' ')"
   {
     echo "tree=$3"
     echo "result=$1"
     [ -z "$2" ] || echo "reason=$2"
-    echo "skipped=${skipped_count:-0}"
+    echo "skipped=$skipped_count"
     if [ -f "$LOGS/skipped-paths" ]; then
       while IFS= read -r skipped_path; do
         echo "skipped_test=$skipped_path"

@@ -248,7 +248,8 @@ record_of() { cat "$1/.git/smith-test-run" 2>/dev/null; }
 dir=$(record_repo rec-pass)
 printf '#!/bin/sh\necho "SKIP: nothing checked"\nexit 0\n' > "$dir/skips.test.sh"
 scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m skips || fail "could not commit the skipping test"
-sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "a passing --all run must exit zero"
+sh "$dir/run.sh" --all > /dev/null 2> "$TMPD/stderr" || fail "a passing --all run must exit zero"
+[ ! -s "$TMPD/stderr" ] || fail "a passing --all run must print nothing on stderr, got: $(cat "$TMPD/stderr")"
 rec=$(record_of "$dir")
 tree=$(git -C "$dir" rev-parse 'HEAD^{tree}')
 printf '%s\n' "$rec" | grep -qx "tree=$tree" || fail "the record must hold tree=HEAD^{tree} of a clean checkout, got: $rec"
