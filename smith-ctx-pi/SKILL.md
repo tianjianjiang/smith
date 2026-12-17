@@ -44,6 +44,15 @@ description: Pi coding agent guards and context management. Use when running in 
   `references/EXTENSIONS.md`, "Content guards"
 - The attribution line in pi is `Assisted-by: Pi:«model id»`
 
+## Advisories
+
+- Nine extensions in `scripts/` tell and never block: on a tool result
+  (`inline-comment-lint`, `coined-shorthand-lint`, `post-merge-pull-reminder`,
+  `coderabbit-status-check`, `skill-lint`, the suggestion of `gh-stack-guard`),
+  before a run (`context-warning`) and at its end (`skill-claim-lint`,
+  `volatile-artifact-guard`); the details are in `references/EXTENSIONS.md`,
+  "Advisories"
+
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - the Claude Code member of this family

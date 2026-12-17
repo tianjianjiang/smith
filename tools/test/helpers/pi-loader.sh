@@ -3,8 +3,9 @@
 # configuration is read or written. Pi's package is found from the pi on PATH:
 # its launcher's agent folder holds install/current-version.
 #
-# pi_loads EXTENSION_PATH: prints the reason and returns 1 when pi does not
-# load the extension, the extension registers no tool_call handler, or pi is
+# pi_loads EXTENSION_PATH [EVENT]: prints the reason and returns 1 when pi does not
+# load the extension, the extension registers no handler of EVENT (tool_call by
+# default), or pi is
 # on PATH but its package is not found in the managed install layout; returns
 # 2 only when no pi is on PATH (the caller skips).
 pi_loads() {
@@ -30,6 +31,7 @@ pi_loads() {
     }));
   " "$1" "$pi_scratch" 2>&1) || { echo "pi's loader crashed on $1: $pi_out"; return 1; }
   printf '%s' "$pi_out" | grep -qF '"errors":[]' || { echo "pi did not load $1: $pi_out"; return 1; }
-  printf '%s' "$pi_out" | grep -qF '"tool_call"' || { echo "$1 registered no tool_call handler: $pi_out"; return 1; }
+  pi_event=${2:-tool_call}
+  printf '%s' "$pi_out" | grep -qF "\"$pi_event\"" || { echo "$1 registered no $pi_event handler: $pi_out"; return 1; }
   return 0
 }

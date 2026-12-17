@@ -28,7 +28,7 @@ out=$(pi_run "$EXTENSION" "$(pi_bash_event "$REBASE")" "$UI" true) || fail "cras
 pi_expect "the dialog title" "gh-stack-guard: confirm" "$(pi_field "$out" '.confirms[0].title')"
 pi_expect "the dialog says what is hand-rolled" "this command hand-rolls a stacked-PR rebase" "$(pi_field "$out" '.confirms[0].message')"
 pi_expect "a yes lets the call run" '"result":null' "$out"
-pi_expect "registers tool_call" '"registered":["tool_call"]' "$out"
+pi_expect "registers tool_call" '"registered":["tool_call","tool_result"]' "$out"
 for command in 'git push --force-with-lease=feat/a:0123456789abcdef origin 0123456789abcdef:refs/heads/feat/a' 'echo x > .git/gh-stack'; do
   out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI" true) || fail "crashed on $command"
   [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "$command must be asked: $out"
@@ -73,6 +73,24 @@ PATH="$SCRATCH/absent:$PATH_BASE"
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "$REBASE")" "$UI") || fail "crashed without the extension"
 pi_expect "without gh stack the rebase runs" '"result":null' "$out"
 PATH="$PATH_BASE"
+
+# §suggestion (tool_result): a stacked pull request made by hand, while the gh stack extension is installed
+git -C "$SCRATCH/repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+FIELDS="{\"cwd\":\"$SCRATCH/repo\"}"
+PATH="$SCRATCH/installed:$PATH_BASE"
+out=$(pi_tool_result "$EXTENSION" bash '{"command":"gh pr create --base feat/a"}' "$FIELDS") || fail "crashed on a stacked create"
+text=$(pi_field "$out" '.result.content[1].text')
+pi_expect "the suggestion of the hook" 'gh-stack-guard: this command hand-builds a stacked pull request (gh pr create with a non-default --base). Prefer `gh stack submit`' "$text"
+[ "$(pi_field "$out" '.result.content[0].text')" = done ] || fail "the original text must stay first: $out"
+for command in 'gh pr create' 'git status' 'git rebase --onto main a b'; do
+  out=$(pi_tool_result "$EXTENSION" bash "$(node -e 'console.log(JSON.stringify({ command: process.argv[1] }))' "$command")" "$FIELDS") || fail "crashed on $command"
+  [ "$(pi_field "$out" .result)" = null ] || fail "no suggestion for $command: $out"
+done
+PATH="$SCRATCH/absent:$PATH_BASE"
+out=$(pi_tool_result "$EXTENSION" bash '{"command":"gh pr create --base feat/a"}' "$FIELDS") || fail "crashed without gh stack"
+[ "$(pi_field "$out" .result)" = null ] || fail "without gh stack there is no suggestion: $out"
+PATH="$PATH_BASE"
+pi_check_advisory_failure "$EXTENSION" gh-stack-guard bash
 
 # §independent
 if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE_(CONFIG|PROJECT)' "$EXTENSION" "$CORE" > /dev/null; then fail "the extension or the core names Claude Code"; fi
