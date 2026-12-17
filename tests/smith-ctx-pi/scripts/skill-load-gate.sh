@@ -101,6 +101,24 @@ NBSP_URL=$(fields "$(with_path "$(read_in_full smith-git)" "$(printf 'file:///sk
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$NBSP_URL") || fail "crashed on a file URL with a no-break space"
 pi_expect "the space is normalised before the URL is converted" '"result":null' "$out"
 
+# the registered path is a literal file name, not a read argument: a skill registered under a folder with a no-break
+# space is not credited by a read of the ASCII-space sibling, and pi reads that sibling for a no-break space too
+NBSP_REGISTERED=$(fields "$(read_in_full smith-git)" ui | sed "s#/skills/smith-git/SKILL.md#$(printf '/skills/smith\302\240git')/SKILL.md#")
+ASCII_READ=$(with_path "$(read_in_full smith-git)" "/skills/smith git/SKILL.md")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(printf '%s' "$NBSP_REGISTERED" | node -e 'const f = JSON.parse(require("fs").readFileSync(0, "utf8")); f.branch = JSON.parse(process.argv[1]); console.log(JSON.stringify(f))' "$ASCII_READ")") || fail "crashed on a registry with a no-break space"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "a read of the ASCII-space sibling must not credit a skill registered under a no-break space: $out"
+NBSP_READ=$(with_path "$(read_in_full smith-git)" "$(printf '/skills/smith\302\240git/SKILL.md')")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(printf '%s' "$NBSP_REGISTERED" | node -e 'const f = JSON.parse(require("fs").readFileSync(0, "utf8")); f.branch = JSON.parse(process.argv[1]); console.log(JSON.stringify(f))' "$NBSP_READ")") || fail "crashed on a no-break read of a no-break registry"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "pi reads the ASCII-space sibling for a no-break space, so the registered file is not read: $out"
+
+# pi drops a null optional argument, so offset null and limit null are a full read; 0 is a value
+NULLS=$(read_in_full smith-git '{"offset":null,"limit":null}')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$NULLS" ui)") || fail "crashed on null arguments"
+pi_expect "null offset and limit are omitted arguments" '"result":null' "$out"
+ZERO=$(read_in_full smith-git '{"offset":0}')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$ZERO" ui)") || fail "crashed on offset 0"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "offset 0 is a value, so the read is not counted as full: $out"
+
 # a read that pi cut short (details.truncation) is no full read
 CUT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[1].message.details = { truncation: { truncated: true, truncatedBy: "lines" } }; console.log(JSON.stringify(b))')
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$CUT" ui)") || fail "crashed on a truncated read"

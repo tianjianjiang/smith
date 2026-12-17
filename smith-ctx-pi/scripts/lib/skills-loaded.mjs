@@ -32,6 +32,10 @@ function resolvedPath(path, cwd) {
   return canonical(isAbsolute(expanded) ? expanded : resolve(cwd, expanded));
 }
 
+function registeredPath(path, cwd) {
+  return canonical(isAbsolute(path) ? path : resolve(cwd, path));
+}
+
 function textOf(content) {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
@@ -45,8 +49,7 @@ export function skillFilesOf(commands, cwd) {
   const files = new Map();
   for (const command of commands) {
     if (command?.source !== "skill" || typeof command.sourceInfo?.path !== "string") continue;
-    const file = resolvedPath(command.sourceInfo.path, cwd);
-    if (file) files.set(file, String(command.name).replace(/^skill:/, "").toLowerCase());
+    files.set(registeredPath(command.sourceInfo.path, cwd), String(command.name).replace(/^skill:/, "").toLowerCase());
   }
   return files;
 }
@@ -65,7 +68,7 @@ export function skillsLoadedInBranch(branch, skillFiles, cwd) {
       for (const block of message.content) {
         if (block?.type !== "toolCall" || block.name !== "read") continue;
         const { path, offset, limit } = block.arguments ?? {};
-        if (typeof path !== "string" || offset !== undefined || limit !== undefined) continue;
+        if (typeof path !== "string" || (offset ?? undefined) !== undefined || (limit ?? undefined) !== undefined) continue;
         const file = resolvedPath(path, cwd);
         const skill = file ? skillFiles.get(file) : undefined;
         if (skill) pendingReads.set(block.id, skill);
