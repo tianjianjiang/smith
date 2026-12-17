@@ -22,8 +22,6 @@ function fileUrlPath(path) {
   }
 }
 
-// The path as pi's read tool reads it: a leading @ dropped, then ~/ expanded,
-// then a file:// URL converted. A path that cannot be read that way gives null.
 function resolvedPath(path, cwd) {
   const unprefixed = path.startsWith("@") ? path.slice(1) : path;
   const homed = unprefixed.startsWith("~/") ? resolve(homedir(), unprefixed.slice(2)) : unprefixed;
