@@ -64,6 +64,7 @@ to the objective anchors. The plan is in
 - `git diff origin/main --stat -- smith-validation` shows only the one bullet changed.
 - `git grep -n 'reports the total and exact counts' -- smith-guidance/SKILL.md` still prints one line.
 - `uv run --with pyyaml python -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('evals/smith-validation/SKILL.md/**/*.yaml', recursive=True)]"` exits 0. The behaviour eval itself is not run: it needs a key.
+- The behaviour cases are written and parse-checked but not run; they remain outstanding proof until someone with an API key runs both arms and records the result.
 - `node smith-ctx-claude/scripts/skill-lint.mjs smith-validation/SKILL.md` reports `0 findings`.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
 - `sh tools/test/run-affected.sh origin/main` prints `ALL PASS`.
