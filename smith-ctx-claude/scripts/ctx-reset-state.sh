@@ -157,28 +157,31 @@ recorded_values_hold_no_newline() {
     done
 }
 
-readonly LOCK_DIR="${STATE_FILE}.lock"
+readonly LOCK_FILE="${STATE_FILE}.filelock"
 readonly LOCK_ATTEMPTS=50
 readonly LOCK_PAUSE_SECONDS=0.1
 
 lock_holder_is_gone() {
     local holder
-    holder=$(cat "$LOCK_DIR/pid" 2>/dev/null)
+    holder=$(cat "$LOCK_FILE" 2>/dev/null)
     if [[ "$holder" =~ ^[0-9]+$ ]]; then
         ! kill -0 "$holder" 2>/dev/null
     else
-        [[ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]
+        [[ -n "$(find "$LOCK_FILE" -maxdepth 0 -type f -mmin +1 2>/dev/null)" ]]
     fi
 }
 
-# Recovery takes its own guard, and the holder is judged gone again inside it,
-# so a stop that saw the old holder never moves a lock a newer stop has taken.
+# Recovery takes its own guard (an O_EXCL file), and the holder is judged gone
+# again inside it, so a stop that saw the old holder never moves a lock a newer
+# stop has taken.  A guard older than one minute is moved aside: a recovery
+# that stalls for more than a minute can overlap a second one, which can move a
+# live holder's lock; accepted because a recovery takes milliseconds.
 recover_stale_lock() {
-    local guard="${LOCK_DIR}.recover"
-    if mkdir "$guard" 2>/dev/null; then
-        lock_holder_is_gone && move_file_to_temp "$LOCK_DIR"
+    local guard="${LOCK_FILE}.recover"
+    if ( set -C; printf '%s\n' "$$" > "$guard" ) 2>/dev/null; then
+        lock_holder_is_gone && move_file_to_temp "$LOCK_FILE"
         move_file_to_temp "$guard"
-    elif [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+    elif [[ -n "$(find "$guard" -maxdepth 0 -type f -mmin +1 2>/dev/null)" ]]; then
         move_file_to_temp "$guard"
     fi
 }
@@ -187,8 +190,7 @@ take_lock() {
     local attempt
     mkdir -p "$CTX_FLAGS_DIR" 2>/dev/null
     for ((attempt = 0; attempt < LOCK_ATTEMPTS; attempt++)); do
-        if mkdir "$LOCK_DIR" 2>/dev/null; then
-            printf '%s\n' "$$" > "$LOCK_DIR/pid"
+        if ( set -C; printf '%s\n' "$$" > "$LOCK_FILE" ) 2>/dev/null; then
             return 0
         fi
         [[ -d "$CTX_FLAGS_DIR" && -w "$CTX_FLAGS_DIR" ]] || { echo "state write failed: ${STATE_FILE}" >&2; exit 1; }
@@ -199,7 +201,10 @@ take_lock() {
 }
 
 release_lock() {
-    move_file_to_temp "$LOCK_DIR"
+    local holder
+    holder=$(cat "$LOCK_FILE" 2>/dev/null)
+    [[ "$holder" == "$$" ]] || return 0
+    move_file_to_temp "$LOCK_FILE"
 }
 
 shift 2
