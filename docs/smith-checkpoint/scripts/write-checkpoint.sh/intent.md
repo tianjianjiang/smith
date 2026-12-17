@@ -44,3 +44,46 @@ Anyone who reads the stderr lines or the Reload block of a checkpoint, and the
 - The behaviour of the hooks that share the move-aside helper; see
   `docs/smith-ctx-claude/scripts/lib-context.sh/intent.md`.
 - The internal counter name `RELOCATED_REMOVED`; it is not shown to anyone.
+
+## 2026-12-17: a retried checkpoint writes no second entry
+
+### Problem
+
+`write-checkpoint.sh` writes Serena first and Basic-Memory second. When
+Basic-Memory fails, it rolls Serena back, so an ordinary failure leaves no
+duplicate. Two cases are not covered: the run dies between the two writes
+(kill, timeout, lost network), and a restore itself fails. In both, Serena
+holds the new entry and Basic-Memory does not. A rerun makes a new
+timestamp, so Serena gets a second, near-identical entry and Basic-Memory
+gets one. Nothing tells the rerun that the first attempt already wrote.
+
+### Proposed outcome
+
+- A rerun of the same checkpoint names the entry heading of the first run.
+  A backend whose newest entry carries that heading is not written again.
+- After the rerun each backend holds that heading exactly once.
+- The first run prints the heading at its start, and a run whose restore
+  failed prints the value to rerun with.
+
+### Affected users and systems
+
+The agent that retries a failed checkpoint, and the Serena memory and
+Basic-Memory note of a label. `smith-checkpoint/SKILL.md` states the
+limitation in its "Other known limitations".
+
+### Constraints
+
+- No new state file, dependency or framework.
+- A run without the new argument behaves as before.
+- The concurrent-write race of the same paragraph is not changed.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- The concurrent-write race: two checkpoints of one label can still drop an
+  entry; the heading says nothing about order.
+- Comparing the text of a skipped entry with the retry's text.
+- Reading a label across Basic-Memory projects; the title lookup limit stays.
