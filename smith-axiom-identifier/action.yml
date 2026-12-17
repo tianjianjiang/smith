@@ -1,0 +1,22 @@
+name: Verify smith anchors
+description: Check the anchors and pointers of the smith-axiom skills in a git checkout with smith-axiom-identifier/scripts/verify-anchors.sh.
+inputs:
+  root:
+    description: A folder inside the git checkout to check, absolute or relative to the workspace.
+    required: false
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Verify anchors
+      shell: bash
+      env:
+        VERIFY_ANCHORS_ROOT: ${{ inputs.root }}
+      run: |
+        case "$VERIFY_ANCHORS_ROOT" in
+          -*)
+            echo "verify-anchors action: root must be a folder path, not an option: $VERIFY_ANCHORS_ROOT" >&2
+            exit 2
+            ;;
+        esac
+        sh "$GITHUB_ACTION_PATH/scripts/verify-anchors.sh" "$VERIFY_ANCHORS_ROOT"
