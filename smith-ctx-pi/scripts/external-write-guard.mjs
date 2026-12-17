@@ -1,5 +1,5 @@
 import { classifyCall, loadTokenizer } from "../../smith-guidance/scripts/lib/external-write.mjs";
-import { previewText } from "../../smith-guidance/scripts/lib/write-preview.mjs";
+import { deniedReason, previewText } from "../../smith-guidance/scripts/lib/write-preview.mjs";
 
 const DIALOG_TITLE = "External write: confirm the payload";
 
@@ -11,6 +11,7 @@ async function judge(event, ctx) {
   const call = { cwd: ctx.cwd, toolName: event.toolName, toolInput: event.input };
   const write = classifyCall(call, { tokenizer: await loadTokenizer() });
   if (!write) return undefined;
+  if (write.denials) return { block: true, reason: deniedReason(write) };
   if (!ctx.hasUI) return blocked(write.subject, "no dialog is available to ask the user");
   const confirmed = await ctx.ui.confirm(DIALOG_TITLE, previewText(write, call));
   return confirmed === true ? undefined : blocked(write.subject, "the user did not approve it");

@@ -100,6 +100,33 @@ expect "a hidden write says it was not fully checked" "Not fully checked" "$(fie
 out=$(run '{"toolName":"bash","input":{"command":"gh pr-review comments reply --pr 7 -R o/r --thread-id PRRT_x --body '"'"'fixed in abcdef1'"'"'"}}' "$UI" true) || fail "the extension crashed on a fixed-in reply"
 [ "$(field "$out" '.shown.length')" = 1 ] || fail "a fixed-in reply must go through the dialog: $out"
 
+# §gh-api-pr-text-deny: a gh api write of pull request text is blocked with the declared command, dialog or not
+API_PR='{"toolName":"bash","input":{"command":"gh api repos/o/r/pulls -f title=t -f head=h -f base=b"}}'
+for ctx in "$UI" "$NO_UI"; do
+  out=$(run "$API_PR" "$ctx" true) || fail "the extension crashed on a gh api pull request write"
+  expect "a gh api pull request write is blocked" '"block":true' "$out"
+  expect "the reason names the declared command" "gh pr create" "$out"
+  expect "the reason says gh api is not the way" "is not the declared way" "$out"
+  expect "no dialog was tried" '"shown":[]' "$out"
+done
+API_GQL='{"toolName":"bash","input":{"command":"gh api graphql -f query='"'"'mutation { mergePullRequest(input: {}) { clientMutationId } }'"'"'"}}'
+out=$(run "$API_GQL" "$UI" true) || fail "the extension crashed on a graphql merge"
+expect "a graphql merge is blocked with its command" "gh pr merge" "$out"
+expect "and no dialog was tried" '"shown":[]' "$out"
+API_DELETE='{"toolName":"bash","input":{"command":"gh api -X DELETE repos/o/r/issues/comments/9"}}'
+out=$(run "$API_DELETE" "$UI" true) || fail "the extension crashed on a comment delete"
+[ "$(field "$out" '.shown.length')" = 1 ] || fail "a comment delete keeps the dialog: $out"
+
+API_TITLE='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { updateIssue(input: {title: \"createPullRequest\"}) { id } }'"'"'"}}'
+out=$(run "$API_TITLE" "$UI" true) || fail "the extension crashed on a string value naming a mutation"
+expect "a string value naming a mutation is not blocked" '"result":null' "$out"
+API_MIXED='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { addComment(input: {}) { id } addReaction(input: {}) { id } }'"'"'"}}'
+out=$(run "$API_MIXED" "$UI" true) || fail "the extension crashed on a mixed mutation"
+[ "$(field "$out" '.shown.length')" = 1 ] || fail "a mixed mutation keeps the dialog: $out"
+API_PR_MIXED='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { createPullRequest(input: {}) { id } addReaction(input: {}) { id } }'"'"'"}}'
+out=$(run "$API_PR_MIXED" "$UI" true) || fail "the extension crashed on a mixed pull request mutation"
+[ "$(field "$out" '.shown.length')" = 1 ] || fail "a mixed pull request mutation shows the dialog: $out"
+
 # the adapter depends on no Claude Code member
 if grep -n "smith-ctx-claude" "$EXTENSION" > /dev/null; then fail "the pi extension names smith-ctx-claude"; fi
 

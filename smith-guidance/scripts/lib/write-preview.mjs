@@ -40,6 +40,19 @@ export function askReason(write, call) {
   return `${previewText(write, call)}\nAllow runs this call; deny stops it.`;
 }
 
+const DECLARING_FILE = "smith-style/scripts/attribution-signatures.json";
+
+export function deniedReason(write) {
+  return write.denials
+    .map(
+      ({ subject, verb, command, note }) =>
+        `External write '${subject}' blocked: gh api is not the declared way to ${verb} pull request text. ` +
+        `Use ${command} instead (declared in ${DECLARING_FILE}); ` +
+        `pass the text with --body-file and an absolute path where the command has it.${note ? ` ${note}` : ""}`,
+    )
+    .join("\n");
+}
+
 export function subagentReason(write) {
   return (
     `External write '${write.subject}' blocked: a subagent cannot show its payload to the user. ` +

@@ -5,6 +5,7 @@ import {
   GH_GLOBAL_VALUE_FLAGS,
   GH_WRITE_VALUE_FLAGS,
   ghApiArgs,
+  ghApiDenial,
   ghApiEndpointAndMethod,
   isCloseOrReopen,
   nonFlagTokensAfterGh,
@@ -269,6 +270,7 @@ function bashExternalWrite(command, cwd, tokenizer, context = {}) {
   const targets = new Set();
   const anyCase = new Set();
   const labels = new Map();
+  const denials = [];
   const raw = new Map();
   let opaque = null;
   for (const tokens of segments) {
@@ -277,6 +279,8 @@ function bashExternalWrite(command, cwd, tokenizer, context = {}) {
     const normalized = withoutRedirections(withAttachedFlagsSplit(tokens));
     const [resource, subcommand] = nonFlagTokensAfterGh(normalized);
     const isApi = resource === "api";
+    const denial = isApi ? ghApiDenial(normalized, expands) : null;
+    if (denial) denials.push(denial);
     let payload;
     try {
       payload = ghPayload(normalized, cwd, ghTargets(normalized), expands);
@@ -319,7 +323,8 @@ function bashExternalWrite(command, cwd, tokenizer, context = {}) {
   if (setsGhTarget) {
     opaque = opaque || "GH_REPO or GH_HOST set on the command line, which changes the target unseen";
   }
-  return { subject: subjects.join(", "), leaves, targets, anyCase, labels, raw, opaque };
+  const result = { subject: subjects.join(", "), leaves, targets, anyCase, labels, raw, opaque };
+  return denials.length > 0 ? { ...result, denials } : result;
 }
 
 

@@ -245,6 +245,182 @@ function ghApiPullRequestAction(normalized) {
   return method === "PATCH" ? { ...create, action: "edit" } : null;
 }
 
+const GH_API_PULL_COLLECTION_PATH = /\/pulls\/?([?#]|$)/i;
+const GH_API_PULL_ONE_PATH = /\/pulls\/[^/?#]+\/?([?#]|$)/i;
+const GH_API_PULL_REVIEWS_PATH = /\/pulls\/[^/?#]+\/reviews\/?([?#]|$)/i;
+const GH_API_PULL_COMMENTS_PATH = /\/pulls\/[^/?#]+\/comments\/?([?#]|$)/i;
+const GH_API_ISSUE_COMMENTS_PATH = /\/issues\/[^/?#]+\/comments\/?([?#]|$)/i;
+
+// The commands below are declared in smith-style/scripts/attribution-signatures.json,
+// each with only flags its signature declares.
+const CREATE = { verb: "create", command: "gh pr create --title «title» --body-file «file»" };
+const EDIT = { verb: "edit", command: "gh pr edit «n» --title «title» --body-file «file»" };
+const MERGE = { verb: "merge", command: "gh pr merge «n» --squash --subject «title» --body-file «file»" };
+const AUTO_MERGE = { verb: "merge", command: "gh pr merge «n» --auto" };
+const REVERT = { verb: "revert", command: "gh pr revert «n» --body-file «file»" };
+const REVIEW = {
+  verb: "review",
+  command: "gh pr review «n» --approve|--request-changes|--comment --body-file «file», or gh pr-review review --submit",
+};
+const REVIEW_COMMENT = { verb: "write", command: "gh pr-review review --add-comment --body «text»" };
+const THREAD_REPLY = { verb: "write", command: "gh pr-review comments reply --thread-id «id» --body «text»" };
+const PULL_COMMENT = {
+  verb: "write",
+  command: `${REVIEW_COMMENT.command} for a new comment, or ${THREAD_REPLY.command} for a reply`,
+};
+const COMMENT = {
+  verb: "write",
+  command: "gh pr comment «n» --body-file «file» for a pull request, or gh issue comment «n» --body-file «file» for an issue",
+};
+const EDIT_OF_AN_ISSUE = {
+  ...EDIT,
+  command: `${EDIT.command} for a pull request`,
+  note: "Note: no command is declared for editing an issue.",
+};
+const GH_API_REST_DENIALS = [
+  [GH_API_PULL_COLLECTION_PATH, "POST", CREATE],
+  [GH_API_PULL_ONE_PATH, "PATCH", EDIT],
+  [GH_API_PULL_MERGE_PATH, "PUT", MERGE],
+  [GH_API_PULL_REVIEWS_PATH, "POST", REVIEW],
+  [GH_API_PULL_COMMENTS_PATH, "POST", PULL_COMMENT],
+  [GH_API_ISSUE_COMMENTS_PATH, "POST", COMMENT],
+  [GH_API_ISSUE_PATH, "PATCH", EDIT_OF_AN_ISSUE],
+];
+const GH_API_GRAPHQL_DENIALS = {
+  createPullRequest: CREATE,
+  updatePullRequest: EDIT,
+  mergePullRequest: MERGE,
+  enablePullRequestAutoMerge: AUTO_MERGE,
+  revertPullRequest: REVERT,
+  addComment: COMMENT,
+  addPullRequestReview: REVIEW,
+  submitPullRequestReview: REVIEW,
+  addPullRequestReviewComment: REVIEW_COMMENT,
+  addPullRequestReviewThread: REVIEW_COMMENT,
+  addPullRequestReviewThreadReply: THREAD_REPLY,
+};
+
+const GRAPHQL_FIELD_OR_DIRECTIVE = /(@)?([A-Za-z_]\w*)(\s*:)?/g;
+const GRAPHQL_MUTATION_HEADER = /^\s*mutation\b[^{]*$/;
+const GRAPHQL_GROUP_CHARACTERS = "{}()";
+
+// The text with string values and # comments blanked; null when a string does not close.
+function withoutGraphqlLiterals(text) {
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    if (text.startsWith('"""', index)) {
+      let end = index + 3;
+      while (end < text.length && !text.startsWith('"""', end)) end += text.startsWith('\\"""', end) ? 4 : 1;
+      if (end >= text.length) return null;
+      result += " ";
+      index = end + 3;
+    } else if (text[index] === '"') {
+      let end = index + 1;
+      while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      if (end >= text.length) return null;
+      result += " ";
+      index = end + 1;
+    } else if (text[index] === "#") {
+      const end = text.indexOf("\n", index);
+      index = end === -1 ? text.length : end;
+    } else {
+      result += text[index];
+      index += 1;
+    }
+  }
+  return result;
+}
+
+// The top-level fields of the one mutation a document holds, aliases removed; null on any doubt
+// (another operation, a fragment spread, a selection set that does not close).
+function graphqlMutationFields(query) {
+  const text = withoutGraphqlLiterals(query);
+  if (text === null || text.includes("...")) return null;
+  const open = text.indexOf("{");
+  if (open === -1 || !GRAPHQL_MUTATION_HEADER.test(text.slice(0, open))) return null;
+  let braces = 0;
+  let parens = 0;
+  let top = "";
+  for (let index = open; index < text.length; index += 1) {
+    const character = text[index];
+    if (character === "{") braces += 1;
+    else if (character === "}") braces -= 1;
+    else if (character === "(") parens += 1;
+    else if (character === ")") parens -= 1;
+    if (braces < 0 || parens < 0) return null;
+    if (braces === 0) {
+      if (parens !== 0 || text.slice(index + 1).trim() !== "") return null;
+      return [...top.matchAll(GRAPHQL_FIELD_OR_DIRECTIVE)].filter((match) => !match[1] && !match[3]).map((match) => match[2]);
+    }
+    if (braces === 1 && parens === 0) top += GRAPHQL_GROUP_CHARACTERS.includes(character) ? " " : character;
+  }
+  return null;
+}
+
+function opaqueGraphqlSource(rest, expands) {
+  return (
+    rest.includes("--input") ||
+    rest.some((token) => token.startsWith("query=@") || (expands && token.startsWith("query=") && /[$`]/.test(token)))
+  );
+}
+
+const GH_API_QUERY_FIELD_FLAGS = new Set(["-f", "--raw-field", "-F", "--field"]);
+// Every name of GH_GRAPHQL_PULL_REQUEST_MUTATIONS is a key of the declared map.
+const GRAPHQL_DECLARED_NAME_THEN_BREAK = new RegExp(`\\b(${Object.keys(GH_API_GRAPHQL_DENIALS).join("|")})(?=[\\s({])`);
+
+// The values of the query request fields only; --template, --jq and other flags never count.
+function graphqlQueries(rest) {
+  return rest.flatMap((token, index) =>
+    GH_API_QUERY_FIELD_FLAGS.has(rest[index - 1]) && token.startsWith("query=") ? [token.slice("query=".length)] : [],
+  );
+}
+
+function graphqlDenial(rest, expands) {
+  if (opaqueGraphqlSource(rest, expands)) return null;
+  const queries = graphqlQueries(rest);
+  if (queries.length !== 1) return null;
+  const names = graphqlMutationFields(queries[0]);
+  if (names === null || names.length === 0 || !names.every((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name))) return null;
+  const entries = [...new Set(names.map((name) => GH_API_GRAPHQL_DENIALS[name]))];
+  return {
+    subject: "gh api graphql",
+    verb: [...new Set(entries.map((entry) => entry.verb))].join(" or "),
+    command: entries.map((entry) => entry.command).join(", or "),
+  };
+}
+
+// A graphql call that is not denied still asks when a pull request mutation is in it but the guard
+// cannot say it is all declared: a declared and an unlisted field together, or a document that is
+// not read in full and names a declared or pull request mutation outside its strings and comments.
+function graphqlAsks(rest, expands) {
+  if (opaqueGraphqlSource(rest, expands)) return false;
+  return graphqlQueries(rest).some((query) => {
+    const names = graphqlMutationFields(query);
+    if (names !== null) {
+      const declared = names.filter((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name));
+      return declared.length > 0 && declared.length < names.length;
+    }
+    return GRAPHQL_DECLARED_NAME_THEN_BREAK.test(withoutGraphqlLiterals(query) ?? query);
+  });
+}
+
+export function ghApiGraphqlAsk(normalized, expands) {
+  const rest = ghApiArgs(normalized);
+  const { endpoint } = ghApiEndpointAndMethod(rest);
+  return Boolean(endpoint) && GRAPHQL_ENDPOINT.test(endpoint) && graphqlAsks(rest, expands) ? "gh api graphql" : null;
+}
+
+// A gh api write of pull request text for which a gh command is declared; null otherwise.
+export function ghApiDenial(normalized, expands) {
+  const rest = ghApiArgs(normalized);
+  const { endpoint, method } = ghApiEndpointAndMethod(rest);
+  if (!endpoint) return null;
+  if (GRAPHQL_ENDPOINT.test(endpoint)) return graphqlDenial(rest, expands);
+  const found = GH_API_REST_DENIALS.find(([path, verb]) => verb === method && path.test(endpoint));
+  return found ? { subject: `gh api ${endpoint}`, ...found[2] } : null;
+}
+
 export function ghApiPrTextAction(normalized, expands) {
   return ghApiPullRequestAction(normalized) || ghApiCommentAction(normalized, expands);
 }

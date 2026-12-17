@@ -14,6 +14,9 @@ session history is read and a message of another agent never counts.
 
 Decision per matched call:
 
+- a `gh api` write of pull request text for which a `gh` command is declared:
+  block with a reason that names the command, with or without a dialog
+  (the endpoints are listed in `smith-ctx-claude/references/HOOKS.md`)
 - `ctx.hasUI` false (print or JSON mode): block, no dialog exists
 - the user confirms: the call runs
 - the user cancels, the dialog times out, or the handler fails: block
