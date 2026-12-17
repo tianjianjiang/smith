@@ -232,7 +232,7 @@ printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a passing repository must rep
 scratch_git() {
   scratch="$1"
   shift
-  git -C "$scratch" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@"
+  git -C "$scratch" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"
 }
 record_repo() {
   dir="$TMPD/$1"
@@ -276,6 +276,32 @@ rec=$(record_of "$dir")
 printf '%s\n' "$rec" | grep -qx 'result=FAIL' || fail "a run that changes the tree must record result=FAIL, got: $rec"
 printf '%s\n' "$rec" | grep -qx 'reason=tree-changed' || fail "a run that changes the tree must record reason=tree-changed, got: $rec"
 printf '%s\n' "$rec" | grep -qx "tree=$start_tree" || fail "the tree-changed record must hold the start tree, got: $rec"
+
+dir=$(record_repo rec-interrupted)
+sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "the first --all run must pass"
+printf '#!/bin/sh\ncat "%s/.git/smith-test-run" > "%s/seen"\n' "$dir" "$TMPD" > "$dir/peek.test.sh"
+scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m peek || fail "could not commit the peeking test"
+sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "the run with the peeking test must pass"
+grep -qx 'result=FAIL' "$TMPD/seen" && grep -qx 'reason=interrupted' "$TMPD/seen" ||
+  fail "while the tests run, the record must be FAIL interrupted and not the older PASS, got: $(cat "$TMPD/seen")"
+grep -qx 'result=PASS' "$dir/.git/smith-test-run" || fail "the finished run must replace the interrupted record with PASS"
+
+dir=$(record_repo rec-no-snapshot)
+sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "the first --all run must pass"
+grep -qx 'result=PASS' "$dir/.git/smith-test-run" || fail "the first run must record PASS"
+printf '* filter=broken\n' > "$dir/.gitattributes"
+scratch_git "$dir" config filter.broken.clean false
+scratch_git "$dir" config filter.broken.required true
+sh "$dir/run.sh" --all > /dev/null 2>&1
+rec=$(record_of "$dir")
+printf '%s\n' "$rec" | grep -qx 'result=FAIL' || fail "a start snapshot that fails must replace the older PASS with FAIL, got: $rec"
+printf '%s\n' "$rec" | grep -qx 'reason=no-tree-snapshot' || fail "a start snapshot that fails must record reason=no-tree-snapshot, got: $rec"
+
+dir=$(record_repo rec-unwritable)
+chmod a-w "$dir/.git"
+out=$(sh "$dir/run.sh" --all 2>&1) && fail "a run whose record cannot be written must stop with a failure, got: $out"
+chmod u+w "$dir/.git"
+printf '%s\n' "$out" | grep -q 'ALL PASS' && fail "no test may run when the record cannot be written, got: $out"
 
 dir=$(record_repo rec-dirty)
 echo '# edit' >> "$dir/ok.test.sh"

@@ -21,7 +21,8 @@ checkout's git directory, replacing the previous record in one step.
 ## §record-fields
 
 **EARS**: The record shall hold the lines `tree`, `result` (`PASS` or
-`FAIL`), `reason` (only for `FAIL`), `skipped` (a count), one
+`FAIL`), `reason` (only for `FAIL`: `tests-failed`, `tree-changed`, `interrupted`,
+`no-tree-snapshot`), `skipped` (a count), one
 `skipped_test` line per skipped test, `platform` (the output of
 `uname -s`), `started` and `ended` (UTC, ISO 8601).
 
@@ -68,6 +69,46 @@ files that git does not ignore, computed in a temporary index.
 - When `--all` runs in each state
 - Then the first record's tree equals `git rev-parse HEAD^{tree}`, the
   second differs from it, and `git status --porcelain` is unchanged
+
+## §tree-before-listing
+
+**EARS**: The runner shall take the tree at the start of the run before it
+lists the tests, so that every test in the recorded tree is in the list or
+the end tree differs.
+
+**GWT**:
+- Given `tools/test/run.sh`
+- When a reader follows the `--all` path
+- Then `begin_record` (the start tree) runs before `list_tests`; a race is
+  not tested, the order is checked by reading
+
+## §interrupted-record
+
+**EARS**: Before any test runs, in a checkout, the runner shall replace the
+record with `result=FAIL` and `reason=interrupted` for the start tree, and
+shall stop with exit 1 before any test when it cannot write that record. A
+run that is interrupted therefore leaves a `FAIL` record, never the older
+`PASS`.
+
+**GWT**:
+- Given a passing record and a test that reads the record while it runs
+- When `sh run.sh --all` runs
+- Then the test sees `result=FAIL` and `reason=interrupted`, and the record
+  afterwards says `result=PASS`
+- Given a checkout whose git directory cannot be written
+- When `sh run.sh --all` runs
+- Then it exits non-zero and no test runs
+
+## §no-snapshot
+
+**EARS**: When git cannot make the start tree (for example a required clean
+filter fails), the runner shall replace the record with `result=FAIL`,
+`reason=no-tree-snapshot` and an empty `tree`, and keep it after the run.
+
+**GWT**:
+- Given a passing record and a required clean filter that fails
+- When `sh run.sh --all` runs
+- Then the record says `result=FAIL` and `reason=no-tree-snapshot`
 
 ## §other-modes
 
