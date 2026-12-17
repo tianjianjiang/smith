@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SKILL_COMMAND_OPENING = /^<skill name="([^"]+)" location="[^"]+">/;
 
@@ -12,10 +13,22 @@ function canonical(path) {
   }
 }
 
-// Pi's read tool drops a leading @ from the path before it reads.
+function fileUrlPath(path) {
+  if (!path.startsWith("file://")) return path;
+  try {
+    return fileURLToPath(path);
+  } catch {
+    return null;
+  }
+}
+
+// The path as pi's read tool reads it: a leading @ dropped, then ~/ expanded,
+// then a file:// URL converted. A path that cannot be read that way gives null.
 function resolvedPath(path, cwd) {
   const unprefixed = path.startsWith("@") ? path.slice(1) : path;
-  const expanded = unprefixed.startsWith("~/") ? resolve(homedir(), unprefixed.slice(2)) : unprefixed;
+  const homed = unprefixed.startsWith("~/") ? resolve(homedir(), unprefixed.slice(2)) : unprefixed;
+  const expanded = fileUrlPath(homed);
+  if (expanded === null) return null;
   return canonical(isAbsolute(expanded) ? expanded : resolve(cwd, expanded));
 }
 
@@ -32,7 +45,8 @@ export function skillFilesOf(commands, cwd) {
   const files = new Map();
   for (const command of commands) {
     if (command?.source !== "skill" || typeof command.sourceInfo?.path !== "string") continue;
-    files.set(resolvedPath(command.sourceInfo.path, cwd), String(command.name).replace(/^skill:/, "").toLowerCase());
+    const file = resolvedPath(command.sourceInfo.path, cwd);
+    if (file) files.set(file, String(command.name).replace(/^skill:/, "").toLowerCase());
   }
   return files;
 }
@@ -52,7 +66,8 @@ export function skillsLoadedInBranch(branch, skillFiles, cwd) {
         if (block?.type !== "toolCall" || block.name !== "read") continue;
         const { path, offset, limit } = block.arguments ?? {};
         if (typeof path !== "string" || offset !== undefined || limit !== undefined) continue;
-        const skill = skillFiles.get(resolvedPath(path, cwd));
+        const file = resolvedPath(path, cwd);
+        const skill = file ? skillFiles.get(file) : undefined;
         if (skill) pendingReads.set(block.id, skill);
       }
     } else if (message.role === "toolResult") {

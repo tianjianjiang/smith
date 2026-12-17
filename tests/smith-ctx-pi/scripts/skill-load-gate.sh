@@ -68,6 +68,27 @@ AT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFi
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$AT" ui)") || fail "crashed on an @ path"
 pi_expect "a read of an @ path loads the skill" '"result":null' "$out"
 
+# the spellings of a path that pi accepts load the skill alike: @path and file://path; a file URL of another skill and a
+# malformed one load nothing and do not throw
+with_path() { # branch-json, new path
+  printf '%s' "$1" | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[0].message.content[0].arguments.path = process.argv[1]; console.log(JSON.stringify(b))' "$2"
+}
+FILE_URL=$(with_path "$(read_in_full smith-git)" "file:///skills/smith-git/SKILL.md")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$FILE_URL" ui)") || fail "crashed on a file URL"
+pi_expect "a read of a file URL loads the skill" '"result":null' "$out"
+AT_URL=$(with_path "$(read_in_full smith-git)" "@file:///skills/smith-git/SKILL.md")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$AT_URL" ui)") || fail "crashed on an @ file URL"
+pi_expect "an @ before a file URL is dropped first, as pi does" '"result":null' "$out"
+OTHER_URL=$(with_path "$(read_in_full smith-git)" "file:///skills/smith-ship/SKILL.md")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$OTHER_URL" ui)") || fail "crashed on a file URL of another skill"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "a file URL of another skill must not load smith-git: $out"
+for bad in "file://%zz/skills/smith-git/SKILL.md" "file://remote-host/skills/smith-git/SKILL.md" "file:///"; do
+  MALFORMED=$(with_path "$(read_in_full smith-git)" "$bad")
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$MALFORMED" ui)") || fail "crashed on a malformed file URL: $bad"
+  [ "$(pi_field "$out" .result.block)" = true ] || fail "a malformed file URL must load nothing ($bad): $out"
+  if printf '%s' "$out" | grep -q 'the guard failed'; then fail "a malformed file URL must not make the guard fail ($bad): $out"; fi
+done
+
 # a read that pi cut short (details.truncation) is no full read
 CUT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[1].message.details = { truncation: { truncated: true, truncatedBy: "lines" } }; console.log(JSON.stringify(b))')
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$CUT" ui)") || fail "crashed on a truncated read"
