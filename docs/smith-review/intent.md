@@ -123,7 +123,7 @@ Receipts of merged pull requests keep validating; they are not rewritten.
 
 ### Open questions
 
-None. The three open questions of the first section are closed: the official pages list no skipped paths and no minimum round count is stated (see the ADR `2026-12-06-convergence-criteria`).
+The first two open questions of the first section are closed: the official pages list no paths that `/code-review` skips in a diff, and no rule depends on whether a higher effort level shows the diff it read. The minimum-round question stays open; the accepted ADR `2026-12-06-convergence-criteria` states no minimum.
 
 ### Out of scope
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { receiptState, reviewedChange, writeReviewReceipt } from "./lib/review-receipt.mjs";
+import { checkProfiles, receiptState, reviewedChange, writeReviewReceipt } from "./lib/review-receipt.mjs";
 
 const USAGE = [
   "usage:",
@@ -33,6 +33,7 @@ function check(directory, base) {
 
 function main(commandArguments) {
   const [command, line] = commandArguments;
+  if (command === "write" || command === "check") checkProfiles();
   const directory = process.cwd();
   const base = baseOption(commandArguments);
   if (base === "") throw new Error(`${BASE_OPTION} needs a ref`);

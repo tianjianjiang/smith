@@ -153,3 +153,7 @@ export function writeReviewReceipt(dir, line, requestedBase) {
   );
   return change;
 }
+
+export function checkProfiles() {
+  loadProfiles();
+}

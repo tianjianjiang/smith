@@ -86,7 +86,7 @@ mkdir -p "$TMPD/skills/smith-review-broken"
 cp -R "$SKILL" "$TMPD/skills/smith-review"
 printf '{"tools": [' > "$TMPD/skills/smith-review-broken/review-tools.json"
 broken_tool() { (cd "$REPO" && node "$TMPD/skills/smith-review/scripts/review-receipt.mjs" "$@" 2>&1); }
-for operation in "check --base feature" "write alpha"; do
+for operation in "check" "check --base feature" "write alpha"; do
   out=$(broken_tool $operation) && fail "a profile that does not parse should stop '$operation', got: $out"
   echo "$out" | grep -q "smith-review-broken/review-tools.json is unreadable" || fail "the stop should name the profile file, got: $out"
   [ "$(echo "$out" | wc -l)" -eq 1 ] || fail "the stop should be one line, got: $out"
