@@ -540,7 +540,7 @@ documentation and trigger design.
 
 ### Core Principles
 
-**smith-principles**: Fundamental coding principles (DRY, KISS, YAGNI, SOLID). Always active. Use when starting a development task, choosing an approach, or reviewing code quality.
+**smith-principles**: Fundamental coding principles (DRY, KISS, YAGNI, SOLID). Always active. Use when starting a development task, listing candidate approaches, or reviewing code quality.
 
 **smith-standards**: Universal coding standards. Always active. Use when writing code, logs, documentation, commit or pull-request text, or any other output.
 
@@ -638,7 +638,7 @@ documentation and trigger design.
 
 **smith-settings**: Claude Code settings files and scopes. Use when editing settings.json or .claude config, choosing the scope for a key, or building a hook that enforces a convention.
 
-**smith-checkpoint**: Memory checkpoint to Serena and Basic-Memory. Use when the user runs /smith-checkpoint, asks to save or hand off session state, and before recommending /clear.
+**smith-checkpoint**: Memory checkpoint to Serena and Basic-Memory. Use when the user runs /smith-checkpoint, asks to save or hand off session state, asks to save a record such as a decision, a risk item or a follow-up queue to memory, and before recommending /clear.
 
 **smith-tickets**: Ticket creation by convention. Use when the user runs /smith-tickets or asks to create, file, split or draft tickets, issues, stories or sub-tasks.
 
