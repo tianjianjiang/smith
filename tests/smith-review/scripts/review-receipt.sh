@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SKILL="$HERE/../../../smith-review"
 TOOL="$SKILL/scripts/review-receipt.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 unset CLAUDECODE
 fail() { echo "FAIL: $1"; exit 1; }
 
@@ -68,7 +69,7 @@ expect_pass
 echo dirty > "$REPO/untracked.txt"
 tool write "$LINE" >/dev/null 2>&1 && fail "a receipt over a dirty tree should be refused"
 expect_fail "uncommitted changes"
-mv "$REPO/untracked.txt" "$(mktemp -d)"
+mv "$REPO/untracked.txt" "$(scratch_folder)"
 
 repo_git commit -q --amend -m "feature, reworded" || fail "a fixture git step failed"
 expect_pass

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 MODULE="$HERE/../../../../smith-git/scripts/lib/transcript-turns.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 assert_json() {

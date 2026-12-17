@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 CENSUS="$HERE/../../../smith-szz/scripts/rework-census.mjs"
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 
 failures=0
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
@@ -103,7 +104,7 @@ git_in config blame.ignoreRevsFile .git/ignored-revs
 [ "$(run --ext .py)" = "$PY" ] || fail "repository git config changes the .py result"
 [ "$(run --ext .sql)" = "$SQL" ] || fail "repository git config changes the .sql result"
 
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git_in init -q
 git_in config color.diff always
 git_in config diff.interHunkContext 1
@@ -137,7 +138,7 @@ expect "$EDGE" 'fixInducing[2].subject' '"feat: add magic path"' "a path that lo
 expect "$EDGE" 'fixInducing[3].subject' '"feat: add hunks"' "unchanged lines between hunks are not blamed"
 EDGE_REPO="$REPO"
 
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git_in init -q
 mkdir "$REPO/src"
 printf 'a = 1\n' > "$REPO/src/calc.py"
@@ -157,8 +158,8 @@ expect "$NESTED" 'fixInducing[0].subject' '"feat: add nested calc"' "a submodule
 FROM_SUBDIRECTORY="$(cd "$REPO/src" && node "$CENSUS" --ext .py)"
 expect "$FROM_SUBDIRECTORY" 'fixInducing.length' 1 "a run from a subdirectory blames the same lines"
 
-WORK_TREE="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+WORK_TREE="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git --git-dir="$REPO" --work-tree="$WORK_TREE" init -q >/dev/null
 printf 'w = 1\n' > "$WORK_TREE/w.py"
 commit "feat: add w"
@@ -166,7 +167,7 @@ printf 'w = 10\n' > "$WORK_TREE/w.py"
 commit "fix: correct w"
 expect "$(run --ext .py)" 'fixInducing.length' 1 "a repository whose core.worktree is elsewhere is blamed"
 
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git_in init -q --object-format=sha256
 printf 's = 1\n' > "$REPO/s.py"
 commit "feat: add s"
@@ -174,7 +175,7 @@ printf 's = 10\n' > "$REPO/s.py"
 commit "fix: correct s"
 expect "$(run --ext .py)" 'fixInducing.length' 1 "a SHA-256 repository is blamed"
 
-REPO="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+REPO="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git_in init -q
 printf 'r = 1\n' > "$REPO/r.py"
 commit "fix: start from a root fix"
@@ -197,7 +198,7 @@ expect "$HISTORY" unattributableFixes 1 "a fix adding only a new file has nothin
 expect "$HISTORY" 'fixInducing[0].subject' '"fix: start from a root fix"' "a root commit can be fix-inducing"
 
 git_in config uploadpack.allowFilter true
-PARTIAL="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+PARTIAL="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 git clone -q --filter=blob:none --no-checkout "file://$REPO" "$PARTIAL/clone" 2>/dev/null || { echo "FAIL: setup: partial clone"; exit 2; }
 OBJECTS_BEFORE="$(git -C "$PARTIAL/clone" count-objects -v | grep -E '^(count|in-pack):')"
 node "$CENSUS" --repo "$PARTIAL/clone" --ext .py >/dev/null 2>&1 && fail "a partial clone missing blobs must exit non-zero instead of fetching them"

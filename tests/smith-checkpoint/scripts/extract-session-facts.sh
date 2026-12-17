@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 EXTRACT="$HERE/../../../smith-checkpoint/scripts/extract-session-facts.sh"
 
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 CONFIG="$WORK/config"

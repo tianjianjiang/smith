@@ -1,10 +1,11 @@
 #!/bin/bash
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../../smith-ctx-claude/scripts/lib/checkout-provenance.mjs"
 source "$HERE/../../../../tools/test/helpers/set-aside.sh"
 fail() { echo "FAIL: $1"; exit 1; }
-TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
+TMP=$(scratch_folder) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 export GIT_CEILING_DIRECTORIES="$TMP"
 

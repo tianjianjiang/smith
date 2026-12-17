@@ -1,6 +1,7 @@
 #!/bin/bash
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../../smith-ctx-claude/scripts/lib/eval-profile-rules.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -121,7 +122,7 @@ expect_usable_folder "the default profile cannot be the eval profile" /Users/fix
 expect_usable_folder "a folder inside the default profile cannot be the eval profile" /Users/fixture/.claude/eval false
 expect_usable_folder "a folder whose name starts with two dots is not above the home folder" /Users/fixture/..eval true
 
-REAL_HOME=$(mktemp -d)
+REAL_HOME=$(scratch_folder)
 mkdir "$REAL_HOME/.claude"
 ln -s "$REAL_HOME/.claude" "$REAL_HOME/.claude-smith-eval"
 got=$(eval_folder_is_usable "$REAL_HOME" "$REAL_HOME/.claude-smith-eval") || fail "a link to the default profile: the check did not run"

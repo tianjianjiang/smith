@@ -1,5 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -7,7 +8,7 @@ pass() { echo "PASS: ctx-reset-state - $1"; }
 
 [ -x "$STATE_SCRIPT" ] || fail "ctx-reset-state.sh is missing or not executable: $STATE_SCRIPT"
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 mkdir -p "$TMP/plans"
 export CLAUDE_CONFIG_DIR="$TMP"
 
@@ -193,7 +194,7 @@ expect "work since the write, the stop after the new write" "dispatch - continue
 [ "$(send sequence-work-after-write show-field label)" = zq_second_label ] || fail "work since the write: the new checkpoint should be the one handed on"
 pass "sequence: a checkpoint followed by work is asked for again, and the new one is handed on"
 
-READ_ONLY_HOME=$(mktemp -d)
+READ_ONLY_HOME=$(scratch_folder)
 mkdir -p "$READ_ONLY_HOME/plans"
 chmod 555 "$READ_ONLY_HOME/plans"
 STDOUT=$(CLAUDE_CONFIG_DIR="$READ_ONLY_HOME" "$STATE_SCRIPT" row-unwritable checkpoint-started 2>"$READ_ONLY_HOME/stderr")

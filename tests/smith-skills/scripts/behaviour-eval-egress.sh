@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPT="$HERE/../../../smith-skills/scripts/behaviour-eval-egress.sh"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 [ -f "$SCRIPT" ] || fail "smith-skills/scripts/behaviour-eval-egress.sh must exist"
@@ -51,7 +52,7 @@ case "$*" in
     [ -f "$FAKE_STATE/jump" ] || exit 1
     ;;
   *"iptables"*"-D DOCKER-USER"*)
-    [ ! -e "$FAKE_STATE/jump" ] || mv "$FAKE_STATE/jump" "$(mktemp -d)"
+    [ ! -e "$FAKE_STATE/jump" ] || mv "$FAKE_STATE/jump" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
     ;;
   *"iptables"*"-I DOCKER-USER"*)
     touch "$FAKE_STATE/jump"
@@ -60,7 +61,7 @@ case "$*" in
     touch "$FAKE_STATE/chain"
     ;;
   *"iptables"*"-X $chain"*)
-    [ ! -e "$FAKE_STATE/chain" ] || mv "$FAKE_STATE/chain" "$(mktemp -d)"
+    [ ! -e "$FAKE_STATE/chain" ] || mv "$FAKE_STATE/chain" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
     ;;
   *"iptables"*"-L $chain"*|*"iptables"*"-S $chain"*)
     [ -f "$FAKE_STATE/chain" ] || exit 1
@@ -93,7 +94,7 @@ foreign-host via $RESOLVED_REGISTRY: $5"
 
 reset_world() {
   : > "$FAKE_LOG"
-  FAKE_STATE="$(mktemp -d)" || fail "mktemp -d did not create a fresh state folder"
+  FAKE_STATE="$(scratch_folder)" || fail "mktemp -d did not create a fresh state folder"
   FAKE_BRIDGE_CONTAINERS=""
   FAKE_BRIDGE_IPV6="false"
   FAKE_ALL_CONTAINERS=""

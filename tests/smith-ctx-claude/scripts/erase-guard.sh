@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/erase-guard.mjs"
 CASES="$HERE/../../../tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/commands.tsv"
 DEEP_CASES="$HERE/../../../tools/test/fixtures/smith-ctx-claude/scripts/erase-guard/deeply-wrapped.tsv"
-WORK="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+WORK="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 TAB="$(printf '\t')"
 . "$HERE/../../../tools/test/helpers/json-string.sh"
 

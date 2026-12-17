@@ -5,7 +5,8 @@ if [ "$#" != 1 ]; then
   exit 2
 fi
 BASE="$1"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/tmp.XXXXXX")" || {
+TEMP_PARENT="${TMPDIR:-/tmp}"
+WORK="$(mktemp -d "${TEMP_PARENT%/}/tmp.XXXXXX")" || {
   echo "run-affected: could not make a scratch folder"
   exit 1
 }
@@ -18,6 +19,9 @@ remove_scratch_after_a_pass() {
   fi
 }
 trap 'remove_scratch_after_a_pass "$?"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 list_every_test() {
   sh "$HERE/run.sh" --list > "$WORK/check"

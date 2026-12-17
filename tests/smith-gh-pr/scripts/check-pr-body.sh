@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$HERE/../../.."
 GH_PR="$ROOT/smith-gh-pr/SKILL.md"
 SHIP="$ROOT/smith-ship/SKILL.md"
@@ -26,8 +27,8 @@ bullet_line_of() {
   awk -v label="$2" 'index($0, label) == 1 { print NR; exit }' "$1"
 }
 
-TEMPLATE="$(mktemp)"
-SCRATCH="$(mktemp -d)"
+TEMPLATE="$(scratch_file)"
+SCRATCH="$(scratch_folder)"
 section "$GH_PR" "$HOME_HEADING" > "$TEMPLATE"
 [ -s "$TEMPLATE" ] || fail "smith-gh-pr/SKILL.md has no '$HOME_HEADING' section"
 

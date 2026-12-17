@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 FIXTURE="$HERE/../../../../tools/test/helpers/anchor-fixture.sh"
 CHECK="$HERE/../../../../smith-axiom-identifier/scripts/verify-anchors.sh"
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 FAILURES=0
 
 fail() {

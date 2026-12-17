@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 MODULE="$HERE/../../../../smith-ctx-claude/scripts/lib/skills-invoked.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 loaded() {

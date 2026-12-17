@@ -1,6 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
+. "$ROOT/tools/test/helpers/scratch.sh"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/attribution-guard.mjs"
 CORE="$ROOT/smith-style/scripts/lib/attribution-check.mjs"
 . "$ROOT/tools/test/helpers/pi-extension.sh"
@@ -11,7 +12,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 # the guard takes the model from ctx.model, not from the environment of its own process
 unset PI_MODEL PI_PROVIDER CLAUDE_CODE_SESSION_ID
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 LINE="Assisted-by: Pi:model-x"
 printf 'fix: x\n\n%s\n' "$LINE" > "$SCRATCH/good.txt"
 printf 'fix: x\n' > "$SCRATCH/missing.txt"

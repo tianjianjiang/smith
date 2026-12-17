@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 AUDIT="$HERE/../../../smith-checkpoint/scripts/audit-checkpoint.sh"
 
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 lines() { awk -v n="$2" 'BEGIN { for (i = 1; i <= n; i++) print "line " i }' > "$1"; }

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 RUN="$ROOT/tools/eval/run.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: eval run - $1"; }
 

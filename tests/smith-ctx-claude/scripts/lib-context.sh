@@ -4,12 +4,13 @@
 # move of a file to a temporary folder, and the sweeps of inject-plan.sh.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPTS="$HERE/../../../smith-ctx-claude/scripts"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: lib-context - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 mkdir -p "$TMP/plans" "$TMP/work"
 export CLAUDE_CONFIG_DIR="$TMP"
 export CLAUDE_JOB_DIR="$TMP"
@@ -56,12 +57,13 @@ pass "own-record-only"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: lib-context - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 
 printf '# Fix smith-checkpoint Basic-Memory NOTE_ALREADY_EXISTS — Plan\n\nbody\n' > "$TMP/groovy-greeting-pearl.md"
 got=$(checkpoint_label_from_plan "$TMP/groovy-greeting-pearl.md")
@@ -115,12 +117,13 @@ pass "non-ASCII cwd falls back to session_checkpoint"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: lib-context - $1"; }
 
-TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
+TMP=$(scratch_folder) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 mkdir "$TMP/bin"
 printf '#!/bin/sh\nexit 1\n' > "$TMP/bin/md5"
 chmod +x "$TMP/bin/md5"
@@ -137,9 +140,10 @@ pass "session-key-silent-when-hash-command-fails"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
 HOOKS=("$HERE/../../../smith-ctx-claude/scripts/inject-plan.sh" "$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh" "$HERE/../../../smith-ctx-claude/scripts/on-session-clear.sh")
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$LIB" ] || fail "the library under test does not exist: $LIB"
 for hook in "${HOOKS[@]}"; do [ -f "$hook" ] || fail "a hook that calls the library does not exist: $hook"; done
@@ -149,7 +153,8 @@ source "$LIB"
 mkdir "$TMPD/fakebin" "$TMPD/brokenbin" "$TMPD/aside"
 cat > "$TMPD/fakebin/mktemp" <<EOF
 #!/bin/sh
-[ "\$#" = 1 ] && [ "\$1" = "-d" ] || { echo "unexpected mktemp arguments: \$*" >&2; exit 2; }
+expected_template="\${TMPDIR:-/tmp}"
+[ "\$#" = 2 ] && [ "\$1" = "-d" ] && [ "\$2" = "\${expected_template%/}/tmp.XXXXXXXX" ] || { echo "unexpected mktemp arguments: \$*" >&2; exit 2; }
 folder="$TMPD/aside/\$(ls "$TMPD/aside" | wc -l | tr -d ' ')"
 mkdir "\$folder" && echo "\$folder"
 EOF
@@ -257,8 +262,9 @@ echo "PASS: move-to-temp"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/inject-plan.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$HOOK" ] || fail "the hook under test does not exist: $HOOK"
 command -v jq >/dev/null || fail "jq is required"

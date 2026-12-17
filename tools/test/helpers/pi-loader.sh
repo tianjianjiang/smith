@@ -21,7 +21,7 @@ pi_loads() {
     echo "pi is installed at $pi_launcher but its package was not found: layout not supported"
     return 1
   }
-  pi_scratch="$(mktemp -d)" || { echo "mktemp failed"; return 1; }
+  pi_scratch="$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || { echo "mktemp failed"; return 1; }
   pi_out=$(node --input-type=module -e "
     import { discoverAndLoadExtensions } from '$pi_package';
     const result = await discoverAndLoadExtensions([process.argv[1]], process.argv[2], process.argv[2] + '/agent');

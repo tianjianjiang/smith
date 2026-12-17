@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 TOOLING="$(cd "$HERE/../../../tools/test" && pwd)"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 . "$TOOLING/helpers/set-aside.sh"
 
@@ -487,7 +488,7 @@ printf 'beta() { echo changed; }\n' > "$scripts/beta-lib.sh"
 affected
 ran beta || fail "a defaulted path must still reach its default file, got: $out"
 printf 'other notes\n' > "$repo/README.md"
-RAN_DIR="$(mktemp -d)" || fail "mktemp -d did not create a fresh folder for the run markers"
+RAN_DIR="$(scratch_folder)" || fail "mktemp -d did not create a fresh folder for the run markers"
 quiet_git -C "$repo" checkout -q -- "smith-ctx-claude/scripts/beta-lib.sh"
 affected
 [ "$status" = 0 ] || fail "the selection must succeed before its choice is judged, got: $out"
@@ -933,7 +934,7 @@ for name in alpha beta gamma; do
 done
 
 real_git="$(command -v git)"
-failing_diff="$(mktemp -d)"
+failing_diff="$(scratch_folder)"
 printf '#!/bin/sh\nfor arg in "$@"; do [ "$arg" = diff ] && exit 1; done\nexec "%s" "$@"\n' "$real_git" > "$failing_diff/git"
 chmod +x "$failing_diff/git"
 repo_with_fakes check-every-test-when-git-cannot-list
@@ -948,7 +949,7 @@ printf '%s\n' "$out" | grep -q 'git could not list the changed files' ||
 printf '%s\n' "$out" | grep -q 'MISSING DEPENDENCY.*gamma.test.sh' ||
   fail "when git cannot list the changes, every test must be checked, got: $out"
 
-failing_mktemp="$(mktemp -d)"
+failing_mktemp="$(scratch_folder)"
 printf '#!/bin/sh\nexit 1\n' > "$failing_mktemp/mktemp"
 chmod +x "$failing_mktemp/mktemp"
 repo_with_fakes check-new-link-to-unchanged-target
@@ -982,7 +983,7 @@ printf '%s\n' "$out" | grep -qi 'full suite' ||
 printf '%s\n' "$out" | grep -q 'MISSING DEPENDENCY.*delta.test.sh' ||
   fail "a new test beside a manifest fallback must still be checked, got: $out"
 
-refusing_git="$(mktemp -d)"
+refusing_git="$(scratch_folder)"
 printf '#!/bin/sh\necho "fatal: detected dubious ownership in repository" >&2\nexit 128\n' > "$refusing_git/git"
 chmod +x "$refusing_git/git"
 repo_with_fakes git-refuses-the-checkout

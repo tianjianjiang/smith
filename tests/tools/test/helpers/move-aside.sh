@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../../tools/test/helpers/move-aside.mjs"
-TMPD="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+TMPD="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 [ -f "$LIB" ] || { echo "FAIL: the helper under test does not exist: $LIB"; exit 1; }
 
 failures=0

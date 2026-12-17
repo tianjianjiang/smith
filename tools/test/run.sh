@@ -25,7 +25,8 @@ if [ "$1" = --jobs ]; then
   exit 0
 fi
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
-LOGS="$(mktemp -d "${TMPDIR:-/tmp}/tmp.XXXXXX")" || {
+TEMP_PARENT="${TMPDIR:-/tmp}"
+LOGS="$(mktemp -d "${TEMP_PARENT%/}/tmp.XXXXXX")" || {
   echo "run: could not make a scratch folder"
   exit 1
 }
@@ -38,6 +39,9 @@ remove_scratch_after_a_pass() {
   fi
 }
 trap 'remove_scratch_after_a_pass "$?"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 TMPDIR="$LOGS"
 export TMPDIR
 below_a_git_folder() {

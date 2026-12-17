@@ -4,6 +4,7 @@
 # with fake model sources.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 CMD="$HERE/../../../smith-style/scripts/attribution.sh"
 STAMP="$HERE/../../../smith-ctx-claude/scripts/attribution-model-stamp.sh"
 
@@ -11,7 +12,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 
 command -v jq >/dev/null 2>&1 || { echo "SKIP: attribution (jq not installed)"; exit 0; }
 
-TMP=$(mktemp -d) || fail "mktemp"
+TMP=$(scratch_folder) || fail "mktemp"
 CLAUDE_CONFIG_DIR="$TMP/config"
 export CLAUDE_CONFIG_DIR
 unset CLAUDE_CODE_SESSION_ID
@@ -142,11 +143,12 @@ done
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPTS="$HERE/../../../smith-style/scripts"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-TMP=$(mktemp -d) || fail "mktemp"
+TMP=$(scratch_folder) || fail "mktemp"
 ROOT="$TMP/smith"
 mkdir -p "$ROOT/smith-style/scripts/lib" "$ROOT/agents"
 cp "$SCRIPTS/attribution.sh" "$ROOT/smith-style/scripts/attribution.sh"

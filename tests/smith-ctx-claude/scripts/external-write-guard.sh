@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/external-write-guard.mjs"
 
-WORK=$(mktemp -d)
+WORK=$(scratch_folder)
 TMPDIR="$WORK/tmp"
 mkdir "$TMPDIR"
 export TMPDIR

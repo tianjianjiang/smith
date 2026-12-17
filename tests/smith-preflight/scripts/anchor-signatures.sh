@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPT="$HERE/../../../smith-preflight/scripts/anchor-signatures.sh"
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 FAILURES=0
 
 fail() {

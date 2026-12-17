@@ -1,0 +1,12 @@
+caught	folder	TMPD="$(mktemp -d)"
+caught	file	FILE=$(mktemp) || exit 1
+caught	prefix	TEST_DIR=$(mktemp -d -t tests.XXXXXX)
+caught	line-end	mktemp -d
+caught	redirect	folder=$(mktemp -d 2>/dev/null)
+caught	backquote	folder=`mktemp -d`
+caught	heredoc-stub	mv "$x" "$(mktemp -d)"
+ignored	helper	TMPD="$(scratch_folder)"
+ignored	template	TMPD="$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
+ignored	inside-folder	input="$(mktemp "$TMPD/inputs/input.XXXXXX")"
+ignored	message	fail "mktemp -d did not create a fresh folder"
+ignored	quoted-word	grep -q 'mktemp -d' "$out"

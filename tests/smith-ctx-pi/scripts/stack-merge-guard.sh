@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/stack-merge-guard.mjs"
 CORE="$ROOT/smith-gh-pr/scripts/lib/stack-merge.mjs"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-gh-pr/scripts/lib/stack-merge.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/stack-merge-guard.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 mkdir "$SCRATCH/bin" "$SCRATCH/repo"
 # a stand-in gh: the head branch is feat/parent; the children are chosen by GH_CHILDREN (some, none, broken)
 printf '#!/bin/sh\ncase "$GH_CHILDREN" in broken) exit 1 ;; esac\ncase "$2" in view) echo "{\\"headRefName\\":\\"feat/parent\\"}" ;; list) case "$GH_CHILDREN" in some) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac ;; esac\n' > "$SCRATCH/bin/gh"

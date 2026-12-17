@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/branch-rename-open-pr.mjs"
 
 ORIG_PATH="$PATH"
-SHIM="$(mktemp -d)"
+SHIM="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 cat > "$SHIM/gh" <<'EOF'
@@ -40,7 +41,7 @@ EOF
 chmod +x "$SHIM/gh" "$SHIM/git"
 export PATH="$SHIM:$PATH"
 
-GIT_ONLY="$(mktemp -d)"
+GIT_ONLY="$(scratch_folder)"
 cp "$SHIM/git" "$GIT_ONLY/git"
 chmod +x "$GIT_ONLY/git"
 NODE="$(command -v node)"
@@ -119,9 +120,9 @@ unset GIT_TOPLEVEL_FAIL
 
 # Real repositories: git itself resolves the repository the command names, and
 # gh runs in that repository's top level.
-REAL="$(mktemp -d)" || fail "mktemp"
+REAL="$(scratch_folder)" || fail "mktemp"
 GITC="git -c user.email=a@b.c -c user.name=x"
-REALBIN="$(mktemp -d)"
+REALBIN="$(scratch_folder)"
 printf '#!/bin/sh\ncase "$(pwd -P)" in */prs|*/prs/.git) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac\n' > "$REALBIN/gh"
 chmod +x "$REALBIN/gh"
 (

@@ -27,7 +27,7 @@ set_aside() (
       report "it was named with a trailing slash but is not a folder"
       continue
     fi
-    if ! folder=$(mktemp -d); then
+    if ! folder=$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX"); then
       report "mktemp -d failed"
     elif [ ! -d "$folder" ]; then
       report "mktemp -d named no folder: $folder"

@@ -1,10 +1,11 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 REPORT="$HERE/../../../smith-ctx-claude/scripts/spawn-ledger-report.mjs"
 GUARD="$HERE/../../../smith-ctx-claude/scripts/subagent-contract-guard.mjs"
 . "$HERE/../../../tools/test/helpers/set-aside.sh"
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 CLAUDE_CONFIG_DIR="$TMP/config"
 export CLAUDE_CONFIG_DIR
 

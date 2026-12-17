@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 LINT="$HERE/../../../smith-ctx-claude/scripts/skill-lint.mjs"
 REPO="$(cd "$HERE/../../.." && pwd)"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 # HI-5: input the shared reader rejects ends the hook with status 1 (a

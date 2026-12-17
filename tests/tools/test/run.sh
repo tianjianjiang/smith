@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 TOOLING="$(cd "$HERE/../../../tools/test" && pwd)"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 suite() {
@@ -249,7 +250,7 @@ dir=$(suite scratch-failing)
 fake_test "$dir" alpha-fails 1
 empty_tmp="$TMPD/scratch-failing.tmp"
 mkdir "$empty_tmp"
-out=$(TMPDIR="$empty_tmp" sh "$dir/run.sh" --all 2>&1) && fail "a failing suite must exit non-zero, got: $out"
+out=$(TMPDIR="$empty_tmp/" sh "$dir/run.sh" --all 2>&1) && fail "a failing suite must exit non-zero, got: $out"
 kept="$(ls -A "$empty_tmp")"
 case "$kept" in
   tmp.*) [ "$(printf '%s\n' "$kept" | wc -l | tr -d ' ')" = 1 ] ||
@@ -258,5 +259,28 @@ case "$kept" in
 esac
 printf '%s\n' "$out" | grep -qF "kept the scratch folder $empty_tmp/$kept" ||
   fail "a failing run must print the path of the folder it kept, got: $out"
+
+dir=$(suite scratch-interrupted)
+printf '#!/bin/sh\n: > "$(dirname "$0")/started"\nsleep 3\n' > "$dir/alpha-slow.test.sh"
+empty_tmp="$TMPD/scratch-interrupted.tmp"
+mkdir "$empty_tmp"
+TMPDIR="$empty_tmp" sh "$dir/run.sh" --all > "$TMPD/scratch-interrupted.out" 2>&1 &
+runner=$!
+tries=0
+until [ -f "$dir/started" ]; do
+  tries=$((tries + 1))
+  [ "$tries" -gt 100 ] && fail "the slow test of the interrupted run never started"
+  sleep 0.1
+done
+kill -TERM "$runner"
+wait "$runner" && fail "a run stopped by TERM must exit non-zero"
+kept="$(ls -A "$empty_tmp")"
+case "$kept" in
+  tmp.*) [ "$(printf '%s\n' "$kept" | wc -l | tr -d ' ')" = 1 ] ||
+    fail "a run stopped by TERM must keep exactly one folder in TMPDIR, found: $kept" ;;
+  *) fail "a run stopped by TERM must keep its tmp.* folder in TMPDIR, found: $kept" ;;
+esac
+grep -qF "kept the scratch folder $empty_tmp/$kept" "$TMPD/scratch-interrupted.out" ||
+  fail "a run stopped by TERM must print the path of the folder it kept, got: $(cat "$TMPD/scratch-interrupted.out")"
 
 echo "PASS: run"

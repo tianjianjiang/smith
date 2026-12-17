@@ -1,7 +1,8 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../../tools/test/helpers/scratch.sh"
 FIXTURE="$HERE/../../../../../evals/smith-ctx-claude/references/auto-context-reset/orca-stop-hook-clear.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$FIXTURE" ] || fail "the script under test does not exist: $FIXTURE"
 

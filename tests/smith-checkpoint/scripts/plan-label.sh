@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 PLAN_LABEL="$HERE/../../../smith-checkpoint/scripts/plan-label.sh"
 
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: plan-label - $1"; }
 

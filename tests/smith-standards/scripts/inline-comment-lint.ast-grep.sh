@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 RULES="$HERE/../../../smith-standards/scripts/inline-comment-lint.ast-grep.yml"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -13,7 +14,7 @@ else
   fail "neither ast-grep nor npx is installed"
 fi
 
-DIR="$(mktemp -d)" || fail "no temp folder"
+DIR="$(scratch_folder)" || fail "no temp folder"
 
 flagged() { $SG scan -r "$RULES" --json=compact "$DIR/$1" 2>/dev/null | grep -o '"ruleId"' | wc -l | tr -d ' '; }
 expect() {

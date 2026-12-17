@@ -1,11 +1,12 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 ROOT="$HERE/../../../.."
 MODULE="$ROOT/smith-git/scripts/lib/shell-scan.mjs"
 CLAUDE_HOOKS="$ROOT/smith-ctx-claude/scripts"
 
 fail() { echo "FAIL: $1"; exit 1; }
-TMPD="$(mktemp -d)" || fail "mktemp"
+TMPD="$(scratch_folder)" || fail "mktemp"
 
 # the module sits beside the tokenizer it builds on and exports what the callers use
 [ -f "$MODULE" ] || fail "smith-git/scripts/lib/shell-scan.mjs does not exist"

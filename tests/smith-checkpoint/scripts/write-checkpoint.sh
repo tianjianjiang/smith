@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPT="$HERE/../../../smith-checkpoint/scripts/write-checkpoint.sh"
 
-SHIM="$(mktemp -d)"
+SHIM="$(scratch_folder)"
 trap 'chmod -R u+w "$SHIM" 2>/dev/null' EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 
@@ -150,7 +151,7 @@ case "$argv" in
     label=$(value_after delete "$@")
     printf '%s\n' "$argv" >> "$UVX_LOG_DIR/serena_delete.argv"
     store="$UVX_LOG_DIR/store_serena_$(store_key "$label")"
-    [ ! -e "$store" ] || mv "$store" "$(mktemp -d)" || exit 1
+    [ ! -e "$store" ] || mv "$store" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || exit 1
     exit 0
     ;;
   *"basic-memory tool delete "*)
@@ -161,8 +162,8 @@ case "$argv" in
     store="$UVX_LOG_DIR/store_bm_$(store_key "$title")"
     [ -f "$store" ] || { printf 'Error: {"error": "NOT_FOUND", "message": "No note matches %s"}\n' "$title" >&2; exit 1; }
     folder_store="$UVX_LOG_DIR/store_bm_folder_$(store_key "$title")"
-    mv "$store" "$(mktemp -d)" || exit 1
-    [ ! -e "$folder_store" ] || mv "$folder_store" "$(mktemp -d)" || exit 1
+    mv "$store" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || exit 1
+    [ ! -e "$folder_store" ] || mv "$folder_store" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || exit 1
     exit 0
     ;;
 esac
@@ -180,7 +181,7 @@ run_script() {
 
 reset_logs() {
   for log in "$SHIM/serena.argv" "$SHIM/serena.content" "$SHIM/bm.argv" "$SHIM/bm.content" "$SHIM/serena_read.argv" "$SHIM/bm_read.argv"; do
-    [ ! -e "$log" ] || mv "$log" "$(mktemp -d)" || fail "could not move away: $log"
+    [ ! -e "$log" ] || mv "$log" "$(scratch_folder)" || fail "could not move away: $log"
   done
 }
 
@@ -285,7 +286,7 @@ run_script test_label_titleonly "body=$SHIM/body_titleonly.md" >/dev/null 2>"$SH
 reset_logs
 printf '## Completed\n- [x] before the broken read\n' > "$SHIM/body_beforebreak.md"
 run_script test_label_readbroken "body=$SHIM/body_beforebreak.md" >/dev/null 2>"$SHIM/stderr" || fail "readbroken seed: script exited non-zero: $(cat "$SHIM/stderr")"
-mv "$SHIM/serena.argv" "$SHIM/serena.content" "$(mktemp -d)"
+mv "$SHIM/serena.argv" "$SHIM/serena.content" "$(scratch_folder)"
 ( export SERENA_READ_BROKEN=1; run_script test_label_readbroken "body=$SHIM/body_beforebreak.md" >/dev/null 2>"$SHIM/stderr" ) && fail "a genuine Serena read failure must abort the checkpoint, not silently drop prior history"
 grep -qi 'could not read existing Serena memory' "$SHIM/stderr" || fail "a genuine Serena read failure must be reported: $(cat "$SHIM/stderr")"
 [ ! -e "$SHIM/serena.content" ] || fail "a genuine Serena read failure must not proceed to overwrite the memory"
@@ -294,7 +295,7 @@ grep -qF -- 'before the broken read' "$SHIM/store_serena_test_label_readbroken" 
 reset_logs
 printf '## Completed\n- [x] before the broken bm read\n' > "$SHIM/body_bmbeforebreak.md"
 run_script test_label_bmreadbroken "body=$SHIM/body_bmbeforebreak.md" >/dev/null 2>"$SHIM/stderr" || fail "bm-readbroken seed: script exited non-zero: $(cat "$SHIM/stderr")"
-mv "$SHIM/bm.argv" "$SHIM/bm.content" "$(mktemp -d)"
+mv "$SHIM/bm.argv" "$SHIM/bm.content" "$(scratch_folder)"
 ( export BM_READ_BROKEN=1; run_script test_label_bmreadbroken "body=$SHIM/body_bmbeforebreak.md" >/dev/null 2>"$SHIM/stderr" ) && fail "a genuine Basic-Memory read failure must abort the checkpoint, not silently drop prior history"
 grep -qi 'could not read existing Basic-Memory note' "$SHIM/stderr" || fail "a genuine Basic-Memory read failure must be reported: $(cat "$SHIM/stderr")"
 [ ! -e "$SHIM/bm.content" ] || fail "a genuine Basic-Memory read failure must not proceed to overwrite the note"
@@ -549,7 +550,7 @@ exit 0
 EOF
 export SUPERSEDE_DIR SUPERSEDE_KEY
 seed_supersede_flags() {
-  SUPERSEDE_DIR="$(mktemp -d)" || fail "mktemp -d did not create a fresh supersede folder"
+  SUPERSEDE_DIR="$(scratch_folder)" || fail "mktemp -d did not create a fresh supersede folder"
   printf '%s\n%s\n%s\n%s\n%s\n' "sess" "old" "$SHIM" test_label_supersede "$1" > "$SUPERSEDE_DIR/.pending-memory-restore-same"
   printf '%s\n%s\n%s\n%s\n%s\n' "sess" "old" "$SHIM" test_label_other "$1" > "$SUPERSEDE_DIR/.pending-memory-restore-otherlabel"
   printf '%s\n%s\n%s\n%s\n%s\n' "sess" "old" "$SHIM" test_label_supersede "key-other" > "$SUPERSEDE_DIR/.pending-memory-restore-othersession"
@@ -705,7 +706,7 @@ for m in a b c; do [ ! -e "$W1/.serena/memories/$m.md" ] || fail "T6: $m.md must
 grep -qF 'Moved aside duplicate worktree memory: b.md' "$SHIM/stderr" || fail "T6: an identical copy is moved aside, and stderr must say so: $(cat "$SHIM/stderr")"
 grep -q 'Removed duplicate' "$SHIM/stderr" && fail "T6: stderr must not call a move a removal: $(cat "$SHIM/stderr")"
 echo "$out" | grep -qF -- 'Relocated worktree memories: moved 1, set aside 1, renamed 1' || fail "T6: reload block must report the relocation counts: $out"
-mv "$W1/.serena/project.yml" "$W1/.serena/memories/notes.txt" "$(mktemp -d)" || fail "T6: the worktree's project.yml and notes.txt could not be moved away"
+mv "$W1/.serena/project.yml" "$W1/.serena/memories/notes.txt" "$(scratch_folder)" || fail "T6: the worktree's project.yml and notes.txt could not be moved away"
 reset_logs
 printf 'memory c from worktree, second round\n' > "$W1/.serena/memories/c.md"
 run_script_in "$W1" test_label_relocateagain "body=$BODY" >/dev/null 2>"$SHIM/stderr" || fail "T6: second relocation run exited non-zero: $(cat "$SHIM/stderr")"
@@ -957,7 +958,7 @@ grep -qF -- "pass serena=$P1/.claude/worktrees/wt" "$SHIM/stderr" || fail "T8: d
 reset_logs
 run_script_in "$W1" test_label_nodiverge "body=$BODY" "serena=$P1/.claude/worktrees/wt" >/dev/null 2>"$SHIM/stderr" || fail "T8: explicit serena= run exited non-zero: $(cat "$SHIM/stderr")"
 grep -q 'is itself a Serena project' "$SHIM/stderr" && fail "T8: no divergence warning when serena= names the cwd: $(cat "$SHIM/stderr")"
-mv "$W1/.serena/project.yml" "$(mktemp -d)" || fail "T8: the worktree's project.yml could not be moved away"
+mv "$W1/.serena/project.yml" "$(scratch_folder)" || fail "T8: the worktree's project.yml could not be moved away"
 
 reset_logs
 out=$(run_script_in "$W1" test_label_reloadlines "plan=$PLAN" "body=$BODY" 2>"$SHIM/stderr") || fail "T9: run exited non-zero: $(cat "$SHIM/stderr")"
@@ -1024,7 +1025,7 @@ preserved=$(sed -n 's/.*preserved at //p' "$SHIM/stderr")
 [ "$(grep -c '^## [0-9]' "$preserved")" = 2 ] || fail "restore: the preserved backup must still hold both prior entries: $preserved"
 reset_logs
 run_script test_label_readback_bm "body=$AUDIT_OK_BODY" >/dev/null 2>"$SHIM/stderr" || fail "readback: seed for the Basic-Memory case failed: $(cat "$SHIM/stderr")"
-mv "$SHIM/dropped_once" "$(mktemp -d)"
+mv "$SHIM/dropped_once" "$(scratch_folder)"
 (BM_WRITE_DROPS_HISTORY=once run_script test_label_readback_bm "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "readback: a Basic-Memory write that lost prior entries must fail"
 grep -qF 'Error: Basic-Memory readback: 1 entries stored, expected 2 (prior entries lost or duplicated)' "$SHIM/stderr" || fail "readback: Basic-Memory loss must be named: $(cat "$SHIM/stderr")"
 grep -qF "Error: Basic-Memory restored from $CLAUDE_CONFIG_DIR/checkpoint-backups/test_label_readback_bm/" "$SHIM/stderr" || fail "restore: a Basic-Memory loss must be restored from the backup: $(cat "$SHIM/stderr")"
@@ -1202,6 +1203,7 @@ grep -nE -e '(^|[^a-zA-Z_])(rm|rmdir|unlink)([^a-zA-Z_]|$)|-delete([^a-zA-Z_-]|$
 # The record of the checkpoint in the session state, in its own subshell.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCRIPT="$HERE/../../../smith-checkpoint/scripts/write-checkpoint.sh"
 STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
 
@@ -1255,7 +1257,7 @@ EOF
 }
 
 new_sandbox() {
-  TMP=$(mktemp -d)
+  TMP=$(scratch_folder)
   mkdir -p "$TMP/claude-home/plans" "$TMP/bin" "$TMP/stores" "$TMP/work"
   install_fake_stores "$TMP/bin"
   export PATH="$TMP/bin:$ORIGINAL_PATH"
