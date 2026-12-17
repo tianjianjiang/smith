@@ -268,6 +268,44 @@ show_round() {
 
 readonly OVERLAPPING_STOPS=20
 readonly OVERLAPPING_ROUNDS=8
+readonly VERIFY_ITERATIONS=30
+
+# --- CI verification loop: 30 iterations of 8 rounds ---
+OL_FAILURES=0
+RCV_FAILURES=0
+sh -c 'echo $$' > "$TMP/dead-pid-loop"
+for iter in $(seq 1 "$VERIFY_ITERATIONS"); do
+  for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
+    session="vfy-ol-i${iter}-r${round}"
+    reach_checkpointed "$session"
+    answers="$TMP/vfy-ol-${iter}-${round}"
+    mkdir -p "$answers"
+    for n in $(seq 1 "$OVERLAPPING_STOPS"); do
+      send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+    done
+    wait
+    D=$(cat "$answers"/* | grep -c '^dispatch ')
+    [ "$D" -eq 1 ] || { OL_FAILURES=$((OL_FAILURES + 1)); echo "overlap FAIL i=$iter r=$round d=$D"; show_round "$answers"; }
+
+    session="vfy-rcv-i${iter}-r${round}"
+    reach_checkpointed "$session"
+    cp "$TMP/dead-pid-loop" "$TMP/plans/.ctx-reset-state-$session.filelock"
+    answers="$TMP/vfy-rcv-${iter}-${round}"
+    mkdir -p "$answers"
+    for n in $(seq 1 "$OVERLAPPING_STOPS"); do
+      send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+    done
+    wait
+    D=$(cat "$answers"/* | grep -c '^dispatch ')
+    [ "$D" -eq 1 ] || { RCV_FAILURES=$((RCV_FAILURES + 1)); echo "recover FAIL i=$iter r=$round d=$D"; show_round "$answers"; }
+  done
+  [ $((iter % 10)) -eq 0 ] && echo "... iteration $iter: overlap=$OL_FAILURES recover=$RCV_FAILURES"
+done
+VFY_TOTAL=$((VERIFY_ITERATIONS * OVERLAPPING_ROUNDS))
+echo "=== VERIFY SUMMARY ==="
+echo "overlap: $OL_FAILURES/$VFY_TOTAL  recover: $RCV_FAILURES/$VFY_TOTAL"
+[ "$OL_FAILURES" -eq 0 ] && [ "$RCV_FAILURES" -eq 0 ] || fail "verify: overlap=$OL_FAILURES recover=$RCV_FAILURES in $VFY_TOTAL rounds each"
+pass "CI verification: 0 failures in $VFY_TOTAL rounds per scenario"
 
 for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   session="row-overlap-$round"
