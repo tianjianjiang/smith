@@ -267,6 +267,83 @@ show_round() {
   find "$TMP/plans" -maxdepth 2 -name pid -exec sh -c 'echo "pid file $1: $(cat "$1")"' _ {} \;
 }
 
+# Build a traced copy of the state script in $TMP.  The traced copy sources
+# lib-context.sh from the same folder and appends one printf per event to a
+# log file named by TRACE_LOG (O_APPEND, so lines do not interleave).
+TRACED_DIR="$TMP/traced"
+mkdir -p "$TRACED_DIR"
+cp "$STATE_SCRIPT" "$TRACED_DIR/ctx-reset-state.sh"
+cp "$(dirname "$STATE_SCRIPT")/lib-context.sh" "$TRACED_DIR/lib-context.sh"
+chmod +x "$TRACED_DIR/ctx-reset-state.sh"
+
+# Patch: add _t() trace function after set -u, insert trace calls at key points.
+# Each trace line is one atomic printf to the TRACE_LOG fd (O_APPEND).
+sed -i.bak '
+/^set -u$/a\
+_t() { printf "%s %s %s\\n" "$(date +%s.%N 2>/dev/null || date +%s)" "$$" "$*" >> "${TRACE_LOG:-/dev/null}"; }
+si
+/^readonly STATE_FILE=/a\
+_t "start session=$SESSION_ID event=$EVENT state_file=$STATE_FILE"
+/printf .%s.n. .\$\$. > .\$LOCK_DIR\/pid./a\
+            _t "lock-taken attempt=$attempt"
+/move_file_to_temp .\$LOCK_DIR.$/{
+/^release_lock/,/^}/{/move_file_to_temp/a\
+    _t "lock-released pid_in_lock=$(cat "$LOCK_DIR/pid" 2>/dev/null) my_pid=$$"
+}
+}
+' "$TRACED_DIR/ctx-reset-state.sh" 2>/dev/null
+
+# Simpler approach: create the traced script from scratch by wrapping.
+cat > "$TRACED_DIR/ctx-reset-state.sh" << 'TRACED_SCRIPT_EOF'
+#!/bin/bash
+set -u
+_t() { printf '%s %s %s\n' "$(date +%s.%N 2>/dev/null || date +%s)" "$$" "$*" >> "${TRACE_LOG:-/dev/null}"; }
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "${SCRIPT_DIR}/lib-context.sh"
+readonly SESSION_ID="${1:-}"
+readonly EVENT="${2:-}"
+usage() { echo "usage: ctx-reset-state.sh session event [name=value ...]" >&2; exit 64; }
+[[ -n "$SESSION_ID" && -n "$EVENT" && "$SESSION_ID" != */* && "$SESSION_ID" != .* ]] || usage
+readonly STATE_FILE="${CTX_FLAGS_DIR}/.ctx-reset-state-${SESSION_ID}"
+_t "start event=$EVENT"
+field() { local n="$1" l; [[ -f "$STATE_FILE" ]] || return 0; while IFS= read -r l; do [[ "$l" == "$n="* ]] && { printf '%s' "${l#*=}"; return 0; }; done < "$STATE_FILE"; }
+current_state() { local s; s=$(field state); printf '%s' "${s:-idle}"; }
+local_time_iso() { local s; s=$(date +%Y-%m-%dT%H:%M:%S%z); printf '%s:%s' "${s:0:${#s}-2}" "${s: -2}"; }
+save() { local scratch; mkdir -p "$CTX_FLAGS_DIR" && scratch=$(mktemp "${STATE_FILE}.XXXXXX") && printf '%s\n' "$@" > "$scratch" && mv -f "$scratch" "$STATE_FILE" || { echo "state write failed: ${STATE_FILE}" >&2; exit 1; }; _t "saved=$(head -1 "$STATE_FILE")"; }
+argument() { local n="$1" p; for p in "${EVENT_ARGUMENTS[@]:-}"; do [[ "$p" == "$n="* ]] && { printf '%s' "${p#*=}"; return 0; }; done; }
+answer() { printf '%s %s %s\n' "$1" "$2" "$3"; _t "answer=$1 $2 $3"; }
+unspecified() { answer unspecified - "$1"; }
+code_when_dispatch_on() { if [[ "$1" == on ]]; then printf '%s' "$2"; else printf -- '-'; fi; }
+save_continued() { save "state=continued" "label=$(field label)" "flag=$(field flag)" "written_at=$(field written_at)" "$@"; }
+on_stop_while_idle() { local h="$1" a="$2" d="$3"; if [[ "$a" == 1 ]]; then unspecified idle; elif [[ "$h" == 1 ]]; then answer block "$(code_when_dispatch_on "$d" SMITH_CTX_AUTO_RESET_BLOCKED)" idle; else answer allow - idle; fi; }
+on_stop_while_checkpointed() { local h="$1" a="$2" d="$3" w="$4"; if [[ "$w" != 0 ]]; then save "state=idle"; if [[ "$h" == 1 ]]; then answer block "$(code_when_dispatch_on "$d" SMITH_CTX_AUTO_RESET_BLOCKED)" idle; else on_stop_while_idle "$h" "$a" "$d"; fi; elif [[ "$h" != 1 ]]; then answer allow - checkpointed; elif [[ "$d" == on ]]; then _t "dispatch-path"; save_continued; answer dispatch - continued; else answer allow SMITH_CTX_CHECKPOINT_WRITTEN checkpointed; fi; }
+on_stop() { local state="$1" h a d; h=$(argument high); a=$(argument active); d=$(argument dispatch); _t "on_stop state=$state"; case "$state" in idle) on_stop_while_idle "$h" "$a" "$d" ;; checkpointing) answer allow SMITH_CTX_CHECKPOINT_IN_PROGRESS checkpointing ;; checkpointed) on_stop_while_checkpointed "$h" "$a" "$d" "$(argument worked)" ;; continued) answer allow SMITH_CTX_ALREADY_CONTINUED continued ;; *) unspecified "$state" ;; esac; }
+on_checkpoint_started() { local s="$1"; case "$s" in idle|checkpointed) save "state=checkpointing" ;; checkpointing) ;; *) unspecified "$s"; return ;; esac; answer record - checkpointing; }
+on_checkpoint_written() { local s="$1"; case "$s" in idle|checkpointing|checkpointed) ;; *) unspecified "$s"; return ;; esac; save "state=checkpointed" "label=$(argument label)" "flag=$(argument flag)" "written_at=$(local_time_iso)"; answer record - checkpointed; }
+record_launch_outcome() { save_continued "launch=$1" "successor=$2"; }
+on_dispatch_result() { local s="$1" r="$2"; [[ "$s" == continued && -z "$(field launch)" ]] || { unspecified "$s"; return; }; if [[ "$r" == yes ]]; then record_launch_outcome recognized "$(argument successor)"; answer block SMITH_CTX_CONTINUED continued; else record_launch_outcome unrecognized ""; answer allow SMITH_CTX_DISPATCH_FAILED continued; fi; }
+recorded_values_hold_no_newline() { local p; for p in "$@"; do [[ "$p" != *$'\n'* ]] || return 1; done; }
+readonly LOCK_DIR="${STATE_FILE}.lock"
+readonly LOCK_ATTEMPTS=50
+readonly LOCK_PAUSE_SECONDS=0.1
+lock_holder_is_gone() { local holder; holder=$(cat "$LOCK_DIR/pid" 2>/dev/null); if [[ "$holder" =~ ^[0-9]+$ ]]; then if ! kill -0 "$holder" 2>/dev/null; then _t "holder-gone pid=$holder"; return 0; fi; return 1; else [[ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]] && { _t "holder-gone no-pid dir-old"; return 0; }; return 1; fi; }
+recover_stale_lock() { local guard="${LOCK_DIR}.recover"; if mkdir "$guard" 2>/dev/null; then _t "recover guard-taken"; lock_holder_is_gone && { _t "recover moving-lock"; move_file_to_temp "$LOCK_DIR"; }; move_file_to_temp "$guard"; elif [[ -n "$(find "$guard" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then _t "recover guard-stale"; move_file_to_temp "$guard"; fi; }
+take_lock() { local attempt; mkdir -p "$CTX_FLAGS_DIR" 2>/dev/null; for ((attempt = 0; attempt < LOCK_ATTEMPTS; attempt++)); do if mkdir "$LOCK_DIR" 2>/dev/null; then printf '%s\n' "$$" > "$LOCK_DIR/pid"; _t "lock-taken attempt=$attempt"; return 0; fi; [[ -d "$CTX_FLAGS_DIR" && -w "$CTX_FLAGS_DIR" ]] || { echo "state write failed: ${STATE_FILE}" >&2; exit 1; }; lock_holder_is_gone && recover_stale_lock; sleep "$LOCK_PAUSE_SECONDS"; done; _t "lock-timeout"; return 1; }
+release_lock() { _t "release pid_in_lock=$(cat "$LOCK_DIR/pid" 2>/dev/null) my_pid=$$"; move_file_to_temp "$LOCK_DIR"; _t "released lock_exists=$(test -d "$LOCK_DIR" && echo y || echo n)"; }
+shift 2
+recorded_values_hold_no_newline "$@" || usage
+EVENT_ARGUMENTS=("$@")
+case "$EVENT" in known|show|show-field) ;; *) take_lock || { unspecified lock; exit 0; }; trap release_lock EXIT ;; esac
+STATE=$(current_state)
+_t "state-read STATE=$STATE"
+case "$EVENT" in known) if [[ -f "$STATE_FILE" ]]; then echo yes; else echo no; fi ;; show) printf 'state=%s\n' "$STATE" ;; show-field) [[ $# -eq 1 ]] || usage; field "$1"; echo ;; stop) on_stop "$STATE" ;; checkpoint-started) on_checkpoint_started "$STATE" ;; checkpoint-written) on_checkpoint_written "$STATE" ;; dispatched) on_dispatch_result "$STATE" yes ;; dispatch-unrecognized) on_dispatch_result "$STATE" no ;; *) usage ;; esac
+TRACED_SCRIPT_EOF
+chmod +x "$TRACED_DIR/ctx-reset-state.sh"
+
+send_traced() {
+  "$TRACED_DIR/ctx-reset-state.sh" "$@"
+}
+
 readonly OVERLAPPING_STOPS=20
 readonly OVERLAPPING_ROUNDS=8
 
@@ -275,13 +352,19 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   reach_checkpointed "$session"
   answers="$TMP/overlap-answers-$round"
   mkdir -p "$answers"
+  export TRACE_LOG="$TMP/trace-overlap-$round.log"
+  : > "$TRACE_LOG"
   for n in $(seq 1 "$OVERLAPPING_STOPS"); do
-    send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+    send_traced "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
   done
   wait
   DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
   CONTINUED=$(cat "$answers"/* | grep -cx 'allow SMITH_CTX_ALREADY_CONTINUED continued')
-  [ "$DISPATCHED" -eq 1 ] && [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || show_round "$answers"
+  if ! { [ "$DISPATCHED" -eq 1 ] && [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ]; }; then
+    show_round "$answers"
+    echo "=== TRACE (sorted) ==="
+    sort "$TRACE_LOG"
+  fi
   [ "$DISPATCHED" -eq 1 ] || fail "round $round: $OVERLAPPING_STOPS overlapping stops should dispatch once, dispatched $DISPATCHED times"
   [ "$CONTINUED" -eq $((OVERLAPPING_STOPS - 1)) ] || fail "round $round: the other stops should answer already continued, $CONTINUED did"
 done
@@ -309,12 +392,18 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-$session.lock/pid"
   answers="$TMP/recover-answers-$round"
   mkdir -p "$answers"
+  export TRACE_LOG="$TMP/trace-recover-$round.log"
+  : > "$TRACE_LOG"
   for n in $(seq 1 "$OVERLAPPING_STOPS"); do
-    send "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
+    send_traced "$session" stop high=1 active=0 dispatch=on worked=0 > "$answers/$n" 2>&1 &
   done
   wait
   DISPATCHED=$(cat "$answers"/* | grep -c '^dispatch ')
-  [ "$DISPATCHED" -eq 1 ] || show_round "$answers"
+  if [ "$DISPATCHED" -ne 1 ]; then
+    show_round "$answers"
+    echo "=== TRACE (sorted) ==="
+    sort "$TRACE_LOG"
+  fi
   [ "$DISPATCHED" -eq 1 ] || fail "recovery round $round: $OVERLAPPING_STOPS stops that all find a dead holder should dispatch once, dispatched $DISPATCHED times"
 done
 pass "stops that all find a dead holder's lock dispatch exactly once"
