@@ -945,7 +945,8 @@ blocks.
 ## coderabbit-status-check
 
 **coderabbit-status-check** (`smith-ctx-claude/scripts/coderabbit-status-check.mjs`,
-using shared helpers from `smith-git/scripts/lib/git-command-tokenizer.mjs`)
+the Claude Code adapter of the core `smith-gh-pr/scripts/lib/coderabbit-status.mjs`; the pi
+adapter is `smith-ctx-pi/scripts/coderabbit-status-check.mjs`)
 — PostToolUse guard (matcher `Bash`) that emits an **advisory** after a
 `coderabbit review --agent` or `cr review --agent` runs, reminding the session
 to validate the output before treating it as a valid review. The advisory
