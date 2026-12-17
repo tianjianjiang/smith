@@ -82,6 +82,18 @@ probe shall print `tests-run-locally FAIL:uncommitted changes`.
 - When the probe runs
 - Then it prints `tests-run-locally FAIL:uncommitted changes…`
 
+## §one-snapshot
+
+**EARS**: The probe shall read the record once and take every field from
+that copy, and shall print `tests-run-locally FAIL:git status failed` when
+`git status` exits non-zero.
+
+**GWT**:
+- Given a passing record and a truncated `.git/index`
+- When the probe runs
+- Then it prints `tests-run-locally FAIL:git status failed`; the single read
+  is checked by reading the script
+
 ## §read-only
 
 **EARS**: The probe shall change no file and run no test.

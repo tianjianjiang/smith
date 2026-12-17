@@ -14,9 +14,11 @@ if [ ! -e "$top/tools/test/run.sh" ]; then
   exit 0
 fi
 record="$git_folder/smith-test-run"
-field() { sed -n "s/^$1=//p" "$record" | head -n 1; }
 [ -r "$record" ] || fail "no record; run sh tools/test/run.sh --all"
-[ -z "$(git status --porcelain -uall 2> /dev/null)" ] || fail "uncommitted changes the record cannot name"
+snapshot="$(cat "$record" 2> /dev/null)" || fail "no record; run sh tools/test/run.sh --all"
+field() { printf '%s\n' "$snapshot" | sed -n "s/^$1=//p" | head -n 1; }
+changes="$(git status --porcelain -uall 2> /dev/null)" || fail "git status failed"
+[ -z "$changes" ] || fail "uncommitted changes the record cannot name"
 head_tree="$(git rev-parse 'HEAD^{tree}' 2> /dev/null)" || fail "no commit to name"
 [ "$(field tree)" = "$head_tree" ] || fail "other tree; the last full run tested another tree, run sh tools/test/run.sh --all"
 [ "$(field platform)" = "$(uname -s)" ] || fail "other platform ($(field platform)); run sh tools/test/run.sh --all here"

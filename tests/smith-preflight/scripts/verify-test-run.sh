@@ -30,7 +30,7 @@ cp -R "$ROOT/smith-preflight" "$TMPD/config/skills/" || fail "could not copy smi
 cp -R "$ROOT/smith-preflight" "$TMPD/home/.claude/skills/" || fail "could not copy smith-preflight into the HOME fixture"
 REPO="$TMPD/repo"
 git init -q -b main "$REPO" || fail "could not create the fixture repository"
-repo_git() { git -C "$REPO" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@"; }
+repo_git() { git -C "$REPO" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
 mkdir -p "$REPO/tools/test"
 cp "$RUNNER" "$REPO/tools/test/run.sh"
 printf '#!/bin/sh\nexit 0\n' > "$REPO/ok.test.sh"
@@ -58,6 +58,11 @@ expect 'PASS' "a passing record for the tree of HEAD"
 [ "$before" = "$(cksum < "$RECORD") $(git -C "$REPO" status --porcelain)" ] \
   || fail "the probe changed the record or the checkout"
 
+cp "$REPO/.git/index" "$TMPD/index.keep"
+head -c 20 "$TMPD/index.keep" > "$REPO/.git/index"
+expect 'FAIL:git status failed' "a truncated index"
+cp "$TMPD/index.keep" "$REPO/.git/index"
+
 printf 'x\n' > "$REPO/untracked.txt"
 expect 'FAIL:uncommitted changes' "an untracked file"
 repo_git add -A && repo_git commit -q -m later || fail "could not commit the later file"
@@ -83,7 +88,7 @@ printf '%s\n' "$out" | grep -q '^tests-run-locally FAIL:not a git checkout' \
 OTHER="$TMPD/other"
 git init -q -b main "$OTHER" || fail "could not create the repository without the runner"
 printf 'x\n' > "$OTHER/file.txt"
-git -C "$OTHER" add -A && git -C "$OTHER" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false commit -q -m base \
+git -C "$OTHER" add -A && git -C "$OTHER" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m base \
   || fail "could not commit in the repository without the runner"
 out="$(cd "$OTHER" && sh "$ROOT/$PROBE_MARK" 2>&1)"
 status=$?
