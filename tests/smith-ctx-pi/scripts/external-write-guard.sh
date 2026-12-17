@@ -123,6 +123,9 @@ expect "a string value naming a mutation is not blocked" '"result":null' "$out"
 API_MIXED='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { addComment(input: {}) { id } addReaction(input: {}) { id } }'"'"'"}}'
 out=$(run "$API_MIXED" "$UI" true) || fail "the extension crashed on a mixed mutation"
 [ "$(field "$out" '.shown.length')" = 1 ] || fail "a mixed mutation keeps the dialog: $out"
+API_PR_MIXED='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { createPullRequest(input: {}) { id } addReaction(input: {}) { id } }'"'"'"}}'
+out=$(run "$API_PR_MIXED" "$UI" true) || fail "the extension crashed on a mixed pull request mutation"
+[ "$(field "$out" '.shown.length')" = 1 ] || fail "a mixed pull request mutation shows the dialog: $out"
 
 # the adapter depends on no Claude Code member
 if grep -n "smith-ctx-claude" "$EXTENSION" > /dev/null; then fail "the pi extension names smith-ctx-claude"; fi

@@ -24,4 +24,4 @@ In the context of the external-write guard asking about a `gh api` write of pull
 
 **Decision outcome.** Chosen option: the third. The core marks a `gh api` call of a REST endpoint or GraphQL mutation with a declared command as denied and names that command; each adapter refuses it before any dialog, mode or approval check. A call with no declared command (a delete, an edit by comment or review id, a comment or review update or delete mutation, a mutation mixing both kinds, a GraphQL source the guard cannot read, a comment on a commit) keeps asking.
 
-**Consequences.** A pull request created, edited or merged through `gh api` was not seen by this guard and is now refused. `PATCH issues/«n»` is refused although it may edit an issue; the reason says that no command is declared for an issue.
+**Consequences.** A pull request created, edited or merged through `gh api` was not seen by this guard and is now refused. `PATCH issues/«n»` is refused although it may edit an issue; the reason says that no command is declared for an issue. GraphQL pull request mutations that the guard cannot read in full now ask, where `origin/main` was silent.

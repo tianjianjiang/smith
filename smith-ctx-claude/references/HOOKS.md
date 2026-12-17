@@ -187,7 +187,9 @@ returns them in a `denials` field and `deniedReason` of
 adapter alike. Every other `gh api` write keeps the dialog: a DELETE, a
 PATCH by comment or review id, a GraphQL update or delete of a comment or
 review, a discussion comment, a mutation that mixes a listed and an
-unlisted name, a query source the guard cannot read (`--input`,
+unlisted name, a document that names a listed mutation but is not read in
+full (several operations, a fragment spread, an unclosed selection set),
+a query source the guard cannot read (`--input`,
 `query=@file`, expansion) and a comment on a commit. A write
 whose leaves are all targets counts as a write with no text. Every
 positional argument after the subcommand, skipping the values of body

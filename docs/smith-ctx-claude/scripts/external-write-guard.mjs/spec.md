@@ -374,8 +374,12 @@ or delete of a comment or review, a discussion comment, a mutation that
 names a refused and an unlisted write, a GraphQL source the guard cannot
 read, and a comment on a commit. A string value or a comment that names a
 mutation is not read as one; a document with more than one operation, a
-fragment spread or a selection set that does not close is not read in full,
-so it keeps asking.
+fragment spread or a selection set that does not close is not read in full.
+When such a document, outside its string values and comments, names a
+declared mutation, or when a document read in full holds a declared and an
+unlisted mutation together, it asks; a query that is read in full never asks
+by this rule. Only the values of the request fields (`-f`, `--raw-field`,
+`-F`, `--field`) count as a query.
 
 **GWT**:
 - Given `gh api -X DELETE repos/o/r/issues/comments/9`, a mutation

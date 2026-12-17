@@ -160,5 +160,7 @@ got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh api graphql -f '"'"'qu
 [ "$got" = "undefined" ] || fail "a mutation mixing a declared and an unlisted name must not be denied (got $got)"
 got=$(js "$LIB" 'console.log(classifyCall(bash("gh api graphql -f '"'"'query=mutation Add($b: String!) { x: createPullRequest(input: {}) { id } }'"'"'"), { tokenizer }).denials[0].command)')
 expect "an aliased named mutation is denied" "gh pr create" "$got"
+got=$(js "$LIB" 'const w = classifyCall(bash("gh api graphql -f '"'"'query=mutation { createPullRequest(input: {}) { id } addReaction(input: {}) { id } }'"'"'"), { tokenizer }); console.log(w ? String(w.denials) : "SILENT")')
+[ "$got" = "undefined" ] || fail "createPullRequest with an unlisted field must ask, not deny and not stay silent (got $got)"
 
 echo "PASS: external-write core"

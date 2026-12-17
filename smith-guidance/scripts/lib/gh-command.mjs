@@ -310,8 +310,9 @@ function withoutGraphqlLiterals(text) {
   let index = 0;
   while (index < text.length) {
     if (text.startsWith('"""', index)) {
-      const end = text.indexOf('"""', index + 3);
-      if (end === -1) return null;
+      let end = index + 3;
+      while (end < text.length && !text.startsWith('"""', end)) end += text.startsWith('\\"""', end) ? 4 : 1;
+      if (end >= text.length) return null;
       result += " ";
       index = end + 3;
     } else if (text[index] === '"') {
@@ -349,7 +350,7 @@ function graphqlMutationFields(query) {
     else if (character === ")") parens -= 1;
     if (braces < 0 || parens < 0) return null;
     if (braces === 0) {
-      if (text.slice(index + 1).trim() !== "") return null;
+      if (parens !== 0 || text.slice(index + 1).trim() !== "") return null;
       return [...top.matchAll(GRAPHQL_FIELD_OR_DIRECTIVE)].filter((match) => !match[1] && !match[3]).map((match) => match[2]);
     }
     if (braces === 1 && parens === 0) top += GRAPHQL_GROUP_CHARACTERS.includes(character) ? " " : character;
@@ -364,11 +365,22 @@ function opaqueGraphqlSource(rest, expands) {
   );
 }
 
+const GH_API_QUERY_FIELD_FLAGS = new Set(["-f", "--raw-field", "-F", "--field"]);
+// Every name of GH_GRAPHQL_PULL_REQUEST_MUTATIONS is a key of the declared map.
+const GRAPHQL_DECLARED_NAME_THEN_BREAK = new RegExp(`\\b(${Object.keys(GH_API_GRAPHQL_DENIALS).join("|")})(?=[\\s({])`);
+
+// The values of the query request fields only; --template, --jq and other flags never count.
+function graphqlQueries(rest) {
+  return rest.flatMap((token, index) =>
+    GH_API_QUERY_FIELD_FLAGS.has(rest[index - 1]) && token.startsWith("query=") ? [token.slice("query=".length)] : [],
+  );
+}
+
 function graphqlDenial(rest, expands) {
   if (opaqueGraphqlSource(rest, expands)) return null;
-  const queries = rest.filter((token) => token.startsWith("query="));
+  const queries = graphqlQueries(rest);
   if (queries.length !== 1) return null;
-  const names = graphqlMutationFields(queries[0].slice("query=".length));
+  const names = graphqlMutationFields(queries[0]);
   if (names === null || names.length === 0 || !names.every((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name))) return null;
   const entries = [...new Set(names.map((name) => GH_API_GRAPHQL_DENIALS[name]))];
   return {
@@ -376,6 +388,27 @@ function graphqlDenial(rest, expands) {
     verb: [...new Set(entries.map((entry) => entry.verb))].join(" or "),
     command: entries.map((entry) => entry.command).join(", or "),
   };
+}
+
+// A graphql call that is not denied still asks when a pull request mutation is in it but the guard
+// cannot say it is all declared: a declared and an unlisted field together, or a document that is
+// not read in full and names a declared or pull request mutation outside its strings and comments.
+function graphqlAsks(rest, expands) {
+  if (opaqueGraphqlSource(rest, expands)) return false;
+  return graphqlQueries(rest).some((query) => {
+    const names = graphqlMutationFields(query);
+    if (names !== null) {
+      const declared = names.filter((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name));
+      return declared.length > 0 && declared.length < names.length;
+    }
+    return GRAPHQL_DECLARED_NAME_THEN_BREAK.test(withoutGraphqlLiterals(query) ?? query);
+  });
+}
+
+export function ghApiGraphqlAsk(normalized, expands) {
+  const rest = ghApiArgs(normalized);
+  const { endpoint } = ghApiEndpointAndMethod(rest);
+  return Boolean(endpoint) && GRAPHQL_ENDPOINT.test(endpoint) && graphqlAsks(rest, expands) ? "gh api graphql" : null;
 }
 
 // A gh api write of pull request text for which a gh command is declared; null otherwise.
