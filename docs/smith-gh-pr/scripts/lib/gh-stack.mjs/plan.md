@@ -59,9 +59,10 @@ What the repository requires of every change:
 
 ### Risks
 
-- `unwrappedCommandSegments` also reads inside `sh -c`, `eval` and parentheses,
-  so a tracking-file write inside those is now seen as well; that is more
-  asked, not less.
+- `unwrappedCommandSegments` drops what follows a `sh -c` script and a
+  redirect on it, and any segment past its depth limit. So the module judges
+  the command as typed (`commandSegments`) as well, and acts when either pass
+  says so; a decision of `origin/main` is never lost.
 
 ### Proof
 

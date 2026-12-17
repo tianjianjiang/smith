@@ -62,7 +62,11 @@ What the repository requires of every change:
 
 ### Risks
 
-- With `--git-dir` and no work tree there is no top level; the guard asks.
+- `--work-tree` is not passed to the call that finds where `gh` runs; with
+  `--git-dir` that call asks for the git folder, because git takes the current
+  folder as the work tree when none is given.
+- The command is read as typed and behind wrappers, and a rename found by
+  either is judged, so no decision of `origin/main` is lost.
 
 ### Proof
 

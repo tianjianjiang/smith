@@ -52,3 +52,28 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-17: a quote-spelled eraser behind a deep chain of wrappers
+
+### Files that change
+
+- `smith-removal/scripts/lib/erasing-commands.mjs`: the too-deeply fallback also tests the command without quotes and backslashes.
+- `tests/smith-removal/scripts/lib/erasing-commands.sh`: the cases of `spec.md` of the same date.
+
+### Order of work
+
+1. Commit these documents.
+2. Write the cases and see them fail.
+3. Change the fallback.
+
+### Risks
+
+- A command that names an eraser only by quotes inside a too-deeply wrapped command is now judged too; that is the point.
+
+### Proof
+
+- `sh tests/smith-removal/scripts/lib/erasing-commands.sh`, `sh tests/smith-ctx-claude/scripts/erase-guard.sh` and `sh tests/smith-ctx-pi/scripts/erase-guard.sh` print `PASS`.
+
+### Definition of done
+
+Unchanged, above.

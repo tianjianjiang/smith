@@ -55,6 +55,17 @@ before the move.
 - When `judgeStackCommand` runs
 - Then it returns `advise`.
 
+### §raw-and-unwrapped
+
+**EARS**: The module shall judge the command as typed (`commandSegments`) and
+behind wrappers (`unwrappedCommandSegments`), and shall act when either says to
+ask or advise, so that no decision of `origin/main` is lost.
+
+**GWT**:
+- Given `sh -c 'cp notes "$1"' _ .git/gh-stack`, or `sh -c 'printf x' > .git/gh-stack`, or nine `eval` words before `cp x .git/gh-stack`, and the native extension installed
+- When `judgeStackCommand` runs
+- Then it returns `ask`, as at `origin/main`.
+
 ### §wrapped-spared
 
 **EARS**: The module shall not ask or advise on a wrapped command that it spares when bare.

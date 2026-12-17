@@ -44,3 +44,36 @@ None.
 - Which commands count as erasing: unchanged; the lists keep their place in
   the module as they were in the hook.
 - Allowing a command after a person's yes: the guard only denies.
+
+## 2026-12-17: a quote-spelled eraser behind a deep chain of wrappers
+
+### Problem
+
+When a command is wrapped too deeply to scan, the module falls back to looking
+for an erasing word in the text as typed. A word spelled with quotes, such as
+`re""set`, is then missed: `exec env env env env env env env env git re""set --hard`
+is not judged. At `origin/main` this holds for a chain of nine `env` words;
+once the shared tokenizer looks through `timeout`, `gtimeout` and `exec`
+(`docs/smith-git/scripts/lib/git-command-tokenizer.mjs/`), a chain that starts
+with one of those words behaves the same way, where it used to be judged.
+
+### Proposed outcome
+
+The fallback reads the command with its quotes and escapes removed, so that
+the quote-spelled word is found, for every chain, old and new.
+
+### Affected users and systems
+
+- `smith-removal/scripts/lib/erasing-commands.mjs` and the erase guards of both adapters.
+
+### Constraints
+
+- Nothing that is judged today stops being judged; the text of the verdict does not change.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- Changing how many wrappers the shared tokenizer unwraps.
