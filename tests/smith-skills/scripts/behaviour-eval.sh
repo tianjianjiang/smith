@@ -5,9 +5,17 @@ EGRESS="$HERE/../../../smith-skills/scripts/behaviour-eval-egress.sh"
 LEAK_SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 NODE="$(command -v node)"
 
-TMPD="$(mktemp -d)" && [ -n "$TMPD" ] && [ -d "$TMPD" ] && [ -z "$(ls -A "$TMPD")" ] && TMPD="$(cd "$TMPD" && pwd -P)" && [ -n "$TMPD" ] \
+TMPD="$(mktemp -d "${TMPDIR:-/tmp}/tmp.XXXXXX")" && [ -n "$TMPD" ] && [ -d "$TMPD" ] && [ -z "$(ls -A "$TMPD")" ] && TMPD="$(cd "$TMPD" && pwd -P)" && [ -n "$TMPD" ] \
   || { echo "FAIL: mktemp -d did not create a new empty folder"; exit 1; }
-trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT
+remove_scratch_after_a_pass() {
+  chmod -R u+rwx "$TMPD" 2>/dev/null
+  if [ "$1" = 0 ]; then
+    rm -rf "$TMPD"
+  else
+    echo "kept the scratch folder $TMPD"
+  fi
+}
+trap 'remove_scratch_after_a_pass "$?"' EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 [ "${BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER:-}" != 1 ] || exit 0
 
@@ -22,7 +30,10 @@ probe_temp_folder_guard() {
   printf '#!/bin/sh\n%s\n' "$2" > "$probe/bin/mktemp"
   chmod +x "$probe/bin/mktemp"
   : > "$probe/caller/canary"
-  (cd "$probe/caller" && PATH="$probe/bin:$PATH" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER=1 sh "$HERE/behaviour-eval.sh" > "$probe/out" 2>&1)
+  mkdir -p "$probe/tmp"
+  stop_after_temp_folder=1
+  [ -z "$3" ] || stop_after_temp_folder=0
+  (cd "$probe/caller" && PATH="$probe/bin:$PATH" TMPDIR="$probe/tmp" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER="$stop_after_temp_folder" sh "${3:-$HERE/behaviour-eval.sh}" > "$probe/out" 2>&1)
   probe_status=$?
   [ -e "$probe/caller/canary" ] || fail "temp folder guard, $1: the test must never delete the folder it was started from"
 }
@@ -32,6 +43,14 @@ probe_temp_folder_guard existing-folder 'echo .'
 [ "$probe_status" != 0 ] || fail "temp folder guard, existing-folder: a mktemp that names an existing folder with files must make the test exit non-zero"
 probe_temp_folder_guard working "exec $(command -v mktemp) \"\$@\""
 [ "$probe_status" = 0 ] || fail "temp folder guard, working: the guard must accept a folder mktemp created, got status $probe_status: $(cat "$probe/out")"
+[ -z "$(ls -A "$probe/tmp")" ] || fail "temp folder guard, working: a passing run must leave nothing in TMPDIR, left: $(ls -A "$probe/tmp")"
+mkdir -p "$TMPD/subject-missing"
+cp "$HERE/behaviour-eval.sh" "$TMPD/subject-missing/behaviour-eval.sh"
+probe_temp_folder_guard failing-after-folder "exec $(command -v mktemp) \"\$@\"" "$TMPD/subject-missing/behaviour-eval.sh"
+[ "$probe_status" = 1 ] || fail "temp folder guard, failing-after-folder: the test must exit 1, got status $probe_status: $(cat "$probe/out")"
+kept="$(ls -A "$probe/tmp")"
+[ -d "$probe/tmp/$kept" ] && grep -qF "kept the scratch folder $(cd "$probe/tmp" && pwd -P)/$kept" "$probe/out" \
+  || fail "temp folder guard, failing-after-folder: a failing run must keep its folder and print its path, found: $kept, printed: $(cat "$probe/out")"
 
 for git_variable in $(git rev-parse --local-env-vars); do unset "$git_variable"; done
 unset GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM DOCKER_HOST

@@ -1247,6 +1247,41 @@ out=$(cd "$repo" && GIT_DIR=.git sh "$tooling/run.sh" --all 2>&1) &&
 printf '%s\n' "$out" | grep -q 'FAIL: smith-two/scripts/tests/beta.test.sh' ||
   fail "a relative GIT_DIR must not hide a failing test of another tests folder, got: $out"
 
+repo_with_fakes scratch-default-passing
+quiet_git -C "$repo" update-ref refs/remotes/origin/main base
+printf '#!/bin/sh\necho changed\n' > "$scripts/beta-hook.sh"
+empty_tmp="$TMPD/scratch-default-passing.tmp"
+mkdir "$empty_tmp"
+out=$(cd "$repo" && TMPDIR="$empty_tmp" sh "$tooling/run.sh" 2>&1) ||
+  fail "run.sh with no arguments must pass for a passing selection, got: $out"
+[ -z "$(ls -A "$empty_tmp")" ] ||
+  fail "run.sh with no arguments must leave nothing in TMPDIR after a passing run, left: $(ls -A "$empty_tmp")"
+
+repo_with_fakes scratch-direct-passing
+printf '#!/bin/sh\necho changed\n' > "$scripts/beta-hook.sh"
+empty_tmp="$TMPD/scratch-direct-passing.tmp"
+mkdir "$empty_tmp"
+out=$(cd "$repo" && TMPDIR="$empty_tmp" sh "$tooling/run-affected.sh" base 2>&1) ||
+  fail "run-affected.sh must pass for a passing selection, got: $out"
+[ -z "$(ls -A "$empty_tmp")" ] ||
+  fail "run-affected.sh must leave nothing in TMPDIR after a passing run, left: $(ls -A "$empty_tmp")"
+
+repo_with_fakes scratch-default-failing
+quiet_git -C "$repo" update-ref refs/remotes/origin/main base
+fake_test "$tests" beta 'HOOK="$HERE/../beta-hook.sh"' 1
+empty_tmp="$TMPD/scratch-default-failing.tmp"
+mkdir "$empty_tmp"
+out=$(cd "$repo" && TMPDIR="$empty_tmp" sh "$tooling/run.sh" 2>&1) &&
+  fail "run.sh with no arguments must fail when a selected test fails, got: $out"
+kept="$(ls -A "$empty_tmp")"
+case "$kept" in
+  tmp.*) [ "$(printf '%s\n' "$kept" | wc -l | tr -d ' ')" = 1 ] ||
+    fail "a failing run must keep exactly one folder in TMPDIR, found: $kept" ;;
+  *) fail "a failing run must keep one tmp.* folder in TMPDIR, found: $kept" ;;
+esac
+printf '%s\n' "$out" | grep -qF "kept the scratch folder $empty_tmp/$kept" ||
+  fail "a failing run must print the path of the folder it kept, got: $out"
+
 repo_with_two_folders checkout-hidden-from-git
 out=$(cd "$repo" && GIT_CEILING_DIRECTORIES="$(pwd -P)" sh "$tooling/run.sh" --all 2>&1) &&
   fail "--all must fail when git cannot see the checkout that holds the tooling, got: $out"

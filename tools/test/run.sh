@@ -25,7 +25,21 @@ if [ "$1" = --jobs ]; then
   exit 0
 fi
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
-LOGS="$(mktemp -d)"
+LOGS="$(mktemp -d "${TMPDIR:-/tmp}/tmp.XXXXXX")" || {
+  echo "run: could not make a scratch folder"
+  exit 1
+}
+remove_scratch_after_a_pass() {
+  if [ "$1" = 0 ]; then
+    chmod -R u+rwx "$LOGS" 2>/dev/null
+    rm -rf "$LOGS"
+  else
+    echo "run: kept the scratch folder $LOGS"
+  fi
+}
+trap 'remove_scratch_after_a_pass "$?"' EXIT
+TMPDIR="$LOGS"
+export TMPDIR
 below_a_git_folder() {
   folder="$HERE"
   while :; do
@@ -109,7 +123,8 @@ list_tests() {
 case "$1" in
   '')
     [ "$#" = 0 ] || usage
-    exec sh "$HERE/run-affected.sh" "$DEFAULT_BASE"
+    sh "$HERE/run-affected.sh" "$DEFAULT_BASE"
+    exit "$?"
     ;;
   --all)
     [ "$#" = 1 ] || usage

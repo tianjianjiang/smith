@@ -236,4 +236,27 @@ printf '%s\n' "$listed" | grep -E '(^|/)(list-folders|run-all)\.sh$' &&
 printf '%s\n' "$listed" | grep -E '^smith-[^/]*/scripts/tests/lib/' &&
   fail "no test helper may stay in a lib folder of a skill's tests"
 
+dir=$(suite scratch-passing)
+fake_test "$dir" alpha-passes 0
+empty_tmp="$TMPD/scratch-passing.tmp"
+mkdir "$empty_tmp"
+out=$(TMPDIR="$empty_tmp" sh "$dir/run.sh" --all 2>&1) ||
+  fail "a passing suite must exit zero, got: $out"
+[ -z "$(ls -A "$empty_tmp")" ] ||
+  fail "a passing run must leave nothing in TMPDIR, left: $(ls -A "$empty_tmp")"
+
+dir=$(suite scratch-failing)
+fake_test "$dir" alpha-fails 1
+empty_tmp="$TMPD/scratch-failing.tmp"
+mkdir "$empty_tmp"
+out=$(TMPDIR="$empty_tmp" sh "$dir/run.sh" --all 2>&1) && fail "a failing suite must exit non-zero, got: $out"
+kept="$(ls -A "$empty_tmp")"
+case "$kept" in
+  tmp.*) [ "$(printf '%s\n' "$kept" | wc -l | tr -d ' ')" = 1 ] ||
+    fail "a failing run must keep exactly one folder in TMPDIR, found: $kept" ;;
+  *) fail "a failing run must keep one tmp.* folder in TMPDIR, found: $kept" ;;
+esac
+printf '%s\n' "$out" | grep -qF "kept the scratch folder $empty_tmp/$kept" ||
+  fail "a failing run must print the path of the folder it kept, got: $out"
+
 echo "PASS: run"
