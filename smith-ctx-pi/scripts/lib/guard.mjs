@@ -1,0 +1,39 @@
+function firstLine(error) {
+  return String(error?.message ?? error).split("\n")[0];
+}
+
+function blocked(reason) {
+  return { block: true, reason };
+}
+
+async function answer(name, verdict, ctx) {
+  if (verdict.decision === "deny") {
+    if (ctx.hasUI) ctx.ui.notify(`${name} blocked: ${verdict.summary}`, "warning");
+    return blocked(verdict.reason);
+  }
+  if (!ctx.hasUI) return blocked(`${name}: ${verdict.reason} No dialog is available to ask the user, so the command was not run.`);
+  const confirmed = await ctx.ui.confirm(`${name}: confirm`, verdict.reason);
+  return confirmed === true ? undefined : blocked(`${name}: the command was not run: the user did not approve it.`);
+}
+
+// A pi extension for one guard. `judge(event, ctx)` returns null to let the
+// call run, { decision: "deny", reason, summary } to block it, or
+// { decision: "ask", reason } to put it to the user in a dialog. An error in
+// `judge` or in the dialog blocks the call, naming the guard and the first
+// line of the error.
+export function guardExtension({ name, judge }) {
+  return function register(pi) {
+    pi.on("tool_call", async (event, ctx) => {
+      try {
+        const verdict = await judge(event, ctx);
+        return verdict ? await answer(name, verdict, ctx) : undefined;
+      } catch (error) {
+        return blocked(`${name}: the guard failed, so this call was not checked and is blocked: ${firstLine(error)}`);
+      }
+    });
+  };
+}
+
+export function bashCommand(event) {
+  return event.toolName === "bash" && typeof event.input?.command === "string" ? event.input.command : null;
+}

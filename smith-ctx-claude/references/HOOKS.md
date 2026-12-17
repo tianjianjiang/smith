@@ -357,8 +357,9 @@ nothing durable is stranded before exit. Advisory only — it never blocks.
 
 ## branch-rename-open-pr
 
-**branch-rename-open-pr** (`smith-ctx-claude/scripts/branch-rename-open-pr.mjs`)
-— PreToolUse guard (matcher `Bash`) that blocks a `git branch -m`/`-M`/`--move`
+**branch-rename-open-pr** (`smith-ctx-claude/scripts/branch-rename-open-pr.mjs`,
+the Claude Code adapter of the core `smith-git/scripts/lib/branch-rename.mjs`;
+the pi adapter is `smith-ctx-pi/scripts/branch-rename-open-pr.mjs`) — PreToolUse guard (matcher `Bash`) that blocks a `git branch -m`/`-M`/`--move`
 rename of a branch whose head still has an open PR (renaming closes the PR
 unrecoverably). If `gh` cannot verify PR state (error or timeout) it
 escalates to a permission prompt rather than silently allowing — because the
@@ -785,9 +786,11 @@ those, `external-write-guard` asks before `transitionJiraIssue` and
 
 ## gh-stack-guard
 
-**gh-stack-guard** (`smith-ctx-claude/scripts/gh-stack-guard.mjs`)
+**gh-stack-guard** (`smith-ctx-claude/scripts/gh-stack-guard.mjs`, the Claude
+Code adapter of the core `smith-gh-pr/scripts/lib/gh-stack.mjs`; the pi adapter
+is `smith-ctx-pi/scripts/gh-stack-guard.mjs`)
 — PreToolUse guard (matcher `Bash`) that fires only while the native `gh
-stack` extension (markers in `smith-ctx-claude/gh-stack-config.json`) is
+stack` extension (markers in `smith-gh-pr/gh-stack-config.json`) is
 installed (`gh extension list`). Two tiers:
 
 - **Asks** (`permissionDecision: ask`) on a hand-rolled stacked-PR rebase:
@@ -1077,8 +1080,9 @@ fires per session, not attempted here.
 
 ## stack-merge-guard
 
-**stack-merge-guard** (`smith-ctx-claude/scripts/stack-merge-guard.mjs`,
-using shared helpers from `smith-git/scripts/lib/git-command-tokenizer.mjs`)
+**stack-merge-guard** (`smith-ctx-claude/scripts/stack-merge-guard.mjs`, the
+Claude Code adapter of the core `smith-gh-pr/scripts/lib/stack-merge.mjs`; the
+pi adapter is `smith-ctx-pi/scripts/stack-merge-guard.mjs`)
 — PreToolUse guard (matcher `Bash`) that asks for confirmation on `gh pr merge
 --delete-branch` (or `-d`, including clustered short forms like `-sd`, and a
 boolean short flag clustered BEFORE a value-taking one like `-dt subject` —
@@ -1143,7 +1147,8 @@ merge ``) — permanent, not tracked-fixable.
 ## amend-shared-commit-guard
 
 **amend-shared-commit-guard** (`smith-ctx-claude/scripts/amend-shared-commit-guard.mjs`,
-using shared helpers from `smith-git/scripts/lib/git-command-tokenizer.mjs`)
+the Claude Code adapter of the core `smith-git/scripts/lib/amend-shared.mjs`;
+the pi adapter is `smith-ctx-pi/scripts/amend-shared-commit-guard.mjs`)
 — PreToolUse guard (matcher `Bash`) that asks for confirmation on `git commit
 --amend` when HEAD is also the tip of another local branch (`git branch
 --points-at HEAD`) — meaning the current branch has no commit of its own yet,

@@ -27,6 +27,16 @@ description: Pi coding agent guards and context management. Use when running in 
 - The rule is `@smith-removal` "Rule"
 - Install, load failures and limits: `references/EXTENSIONS.md`
 
+## Git guards
+
+- Six extensions (`branch-guard`, `branch-name-guard`, `branch-rename-open-pr`,
+  `stack-merge-guard`, `amend-shared-commit-guard`, `gh-stack-guard`) in
+  `scripts/` block or ask, through the frame of `scripts/lib/guard.mjs`; each
+  asks in `ctx.ui.confirm` and blocks when no dialog exists
+  (`ctx.hasUI` false)
+- The rules are `@smith-git`, `@smith-style` and `@smith-gh-pr`; the table of
+  cores is in `references/EXTENSIONS.md`, "Git guards"
+
 ## Related
 
 - `@smith-ctx-claude/SKILL.md` - the Claude Code member of this family

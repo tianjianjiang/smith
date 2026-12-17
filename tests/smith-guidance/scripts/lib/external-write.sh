@@ -39,7 +39,7 @@ if grep -rn "smith-ctx-claude" "$LIB"/*.mjs > "$WORK/named"; then fail "the core
 ALONE="$WORK/alone"
 mkdir -p "$ALONE/smith-guidance/scripts/lib" "$ALONE/smith-git/scripts/lib"
 cp "$LIB"/*.mjs "$ALONE/smith-guidance/scripts/lib/"
-cp "$ROOT/smith-git/scripts/lib/hook-utils.mjs" "$ROOT/smith-git/scripts/lib/git-command-tokenizer.mjs" "$ALONE/smith-git/scripts/lib/"
+cp "$ROOT/smith-git/scripts/lib/git-run.mjs" "$ROOT/smith-git/scripts/lib/git-command-tokenizer.mjs" "$ALONE/smith-git/scripts/lib/"
 got=$(js "$ALONE/smith-guidance/scripts/lib" 'console.log(preview(bash("gh pr comment 7 --body hi")))') || fail "the core does not run without smith-ctx-claude"
 expect "the core runs alone" "External write: gh pr comment" "$got"
 

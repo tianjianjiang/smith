@@ -23,16 +23,19 @@
 // smith-serena/scripts/worktree-path-guard.mjs. Serena calls without a usable
 // path (e.g. replace_in_files whole-project mode, where relative_path
 // defaults to "") are checked against the same base, not allowed through.
-import { existsSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
-import { readHookInput, blockWithError, git } from "../lib/hook-utils.mjs";
+import { isAbsolute, join, resolve } from "node:path";
+import { readHookInput, blockWithError } from "../lib/hook-utils.mjs";
+import { judgeBranchEdit } from "../lib/branch-edit.mjs";
 import {
   SERENA_TOOL_PREFIX,
   findSerenaProjectRoot,
 } from "../lib/serena-root.mjs";
 
-const PROTECTED_BRANCHES = ["main", "master", "develop"];
 const OPT_OUT_MARKER = join(".claude", "branch-guard.disabled");
+const REMEDY =
+  "Create a dedicated branch+worktree BEFORE the first edit: " +
+  "EnterWorktree (then rename the branch), or `git switch -c " +
+  "«type»/«description»`. Per the @smith-git branch-first rule.";
 
 function relativePathBase(input) {
   if (SERENA_TOOL_PREFIX.test(input.tool_name || "")) {
@@ -51,84 +54,19 @@ function targetPath(input) {
   return base ? resolve(base, raw) : "";
 }
 
-// Write may create files in not-yet-existing directories; git -C needs one
-// that exists, so walk up to the nearest existing ancestor.
-function nearestExistingDir(file) {
-  let dir = dirname(file);
-  while (!existsSync(dir)) {
-    const up = dirname(dir);
-    if (up === dir) return "";
-    dir = up;
-  }
-  return dir;
-}
-
 function main() {
   const input = readHookInput();
   if (!input) return;
 
   const file = targetPath(input);
-  let dir = "";
-  if (file) {
-    dir = nearestExistingDir(file);
-  } else if (SERENA_TOOL_PREFIX.test(input.tool_name || "")) {
-  
-  
-  
-    dir = relativePathBase(input);
-  }
-  if (!dir) return;
-
-  let repoRoot;
-  try {
-    repoRoot = git(dir, ["rev-parse", "--show-toplevel"]);
-  } catch {
-    return;
-  }
-
-  if (existsSync(join(repoRoot, OPT_OUT_MARKER))) return;
-
-  if (file) {
-    try {
-      git(dir, ["check-ignore", "-q", "--", file]);
-      return;
-    } catch {
-    
-    }
-  }
-
-  let branch;
-  try {
-    branch = git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
-  } catch {
-    return;
-  }
-
-  const protectedBranches = new Set(PROTECTED_BRANCHES);
-  try {
-    const originHead = git(dir, [
-      "symbolic-ref",
-      "--quiet",
-      "refs/remotes/origin/HEAD",
-    ]);
-    const defaultBranch = originHead.split("/").pop();
-    if (defaultBranch) protectedBranches.add(defaultBranch);
-  } catch {
-  
-  
-  }
-
-  if (!protectedBranches.has(branch)) return;
-
-  blockWithError(
-    [
-      `Blocked: edit on protected branch '${branch}' of ${repoRoot}.`,
-      "Create a dedicated branch+worktree BEFORE the first edit:",
-      "EnterWorktree (then rename the branch), or `git switch -c",
-      "«type»/«description»`. Per the @smith-git branch-first rule.",
-      `Per-repo opt-out: touch ${OPT_OUT_MARKER} in the repo root.`,
-    ].join(" "),
-  );
+  const serena = SERENA_TOOL_PREFIX.test(input.tool_name || "");
+  const verdict = judgeBranchEdit({
+    file,
+    directory: serena ? relativePathBase(input) : "",
+    remedy: REMEDY,
+    optOutMarker: OPT_OUT_MARKER,
+  });
+  if (verdict) blockWithError(verdict.reason);
 }
 
 main();

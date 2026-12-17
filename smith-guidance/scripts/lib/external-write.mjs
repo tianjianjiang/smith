@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { git } from "../../../smith-git/scripts/lib/hook-utils.mjs";
+import { git } from "../../../smith-git/scripts/lib/git-run.mjs";
 import {
   GH_BODY_VALUE_FLAGS,
   GH_GLOBAL_VALUE_FLAGS,
