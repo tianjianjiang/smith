@@ -118,6 +118,17 @@ One commit with the member, since the pointer needs its anchor.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
 - `git grep -n "Definition of done" -- smith-sdlc` prints two lines, the Stage 3 sentence and the PLAYBOOK note.
 
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
+
 ## 2026-12-16: each criterion stands on its own and cites an anchor where it must rely on another
 
 ### Files that change
