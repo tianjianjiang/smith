@@ -692,7 +692,9 @@ to quote or edit it. Advisory only.
 
 ## skill-claim-lint
 
-**skill-claim-lint** (`smith-ctx-claude/scripts/skill-claim-lint.mjs`) — Stop
+**skill-claim-lint** (`smith-ctx-claude/scripts/skill-claim-lint.mjs`, over the
+core `smith-skills/scripts/lib/skill-claims.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/skill-claim-lint.mjs`) — Stop
 guard that **blocks** the end of a turn whose last message says `using @X`
 for a skill of this repository that is not loaded in the session
 (mentioning or reading a skill is not using it). It reads every name of a
