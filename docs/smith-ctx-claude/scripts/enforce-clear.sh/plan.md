@@ -92,3 +92,47 @@ A stack of three pull requests, each one signed commit:
 
 What the repository requires of every change: `smith-dev` quality gates,
 `smith-preflight` GO, and a converged `smith-review` with its receipt.
+
+## Update of 2026-12-17
+
+Source: "Update of 2026-12-17" in `intent.md` and `spec.md`.
+
+### Files that change
+
+- `smith-ctx-claude/scripts/ctx-reset-state.sh` (lock primitive, recovery,
+  release)
+- `tests/smith-ctx-claude/scripts/ctx-reset-state.sh` (PID guard, empty
+  lock, stale guard tests)
+- this folder
+
+### Order of work
+
+One pull request, one signed commit:
+
+1. Documents: this folder.
+2. Tests: PID guard, empty lock file (old and fresh), stale recovery
+   guard, plus the existing overlapping-stops and dead-holder stress
+   tests kept as-is.
+3. The fix: replace `mkdir` with `set -C` (O_EXCL) in `take_lock` and
+   `recover_stale_lock`; `release_lock` checks PID.
+
+### Risks
+
+- The PID guard test waits for the lock timeout (50 × 0.1 s ≈ 5 s),
+  adding about 5 seconds to the test run.
+- The stale-guard limit is unchanged: a recovery that stalls for more
+  than a minute can overlap a second one.
+
+### Proof
+
+- `bash tests/smith-ctx-claude/scripts/ctx-reset-state.sh`: every line
+  `PASS`, including the new tests.
+- CI loop: 240 rounds each for overlapping stops and dead holder,
+  at least 3 runs, 0 failures.
+- `sh tools/test/run.sh --all`: no failure other than the known
+  `test-inject-plan.sh` Tests 23 to 31.
+
+### Definition of done
+
+What the repository requires of every change: `smith-dev` quality gates,
+`smith-preflight` GO, and a converged `smith-review` with its receipt.

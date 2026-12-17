@@ -119,3 +119,38 @@ command; the tests of `smith-ctx-claude/scripts/tests/enforce-clear*.test.sh`.
 - Handing the plan state to a successor: decided against in
   [2026-12-15-no-plan-state-handover](adr/2026-12-15-no-plan-state-handover.md);
   the checkpoint names the plan.
+
+## Update of 2026-12-17: replace mkdir lock with O_EXCL file lock
+
+### Problem
+
+The stop lock of `ctx-reset-state.sh` dispatches more than once on Linux CI.
+Five CI failures on GitHub's ubuntu-latest (bash 5.3.9, ext4, coreutils 9.7)
+show 2 or 3 dispatches for one checkpoint.  A diagnostic experiment (PR #564)
+ran 1200 rounds each for a `mkdir` arm and an O_EXCL (`set -C`) arm: `mkdir`
+failed 7 times (0.58%), O_EXCL failed 0 times.  The cause inside `mkdir` on
+that runner was not determined.
+
+### Proposed outcome
+
+The `mkdir` directory lock is replaced by a `set -C` (O_EXCL) file lock.
+`release_lock` reads the PID from the file and releases only when it matches
+the current process.  Recovery uses an O_EXCL guard file with the same
+structure.
+
+### Constraints
+
+- No erasing command.
+- A behaviour change is fixed test first.
+- bash 3.2 compatible.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- Determining the cause inside `mkdir` on the CI runner: the diagnostic
+  traces show two processes both reporting `mkdir` success at attempt 0,
+  but the mechanism was not found.  The O_EXCL file lock avoids the
+  primitive entirely.
