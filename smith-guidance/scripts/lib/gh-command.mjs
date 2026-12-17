@@ -300,9 +300,61 @@ const GH_API_GRAPHQL_DENIALS = {
   addPullRequestReviewThreadReply: THREAD_REPLY,
 };
 
-function graphqlMutationNames(text) {
-  const pullRequestNames = new RegExp(GH_GRAPHQL_PULL_REQUEST_MUTATIONS.source, "g");
-  return [...text.matchAll(GH_GRAPHQL_COMMENT_MUTATIONS), ...text.matchAll(pullRequestNames)].map((match) => match[1]);
+const GRAPHQL_FIELD_OR_DIRECTIVE = /(@)?([A-Za-z_]\w*)(\s*:)?/g;
+const GRAPHQL_MUTATION_HEADER = /^\s*mutation\b[^{]*$/;
+const GRAPHQL_GROUP_CHARACTERS = "{}()";
+
+// The text with string values and # comments blanked; null when a string does not close.
+function withoutGraphqlLiterals(text) {
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    if (text.startsWith('"""', index)) {
+      const end = text.indexOf('"""', index + 3);
+      if (end === -1) return null;
+      result += " ";
+      index = end + 3;
+    } else if (text[index] === '"') {
+      let end = index + 1;
+      while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      if (end >= text.length) return null;
+      result += " ";
+      index = end + 1;
+    } else if (text[index] === "#") {
+      const end = text.indexOf("\n", index);
+      index = end === -1 ? text.length : end;
+    } else {
+      result += text[index];
+      index += 1;
+    }
+  }
+  return result;
+}
+
+// The top-level fields of the one mutation a document holds, aliases removed; null on any doubt
+// (another operation, a fragment spread, a selection set that does not close).
+function graphqlMutationFields(query) {
+  const text = withoutGraphqlLiterals(query);
+  if (text === null || text.includes("...")) return null;
+  const open = text.indexOf("{");
+  if (open === -1 || !GRAPHQL_MUTATION_HEADER.test(text.slice(0, open))) return null;
+  let braces = 0;
+  let parens = 0;
+  let top = "";
+  for (let index = open; index < text.length; index += 1) {
+    const character = text[index];
+    if (character === "{") braces += 1;
+    else if (character === "}") braces -= 1;
+    else if (character === "(") parens += 1;
+    else if (character === ")") parens -= 1;
+    if (braces < 0 || parens < 0) return null;
+    if (braces === 0) {
+      if (text.slice(index + 1).trim() !== "") return null;
+      return [...top.matchAll(GRAPHQL_FIELD_OR_DIRECTIVE)].filter((match) => !match[1] && !match[3]).map((match) => match[2]);
+    }
+    if (braces === 1 && parens === 0) top += GRAPHQL_GROUP_CHARACTERS.includes(character) ? " " : character;
+  }
+  return null;
 }
 
 function opaqueGraphqlSource(rest, expands) {
@@ -312,12 +364,12 @@ function opaqueGraphqlSource(rest, expands) {
   );
 }
 
-function graphqlDenial(normalized, rest, expands) {
+function graphqlDenial(rest, expands) {
   if (opaqueGraphqlSource(rest, expands)) return null;
-  const mutation = graphqlMutationText(normalized.join(" "));
-  if (mutation === null) return null;
-  const names = graphqlMutationNames(mutation);
-  if (names.length === 0 || !names.every((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name))) return null;
+  const queries = rest.filter((token) => token.startsWith("query="));
+  if (queries.length !== 1) return null;
+  const names = graphqlMutationFields(queries[0].slice("query=".length));
+  if (names === null || names.length === 0 || !names.every((name) => Object.hasOwn(GH_API_GRAPHQL_DENIALS, name))) return null;
   const entries = [...new Set(names.map((name) => GH_API_GRAPHQL_DENIALS[name]))];
   return {
     subject: "gh api graphql",
@@ -331,7 +383,7 @@ export function ghApiDenial(normalized, expands) {
   const rest = ghApiArgs(normalized);
   const { endpoint, method } = ghApiEndpointAndMethod(rest);
   if (!endpoint) return null;
-  if (GRAPHQL_ENDPOINT.test(endpoint)) return graphqlDenial(normalized, rest, expands);
+  if (GRAPHQL_ENDPOINT.test(endpoint)) return graphqlDenial(rest, expands);
   const found = GH_API_REST_DENIALS.find(([path, verb]) => verb === method && path.test(endpoint));
   return found ? { subject: `gh api ${endpoint}`, ...found[2] } : null;
 }

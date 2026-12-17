@@ -156,5 +156,9 @@ got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh api -X DELETE repos/o/
 [ "$got" = "undefined" ] || fail "a delete has no declared command and must not be denied (got $got)"
 got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh pr comment 7 --body hi"), { tokenizer }).denials))')
 [ "$got" = "undefined" ] || fail "a gh pr comment must not be denied (got $got)"
+got=$(js "$LIB" 'console.log(String(classifyCall(bash("gh api graphql -f '"'"'query=mutation { addComment(input: {}) { id } addReaction(input: {}) { id } }'"'"'"), { tokenizer }).denials))')
+[ "$got" = "undefined" ] || fail "a mutation mixing a declared and an unlisted name must not be denied (got $got)"
+got=$(js "$LIB" 'console.log(classifyCall(bash("gh api graphql -f '"'"'query=mutation Add($b: String!) { x: createPullRequest(input: {}) { id } }'"'"'"), { tokenizer }).denials[0].command)')
+expect "an aliased named mutation is denied" "gh pr create" "$got"
 
 echo "PASS: external-write core"

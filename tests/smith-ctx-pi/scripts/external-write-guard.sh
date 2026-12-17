@@ -117,6 +117,13 @@ API_DELETE='{"toolName":"bash","input":{"command":"gh api -X DELETE repos/o/r/is
 out=$(run "$API_DELETE" "$UI" true) || fail "the extension crashed on a comment delete"
 [ "$(field "$out" '.shown.length')" = 1 ] || fail "a comment delete keeps the dialog: $out"
 
+API_TITLE='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { updateIssue(input: {title: \"createPullRequest\"}) { id } }'"'"'"}}'
+out=$(run "$API_TITLE" "$UI" true) || fail "the extension crashed on a string value naming a mutation"
+expect "a string value naming a mutation is not blocked" '"result":null' "$out"
+API_MIXED='{"toolName":"bash","input":{"command":"gh api graphql -f '"'"'query=mutation { addComment(input: {}) { id } addReaction(input: {}) { id } }'"'"'"}}'
+out=$(run "$API_MIXED" "$UI" true) || fail "the extension crashed on a mixed mutation"
+[ "$(field "$out" '.shown.length')" = 1 ] || fail "a mixed mutation keeps the dialog: $out"
+
 # the adapter depends on no Claude Code member
 if grep -n "smith-ctx-claude" "$EXTENSION" > /dev/null; then fail "the pi extension names smith-ctx-claude"; fi
 

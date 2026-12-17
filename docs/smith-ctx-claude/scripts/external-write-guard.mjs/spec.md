@@ -372,13 +372,26 @@ caller or on an approval, and shall offer no approval question.
 `ask`: a DELETE, a PATCH of a comment or review by its id, a GraphQL update
 or delete of a comment or review, a discussion comment, a mutation that
 names a refused and an unlisted write, a GraphQL source the guard cannot
-read, and a comment on a commit.
+read, and a comment on a commit. A string value or a comment that names a
+mutation is not read as one; a document with more than one operation, a
+fragment spread or a selection set that does not close is not read in full,
+so it keeps asking.
 
 **GWT**:
-- Given `gh api -X DELETE repos/o/r/issues/comments/9`, and a mutation
-  holding `addComment` and `updateIssueComment`
+- Given `gh api -X DELETE repos/o/r/issues/comments/9`, a mutation
+  holding `addComment` and `updateIssueComment`, a mutation holding
+  `addComment` and `addReaction`, a document with two mutations, and a
+  selection set with a fragment spread
 - When the hook reads each in `default` mode
 - Then each asks.
+- Given a named mutation with variables holding only `addComment`, and one
+  holding only `x: createPullRequest`
+- When the hook reads each
+- Then each is denied with its command.
+- Given a mutation whose string value is `createPullRequest`, and a query
+  whose string holds `mutation createPullRequest`
+- When the hook reads each
+- Then neither is denied and neither prints anything.
 
 ## §api-pr-text-spared
 
