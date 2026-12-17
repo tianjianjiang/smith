@@ -1113,6 +1113,85 @@ out=$(BM_READ_LEADING_BLANK=1 SERENA_READ_LEADING_BLANK=1 run_script test_label_
 echo "$out" | grep -qF -- '- Verified: serena 2 entries, basic-memory 2 entries' || fail "leading-read: both backends must verify: $out"
 grep -qF 'differs from what was written' "$SHIM/stderr" && fail "leading-read: leading blank lines are not a content difference: $(cat "$SHIM/stderr")"
 
+# Retry with at=: a backend whose newest entry has the heading is skipped (R1-R9).
+RT="2026-12-17T10:00:00+09:00"
+seed_serena() { printf '# %s\n\n## %s\n\nold\n' "$1" "$RT" > "$SHIM/store_serena_$1"; }
+seed_bm() { printf '# %s\n\n## %s\n\nold\n' "$1" "$RT" > "$SHIM/store_bm_$2"; }
+heading_count() { grep -c -- "^## $RT\$" "$1"; }
+
+reset_logs
+seed_serena test_label_r1; seed_bm test_label_r1 Test_Label_R1
+run_script test_label_r1 "body=$AUDIT_OK_BODY" "at=$RT" >/dev/null 2>"$SHIM/stderr" || fail "R1: both hold the heading: $(cat "$SHIM/stderr")"
+[ -e "$SHIM/serena.argv" ] && fail "R1: Serena must not be written"
+[ -e "$SHIM/bm.argv" ] && fail "R1: Basic-Memory must not be written"
+[ "$(heading_count "$SHIM/store_serena_test_label_r1")" = 1 ] || fail "R1: Serena must hold the heading once"
+
+reset_logs
+seed_serena test_label_r2
+run_script test_label_r2 "body=$AUDIT_OK_BODY" "at=$RT" >/dev/null 2>"$SHIM/stderr" || fail "R2: $(cat "$SHIM/stderr")"
+[ -e "$SHIM/serena.argv" ] && fail "R2: Serena must not be written"
+[ -e "$SHIM/bm.argv" ] || fail "R2: Basic-Memory must be written"
+[ "$(heading_count "$SHIM/store_serena_test_label_r2")" = 1 ] || fail "R2: Serena must hold the heading once"
+[ "$(heading_count "$SHIM/store_bm_Test_Label_R2")" = 1 ] || fail "R2: Basic-Memory must hold the heading once"
+
+reset_logs
+seed_bm test_label_r3 Test_Label_R3
+run_script test_label_r3 "body=$AUDIT_OK_BODY" "at=$RT" >/dev/null 2>"$SHIM/stderr" || fail "R3: $(cat "$SHIM/stderr")"
+[ -e "$SHIM/serena.argv" ] || fail "R3: Serena must be written"
+[ -e "$SHIM/bm.argv" ] && fail "R3: Basic-Memory must not be written"
+[ "$(heading_count "$SHIM/store_serena_test_label_r3")" = 1 ] || fail "R3: Serena must hold the heading once"
+[ "$(heading_count "$SHIM/store_bm_Test_Label_R3")" = 1 ] || fail "R3: Basic-Memory must hold the heading once"
+
+reset_logs
+printf '# test_label_r4\n\n## 2026-12-01T10:00:00+09:00\n\nold\n' > "$SHIM/store_serena_test_label_r4"
+printf '# test_label_r4\n\n## 2026-12-01T10:00:00+09:00\n\nold\n' > "$SHIM/store_bm_Test_Label_R4"
+run_script test_label_r4 "body=$AUDIT_OK_BODY" "at=$RT" >/dev/null 2>"$SHIM/stderr" || fail "R4: $(cat "$SHIM/stderr")"
+[ "$(heading_count "$SHIM/store_serena_test_label_r4")" = 1 ] && [ "$(heading_count "$SHIM/store_bm_Test_Label_R4")" = 1 ] || fail "R4: both must be written once"
+[ "$(grep -c '^## [0-9]' "$SHIM/store_serena_test_label_r4")" = 2 ] || fail "R4: Serena must keep its prior entry"
+
+reset_logs
+run_script test_label_r5 "body=$AUDIT_OK_BODY" "at=$RT" >/dev/null 2>"$SHIM/stderr" || fail "R5: first checkpoint with at=: $(cat "$SHIM/stderr")"
+[ "$(heading_count "$SHIM/store_serena_test_label_r5")" = 1 ] && [ "$(heading_count "$SHIM/store_bm_Test_Label_R5")" = 1 ] || fail "R5: both must hold the heading once"
+
+reset_logs
+seed_serena test_label_r6
+serena_r6=$(cat "$SHIM/store_serena_test_label_r6")
+(BM_FAIL=1 run_script test_label_r6 "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "R6: a Basic-Memory failure must fail"
+[ "$(cat "$SHIM/store_serena_test_label_r6")" = "$serena_r6" ] || fail "R6: the skipped Serena document must stay as it is"
+grep -qF "Serena was not written by this run" "$SHIM/stderr" || fail "R6: the skipped Serena must be named: $(cat "$SHIM/stderr")"
+
+for bad in "2026-12-17T10:00:00+0900" "2026-12-17T10:00:00+9:00" "2026-12-17 10:00:00+09:00" "2026-12-17T10:00:00Z"; do
+  reset_logs
+  run_script test_label_r7 "body=$AUDIT_OK_BODY" "at=$bad" >/dev/null 2>"$SHIM/stderr" && fail "R7: at=$bad must fail"
+  grep -qF 'Error: at=' "$SHIM/stderr" || fail "R7: at=$bad must be named: $(cat "$SHIM/stderr")"
+  [ -e "$SHIM/serena_read.argv" ] || [ -e "$SHIM/bm_read.argv" ] || [ -e "$SHIM/serena.argv" ] && fail "R7: no backend may be called for at=$bad"
+done
+
+for bad in "$(printf '%s\n.' "$RT")" "--help"; do
+  reset_logs
+  run_script test_label_r7 "body=$AUDIT_OK_BODY" "at=${bad%.}" >/dev/null 2>"$SHIM/stderr" && fail "R7: at=${bad} must fail"
+  grep -qF 'Error: at=' "$SHIM/stderr" || fail "R7: at=${bad} must be named: $(cat "$SHIM/stderr")"
+  [ -e "$SHIM/serena_read.argv" ] || [ -e "$SHIM/bm_read.argv" ] || [ -e "$SHIM/serena.argv" ] && fail "R7: no backend may be called for at=${bad}"
+done
+
+reset_logs
+printf '# test_label_r10\n\n## 2026-12-01T10:00:00+09:00\n\nold\n' > "$SHIM/store_serena_test_label_r10"
+serena_r10=$(cat "$SHIM/store_serena_test_label_r10")
+(BM_FAIL=1 run_script test_label_r10 "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "R10: a Basic-Memory failure must fail"
+grep -qF 'rolling Serena back' "$SHIM/stderr" || fail "R10: a Serena this run wrote must be rolled back: $(cat "$SHIM/stderr")"
+[ "$(cat "$SHIM/store_serena_test_label_r10")" = "$serena_r10" ] || fail "R10: Serena must hold its prior document again"
+
+reset_logs
+run_script test_label_r8 "body=$AUDIT_OK_BODY" >/dev/null 2>"$SHIM/stderr" || fail "R8: $(cat "$SHIM/stderr")"
+r8_ts=$(sed -n 's/^## //p' "$SHIM/store_serena_test_label_r8" | head -1)
+grep -qF "Checkpoint entry heading: ${r8_ts} (retry with at=${r8_ts})" "$SHIM/stderr" || fail "R8: the start line must name the heading: $(cat "$SHIM/stderr")"
+
+reset_logs
+run_script test_label_r9 "body=$AUDIT_OK_BODY" >/dev/null 2>&1 || fail "R9: seed 1"
+run_script test_label_r9 "body=$AUDIT_OK_BODY" >/dev/null 2>&1 || fail "R9: seed 2"
+(SERENA_WRITE_DROPS_HISTORY=always run_script test_label_r9 "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "R9: an unrestorable write must fail"
+grep -qF "rerun with at=$RT" "$SHIM/stderr" || fail "R9: a failed restore must name the value to rerun with: $(cat "$SHIM/stderr")"
+
 LEAKED_FLAGS=$(leaked_real_flags)
 [ -z "$LEAKED_FLAGS" ] || fail "T10: test run leaked reload flags recorded under $SHIM into $HOME/.claude/plans: $LEAKED_FLAGS"
 [ "$(ls "$CLAUDE_CONFIG_DIR/plans"/.pending-memory-restore-* 2>/dev/null | wc -l | tr -d ' ')" -gt 0 ] || fail "T10: the suite must have written its flags under the isolated CLAUDE_CONFIG_DIR"

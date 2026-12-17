@@ -19,6 +19,10 @@ SERENA_BACKUP=""
 SERENA_PRIOR=""
 BM_BACKUP=""
 BM_WRITE_RESULT=""
+ENTRY_TIMESTAMP=""
+RETRY_AT=""
+SERENA_SKIPPED=0
+BM_SKIPPED=0
 readonly BACKUPS_KEPT=5
 readonly ENTRY_HEADING_PATTERN='^## [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}$'
 
@@ -310,6 +314,28 @@ detect_project_name() {
     basename "${1:-$PWD}"
 }
 
+rerun_hint() {
+    [[ -n "$ENTRY_TIMESTAMP" ]] || return 0
+    echo "Error: $1; rerun with at=${ENTRY_TIMESTAMP} to finish this checkpoint without a second entry" >&2
+}
+
+validate_retry_at() {
+    local at="" arg found=0
+    for arg in ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}; do
+        [[ "$arg" == at=* ]] && { at="${arg#at=}"; found=1; break; }
+    done
+    (( found )) || return 0
+    if ! [[ "## ${at}" =~ $ENTRY_HEADING_PATTERN ]]; then
+        echo "Error: at=${at} is not of the form YYYY-MM-DDThh:mm:ss+hh:mm (or -hh:mm). Nothing was written." >&2
+        exit 1
+    fi
+    RETRY_AT="$at"
+}
+
+holds_heading() {
+    [[ -n "$RETRY_AT" && "$(first_entry_heading "$1")" == "## ${RETRY_AT}" ]]
+}
+
 generate_timestamp() {
     date +"%Y-%m-%dT%H:%M:%S%z" | sed 's/\([+-][0-9][0-9]\)\([0-9][0-9]\)$/\1:\2/'
 }
@@ -579,11 +605,13 @@ report_restore() {
             echo "Error: ${backend} held no prior document, so the one this checkpoint created was removed; this checkpoint is not in ${backend}" >&2
         else
             echo "Error: ${backend} held no prior document and the removal of the one this checkpoint may have created could not be confirmed; check ${backend} for this checkpoint's entry" >&2
+            rerun_hint "${backend} may hold this checkpoint's entry"
         fi
     elif (( written )) && same_text "$restored" "$prior"; then
         echo "Error: ${backend} restored from ${backup_file}; this checkpoint is not in ${backend}" >&2
     else
         echo "Error: ${backend} restore failed; its prior document is preserved at $(protect_backup "$backup_file")" >&2
+        rerun_hint "${backend} may hold this checkpoint's entry"
     fi
 }
 
@@ -603,6 +631,12 @@ write_to_serena() {
     local document stored
     echo "Writing to Serena: ${LABEL}" >&2
     SERENA_PRIOR=$(read_serena_memory "$serena_project") || return 1
+    if holds_heading "$SERENA_PRIOR"; then
+        echo "Serena already holds ## ${timestamp}; not written again" >&2
+        SERENA_SKIPPED=1
+        SERENA_ENTRIES=$(count_entries "$SERENA_PRIOR")
+        return 0
+    fi
     SERENA_BACKUP=$(backup_prior serena "$SERENA_PRIOR") || return 1
     document=$(build_merged_document "$entry" "$SERENA_PRIOR")
     if serena_memories write "${LABEL}" ${serena_project:+"$serena_project"} --content "${document}" >&2 \
@@ -623,6 +657,7 @@ restore_basic_memory() {
         restored=$(read_basic_memory_content "$title" "$bm_project") || written=0
     elif [[ -z "$permalink" ]]; then
         echo "Error: Basic-Memory held no prior document and returned no permalink for this write, so nothing was deleted (deleting by title could hit a same-titled note elsewhere); check Basic-Memory for this checkpoint's entry" >&2
+        rerun_hint "Basic-Memory may hold this checkpoint's entry"
         return 0
     else
         basic_memory_tool delete --identifier "$permalink" ${bm_project:+--project "$bm_project"} >&2 && written=1
@@ -779,6 +814,7 @@ EOF
     relocation=$(relocation_summary)
     [[ -n "$relocation" ]] && echo "- Relocated worktree memories: ${relocation}"
     echo "- Audit: ${AUDIT_STATUS}"
+    [[ -n "$RETRY_AT" ]] && echo "- Retry at=${RETRY_AT}: serena $( ((SERENA_SKIPPED)) && echo skipped || echo written), basic-memory $( ((BM_SKIPPED)) && echo skipped || echo written)"
     echo "- Verified: serena ${SERENA_ENTRIES} entries, basic-memory ${BM_ENTRIES} entries"
     [[ -n "${SERENA_BACKUP}${BM_BACKUP}" ]] && echo "- Prior documents backed up: $(backup_directory) (last ${BACKUPS_KEPT} per backend kept)"
     [[ -n "$RELOAD_FLAG_PATH" ]] && echo "- Reload flag: ${RELOAD_FLAG_PATH}"
@@ -813,6 +849,10 @@ EOF
 
 fail_basic_memory_write() {
     local serena_project="$1"
+    if (( SERENA_SKIPPED )); then
+        echo "Error: Basic-Memory write failed; Serena was not written by this run and is left as it is" >&2
+        exit 1
+    fi
     echo "Error: Basic-Memory write failed; rolling Serena back so both backends hold the same entries" >&2
     restore_serena "$serena_project" "$SERENA_BACKUP" "$SERENA_PRIOR"
     exit 1
@@ -860,9 +900,12 @@ main() {
     serena_project=$(resolve_serena_project "$primary_checkout") || exit 1
     warn_serena_divergence "$serena_project"
     serena_location=$(serena_memory_location "$serena_project")
+    validate_retry_at
     run_audit "$body_path" "$plan_path"
     relocate_worktree_memories "$worktree" "$primary_checkout"
-    local timestamp=$(generate_timestamp)
+    local timestamp="${RETRY_AT:-$(generate_timestamp)}"
+    ENTRY_TIMESTAMP="$timestamp"
+    echo "Checkpoint entry heading: ${timestamp} (retry with at=${timestamp})" >&2
     local entry
     entry=$(generate_entry "$plan_path" "$timestamp" "$body_path" "$worktree" "$primary_checkout") || {
         echo "Error: could not generate checkpoint entry" >&2
@@ -880,11 +923,21 @@ main() {
     bm_read_result=$(read_basic_memory_note_json "$bm_title" "$bm_project") || fail_basic_memory_write "$serena_project"
     bm_existing=$(extract_basic_memory_content "$bm_read_result" "$bm_title") || fail_basic_memory_write "$serena_project"
     BM_FOLDER=$(resolve_basic_memory_folder "$bm_read_result" "$project")
-    write_and_verify_basic_memory "$entry" "$bm_title" "$bm_existing" "$BM_FOLDER" "$bm_project" "$timestamp" || fail_basic_memory_write "$serena_project"
+    if holds_heading "$bm_existing"; then
+        echo "Basic-Memory already holds ## ${timestamp}; not written again" >&2
+        BM_SKIPPED=1
+        BM_ENTRIES=$(count_entries "$bm_existing")
+        BM_WRITE_RESULT="$bm_read_result"
+    else
+        write_and_verify_basic_memory "$entry" "$bm_title" "$bm_existing" "$BM_FOLDER" "$bm_project" "$timestamp" || fail_basic_memory_write "$serena_project"
+    fi
     bm_result="$BM_WRITE_RESULT"
 
     local permalink
-    if ! permalink=$(jq -r '.permalink // empty' <<<"$bm_result" 2>&1); then
+    if (( BM_SKIPPED )); then
+        permalink=$(permalink_of "$bm_result")
+        permalink="${permalink:-$bm_title}"
+    elif ! permalink=$(jq -r '.permalink // empty' <<<"$bm_result" 2>&1); then
         echo "Warning: could not parse Basic-Memory permalink from write output: ${permalink}" >&2
         permalink=""
     fi

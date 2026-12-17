@@ -52,13 +52,13 @@ Implements the section of the same date in `spec.md`.
   skipped Serena, the start line and the rerun hint.
 - `smith-checkpoint/SKILL.md`: the argument list and the sentence about a
   partially completed retry.
-- `tests/smith-checkpoint/scripts/write-checkpoint.sh`: cases R1 to R9.
+- `tests/smith-checkpoint/scripts/write-checkpoint.sh`: cases R1 to R10.
 - `docs/smith-checkpoint/adr/2026-12-17-retry-heading-identity.md`.
 
 ### Order of work
 
 1. Documents, one commit.
-2. The failing cases R1 to R9, then the change; the suite passes.
+2. The failing cases R1 to R10, then the change; the suite passes.
 
 ### Risks
 

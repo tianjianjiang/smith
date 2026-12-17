@@ -49,7 +49,7 @@ change of a branch that the tests do not run.
 ## 2026-12-17: retry with `at=`
 
 > The code is `smith-checkpoint/scripts/write-checkpoint.sh`; the tests are in
-> `tests/smith-checkpoint/scripts/write-checkpoint.sh`, cases R1 to R9. The
+> `tests/smith-checkpoint/scripts/write-checkpoint.sh`, cases R1 to R10. The
 > heading form is `ENTRY_HEADING_PATTERN` in the script.
 
 ## §retry-skip-held
@@ -97,7 +97,7 @@ script shall exit 1 with `Error: at=`, before any backend is read or written.
 - Given `at=2026-12-17T10:00:00+0900` (offset without a colon)
 - When the script runs
 - Then the exit status is 1, stderr holds `Error: at=`, and no backend was
-  called (R7)
+  called (R7; also a value with a trailing newline and `at=--help`)
 
 ## §retry-heading-printed
 
@@ -112,3 +112,6 @@ restore fails, the error shall also print `rerun with at=«timestamp»`.
 - Given a Serena restore that fails
 - When the script exits 1
 - Then stderr holds `rerun with at=«T»` for the `T` of that run (R9)
+
+R10: when `at=«T»` is given and this run wrote Serena, a Basic-Memory failure
+still rolls Serena back to its prior document.

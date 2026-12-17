@@ -2,7 +2,7 @@
 name: smith-checkpoint
 description: Memory checkpoint to Serena and Basic-Memory. Use when the user runs /smith-checkpoint, asks to save or hand off session state, asks to save a record such as a decision, a risk item or a follow-up queue to memory, and before recommending /clear.
 metadata:
-  argument-hint: "[label] [plan=path] [body=path] [serena=path] [roots=dirs] [audit=skip]"
+  argument-hint: "[label] [plan=path] [body=path] [serena=path] [roots=dirs] [at=timestamp] [audit=skip]"
 ---
 
 # /smith-checkpoint — persist session state to both memories
@@ -22,6 +22,9 @@ Capture what would otherwise be lost across sessions. Arguments:
   with the `serena=` value that would target it
 - `roots=dir[:dir…]`: extra directories (another repository, for example)
   where the audit resolves `file:line` anchors and commit SHAs
+- `at=«timestamp»`: rerun of a checkpoint whose first run died between the
+  two writes; the entry heading that run printed, `YYYY-MM-DDThh:mm:ss±hh:mm`
+  (optional)
 - `audit=skip`: bypass the pre-write audit; only on the user's explicit
   say-so, and the Reload block reports it (the audit runs only with
   `body=`)
@@ -177,11 +180,9 @@ one agent session's own tool, invoked sequentially rather than concurrently:
   label (concurrent sessions, or a retry issued while the first attempt is
   still writing) can both read the same prior state and each write back
   `entry + prior`; whichever write lands second wins, silently dropping the
-  other's entry. Likewise, if Serena's write succeeds but Basic-Memory's
-  then fails, a naive retry re-reads Serena's already-updated memory and
-  prepends a second near-duplicate entry there while Basic-Memory only gets
-  one — there is no operation identifier to detect and dedupe a
-  partially-completed retry.
+  other's entry. A run killed between the two writes leaves Serena one
+  entry ahead; rerun with `at=«timestamp»`, the heading the first run
+  printed, and a backend whose newest entry carries it is skipped.
 - **The document has no size bound or rotation.** Every write sends the full
   accumulated history as one CLI argument; nothing truncates or archives old
   entries, so a long-lived label eventually risks hitting the `ARG_MAX`
