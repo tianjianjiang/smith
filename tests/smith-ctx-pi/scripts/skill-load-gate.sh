@@ -1,0 +1,114 @@
+#!/bin/sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
+EXTENSION="$ROOT/smith-ctx-pi/scripts/skill-load-gate.mjs"
+CORE="$ROOT/smith-guidance/scripts/lib/skill-gate.mjs"
+. "$ROOT/tools/test/helpers/pi-extension.sh"
+. "$ROOT/tools/test/helpers/pi-loader.sh"
+
+fail() { echo "FAIL: $1"; exit 1; }
+[ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/skill-load-gate.mjs does not exist"
+
+# fields NAME...: the context fields with a session in which the named skills were
+# read in full (a read call and its result), pi listing smith-git, smith-ship and smith-skills
+fields() { # JSON of the branch, hasUI
+  node -e '
+    const names = ["smith-git", "smith-ship", "smith-skills", "smith-slack", "smith-gh-pr"];
+    const commands = names.map((name) => ({ name: "skill:" + name, source: "skill", sourceInfo: { path: "/skills/" + name + "/SKILL.md" } }));
+    console.log(JSON.stringify({ hasUI: process.argv[2] === "ui", cwd: "/work", commands, branch: JSON.parse(process.argv[1]) }));
+  ' "$1" "$2"
+}
+read_in_full() { # skill name, optional extra arguments JSON, optional isError
+  node -e '
+    const [name, extra, isError] = process.argv.slice(1);
+    const id = "call-" + name;
+    console.log(JSON.stringify([
+      { type: "message", message: { role: "assistant", content: [{ type: "toolCall", id, name: "read", arguments: { path: "/skills/" + name + "/SKILL.md", ...JSON.parse(extra || "{}") } }] } },
+      { type: "message", message: { role: "toolResult", toolCallId: id, toolName: "read", isError: isError === "error", content: [{ type: "text", text: "body" }] } },
+    ]));
+  ' "$1" "$2" "$3"
+}
+event() { node -e 'console.log(JSON.stringify({ toolName: process.argv[1], toolCallId: "t1", input: JSON.parse(process.argv[2]) }))' "$1" "$2"; }
+EMPTY='[]'
+
+# §deny: a governed action while its skill is not loaded
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$EMPTY" ui)") || fail "crashed on a commit"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "a commit without smith-git loaded must be blocked: $out"
+pi_expect "the reason names the action and the skill" "skill-load-gate: git commit is governed by @smith-git, not loaded in this session." "$(pi_field "$out" .result.reason)"
+pi_expect "the reason says how to load it in pi" "Read the whole SKILL.md of @smith-git with the read tool, then run the action again in a later message." "$(pi_field "$out" .result.reason)"
+if printf '%s' "$out" | grep -q 'Skill tool'; then fail "the pi reason must not name the Claude Code Skill tool: $out"; fi
+[ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "a deny opens no dialog: $out"
+pi_expect "the notify line" "skill-load-gate blocked: git commit, while its skill is not loaded" "$(pi_field "$out" '.notices[0].message')"
+pi_expect "registers tool_call" '"registered":["tool_call"]' "$out"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git push origin feat/x')" "$(fields "$EMPTY" noui)") || fail "crashed on a push"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "a push without its skills loaded must be blocked without a UI: $out"
+pi_expect "a push is governed by two skills" "@smith-git, @smith-ship" "$(pi_field "$out" .result.reason)"
+[ "$(pi_field "$out" '.notices.length')" = 0 ] || fail "without a UI nothing is notified: $out"
+
+# a tool rule: a write of a SKILL.md, and an MCP message
+out=$(pi_run "$EXTENSION" "$(event write '{"path":"/repo/smith-x/SKILL.md","content":"x"}')" "$(fields "$EMPTY" ui)") || fail "crashed on a skill write"
+pi_expect "a SKILL.md write needs smith-skills" "skill file write is governed by @smith-skills" "$(pi_field "$out" .result.reason)"
+out=$(pi_run "$EXTENSION" "$(event mcp__slack__slack_send_message '{"channel_id":"C1","message":"hi"}')" "$(fields "$EMPTY" ui)") || fail "crashed on a Slack message"
+pi_expect "a Slack message needs smith-slack" "is governed by @smith-slack" "$(pi_field "$out" .result.reason)"
+out=$(pi_run "$EXTENSION" "$(event write '{"path":"/repo/notes.txt","content":"x"}')" "$(fields "$EMPTY" ui)") || fail "crashed on another write"
+pi_expect "another file is free" '"result":null' "$out"
+
+# §loaded: a full read of the skill file whose result is not an error
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$(read_in_full smith-git)" ui)") || fail "crashed with smith-git loaded"
+pi_expect "a full read loads the skill" '"result":null' "$out"
+
+# a read with an offset or a limit, a failed read and a read of another skill load nothing
+for branch in "$(read_in_full smith-git '{"offset":5}')" "$(read_in_full smith-git '{"limit":20}')" "$(read_in_full smith-git '{}' error)" "$(read_in_full smith-ship)"; do
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$branch" ui)") || fail "crashed on a partial load"
+  [ "$(pi_field "$out" .result.block)" = true ] || fail "a partial, failed or other read must not load smith-git: $branch"
+done
+
+# a /skill:name command that pi expanded loads the skill
+SLASH='[{"type":"message","message":{"role":"user","content":"<skill name=\"smith-git\" location=\"/skills/smith-git/SKILL.md\">\nReferences are relative to /skills/smith-git.\n\nbody\n</skill>"}}]'
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$SLASH" ui)") || fail "crashed with a skill command"
+pi_expect "a skill command loads the skill" '"result":null' "$out"
+
+# the skills a session always loads under another harness count for nothing here
+ALWAYS=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).alwaysLoaded.length > 0)' "$ROOT/smith-guidance/skill-gate.json")
+[ "$ALWAYS" = true ] || fail "the table lists the always-loaded skills of the other harness"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$EMPTY" ui)") || fail "crashed on the always-loaded check"
+pi_expect "no skill counts as loaded without a read" '"block":true' "$out"
+
+# §ask: a command wrapped too deeply to scan
+DEEP='git commit -m x'
+for level in 1 2 3 4 5 6 7 8 9 10; do DEEP="sh -c \"$(printf '%s' "$DEEP" | sed 's/\\/\\\\/g; s/"/\\"/g')\""; done
+out=$(pi_run "$EXTENSION" "$(pi_bash_event "$DEEP")" "$(fields "$EMPTY" ui)" true) || fail "crashed on a deep command"
+[ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "one dialog is expected for a deep command: $out"
+pi_expect "the dialog says it cannot scan" "this command is wrapped too deeply to scan" "$(pi_field "$out" '.confirms[0].message')"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event "$DEEP")" "$(fields "$EMPTY" noui)") || fail "crashed on a deep command without a UI"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "without a UI a deep command is blocked: $out"
+
+# §spared
+for command in 'ls -la' 'git status' 'gh pr view 5'; do
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$(fields "$EMPTY" ui)") || fail "crashed on $command"
+  pi_expect "no block for $command" '"result":null' "$out"
+done
+out=$(pi_run "$EXTENSION" "$(event read '{"path":"/x"}')" "$(fields "$EMPTY" ui)") || fail "crashed on read"
+pi_expect "another tool runs" '"result":null' "$out"
+
+# §fails-closed
+out=$(node --input-type=module -e "
+  import register from '$EXTENSION';
+  const handlers = {};
+  register({ on: (name, handler) => { handlers[name] = handler; }, getCommands: () => [] });
+  const event = { toolName: 'bash', get input() { throw new Error('boom\nsecond line'); } };
+  console.log(JSON.stringify(await handlers.tool_call(event, { cwd: '/', hasUI: false })));
+") || fail "the extension crashed on a failing event"
+pi_expect "a failure blocks" '"block":true' "$out"
+pi_expect "the failure names the guard" "skill-load-gate: the guard failed" "$out"
+
+# §independent
+if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE_(CONFIG|PROJECT)' "$EXTENSION" "$CORE" "$ROOT/smith-ctx-pi/scripts/lib/skills-loaded.mjs"  > /dev/null; then fail "the extension or the core names Claude Code"; fi
+
+pi_loads "$EXTENSION"; status=$?
+case "$status" in
+  0) loaded="; pi loads it" ;;
+  2) loaded="; pi is not installed, so the loader check was skipped" ;;
+  *) fail "pi does not load the extension" ;;
+esac
+echo "PASS: pi skill-load-gate$loaded"

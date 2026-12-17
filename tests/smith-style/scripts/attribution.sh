@@ -15,6 +15,7 @@ TMP=$(mktemp -d) || fail "mktemp"
 CLAUDE_CONFIG_DIR="$TMP/config"
 export CLAUDE_CONFIG_DIR
 unset CLAUDE_CODE_SESSION_ID
+unset PI_MODEL
 mkdir -p "$CLAUDE_CONFIG_DIR/plans"
 WORK="$TMP/work"
 mkdir -p "$WORK"
@@ -30,7 +31,17 @@ out=$(run 2>/dev/null); rc=$?
 [ "$rc" = 1 ] || fail "no model file: expected exit 1, got $rc"
 [ -z "$out" ] || fail "no model file: expected no output, got: $out"
 
+# pi tells its model through the environment of the shell it runs: the pi source gives Pi:«id»
+out=$(PI_MODEL=model-x run value); rc=$?
+[ "$rc" = 0 ] && [ "$out" = "Pi:model-x" ] || fail "pi model source: expected Pi:model-x, got exit $rc and: $out"
+out=$(PI_MODEL="not a model" run value 2>/dev/null); rc=$?
+[ "$rc" = 1 ] || fail "a pi model id that breaks the value format must give no value, got exit $rc and: $out"
+
 stamp "$TR" || fail "stamper crashed"
+
+# the Claude Code source comes first: a stamped session keeps its Claude value even with PI_MODEL set
+out=$(PI_MODEL=model-x run value)
+[ "$out" = "Claude:claude-opus-4-8" ] || fail "a stamped Claude model must win over PI_MODEL, got: $out"
 
 out=$(run); rc=$?
 [ "$rc" = 0 ] || fail "full line: expected exit 0, got $rc"

@@ -139,6 +139,46 @@ server is configured in pi. The Claude Code hook has more parts that pi does
 not have: `EnterWorktree` in `branch-name-guard`, and the suggestion of
 `gh-stack-guard` for a non-default `--base`.
 
+## Content guards
+
+Three more guards follow the frame of "Git guards" (deny, ask, failure) and are
+each their own file.
+
+**attribution-guard** (`attribution-guard.mjs`, core
+`smith-style/scripts/lib/attribution-check.mjs`) blocks a `bash` commit or
+pull request text, or a tool call that posts text, unless the text carries the
+`Assisted-by:` line of the session. In pi the line is `Assisted-by: Pi:«model
+id»`: the guard gives the model sources the model of the session
+(`ctx.model`) as `PI_MODEL` and `PI_PROVIDER`, the variables that pi sets in the
+shell it runs, and the source `smith-ctx-pi/scripts/attribution-model-source.sh`,
+listed in `smith-style/scripts/attribution-model-sources.txt`, answers `Pi:«id»`.
+The recipe is the one of `@smith-style`: write the text to a draft file, append
+`smith-style/scripts/attribution.sh` output, then commit with `-F`.
+
+**personal-data-guard** (`personal-data-guard.mjs`, core
+`smith-guidance/scripts/lib/personal-data.mjs`) blocks any tool call whose
+input spells out a protected string. In pi it protects git's `user.email` and
+`user.name` (read in `ctx.cwd`), and the strings of the JSON file that the
+variable `SMITH_PERSONAL_DATA_GUARD_CONFIG` names when it is set; it reads no
+other file. One notice at the start of a session says so when the variable is
+unset and a UI exists. A notice for a protection that is not in force (an
+unreadable file) shows once while a UI exists, and the call runs. The guard
+runs for every tool, so a bug in it blocks every call: recover as under
+"Recovery when a guard misfires".
+
+**skill-load-gate** (`skill-load-gate.mjs`, core
+`smith-guidance/scripts/lib/skill-gate.mjs`, table
+`smith-guidance/skill-gate.json`) blocks a governed action (a commit, a push, a
+pull request write, a message to another person, a write of a `SKILL.md`)
+while the skill that governs it is not loaded. In pi a skill counts as loaded
+when, on the current branch of the session, an earlier assistant message read
+its `SKILL.md` in full (no `offset`, no `limit`) and the result is not an error,
+or a `/skill:«name»` command was expanded into a user message. Skills that
+Claude Code always loads count for nothing here: the table's `alwaysLoaded` is
+not used. A command wrapped in shells too deeply to scan is put to the user in
+a dialog. Rules that name Claude Code tools (a subagent spawn, a web fetch, plan
+mode) match nothing in pi.
+
 ## What this does not cover
 
 A guard sees the calls that pass through pi's `tool_call` event of the

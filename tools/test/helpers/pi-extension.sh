@@ -4,18 +4,22 @@
 # extension, calls its tool_call handler with the event, and prints one JSON
 # line { result, confirms: [{title, message}], notices: [{message, level}],
 # registered: [event names] }. ANSWER is how confirm answers: true (default),
-# false or throw. CONTEXT_FIELDS_JSON holds hasUI and cwd.
+# false or throw. CONTEXT_FIELDS_JSON holds hasUI and cwd, and may hold model,
+# commands (what pi.getCommands() returns) and branch (what
+# ctx.sessionManager.getBranch() returns).
 pi_run() {
   node --input-type=module -e "
     import register from '$1';
     const handlers = {};
-    register({ on: (name, handler) => { handlers[name] = handler; } });
     const [event, fields, answer] = process.argv.slice(1);
+    const given = JSON.parse(fields);
+    register({ on: (name, handler) => { handlers[name] = handler; }, getCommands: () => given.commands ?? [] });
     const confirms = [];
     const notices = [];
     const ctx = {
       cwd: '/',
-      ...JSON.parse(fields),
+      ...given,
+      sessionManager: { getBranch: () => given.branch ?? [] },
       ui: {
         confirm: async (title, message) => {
           confirms.push({ title, message });

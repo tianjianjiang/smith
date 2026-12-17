@@ -1,0 +1,22 @@
+import { expectedAttributionWithEnv } from "../../smith-style/scripts/lib/attribution.mjs";
+import { judgeAttributionCommand, judgeAttributionTool } from "../../smith-style/scripts/lib/attribution-check.mjs";
+import { bashCommand, guardExtension } from "./lib/guard.mjs";
+
+// Pi gives the model to the shell it runs in PI_MODEL and PI_PROVIDER; the
+// guard gives the same to the model sources, from the model of the session.
+function modelEnvironment(ctx) {
+  const environment = {};
+  if (ctx.model?.id) environment.PI_MODEL = ctx.model.id;
+  if (ctx.model?.provider) environment.PI_PROVIDER = ctx.model.provider;
+  return environment;
+}
+
+function judge(event, ctx) {
+  const expectedFor = () => expectedAttributionWithEnv(modelEnvironment(ctx));
+  const command = bashCommand(event);
+  if (command !== null) return judgeAttributionCommand(command, expectedFor);
+  if (event.toolName === "bash") return null;
+  return judgeAttributionTool(event.toolName, event.input, expectedFor);
+}
+
+export default guardExtension({ name: "attribution-guard", judge });
