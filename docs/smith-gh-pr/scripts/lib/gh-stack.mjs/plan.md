@@ -39,3 +39,36 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-17: a command behind a wrapper
+
+### Files that change
+
+- `smith-gh-pr/scripts/lib/gh-stack.mjs`: reads the command with
+  `unwrappedCommandSegments` instead of `commandSegments`.
+- `smith-git/scripts/lib/git-command-tokenizer.mjs`: see
+  `docs/smith-git/scripts/lib/git-command-tokenizer.mjs/plan.md`.
+- `tests/smith-ctx-claude/scripts/gh-stack-guard.sh` and
+  `tests/smith-ctx-pi/scripts/gh-stack-guard.sh`: the cases of `spec.md` of the same date.
+
+### Order of work
+
+1. Commit these documents.
+2. Write the cases and see them fail at `origin/main`.
+3. Change the module until both tests pass.
+
+### Risks
+
+- `unwrappedCommandSegments` also reads inside `sh -c`, `eval` and parentheses,
+  so a tracking-file write inside those is now seen as well; that is more
+  asked, not less.
+
+### Proof
+
+- `sh tests/smith-ctx-claude/scripts/gh-stack-guard.sh` and
+  `sh tests/smith-ctx-pi/scripts/gh-stack-guard.sh` print `PASS`; both fail on
+  the new cases at `origin/main`.
+
+### Definition of done
+
+Unchanged, above.

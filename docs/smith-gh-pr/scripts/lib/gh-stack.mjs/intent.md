@@ -33,3 +33,35 @@ None.
 ## Out of scope
 
 - A change of what the rule forbids.
+
+## 2026-12-17: a command behind a wrapper
+
+### Problem
+
+The module takes a command for `git` or `gh` only when that word comes first.
+So `timeout 30 git rebase --onto …`, a raw-SHA push or a `gh pr create --base …`
+behind `timeout`, `exec` or `nice` is not seen.
+
+### Proposed outcome
+
+A command behind a wrapper that the shared reader looks through is judged like
+a bare one, with the same decisions and texts.
+
+### Affected users and systems
+
+- People who run Claude Code or pi with the guard installed, and their agents.
+- `smith-gh-pr/scripts/lib/gh-stack.mjs`, the shared reader in
+  `smith-git/scripts/lib/git-command-tokenizer.mjs`, and both adapters.
+
+### Constraints
+
+- No text that the guard shows changes.
+- Nothing the guard asks about or advises on today stops being so.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- A command nested so deeply that the reader gives up: the guard behaves as it did.
