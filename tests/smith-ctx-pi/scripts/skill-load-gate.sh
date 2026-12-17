@@ -89,6 +89,18 @@ for bad in "file://%zz/skills/smith-git/SKILL.md" "file://remote-host/skills/smi
   if printf '%s' "$out" | grep -q 'the guard failed'; then fail "a malformed file URL must not make the guard fail ($bad): $out"; fi
 done
 
+# pi turns a no-break or other Unicode space of a path into an ASCII space first, and it does not trim:
+# a skill registered under a folder with a space loads through a no-break space, a padded path loads nothing
+SPACED=$(fields "$(with_path "$(read_in_full smith-git)" "$(printf '/skills/smith\302\240git/SKILL.md')")" ui | sed 's#/skills/smith-git/SKILL.md#/skills/smith git/SKILL.md#')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$SPACED") || fail "crashed on a path with a no-break space"
+pi_expect "a no-break space reads as the ASCII space of the registered path" '"result":null' "$out"
+PADDED=$(with_path "$(read_in_full smith-git)" " /skills/smith-git/SKILL.md")
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$PADDED" ui)") || fail "crashed on a padded path"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "pi does not trim a path, so a padded path must load nothing: $out"
+NBSP_URL=$(fields "$(with_path "$(read_in_full smith-git)" "$(printf 'file:///skills/smith\302\240git/SKILL.md')")" ui | sed 's#/skills/smith-git/SKILL.md#/skills/smith git/SKILL.md#')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$NBSP_URL") || fail "crashed on a file URL with a no-break space"
+pi_expect "the space is normalised before the URL is converted" '"result":null' "$out"
+
 # a read that pi cut short (details.truncation) is no full read
 CUT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[1].message.details = { truncation: { truncated: true, truncatedBy: "lines" } }; console.log(JSON.stringify(b))')
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$CUT" ui)") || fail "crashed on a truncated read"

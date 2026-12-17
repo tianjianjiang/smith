@@ -177,7 +177,7 @@ runs for every tool, so a bug in it blocks every call: recover as under
 pull request write, a message to another person, a write of a `SKILL.md`)
 while the skill that governs it is not loaded. In pi a skill counts as loaded
 when, on the current branch of the session, an earlier assistant message read
-its `SKILL.md` in full (no `offset`, no `limit`; the path is read as pi's read tool reads it: a leading `@` is dropped, then `~/` is expanded, then a `file://` URL is converted) and the result is neither an error nor cut short (`details.truncation`),
+its `SKILL.md` in full (no `offset`, no `limit`; the path is read as pi's read tool reads it: Unicode spaces become ASCII spaces, a leading `@` is dropped, `~/` is expanded, then a `file://` URL is converted (no trimming)) and the result is neither an error nor cut short (`details.truncation`),
 or a `/skill:«name»` command was expanded into a user message. Skills that
 Claude Code always loads count for nothing here: the table's `alwaysLoaded` is
 not used. A command wrapped in shells too deeply to scan is put to the user in

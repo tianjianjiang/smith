@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const UNICODE_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
 const SKILL_COMMAND_OPENING = /^<skill name="([^"]+)" location="[^"]+">/;
 
 function canonical(path) {
@@ -23,7 +24,8 @@ function fileUrlPath(path) {
 }
 
 function resolvedPath(path, cwd) {
-  const unprefixed = path.startsWith("@") ? path.slice(1) : path;
+  const spaced = path.replace(UNICODE_SPACES, " ");
+  const unprefixed = spaced.startsWith("@") ? spaced.slice(1) : spaced;
   const homed = unprefixed.startsWith("~/") ? resolve(homedir(), unprefixed.slice(2)) : unprefixed;
   const expanded = fileUrlPath(homed);
   if (expanded === null) return null;
