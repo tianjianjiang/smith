@@ -55,3 +55,28 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-17 — Worker interactive-authentication channel
+
+### Files that change
+
+- `smith-ctx-orca/SKILL.md`: one new section "Reaching the User".
+- `docs/smith-ctx-orca/`: these documents.
+
+### Order of work
+
+1. `docs(smith-ctx-orca): intent, spec, plan for worker interactive-auth channel`
+2. The skill change, together with the other skills of this package.
+
+### Risks
+
+- None specific; the section states an Orca capability.
+
+### Proof
+
+12. `git grep -c 'Reaching the User' -- smith-ctx-orca/SKILL.md && git grep -c 'orca orchestration ask' -- smith-ctx-orca/SKILL.md`
+    Expected: at least 1 each.
+
+### Definition of done
+
+Per `smith-dev`, `smith-preflight` and `smith-review`.

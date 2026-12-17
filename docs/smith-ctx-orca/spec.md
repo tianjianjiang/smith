@@ -70,3 +70,17 @@ queries that should trigger the skill and queries that should not.
 - Given the file
 - When Proof command 6 runs `sh tools/eval/run.sh skill-trigger` on it
 - Then the run reports no wrong trigger beyond the recorded baseline
+
+## 2026-12-17 — Worker interactive-authentication channel
+
+### §reaching-the-user-orca
+
+**EARS**: `smith-ctx-orca/SKILL.md` shall contain a section "Reaching the
+User" stating that a worker asks its coordinator with
+`orca orchestration ask` and ends its turn.
+
+**GWT**:
+- Given `smith-ctx-orca/SKILL.md`
+- When Proof command 12 searches for "Reaching the User" and
+  "orca orchestration ask"
+- Then both are present once

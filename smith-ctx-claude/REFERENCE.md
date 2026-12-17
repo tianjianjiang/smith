@@ -279,6 +279,11 @@ https://code.claude.com/docs/en/changelog on 2026-12-07):
 - `"medium"`: comparison across 2-5 files, pattern matching
 - `"very thorough"`: codebase-wide audit, architecture survey — reserve for genuine unknowns
 
+**Reaching the User:**
+- A Claude Code subagent has no `AskUserQuestion`; work that may need the
+  user stays in the main conversation or goes to a delegate that can reach
+  the user.
+
 ## /goal — Autonomous Completion Conditions
 
 `/goal <condition>` (v2.1.139+) sets a session-scoped completion condition. After each turn a small fast model (defaults to Haiku) checks whether the condition holds. "No" feeds the reason back as guidance and starts another turn; "yes" clears the goal. Persistent autonomous work without per-turn prompting.

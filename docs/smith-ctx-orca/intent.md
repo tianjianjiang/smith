@@ -43,3 +43,33 @@ for any agent Orca hosts.
 - Any change of `smith-checkpoint/SKILL.md`.
 - Launching a successor from a hook (`smith-ctx-claude/scripts/enforce-clear.sh`).
 - A launch that carries the profile of a Claude Code session.
+
+## 2026-12-17: worker interactive-authentication channel
+
+### Problem
+
+`smith-ctx-orca/SKILL.md` does not state how an Orca worker that
+encounters an interactive step it cannot complete reaches the user.
+
+### Proposed outcome
+
+- A section "Reaching the User" in `smith-ctx-orca/SKILL.md` stating that
+  the worker asks its coordinator with `orca orchestration ask` and ends
+  its turn.
+
+### Affected users and systems
+
+- Every Orca-hosted session that dispatches workers.
+
+### Constraints
+
+- The text names only Orca facts.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The general criterion: `smith-ctx/SKILL.md`.
+- Claude Code mechanics: `smith-ctx-claude/REFERENCE.md`.

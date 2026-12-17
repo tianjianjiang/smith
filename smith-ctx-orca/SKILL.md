@@ -18,6 +18,11 @@ Start the successor in the same worktree:
 4. When the reply is lost, re-issue the same command with `--retry-launch «operationId»` from the error; never launch again without it
 5. State in the reply that the successor started (`outcome.kind` says chat or terminal), then do no further work in this session
 
+## Reaching the User
+
+A worker that needs the user asks its coordinator with
+`orca orchestration ask` and ends its turn.
+
 ## Related
 
 - @smith-ctx/SKILL.md - what a handoff keeps and omits

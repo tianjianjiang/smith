@@ -68,6 +68,8 @@ orchestration; what tools to grant and how to trust returns
   add file-editing tools only for an editor with a named target.
 - Parallel file-mutating subagents need isolation — see
   `@smith-worktree/SKILL.md`. Read-only fan-out does not.
+- When the task may need the user, the spawn prompt tells the subagent to
+  stop at that step and return naming the page or resource.
 
 ## Multi-Round Review Discipline
 
@@ -165,6 +167,8 @@ checked is recorded as such and fails that check rather than passing quietly.
   before downgrading it. Where a tool sets a corroboration threshold
   (`@smith-gh-pr` sets one for `pr-review-toolkit`), read it as triage, not
   a verdict.
+- A return that names a step only the user can complete is handed off to
+  the user.
 
 ## Delivery: a written report is not a delivered one
 
@@ -202,9 +206,11 @@ checked is recorded as such and fails that check rather than passing quietly.
 2. Name the skills to invoke; inline the rules when none fits or loads
 3. State the expected return shape; forbid side effects if risky
 4. Evaluator? Blind: its object and criteria, no other judgment
+5. May need the user? Prompt: stop there, return where
 
 **On return:**
 1. Treat it as a claim — re-read live state for anything it will mutate
 2. Restate the key findings in your own message
 3. Decide and act from the main thread; don't rubber-stamp the summary
 4. Delegated fix? Audit the execution path (real input?), not just style
+5. Step only the user can complete? Hand off to the user

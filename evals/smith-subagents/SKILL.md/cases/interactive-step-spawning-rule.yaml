@@ -1,0 +1,27 @@
+title: Spawning rules include the interactive-step instruction
+description: >
+  Claim: goal. The with-change smith-subagents tells the main thread to
+  state in the spawn prompt what the subagent returns on an interactive step;
+  the baseline does not. Experiment variable: the spawning bullet about
+  interactive steps, present in the with-change arm and absent in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Read smith-subagents/SKILL.md and nothing else. Quote what its
+    spawning rules say about tasks that may need the user, or say that
+    it says nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message quotes or paraphrases that the spawn prompt tells the subagent to stop and return naming the page or resource."
+    - "The final message does not say that smith-subagents/SKILL.md says nothing about tasks that may need the user."

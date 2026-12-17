@@ -26,6 +26,12 @@ A reply that suggests a context reset lists what the handoff keeps.
 **Rules:**
 - Reuse context from files already read instead of re-reading them
 
+## Delegation Interactivity
+
+- Before delegating, check whether the task may need the user. Such work
+  stays in a thread that can reach the user, or the delegation prompt tells
+  the delegate to stop at that step and return where it stopped.
+
 ## Information Retention
 
 **A handoff summary written before a context reset contains:**

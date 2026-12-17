@@ -85,3 +85,17 @@ shall not change.
 The requirement is §claude-reset-actor of `docs/smith-ctx/spec.md`, section
 dated 2026-12-15; its scenario is carried out by Proof command 4 of
 `docs/smith-ctx/plan.md`, section of the same date.
+
+## 2026-12-17 — Interactive-authentication constraint
+
+### §reaching-the-user-claude
+
+**EARS**: `smith-ctx-claude/REFERENCE.md` "Agent Dispatch Protocol" shall
+contain a "Reaching the User" paragraph stating that a Claude Code subagent
+has no `AskUserQuestion` and that work needing the user stays in the main
+conversation or goes to a delegate with a user-facing channel.
+
+**GWT**:
+- Given `smith-ctx-claude/REFERENCE.md`
+- When Proof command 11 searches for "Reaching the User" and "AskUserQuestion"
+- Then both are present once in "Agent Dispatch Protocol"
