@@ -271,6 +271,13 @@ abstractly or abandoning the task.
 - **Verify, don't assume.** After the user reports done, take a FRESH snapshot
   and confirm the post-login state before continuing — a cached pre-login view
   is a common false positive (`@smith-validation`).
+  When the challenge remains after the user's reply, report what the
+  snapshot shows and ask whether to retry.
+- **Confirm the connection before handing off.** Take a fresh snapshot
+  confirming the challenge page; when it fails or shows another page,
+  restore the connection first. Name the page title to the user.
+- **No browser tool calls during a hand-off.** Make no browser tool call
+  between the hand-off message and the user's reply.
 - **Know the session lifetime.** `--isolated` (required above) gives
   chrome-devtools-mcp a temporary user-data-dir "automatically cleaned up
   after the browser is closed" — the login survives only while that browser
@@ -356,6 +363,8 @@ the choice with the operator and the launch on a supported path.
 3. Missing Playwright build → `install-browser` for that browser
 4. User requires the Vivaldi profile → escape hatch via `--browserUrl`
 
-**On a login wall:** navigate to the login URL → hand off in one message,
-naming the page rather than echoing the URL → verify with a fresh snapshot.
-Never type credentials; never call it blocked without opening the page.
+**On a login wall:** navigate → snapshot confirms the challenge → hand off
+naming the page title → no browser calls until the user replies → snapshot
+confirms post-login state; if the challenge remains, report and ask to
+retry. Never type credentials; never call it blocked without opening the
+page.
