@@ -64,7 +64,7 @@ done
 
 # §repository: the repository the command names is judged, and gh runs in its top level
 mkdir "$SCRATCH/pr-bin" "$SCRATCH/plain"
-printf '#!/bin/sh\ncase "$(pwd -P)" in */prs) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac\n' > "$SCRATCH/pr-bin/gh"
+printf '#!/bin/sh\ncase "$(pwd -P)" in */prs|*/prs/.git) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac\n' > "$SCRATCH/pr-bin/gh"
 chmod +x "$SCRATCH/pr-bin/gh"
 git init -q -b topic "$SCRATCH/prs" && git -C "$SCRATCH/prs" -c user.email=a@b.c -c user.name=x commit -q --allow-empty -m init
 git init -q -b topic "$SCRATCH/clean" && git -C "$SCRATCH/clean" -c user.email=a@b.c -c user.name=x commit -q --allow-empty -m init
@@ -74,6 +74,14 @@ out=$(pi_run "$EXTENSION" "$(pi_bash_event "git -C $SCRATCH/prs branch -m feat/n
 [ "$(pi_field "$out" .result.block)" = true ] || fail "-C naming the repository with an open PR must be blocked: $out"
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "git -C $SCRATCH/clean branch -m feat/new-name")" "$(in_folder "$SCRATCH/prs")") || fail "crashed on -C to a clean repository"
 pi_expect "-C naming a repository without a PR runs" '"result":null' "$out"
+[ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "-C naming a repository without a PR must not ask: $out"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event "git --work-tree=$SCRATCH/clean branch -m feat/new-name")" "$(in_folder "$SCRATCH/prs")") || fail "crashed on --work-tree"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "--work-tree must not move the PR lookup: $out"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event "git --work-tree=$SCRATCH/prs branch -m feat/new-name")" "$(in_folder "$SCRATCH/clean")") || fail "crashed on --work-tree to a folder with a PR"
+pi_expect "--work-tree naming a folder with a PR does not move the lookup to it" '"result":null' "$out"
+[ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "--work-tree must not make it ask: $out"
+out=$(pi_run "$EXTENSION" "$(pi_bash_event "git --git-dir=$SCRATCH/prs/.git branch -m feat/new-name")" "$(in_folder "$SCRATCH/clean")") || fail "crashed on --git-dir"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "--git-dir alone names the repository whose PR is looked up: $out"
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "git -C clean -C ../prs branch -m feat/new-name")" "$(in_folder "$SCRATCH")") || fail "crashed on two -C"
 [ "$(pi_field "$out" .result.block)" = true ] || fail "two -C options must apply in order: $out"
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "git -C $SCRATCH/missing branch -m feat/new-name")" "$(in_folder "$SCRATCH/clean")" true) || fail "crashed on a missing -C folder"

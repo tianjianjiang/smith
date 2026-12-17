@@ -42,6 +42,11 @@ done
 for command in 'timeout 30 git rebase main' 'timeout 30 git status'; do
   out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI") || fail "crashed on $command"
   pi_expect "no dialog for $command" '"result":null' "$out"
+  [ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "$command must not ask: $out"
+done
+for command in "sh -c 'cp notes \"\$1\"' _ /repo/.git/gh-stack" "sh -c 'printf x' > /repo/.git/gh-stack" 'eval eval eval eval eval eval eval eval eval cp x /repo/.git/gh-stack'; do
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI" true) || fail "crashed on $command"
+  [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "$command must be asked: $out"
 done
 
 # §declined and §no-ui
@@ -58,6 +63,7 @@ pi_expect "a failing dialog blocks and names the guard" "gh-stack-guard: the gua
 for command in 'gh pr create --base feat/a' 'git status' 'ls'; do
   out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI") || fail "crashed on $command"
   pi_expect "no dialog for $command" '"result":null' "$out"
+  [ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "$command must not ask: $out"
 done
 out=$(pi_run "$EXTENSION" '{"toolName":"read","input":{"path":"/x"}}' "$UI") || fail "crashed on read"
 pi_expect "another tool runs" '"result":null' "$out"

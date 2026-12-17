@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { gitInvocation, repositoryOptions, unwrappedCommandSegments } from "./git-command-tokenizer.mjs";
+import { commandSegments, gitInvocation, repositoryOptions, unwrappedCommandSegments } from "./git-command-tokenizer.mjs";
 
 const SUBPROCESS_TIMEOUT_MS = 5000;
 const SUBPROCESS_OPTIONS = {
@@ -16,15 +16,40 @@ function git(cwd, options, args) {
   return execFileSync("git", ["-C", cwd, ...options, ...args], SUBPROCESS_OPTIONS).trim();
 }
 
+// The command as typed and behind wrappers: the unwrapped reading drops what
+// follows a shell script and anything past its depth limit, so a rename that
+// either reading finds is judged.
 function branchInvocations(command) {
   const invocations = [];
-  for (const tokens of unwrappedCommandSegments(command)) {
+  const seen = new Set();
+  for (const tokens of [...commandSegments(command), ...unwrappedCommandSegments(command)]) {
     const parsed = gitInvocation(tokens);
-    if (parsed !== null && parsed.subcommand === "branch") {
-      invocations.push({ args: parsed.args, options: repositoryOptions(parsed.globals) });
-    }
+    if (parsed === null || parsed.subcommand !== "branch") continue;
+    const invocation = { args: parsed.args, options: repositoryOptions(parsed.globals) };
+    const key = JSON.stringify(invocation);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    invocations.push(invocation);
   }
   return invocations;
+}
+
+// The GitHub repository is the one git selects with -C and --git-dir; --work-tree
+// only changes which files a command acts on. With --git-dir git takes the
+// current folder as the work tree, so the git folder is what names the repository.
+function withoutWorkTree(options) {
+  const kept = [];
+  for (let index = 0; index < options.length; index += 1) {
+    if (options[index] === "--work-tree") index += 1;
+    else if (!options[index].startsWith("--work-tree=")) kept.push(options[index]);
+  }
+  return kept;
+}
+
+function pullRequestFolder(cwd, options) {
+  const repositoryOnly = withoutWorkTree(options);
+  const namesGitDir = repositoryOnly.some((option) => option === "--git-dir" || option.startsWith("--git-dir="));
+  return git(cwd, repositoryOnly, ["rev-parse", namesGitDir ? "--absolute-git-dir" : "--show-toplevel"]);
 }
 
 function isRename(argumentTokens) {
@@ -50,7 +75,7 @@ const OPEN_PR_STATE_UNVERIFIABLE = Symbol("open-pr-state-unverifiable");
 // without options that is the session's folder, as before.
 function openPrState(branch, cwd, options) {
   try {
-    const prCwd = options.length > 0 ? git(cwd, options, ["rev-parse", "--show-toplevel"]) : cwd;
+    const prCwd = options.length > 0 ? pullRequestFolder(cwd, options) : cwd;
     if (!prCwd) return OPEN_PR_STATE_UNVERIFIABLE;
     const output = execFileSync(
       "gh",

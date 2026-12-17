@@ -122,7 +122,7 @@ unset GIT_TOPLEVEL_FAIL
 REAL="$(mktemp -d)" || fail "mktemp"
 GITC="git -c user.email=a@b.c -c user.name=x"
 REALBIN="$(mktemp -d)"
-printf '#!/bin/sh\ncase "$(pwd -P)" in */prs) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac\n' > "$REALBIN/gh"
+printf '#!/bin/sh\ncase "$(pwd -P)" in */prs|*/prs/.git) echo "[{\\"number\\":9}]" ;; *) echo "[]" ;; esac\n' > "$REALBIN/gh"
 chmod +x "$REALBIN/gh"
 (
   PATH="$ORIG_PATH"
@@ -136,13 +136,20 @@ real_exit() {
   got=$?
   [ "$got" = "$4" ] || fail "$1 (expected exit $4, got $got: $(cat "$REAL/out"))"
 }
+real_silent() {
+  real_exit "$1" "$2" "$3" 0
+  [ ! -s "$REAL/out" ] || fail "$1: expected no output, got: $(cat "$REAL/out")"
+}
 real_asks() {
   real_exit "$1" "$2" "$3" 0
   grep -q '"permissionDecision":"ask"' "$REAL/out" || fail "$1: expected ask, got: $(cat "$REAL/out")"
 }
 real_exit "-C names a repository with an open PR while the session folder has none" "$REAL/clean" "git -C $REAL/prs branch -m newname" 2
 real_exit "-C names a repository with an open PR, old and new name given" "$REAL/clean" "git -C $REAL/prs branch -m topic newname" 2
-real_exit "-C names a repository without a PR while the session folder has one" "$REAL/prs" "git -C $REAL/clean branch -m newname" 0
+real_silent "-C names a repository without a PR while the session folder has one" "$REAL/prs" "git -C $REAL/clean branch -m newname"
+real_exit "--work-tree naming another folder does not move the PR lookup" "$REAL/prs" "git --work-tree=$REAL/clean branch -m newname" 2
+real_silent "--work-tree naming a folder with a PR does not move the lookup to it" "$REAL/clean" "git --work-tree=$REAL/prs branch -m newname"
+real_exit "--git-dir alone names the repository whose PR is looked up" "$REAL/clean" "git --git-dir=$REAL/prs/.git branch -m newname" 2
 real_exit "two -C options apply in order" "$REAL" "git -C clean -C ../prs branch -m newname" 2
 real_exit "--git-dir with --work-tree names the repository with an open PR" "$REAL/clean" "git --git-dir=$REAL/prs/.git --work-tree=$REAL/prs branch -m newname" 2
 real_exit "timeout and -C together" "$REAL/clean" "timeout 5 git -C $REAL/prs branch -m newname" 2

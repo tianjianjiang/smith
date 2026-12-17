@@ -90,6 +90,6 @@ well as in the command as typed, and give the too-deeply verdict when either hol
 - When `judgeErasure` runs
 - Then it returns the too-deeply verdict.
 
-- Given the same chain ending in `echo re""set`
+- Given the same chain ending in `echo he""llo`
 - When `judgeErasure` runs
 - Then it returns `null`.

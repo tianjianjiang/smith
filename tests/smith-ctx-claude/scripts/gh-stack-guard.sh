@@ -35,6 +35,7 @@ run() { printf '%s' "$2" | node "$HOOK"; }
 advises() {
   out=$(run "$1" "$2") || fail "$1: hook crashed"
   echo "$out" | grep -q 'gh-stack-guard' || fail "$1: expected advisory, got: $out"
+  ! echo "$out" | grep -q 'permissionDecision' || fail "$1: an advisory must not be a permission request, got: $out"
 }
 silent() {
   out=$(run "$1" "$2") || fail "$1: hook crashed"
@@ -89,6 +90,13 @@ GH_STACK_INSTALLED=1 silent "timeout before a rebase without --onto is silent" \
   '{"tool_name":"Bash","tool_input":{"command":"timeout 30 git rebase origin/main"}}'
 GH_STACK_INSTALLED=1 silent "timeout before gh pr create with the default base is silent" \
   '{"tool_name":"Bash","tool_input":{"command":"timeout 30 gh pr create --base main"}}'
+
+GH_STACK_INSTALLED=1 asks "a tracking-file path after the script of sh -c still asks" \
+  '{"tool_name":"Bash","tool_input":{"command":"sh -c '"'"'cp notes \"$1\"'"'"' _ /repo/.git/gh-stack"}}'
+GH_STACK_INSTALLED=1 asks "a redirect to the tracking file after sh -c still asks" \
+  '{"tool_name":"Bash","tool_input":{"command":"sh -c '"'"'printf x'"'"' > /repo/.git/gh-stack"}}'
+GH_STACK_INSTALLED=1 asks "a tracking-file write past the unwrap depth still asks" \
+  '{"tool_name":"Bash","tool_input":{"command":"eval eval eval eval eval eval eval eval eval cp x /repo/.git/gh-stack"}}'
 
 GH_STACK_INSTALLED=1 silent "base equal to default branch is not stacked" \
   '{"tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head child"}}'
