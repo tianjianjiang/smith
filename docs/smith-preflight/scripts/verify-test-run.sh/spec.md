@@ -6,7 +6,8 @@
 > specified in `docs/tools/test/run.sh/spec.md`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
-Every verdict line starts `tests-run-locally`, as `review-converged` does.
+`/smith-preflight` runs in every repository, so the runner's absence is the
+one case that is not applicable. Every verdict line starts `tests-run-locally`, as `review-converged` does.
 
 ## §probe-in-skill
 
@@ -44,12 +45,12 @@ passed on this platform for the tree of `HEAD`, the probe shall print
 ## §verdict-failed-run
 
 **EARS**: While the record says the run failed, the probe shall print
-`tests-run-locally FAIL:` followed by the recorded reason.
+`tests-run-locally FAIL:failed run («reason»)` with the recorded reason.
 
 **GWT**:
 - Given a scratch repository whose `--all` run failed
 - When the probe runs in it
-- Then it prints `tests-run-locally FAIL:` naming `tests-failed`
+- Then it prints `tests-run-locally FAIL:failed run (tests-failed)`
 
 ## §verdict-other-tree
 
@@ -89,6 +90,17 @@ probe shall print `tests-run-locally FAIL:uncommitted changes`.
 - Given a scratch repository with a passing record
 - When the probe runs
 - Then the record and `git status --porcelain` are the same as before
+
+## §no-runner
+
+**EARS**: Where the top level of the checkout has no `tools/test/run.sh`,
+the probe shall print `tests-run-locally N/A:no-runner` and exit 0; no other
+case gives `N/A`.
+
+**GWT**:
+- Given a scratch repository without `tools/test/run.sh`
+- When the probe runs in it
+- Then it prints `tests-run-locally N/A:no-runner` and exits 0
 
 ## §not-a-checkout
 
