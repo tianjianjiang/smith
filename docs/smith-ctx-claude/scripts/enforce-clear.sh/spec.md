@@ -112,6 +112,34 @@ the lock aside, and none shall move a lock that a newer event has taken.
 - When all of them finish
 - Then exactly one answered `dispatch`.
 
+The lock shall use an O_EXCL file (`set -C`) instead of `mkdir`, and
+the EXIT trap shall release the lock only when the file's recorded PID
+matches the current process.
+
+- Given a lock file held by a live process (this test's own PID)
+- When a stop event times out waiting for the lock and the script's EXIT
+  trap fires
+- Then the lock file still exists and its PID is unchanged.
+
+An empty lock file older than one minute shall be recovered.
+
+- Given an empty lock file with a modification time more than one minute ago
+- When an event arrives
+- Then the event is answered by the state, and the empty file is gone.
+
+A fresh empty lock file shall not be recovered.
+
+- Given an empty lock file created just now
+- When an event arrives and the wait ends
+- Then the answer is `unspecified - lock` and the file is unchanged.
+
+A stale recovery guard older than one minute shall be moved aside.
+
+- Given a recovery guard file with a modification time more than one minute
+  ago and a lock file naming a dead process
+- When an event arrives
+- Then the stale guard is gone and the event is answered by the state.
+
 ## EC-8 Orca host (Orca launch)
 
 Where the session is hosted in Orca, that is `ORCA_TERMINAL_HANDLE` is

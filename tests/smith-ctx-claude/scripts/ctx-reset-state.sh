@@ -263,8 +263,7 @@ show_round() {
     echo "stop $file: $(cat "$answers/$file")"
   done
   echo "flags folder, lock, recovery and set-aside entries:"
-  find "$TMP/plans" -maxdepth 2 \( -name '*.lock*' -o -name '*.recover*' -o -name '.set-aside.*' \) -exec ls -ld {} \;
-  find "$TMP/plans" -maxdepth 2 -name pid -exec sh -c 'echo "pid file $1: $(cat "$1")"' _ {} \;
+  find "$TMP/plans" -maxdepth 2 \( -name '*.filelock*' -o -name '*.recover*' -o -name '.set-aside.*' \) -exec ls -ld {} \;
 }
 
 readonly OVERLAPPING_STOPS=20
@@ -287,26 +286,26 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
 done
 pass "overlapping stops of one checkpoint dispatch exactly once"
 
+# Lock held by a live process: use the new .filelock file.
 reach_checkpointed row-lock-live
-mkdir "$TMP/plans/.ctx-reset-state-row-lock-live.lock"
-echo $$ > "$TMP/plans/.ctx-reset-state-row-lock-live.lock/pid"
+echo $$ > "$TMP/plans/.ctx-reset-state-row-lock-live.filelock"
 expect "a lock held by a live process" "unspecified - lock" row-lock-live stop high=1 active=0 dispatch=on worked=0
 expect "the record after the refused event" "state=checkpointed" row-lock-live show
 pass "a lock held by a live process makes the event unspecified and changes nothing"
 
+# Lock whose process is gone.
 reach_checkpointed row-lock-dead
 sh -c 'echo $$' > "$TMP/dead-pid"
-mkdir "$TMP/plans/.ctx-reset-state-row-lock-dead.lock"
-cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-row-lock-dead.lock/pid"
+cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-row-lock-dead.filelock"
 expect "a lock whose process is gone" "dispatch - continued" row-lock-dead stop high=1 active=0 dispatch=on worked=0
-[ ! -e "$TMP/plans/.ctx-reset-state-row-lock-dead.lock" ] || fail "the lock should not stay in place after the event"
+[ ! -e "$TMP/plans/.ctx-reset-state-row-lock-dead.filelock" ] || fail "the lock should not stay in place after the event"
 pass "a lock whose process is gone is moved aside and the event is answered"
 
+# Concurrent recovery with a dead holder.
 for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   session="row-recover-$round"
   reach_checkpointed "$session"
-  mkdir "$TMP/plans/.ctx-reset-state-$session.lock"
-  cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-$session.lock/pid"
+  cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-$session.filelock"
   answers="$TMP/recover-answers-$round"
   mkdir -p "$answers"
   for n in $(seq 1 "$OVERLAPPING_STOPS"); do
@@ -318,3 +317,36 @@ for round in $(seq 1 "$OVERLAPPING_ROUNDS"); do
   [ "$DISPATCHED" -eq 1 ] || fail "recovery round $round: $OVERLAPPING_STOPS stops that all find a dead holder should dispatch once, dispatched $DISPATCHED times"
 done
 pass "stops that all find a dead holder's lock dispatch exactly once"
+
+# release_lock does not release a lock held by another process.
+reach_checkpointed row-pid-guard
+echo $$ > "$TMP/plans/.ctx-reset-state-row-pid-guard.filelock"
+OUT=$("$STATE_SCRIPT" row-pid-guard stop high=1 active=0 dispatch=on worked=0 2>&1)
+[ "$OUT" = "unspecified - lock" ] || fail "pid guard: should answer unspecified, got: $OUT"
+[ -f "$TMP/plans/.ctx-reset-state-row-pid-guard.filelock" ] || fail "pid guard: the EXIT trap should not release a lock it does not own"
+[ "$(cat "$TMP/plans/.ctx-reset-state-row-pid-guard.filelock")" = "$$" ] || fail "pid guard: the lock file should be unchanged"
+pass "the EXIT trap does not release a lock held by another process"
+
+# An empty lock file older than one minute is recovered.
+reach_checkpointed row-empty-old
+touch -t 202601010000 "$TMP/plans/.ctx-reset-state-row-empty-old.filelock"
+expect "an empty old lock file" "dispatch - continued" row-empty-old stop high=1 active=0 dispatch=on worked=0
+[ ! -e "$TMP/plans/.ctx-reset-state-row-empty-old.filelock" ] || fail "an empty old lock file should be recovered"
+pass "an empty lock file older than one minute is recovered"
+
+# A fresh empty lock file is NOT recovered (holder may still be writing).
+reach_checkpointed row-empty-fresh
+: > "$TMP/plans/.ctx-reset-state-row-empty-fresh.filelock"
+expect "a fresh empty lock file" "unspecified - lock" row-empty-fresh stop high=1 active=0 dispatch=on worked=0
+[ -f "$TMP/plans/.ctx-reset-state-row-empty-fresh.filelock" ] || fail "a fresh empty lock file should stay"
+pass "a fresh empty lock file is not recovered"
+
+# A stale recovery guard (older than one minute) is moved aside.
+reach_checkpointed row-stale-guard
+cp "$TMP/dead-pid" "$TMP/plans/.ctx-reset-state-row-stale-guard.filelock"
+echo guard > "$TMP/plans/.ctx-reset-state-row-stale-guard.filelock.recover"
+touch -t 202601010000 "$TMP/plans/.ctx-reset-state-row-stale-guard.filelock.recover"
+expect "a stale guard" "dispatch - continued" row-stale-guard stop high=1 active=0 dispatch=on worked=0
+[ ! -e "$TMP/plans/.ctx-reset-state-row-stale-guard.filelock.recover" ] || fail "the stale guard should be moved aside"
+pass "a stale recovery guard older than one minute is moved aside"
+
