@@ -39,3 +39,37 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-17: the command names the repository
+
+### Files that change
+
+- `smith-git/scripts/lib/amend-shared.mjs`: reads the subcommand's global
+  options with `gitInvocation` and passes `repositoryOptions` to its own git calls.
+- `smith-git/scripts/lib/git-command-tokenizer.mjs`: see
+  `docs/smith-git/scripts/lib/git-command-tokenizer.mjs/plan.md`.
+- `tests/smith-ctx-claude/scripts/amend-shared-commit-guard.sh` and
+  `tests/smith-ctx-pi/scripts/amend-shared-commit-guard.sh`: the cases of
+  `spec.md` of the same date, on real scratch repositories.
+- `docs/smith-git/scripts/lib/amend-shared.mjs/adr/`: one decision.
+
+### Order of work
+
+1. Commit these documents.
+2. Write the cases and see them fail at `origin/main`.
+3. Change the module until both tests pass.
+
+### Risks
+
+- A relative `--git-dir` is read by git relative to the folder after every
+  `-C`; the module hands the options to git unchanged so that git decides.
+
+### Proof
+
+- `sh tests/smith-ctx-claude/scripts/amend-shared-commit-guard.sh` and
+  `sh tests/smith-ctx-pi/scripts/amend-shared-commit-guard.sh` print `PASS`;
+  both fail on the new cases at `origin/main`.
+
+### Definition of done
+
+Unchanged, above.

@@ -39,3 +39,41 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-17: a rename behind a wrapper, and in the named repository
+
+### Files that change
+
+- `smith-git/scripts/lib/branch-rename.mjs`: reads the command with
+  `unwrappedCommandSegments` and `gitInvocation`; passes `repositoryOptions` to
+  its git calls and runs `gh` in the top level that git resolves.
+- `smith-git/scripts/lib/git-command-tokenizer.mjs`: see
+  `docs/smith-git/scripts/lib/git-command-tokenizer.mjs/plan.md`.
+- `tests/smith-ctx-claude/scripts/branch-rename-open-pr.sh` and
+  `tests/smith-ctx-pi/scripts/branch-rename-open-pr.sh`: the cases of `spec.md`
+  of the same date. The stand-in `git` of the Claude test answers
+  `rev-parse --show-toplevel`, which the module now asks for when options name a repository.
+
+### Order of work
+
+1. Commit these documents.
+2. Write the cases and see them fail at `origin/main`.
+3. Change the module until both tests pass.
+
+### Risks
+
+- `--work-tree` is not passed to the call that finds where `gh` runs; with
+  `--git-dir` that call asks for the git folder, because git takes the current
+  folder as the work tree when none is given.
+- The command is read as typed and behind wrappers, and a rename found by
+  either is judged, so no decision of `origin/main` is lost.
+
+### Proof
+
+- `sh tests/smith-ctx-claude/scripts/branch-rename-open-pr.sh` and
+  `sh tests/smith-ctx-pi/scripts/branch-rename-open-pr.sh` print `PASS`; both
+  fail on the new cases at `origin/main`.
+
+### Definition of done
+
+Unchanged, above.

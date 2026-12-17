@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { commandSegments } from "../../../smith-git/scripts/lib/git-command-tokenizer.mjs";
+import { commandSegments, unwrappedCommandSegments } from "../../../smith-git/scripts/lib/git-command-tokenizer.mjs";
 
 const CONFIG_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -82,7 +82,10 @@ function defaultBranch(cwd) {
 function classify(command, cwd) {
   let resolvedDefaultBranch;
   let advisory = false;
-  for (const tokens of commandSegments(command)) {
+  // As typed and behind wrappers: the unwrapped reading drops what follows a
+  // shell script and anything past its depth limit, so neither reading alone
+  // keeps every decision the as-typed reading made.
+  for (const tokens of [...commandSegments(command), ...unwrappedCommandSegments(command)]) {
     if (rebasesOnto(tokens)) return "ask";
     if (pushesRawShaRefspec(tokens)) return "ask";
     if (touchesTrackingFile(tokens)) return "ask";

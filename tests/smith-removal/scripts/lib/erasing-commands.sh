@@ -71,6 +71,15 @@ while IFS="$TAB" read -r expectation name command; do
   esac
 done < "$DEEP_CASES"
 
+# §too-deep-quoted: the fallback reads the command with its quotes removed
+WRAPPERS_EIGHT="env env env env env env env"
+for head in "exec" "timeout 5" "gtimeout 5" "env"; do
+  out=$(verdict "$head $WRAPPERS_EIGHT env git re\"\"set --hard") || fail "the module crashed on a quote-spelled command behind $head"
+  printf '%s' "$out" | grep -qF 'too deeply' || fail "a quote-spelled command behind $head and eight wrappers must get the too-deeply verdict, got: $out"
+done
+out=$(verdict "exec $WRAPPERS_EIGHT env echo he\"\"llo") || fail "the module crashed on a quote-spelled word"
+[ "$out" = none ] || fail "a quote-spelled word that names no eraser stays allowed, got: $out"
+
 # §not-a-command
 for argument in undefined 42 null; do
   out=$(node --input-type=module -e "

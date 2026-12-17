@@ -173,7 +173,8 @@ export function judgeErasure(command) {
   if (typeof command !== "string") return null;
   const scans = scansUnderEitherShellReading(command);
   if (scans.some((segments) => segments[UNWRAP_DEPTH_EXCEEDED])) {
-    if (!ERASING_WORD_IN_UNSCANNED_TEXT.test(command)) return null;
+    const withoutQuoting = command.replace(/["'\\]/g, "");
+    if (!ERASING_WORD_IN_UNSCANNED_TEXT.test(command) && !ERASING_WORD_IN_UNSCANNED_TEXT.test(withoutQuoting)) return null;
     return verdict(
       ["a command wrapped too deeply to scan"],
       "this command is wrapped too deeply to scan and names an erasing command; run the inner command directly.",

@@ -56,6 +56,27 @@ pi_expect "another tool runs" '"result":null' "$out"
 out=$(cd "$SCRATCH/alone" && pi_run "$EXTENSION" "$(pi_bash_event "$AMEND")" "$(UI "$SCRATCH/shared")" true) || fail "crashed with another process directory"
 [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "the check must use ctx.cwd, not the process directory: $out"
 
+# §repository: the repository the command names is judged, not pi's folder
+mkdir "$SCRATCH/plain"
+asks() {
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$3")" "$(UI "$2")" true) || fail "$1: crashed"
+  [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "$1: one dialog is expected: $out"
+}
+spared() {
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$3")" "$(UI "$2")") || fail "$1: crashed"
+  [ "$(pi_field "$out" '.confirms.length')" = 0 ] || fail "$1: no dialog is expected: $out"
+}
+asks "-C names a shared repository" "$SCRATCH/alone" "git -C $SCRATCH/shared commit --amend --no-edit"
+spared "-C names an unshared repository" "$SCRATCH/shared" "git -C $SCRATCH/alone commit --amend --no-edit"
+asks "the last of two -C options decides" "$SCRATCH" "git -C alone -C ../shared commit --amend --no-edit"
+spared "the last of two -C options decides (unshared)" "$SCRATCH" "git -C shared -C ../alone commit --amend --no-edit"
+asks "--git-dir and --work-tree name a shared repository" "$SCRATCH/alone" "git --git-dir=$SCRATCH/shared/.git --work-tree=$SCRATCH/shared commit --amend --no-edit"
+asks "a -C path that does not exist cannot be verified" "$SCRATCH/alone" "git -C $SCRATCH/missing commit --amend --no-edit"
+asks "a -C path that is not a repository cannot be verified" "$SCRATCH/alone" "git -C $SCRATCH/plain commit --amend --no-edit"
+asks "timeout is looked through" "$SCRATCH/shared" "timeout 5 git commit --amend --no-edit"
+asks "exec is looked through" "$SCRATCH/shared" "exec git commit --amend --no-edit"
+asks "timeout with a signal option and -C is looked through" "$SCRATCH/alone" "timeout -s KILL 5 git -C $SCRATCH/shared commit --amend --no-edit"
+
 # §independent
 if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE_(CONFIG|PROJECT)' "$EXTENSION" "$CORE" > /dev/null; then fail "the extension or the core names Claude Code"; fi
 

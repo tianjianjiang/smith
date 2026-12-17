@@ -73,3 +73,23 @@ as before the move.
 - When the test reads it
 - Then it holds none of `smith-ctx-claude`, `permissionDecision`, `.claude`,
   `CLAUDE_CONFIG_DIR` and `CLAUDE_PROJECT_DIR`.
+
+## 2026-12-17: a quote-spelled eraser behind a deep chain of wrappers
+
+> The test is `tests/smith-removal/scripts/lib/erasing-commands.sh`; the code is
+> `smith-removal/scripts/lib/erasing-commands.mjs`.
+
+### §too-deep-quoted
+
+**EARS**: When a command is wrapped too deeply to scan, the module shall look
+for an erasing word in the command with its quotes and backslashes removed, as
+well as in the command as typed, and give the too-deeply verdict when either holds one.
+
+**GWT**:
+- Given `exec` or `timeout 5` or `gtimeout 5` or `env`, then eight `env` words, then `git re""set --hard`
+- When `judgeErasure` runs
+- Then it returns the too-deeply verdict.
+
+- Given the same chain ending in `echo he""llo`
+- When `judgeErasure` runs
+- Then it returns `null`.

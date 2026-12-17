@@ -33,3 +33,41 @@ None.
 ## Out of scope
 
 - A change of what the rule forbids.
+
+## 2026-12-17: the command names the repository
+
+### Problem
+
+The module judges the folder the session works in. A command such as
+`git -C «other repository» commit --amend` amends the other repository, so the
+answer is given for the wrong one: a shared commit goes unseen, and an unshared
+one is questioned. An amend behind `timeout` or `exec` is not seen at all.
+
+### Proposed outcome
+
+- The repository judged is the one git itself resolves from the command's own
+  `-C`, `--git-dir` and `--work-tree` options.
+- A path that does not exist, or a folder git cannot read, gets the question
+  that an unreadable state gets today.
+- An amend behind `timeout` or `exec` is judged like any other.
+
+### Affected users and systems
+
+- People who run Claude Code or pi with the guard installed, and their agents.
+- `smith-git/scripts/lib/amend-shared.mjs`, the shared reader of the command in
+  `smith-git/scripts/lib/git-command-tokenizer.mjs`
+  (`docs/smith-git/scripts/lib/git-command-tokenizer.mjs/`), and both adapters.
+
+### Constraints
+
+- No text that the guard shows changes.
+- Nothing the guard asks about today stops being asked about.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- A `cd «folder» &&` before the command, and a `GIT_DIR=«path»` assignment in
+  front of it.

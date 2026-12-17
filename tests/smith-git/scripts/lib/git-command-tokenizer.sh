@@ -181,6 +181,51 @@ assert_json "unwrapped: nested eval inside sh -c is unwrapped recursively" unwra
   '"sh -c \"eval \\\"git branch bad_name\\\"\""' \
   '[["git","branch","bad_name"]]'
 
+assert_json "unwrapped: timeout skips its duration" unwrappedCommandSegments \
+  '"timeout 5 git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: timeout skips a value flag and its duration" unwrappedCommandSegments \
+  '"timeout -s KILL 5 git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: timeout skips attached and standalone flags" unwrappedCommandSegments \
+  '"timeout --signal=KILL --foreground -k 1 5 git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: gtimeout is read like timeout" unwrappedCommandSegments \
+  '"gtimeout 30 git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: exec is looked through" unwrappedCommandSegments \
+  '"exec git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: exec -a takes a value" unwrappedCommandSegments \
+  '"exec -a name git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: wrappers compose (nice, timeout, env)" unwrappedCommandSegments \
+  '"nice -n 5 timeout 5 env X=1 git branch x"' \
+  '[["git","branch","x"]]'
+assert_json "unwrapped: timeout with a duration only is kept as it is" unwrappedCommandSegments \
+  '"timeout 5"' \
+  '[["timeout","5"]]'
+assert_json "unwrapped: timeout wrapping a shell string is unwrapped" unwrappedCommandSegments \
+  '"timeout 5 sh -c \"git branch x\""' \
+  '[["git","branch","x"]]'
+
+assert_json "unwrapped: sudo skips the value of --other-user, --role and --type" unwrappedCommandSegments \
+  '"timeout 5 sudo --other-user bob --role r --type t echo x"' \
+  '[["echo","x"]]'
+assert_json "unwrapped: sudo skips the value of -r and -t" unwrappedCommandSegments \
+  '"sudo -r admin -t admin_t echo x"' \
+  '[["echo","x"]]'
+
+assert_json "gitInvocation keeps the global options apart" gitInvocation \
+  '["git","-C","/a","-c","x=y","--git-dir=/g","commit","--amend"]' \
+  '{"globals":["-C","/a","-c","x=y","--git-dir=/g"],"subcommand":"commit","args":["--amend"]}'
+assert_json "gitInvocation of a command that is not git is null" gitInvocation '["echo","git","commit"]' 'null'
+assert_json "gitInvocation without a subcommand is null" gitInvocation '["git","-C","/a"]' 'null'
+assert_json "repositoryOptions keeps only the options that select a repository, in order" repositoryOptions \
+  '["-C","/a","-c","x=y","--no-pager","--git-dir=/g","--work-tree","/w","-C","b"]' \
+  '["-C","/a","--git-dir=/g","--work-tree","/w","-C","b"]'
+assert_json "repositoryOptions of no global option is empty" repositoryOptions '[]' '[]'
+
 depth_exceeded=$(node --input-type=module -e "
   import { UNWRAP_DEPTH_EXCEEDED, unwrappedCommandSegments } from \"$MODULE\";
   let cmd = 'echo done';
