@@ -53,6 +53,18 @@ working directory.
 - When the action runs with no input
 - Then the step succeeds.
 
+## §root-not-an-option
+
+If `root` begins with `-`, the action shall fail with exit status 2, print a
+line starting `verify-anchors action:` and run no check.
+
+- Given the input `root` set to `--signatures`
+- When the action runs
+- Then the step fails. The line printed is `verify-anchors action: root must be
+  a folder path, not an option: --signatures`; the same holds for `--help`,
+  which the script would otherwise answer with its usage text and exit 0
+  without checking.
+
 ## §fixture-valid
 
 When `anchor-fixture.sh «folder» valid` runs, it shall make `«folder»` a clean

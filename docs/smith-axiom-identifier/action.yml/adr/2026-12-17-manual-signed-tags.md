@@ -22,6 +22,6 @@ In the context of releasing the action under exact version tags, facing a choice
 - A release workflow on a pushed tag. Pro: repeatable. Con: another workflow to pin and keep, and a workflow-created release cannot carry the maintainer's signature on the tag.
 - A release tool such as release-please. Con: an extra dependency to pin, with no evidence of need for one action and few releases.
 
-**Decision outcome.** Chosen option: manual. Before the tag, `gh run list` shows a successful CI run of the push to `main` that made the commit. The release notes hold the tag and the full commit hash, the changes since the previous tag by their effect on callers, the input and the exit statuses, what the caller must have, the `uses:` line to pin, and the command that records the pin.
+**Decision outcome.** Chosen option: manual. Before the tag, `gh run list` shows a successful CI run of the push to `main` that made the commit. The tag message and the release notes are shown to the owner first; then the tag is pushed and the release is made with `gh release create «tag» --verify-tag`.
 
 **Consequences.** The notes and the tag message are payloads and are shown first. A wrong release needs a new version.

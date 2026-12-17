@@ -22,6 +22,6 @@ In the context of a composite action that checks the caller's checkout, facing a
 - No input. Pro: no interface. Con: the stale fixture would have to be put into the workspace the other steps use.
 - An input for `--signatures` or other options. Con: signatures stay smith's own check; no caller asked for another option.
 
-**Decision outcome.** Chosen option: `root`, default `.`. The action runs the script in default mode only. The value reaches the script through an environment variable, not through the script text.
+**Decision outcome.** Chosen option: `root`, default `.`. The action runs the script in default mode only. The value reaches the script through an environment variable, not through the script text. A value that begins with `-` is refused with exit status 2, because the script would read it as an option such as `--signatures` or `--help`; a folder whose name begins with a dash is passed as `./«name»`.
 
 **Consequences.** Removing or renaming `root`, or changing its default, is a change after which a caller's passing workflow can fail. A new optional input is a compatible change.

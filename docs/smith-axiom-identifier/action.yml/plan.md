@@ -8,13 +8,14 @@
 - `smith-axiom-identifier/action.yml`: a composite action with the input `root`
   (default `.`) and one step that runs
   `"$GITHUB_ACTION_PATH/scripts/verify-anchors.sh"` with `sh`. The input goes
-  through an environment variable, not into the script text.
+  through an environment variable, not into the script text, and a value that
+  begins with `-` is refused with exit status 2 before the script runs.
 - `tools/test/helpers/anchor-fixture.sh`: makes a valid or a stale fixture
   repository.
 - `tests/tools/test/helpers/anchor-fixture.sh`: its test, written first.
 - `.github/workflows/ci.yml`: a job `action` that builds the fixtures, runs the
-  action on each by `uses: $/smith-axiom-identifier`, and on the repository
-  itself with no input.
+  action on each by `uses: $/smith-axiom-identifier`, with `root: --signatures`
+  (expected to fail), and on the repository itself with no input.
 - `docs/.github/workflows/ci.yml/`: a spec for the `action` job, and `adr/`
   with the decisions on required checks and immutable releases.
 - `docs/smith-axiom-identifier/action.yml/`: these documents and `adr/` with
@@ -57,6 +58,9 @@
 - On the pull request, the job `action` succeeds: its step "The action passes a
   valid anchor" succeeds, "The action fails a stale anchor" has the outcome
   `failure` and "Require that the stale anchor failed the action" is skipped.
+- The run line of the action, run by hand with `GITHUB_ACTION_PATH` set, exits
+  0 on the valid fixture, 1 on the stale one, and 2 for the values
+  `--signatures` and `--help`.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0, which is
   also what the step "The action checks this repository by default" shows.
 
