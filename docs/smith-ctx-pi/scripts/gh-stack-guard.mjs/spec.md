@@ -63,3 +63,14 @@ handler.
 - Given the extension named by its absolute path and a scratch agent folder
 - When `tools/test/helpers/pi-loader.sh` runs
 - Then it reports no error; it skips when no pi is on `PATH`.
+
+## Added on 2026-12-17: the suggestion
+
+## §suggestion
+
+**EARS**: When a `bash` `tool_result` is a `gh pr create` with a non-default `--base` while the `gh stack` extension is installed, the extension shall append the core's suggestion to the result as one text block.
+
+**GWT**:
+- Given the result of `gh pr create --base feat/a` with `gh stack` installed and a default branch that is not `feat/a`
+- When the `tool_result` handler runs
+- Then the result holds its text and a second block that starts `gh-stack-guard: this command hand-builds a stacked pull request`; with no `gh stack`, or the default base, nothing is added.
