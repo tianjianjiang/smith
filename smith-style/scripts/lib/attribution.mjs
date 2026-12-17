@@ -18,11 +18,18 @@ function escapeRegExp(text) {
 }
 
 export function expectedAttribution(...modelSourceArguments) {
+  return expectedAttributionWithEnv({}, ...modelSourceArguments);
+}
+
+// `extraEnvironment` is added to the environment of the model sources, so a
+// harness that knows its model can tell the sources without a shell variable.
+export function expectedAttributionWithEnv(extraEnvironment, ...modelSourceArguments) {
   let value = "";
   try {
     value = execFileSync("bash", [ATTRIBUTION_PROGRAM, "value", ...modelSourceArguments], {
       cwd: tmpdir(),
       encoding: "utf-8",
+      env: { ...process.env, ...extraEnvironment },
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {

@@ -93,7 +93,7 @@ Use this format in plan files for trackable progress:
   a plan that names `/smith-ship`, is not approving the push
   (@smith-guidance/SKILL.md Safety Rules).
 - In Claude Code, `skill-load-gate` refuses `git push` and `gh pr create`
-  until `smith-ship` is loaded (`smith-ctx-claude/skill-gate.json`), and
+  until `smith-ship` is loaded (`smith-guidance/skill-gate.json`), and
   `/smith-preflight` gives `NO-GO` until a converged `/smith-review`
   receipt names the change.
 
