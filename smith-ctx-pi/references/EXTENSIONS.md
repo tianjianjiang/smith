@@ -184,6 +184,52 @@ not used. A command wrapped in shells too deeply to scan is put to the user in
 a dialog. Rules that name Claude Code tools (a subagent spawn, a web fetch, plan
 mode) match nothing in pi.
 
+## Advisories
+
+Nine more extensions only tell: they never block and open no dialog. Each is its
+own file over a neutral core, and each is the pi counterpart of a Claude Code hook.
+
+**On the result of a tool call** (`tool_result`, frame `scripts/lib/advisory.mjs`):
+the message is appended to the result as one text block after the original
+content, with `isError` and the details kept. When judging fails, the result stays
+as it is and one notice `«guard»: the advisory failed: «first line of the error»`
+shows while a UI exists; an advisory does not claim to be fail-closed.
+
+| File | Core | Tool | Tells |
+| --- | --- | --- | --- |
+| `inline-comment-lint.mjs` | `smith-standards/scripts/lib/inline-comments.mjs` | `write`, `edit` | an edit adds a comment block to a code file |
+| `coined-shorthand-lint.mjs` | `smith-standards/scripts/lib/coined-shorthand.mjs` | `write`, `edit` | an edit adds two or more coined labels such as `T1` |
+| `post-merge-pull-reminder.mjs` | `smith-git/scripts/lib/post-merge.mjs` | `bash` | a `gh pr merge` ran: pull the default branch (no Claude Code worktree sentence) |
+| `coderabbit-status-check.mjs` | `smith-gh-pr/scripts/lib/coderabbit-status.mjs` | `bash` | a `coderabbit review --agent` ran: check its status first |
+| `skill-lint.mjs` | `smith-skills/scripts/lib/skill-lint.mjs` | `write`, `edit` of a `SKILL.md` | the skill file breaks a lint rule |
+| `gh-stack-guard.mjs` (a second handler) | `smith-gh-pr/scripts/lib/gh-stack.mjs` | `bash` | a `gh pr create` with a non-default `--base`: prefer `gh stack` |
+
+The ones that judge a successful run (`post-merge-pull-reminder`,
+`coderabbit-status-check`, `skill-lint`) say nothing when the call failed. A
+write is judged from `input.content` or from the `newText` of each entry of
+`input.edits`, the file kind from `input.path`.
+
+**Before a run** (`before_agent_start`): `context-warning.mjs`, core
+`smith-ctx/scripts/lib/context-warning.mjs`, adds one message when the context
+usage (`ctx.getContextUsage().percent`) enters a band: 50 to 54 percent advises
+`/compact`, 55 to 59 percent `/compact` or `/new`, 60 percent and over says to
+checkpoint and start a new session with `/new`. A band is said once; the usage
+falling below 50 percent starts it again. A run that a custom message starts is
+skipped.
+
+**At the end of a run** (`agent_before_settle`): `skill-claim-lint.mjs` (core
+`smith-skills/scripts/lib/skill-claims.mjs`) asks for one more turn, with one custom
+message, when the last message says `using @skill` for a skill of this repository
+that is not loaded (the layer 3 notion of loaded); a settle that follows that
+continuation in the same run asks for nothing, and the next run is judged anew. A
+name that is no skill of this repository only gets a notice.
+`volatile-artifact-guard.mjs` (core `smith-removal/scripts/lib/volatile-paths.mjs`)
+shows one notice listing the files the session wrote under `/tmp`, `/private/tmp`
+and the Downloads folder; the same list is not shown twice, and nothing continues.
+
+Install, load failures and recovery are as for the guards above; an advisory that
+is not loaded leaves its note unsaid and nothing else.
+
 ## What this does not cover
 
 A guard sees the calls that pass through pi's `tool_call` event of the

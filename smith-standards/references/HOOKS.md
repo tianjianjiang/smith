@@ -14,7 +14,9 @@ and `smith-git/references/HOOKS.md` cover hooks owned by those skills.
 
 ## inline-comment-lint
 
-**inline-comment-lint** (`smith-standards/scripts/inline-comment-lint.mjs`)
+**inline-comment-lint** (`smith-standards/scripts/inline-comment-lint.mjs`, the
+Claude Code adapter of the core `smith-standards/scripts/lib/inline-comments.mjs`;
+the pi adapter is `smith-ctx-pi/scripts/inline-comment-lint.mjs`)
 — PreToolUse guard (matcher `Edit|Write|NotebookEdit`) that, for code files
 only, counts the **comment blocks** a single edit adds and emits an
 **advisory** reminder of the "Inline Comments" rule of `smith-standards/SKILL.md`

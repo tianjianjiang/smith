@@ -40,3 +40,9 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## Added on 2026-12-17: the suggestion
+
+Files that change, in addition: `smith-ctx-pi/scripts/gh-stack-guard.mjs` registers a `tool_result` handler over the same core (the frame is `docs/smith-ctx-pi/scripts/lib/advisory.mjs/`); `tests/smith-ctx-pi/scripts/gh-stack-guard.sh` gains the cases of `§suggestion`.
+
+Proof, in addition: `sh tests/smith-ctx-pi/scripts/gh-stack-guard.sh` prints `PASS: pi gh-stack-guard; pi loads it`.

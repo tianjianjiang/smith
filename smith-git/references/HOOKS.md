@@ -84,7 +84,9 @@ not attempted here.
 ## post-merge-pull-reminder
 
 **post-merge-pull-reminder** (`smith-git/scripts/hooks/post-merge-pull-reminder.mjs`,
-using shared helpers from `smith-git/scripts/lib/git-command-tokenizer.mjs`)
+the Claude Code adapter of the core `smith-git/scripts/lib/post-merge.mjs`, which adds one
+sentence about Claude Code's worktree tools; the pi adapter is
+`smith-ctx-pi/scripts/post-merge-pull-reminder.mjs`)
 — PostToolUse guard (matcher `Bash`) that emits an **advisory** after a
 `gh pr merge` runs, reminding the session to fast-forward-only pull the
 repository's default branch in the primary checkout — the decide-and-do rule

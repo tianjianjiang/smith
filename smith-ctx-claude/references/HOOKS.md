@@ -372,7 +372,9 @@ tool's native 1–4-question behaviour.
 
 ## volatile-artifact-guard
 
-**volatile-artifact-guard** (`smith-ctx-claude/scripts/volatile-artifact-guard.mjs`)
+**volatile-artifact-guard** (`smith-ctx-claude/scripts/volatile-artifact-guard.mjs`, over the
+core `smith-removal/scripts/lib/volatile-paths.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/volatile-artifact-guard.mjs`)
 — Stop/SubagentStop/SessionEnd guard that streams the transcript and, if the
 session wrote files under volatile prefixes (`/tmp`, `~/Downloads`,
 `$CLAUDE_JOB_DIR/tmp`), prints an **advisory** `systemMessage` listing them so
@@ -391,19 +393,23 @@ action it guards is unrecoverable; when `gh` is not installed it allows
 
 ## coined-shorthand-lint
 
-**coined-shorthand-lint** (`smith-ctx-claude/scripts/coined-shorthand-lint.mjs`)
+**coined-shorthand-lint** (`smith-ctx-claude/scripts/coined-shorthand-lint.mjs`, over the
+core `smith-standards/scripts/lib/coined-shorthand.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/coined-shorthand-lint.mjs`)
 — PreToolUse guard (matcher `Edit|Write|NotebookEdit`) that emits an
 **advisory** when an edit introduces a cluster of meaningless coined labels
 matching `[A-Z][0-9]{1,2}` (e.g. `T1`, `S5`) — the internal index codes
 `smith-standards` says to replace with a term the field or the team already uses. Fires at
 `minDistinctTokens` distinct labels (default 2) so an incidental single use is
 not flagged; genuinely-standard tokens go in
-`smith-ctx-claude/coined-shorthand-config.json`'s allowlist. Advisory only,
+`smith-standards/coined-shorthand-config.json`'s allowlist. Advisory only,
 never blocks (a script cannot tell a meaningless code from a meaningful one).
 
 ## skill-lint
 
-**skill-lint** (`smith-ctx-claude/scripts/skill-lint.mjs`) checks skill files
+**skill-lint** (`smith-ctx-claude/scripts/skill-lint.mjs`, over the core
+`smith-skills/scripts/lib/skill-lint.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/skill-lint.mjs`) checks skill files
 against the rule that a `SKILL.md` holds no point-in-time content (decision
 ADR-004 in `smith-ctx-claude/references/design.md`) and the rule that its
 frontmatter `description` says when to use the skill (decision ADR-003): a
@@ -690,7 +696,9 @@ to quote or edit it. Advisory only.
 
 ## skill-claim-lint
 
-**skill-claim-lint** (`smith-ctx-claude/scripts/skill-claim-lint.mjs`) — Stop
+**skill-claim-lint** (`smith-ctx-claude/scripts/skill-claim-lint.mjs`, over the
+core `smith-skills/scripts/lib/skill-claims.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/skill-claim-lint.mjs`) — Stop
 guard that **blocks** the end of a turn whose last message says `using @X`
 for a skill of this repository that is not loaded in the session
 (mentioning or reading a skill is not using it). It reads every name of a
@@ -939,7 +947,8 @@ blocks.
 ## coderabbit-status-check
 
 **coderabbit-status-check** (`smith-ctx-claude/scripts/coderabbit-status-check.mjs`,
-using shared helpers from `smith-git/scripts/lib/git-command-tokenizer.mjs`)
+the Claude Code adapter of the core `smith-gh-pr/scripts/lib/coderabbit-status.mjs`; the pi
+adapter is `smith-ctx-pi/scripts/coderabbit-status-check.mjs`)
 — PostToolUse guard (matcher `Bash`) that emits an **advisory** after a
 `coderabbit review --agent` or `cr review --agent` runs, reminding the session
 to validate the output before treating it as a valid review. The advisory
