@@ -5,9 +5,8 @@
 ### Problem
 
 A delegated task that encounters an interactive step the delegate cannot
-complete (interactive authentication, a question only the user can answer)
-has no rule telling the main thread what to include in the spawn prompt or
-how to handle the return. The subagent records the step as blocked and the
+complete has no rule telling the main thread what to include in the spawn
+prompt or how to handle the return. The subagent records the step as blocked and the
 main thread relays it, instead of handing off to the user.
 
 ### Proposed outcome

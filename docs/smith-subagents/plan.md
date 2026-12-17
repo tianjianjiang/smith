@@ -27,7 +27,7 @@
 
 Run in the repository root.
 
-1. `git grep -n 'spawn prompt tells the subagent to stop' -- smith-subagents/SKILL.md`
+1. `git grep -n 'stop at that step and return naming' -- smith-subagents/SKILL.md`
    Expected: one line in "Spawning: scope and tools".
 2. `git grep -n 'step only the user can complete is handed off' -- smith-subagents/SKILL.md`
    Expected: one line in "Returns: findings, not actions".

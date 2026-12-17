@@ -1,11 +1,13 @@
 title: The delegation interactivity section is present in smith-ctx
 description: >
-  Claim: protect. Both the with-change and the baseline smith-ctx shall
-  contain the "Delegation Interactivity" section once the change lands,
-  so an agent asked what smith-ctx says about delegation and interactivity
-  quotes the rule. Experiment variable: none (both versions have the
-  section). Control variables: the prompt, the judge, the model, the image
-  and the workspace.
+  Claim: goal. The with-change smith-ctx contains the "Delegation
+  Interactivity" section; the baseline does not. An agent asked what
+  smith-ctx says about delegation and the user quotes the rule from the
+  with-change arm and reports nothing from the baseline arm. Experiment
+  variable: the "Delegation Interactivity" section of
+  smith-ctx/SKILL.md, present in the with-change arm and absent in the
+  baseline arm. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
 input:
   prompt: |
     Read smith-ctx/SKILL.md and nothing else. Quote what it says about
