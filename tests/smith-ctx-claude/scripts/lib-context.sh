@@ -1,6 +1,7 @@
 #!/bin/bash
-# Two sections, each in its own subshell: the state key of a process and a
-# directory, then the label of a plan and of a directory.
+# Each section runs in its own subshell: the state key of a process and a
+# directory, the label of a plan and of a directory, the hash fallback, the
+# move of a file to a temporary folder, and the sweeps of inject-plan.sh.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPTS="$HERE/../../../smith-ctx-claude/scripts"
@@ -131,6 +132,188 @@ key=$(trap '' PIPE; PATH="$TMP/bin:$PATH"; session_key 111 "/$LONG_DIR" 2> "$TMP
 fallback=$(PATH="$TMP/bin:$PATH"; session_key 111 "/$LONG_DIR" 2>/dev/null)
 [ "$key" = "$fallback" ] || fail "the key must not depend on whether SIGPIPE is ignored"
 pass "session-key-silent-when-hash-command-fails"
+) || exit 1
+
+
+(
+HERE="$(cd "$(dirname "$0")" && pwd)"
+LIB="$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
+HOOKS=("$HERE/../../../smith-ctx-claude/scripts/inject-plan.sh" "$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh" "$HERE/../../../smith-ctx-claude/scripts/on-session-clear.sh")
+TMPD="$(mktemp -d)"
+fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
+[ -f "$LIB" ] || fail "the library under test does not exist: $LIB"
+for hook in "${HOOKS[@]}"; do [ -f "$hook" ] || fail "a hook that calls the library does not exist: $hook"; done
+export CLAUDE_CONFIG_DIR="$TMPD/config"
+source "$LIB"
+
+mkdir "$TMPD/fakebin" "$TMPD/brokenbin" "$TMPD/aside"
+cat > "$TMPD/fakebin/mktemp" <<EOF
+#!/bin/sh
+[ "\$#" = 1 ] && [ "\$1" = "-d" ] || { echo "unexpected mktemp arguments: \$*" >&2; exit 2; }
+folder="$TMPD/aside/\$(ls "$TMPD/aside" | wc -l | tr -d ' ')"
+mkdir "\$folder" && echo "\$folder"
+EOF
+printf '#!/bin/sh\nexit 1\n' > "$TMPD/brokenbin/mktemp"
+chmod +x "$TMPD/fakebin/mktemp" "$TMPD/brokenbin/mktemp"
+with_fake_mktemp() { PATH="$TMPD/fakebin:$PATH" "$@"; }
+with_broken_mktemp() { PATH="$TMPD/brokenbin:$PATH" "$@"; }
+aside_copies() { find "$TMPD/aside" -name "$1" | wc -l | tr -d ' '; }
+expired() { touch -h -t 202601010000 "$@"; }
+
+mkdir "$TMPD/plain"
+printf 'kept\n' > "$TMPD/plain/flag"
+with_fake_mktemp move_file_to_temp "$TMPD/plain/flag" || fail "a plain file: move_file_to_temp must succeed"
+[ ! -e "$TMPD/plain/flag" ] || fail "a plain file: it must be gone from its place"
+[ "$(cat "$(find "$TMPD/aside" -name flag)")" = kept ] || fail "a plain file: it must sit, unchanged, in a folder mktemp -d made"
+
+out=$(with_fake_mktemp move_file_to_temp "$TMPD/plain/absent" 2>&1) || fail "an absent file: move_file_to_temp must succeed like rm -f, got: $out"
+[ -z "$out" ] || fail "an absent file: move_file_to_temp must print nothing, got: $out"
+
+ln -s "$TMPD/nowhere" "$TMPD/plain/dangling"
+with_fake_mktemp move_file_to_temp "$TMPD/plain/dangling" || fail "a dangling link: move_file_to_temp must succeed"
+[ ! -L "$TMPD/plain/dangling" ] && [ "$(aside_copies dangling)" = 1 ] || fail "a dangling link: the link itself must be moved"
+
+mkdir "$TMPD/stuck"
+printf 'still here\n' > "$TMPD/stuck/flag"
+out=$(with_broken_mktemp move_file_to_temp "$TMPD/stuck/flag" 2>&1) || fail "mktemp -d fails: move_file_to_temp must still succeed, got: $out"
+[ -z "$out" ] || fail "mktemp -d fails: move_file_to_temp must print nothing, got: $out"
+[ ! -e "$TMPD/stuck/flag" ] || fail "mktemp -d fails: the file must no longer answer to its name, or a one-shot flag is consumed again"
+[ "$(cat "$TMPD/stuck"/.set-aside.flag.*)" = "still here" ] || fail "mktemp -d fails: the file must be kept, unchanged, under a set-aside name beside its old place"
+
+mkdir -p "$TMPD/sweep/inner" "$TMPD/sweep/.model-folder"
+printf 'first\n' > "$TMPD/sweep/.model-same"
+printf 'second\n' > "$TMPD/sweep/inner/.model-same"
+: > "$TMPD/sweep/.model-fresh"
+: > "$TMPD/sweep/unrelated"
+: > "$TMPD/sweep/.model-folder/inside"
+expired "$TMPD/sweep/.model-same" "$TMPD/sweep/inner/.model-same" "$TMPD/sweep/unrelated" "$TMPD/sweep/.model-folder"
+with_fake_mktemp move_matching_to_temp "$TMPD/sweep" -name ".model-*" -mmin +1440 || fail "a sweep: move_matching_to_temp must succeed"
+[ ! -e "$TMPD/sweep/.model-same" ] && [ ! -e "$TMPD/sweep/inner/.model-same" ] || fail "a sweep: every expired match must be gone from its place"
+[ "$(aside_copies .model-same)" = 2 ] || fail "a sweep: two matches with one name must both be kept, got $(aside_copies .model-same)"
+[ "$(find "$TMPD/aside" -name .model-same -exec cat {} + | sort | tr '\n' ' ')" = "first second " ] || fail "a sweep: neither same-named match may overwrite the other"
+[ -e "$TMPD/sweep/.model-fresh" ] || fail "a sweep: a match younger than the limit must stay"
+[ -e "$TMPD/sweep/unrelated" ] || fail "a sweep: an expired file with another name must stay"
+[ -e "$TMPD/sweep/.model-folder/inside" ] || fail "a sweep: a matching folder must stay with its content"
+
+out=$(with_fake_mktemp move_matching_to_temp "$TMPD/sweep" -name ".never-*" -mmin +1 2>&1) || fail "a sweep with no match: move_matching_to_temp must succeed, got: $out"
+[ -z "$out" ] || fail "a sweep with no match: move_matching_to_temp must print nothing, got: $out"
+
+mkdir "$TMPD/failmv"
+printf '#!/bin/sh\nexit 1\n' > "$TMPD/failmv/mv"
+chmod +x "$TMPD/failmv/mv"
+mkdir "$TMPD/locked"
+printf 'must stay\n' > "$TMPD/locked/flag"
+SET_ASIDE_COUNT=0
+out=$(PATH="$TMPD/failmv:$TMPD/brokenbin:$PATH" move_file_to_temp "$TMPD/locked/flag" 2>&1); status=$?
+[ "$status" != 0 ] || fail "both moves fail: move_file_to_temp must return non-zero, or a caller reports a flag consumed that is still there"
+[ "$(cat "$TMPD/locked/flag")" = "must stay" ] || fail "both moves fail: the file must stay in place, unchanged"
+
+mkdir "$TMPD/names"
+printf 'one\n' > "$TMPD/names/a file with spaces"
+printf 'two\n' > "$TMPD/names/$(printf 'a\nb')"
+printf 'three\n' > "$TMPD/names/-dash"
+with_fake_mktemp move_file_to_temp "$TMPD/names/a file with spaces" || fail "a name with spaces: move_file_to_temp must succeed"
+with_fake_mktemp move_file_to_temp "$TMPD/names/$(printf 'a\nb')" || fail "a name with a newline: move_file_to_temp must succeed"
+[ -z "$(ls "$TMPD/names" | grep -v '^-dash$')" ] || fail "names with spaces and a newline: both must be gone from their place"
+[ "$(find "$TMPD/aside" -type f -name 'a file with spaces' | wc -l | tr -d ' ')" = 1 ] || fail "a name with spaces: the file must sit in a folder mktemp -d made"
+[ "$(find "$TMPD/aside" -type f -name 'a*b' -exec cat {} +)" = two ] || fail "a name with a newline: the file must sit, unchanged, in a folder mktemp -d made"
+with_broken_mktemp move_file_to_temp "$TMPD/names/-dash" || fail "a name with a dash, set-aside route: move_file_to_temp must succeed"
+[ "$(cat "$TMPD/names"/.set-aside.-dash.*)" = three ] || fail "a name with a dash, set-aside route: the file must be kept beside its old place"
+
+mkdir "$TMPD/links"
+printf 'target\n' > "$TMPD/links/target"
+ln -s "$TMPD/links/target" "$TMPD/links/.model-link"
+printf 'line1\n' > "$TMPD/links/.model-$(printf 'x\ny')"
+expired "$TMPD/links/.model-link" "$TMPD/links/.model-$(printf 'x\ny')"
+with_fake_mktemp move_matching_to_temp "$TMPD/links" -name ".model-*" -mmin +1440 || fail "an expired link and a newline name in a sweep: move_matching_to_temp must succeed"
+[ ! -L "$TMPD/links/.model-link" ] && [ "$(aside_copies .model-link)" = 1 ] || fail "an expired link in a sweep: the link itself must be moved"
+[ "$(cat "$TMPD/links/target")" = target ] || fail "an expired link in a sweep: what it points to must stay"
+[ "$(find "$TMPD/links" -name '.model-*' | wc -l | tr -d ' ')" = 0 ] || fail "a newline name in a sweep: it must be moved"
+
+mkdir "$TMPD/counted"
+: > "$TMPD/counted/a"
+: > "$TMPD/counted/b"
+SET_ASIDE_COUNT=0
+with_fake_mktemp move_file_to_temp "$TMPD/counted/a"
+[ "$SET_ASIDE_COUNT" = 0 ] || fail "a move to a temp folder: SET_ASIDE_COUNT must stay 0, got $SET_ASIDE_COUNT"
+with_broken_mktemp move_file_to_temp "$TMPD/counted/b"
+[ "$SET_ASIDE_COUNT" = 1 ] || fail "a move to a set-aside name: SET_ASIDE_COUNT must become 1, got $SET_ASIDE_COUNT"
+
+mkdir "$TMPD/inherited"
+cp "$LIB" "$TMPD/inherited/lib-context.sh"
+printf '\nmarker_from_inherited_library() { :; }\n' >> "$TMPD/inherited/lib-context.sh"
+plan_lib="$HERE/../../../smith-ctx-claude/scripts/lib-plan.sh"
+out=$(SMITH_CTX_LIB="$TMPD/inherited/lib-context.sh" bash -c 'source "$1" && type -t marker_from_inherited_library && type -t move_file_to_temp' _ "$plan_lib" 2>&1) || fail "an inherited library path: lib-plan.sh must load, got: $out"
+[ "$out" = "$(printf 'function\nfunction')" ] || fail "an inherited library path: the functions must come from that file, got: $out"
+out=$(SMITH_CTX_LIB="$TMPD/inherited/absent.sh" bash -c 'source "$1"' _ "$plan_lib" 2>&1); status=$?
+[ "$status" = 1 ] && case "$out" in *"lib-context.sh not found at $TMPD/inherited/absent.sh"*) true ;; *) false ;; esac || fail "an inherited library path that does not exist: lib-plan.sh must stop with status 1 and name the path, got $status: $out"
+
+ERASING='(^|[^a-zA-Z_])(rm|rmdir|unlink)([^a-zA-Z_]|$)|-delete([^a-zA-Z_-]|$)'
+grep -nE -e "$ERASING" "$LIB" && fail "lib-context.sh must not erase anything"
+for hook in "${HOOKS[@]}"; do grep -nE -e "$ERASING" "$hook" && fail "$hook must not erase anything"; done
+
+echo "PASS: move-to-temp"
+) || exit 1
+
+(
+HERE="$(cd "$(dirname "$0")" && pwd)"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/inject-plan.sh"
+TMPD="$(mktemp -d)"
+fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
+[ -f "$HOOK" ] || fail "the hook under test does not exist: $HOOK"
+command -v jq >/dev/null || fail "jq is required"
+export CLAUDE_CONFIG_DIR="$TMPD/config"
+PLANS="$CLAUDE_CONFIG_DIR/plans"
+unset CLAUDE_PID _SMITH_PPID
+mkdir -p "$TMPD/work" "$TMPD/brokenbin" "$PLANS"
+printf '#!/bin/sh\n[ "$1" = "-d" ] && exit 1\nexec %s "$@"\n' "$(command -v mktemp)" > "$TMPD/brokenbin/mktemp"
+chmod +x "$TMPD/brokenbin/mktemp"
+
+EXPIRED_NAMES=(
+  ".pending-reload-sweep-old"
+  ".plan-state-sweep-old"
+  ".pending-reload-sweep-old.exit-marker"
+  ".model-sweep-old"
+  ".session-restart-sweep-old"
+  ".sr-tmp.sweepold"
+)
+# Age of each expired file in minutes: older than its sweep's limit.
+EXPIRED_AGES=(120 1500 10 1500 120 120)
+FRESH_NAMES=(".plan-state-sweep-fresh" ".model-sweep-fresh" ".session-restart-sweep-fresh" ".sr-tmp.sweepfresh")
+
+stamp() { touch -t "$(date -v-"$2"M +%Y%m%d%H%M 2>/dev/null || date -d "$2 minutes ago" +%Y%m%d%H%M)" "$1"; }
+seed() {
+  local i
+  for i in "${!EXPIRED_NAMES[@]}"; do
+    printf 'x\n' > "$PLANS/${EXPIRED_NAMES[$i]}"
+    stamp "$PLANS/${EXPIRED_NAMES[$i]}" "${EXPIRED_AGES[$i]}"
+  done
+  for i in "${FRESH_NAMES[@]}"; do printf 'x\n' > "$PLANS/$i"; done
+}
+run_hook() { printf '{"prompt":"hello","cwd":"%s","session_id":"s1"}' "$TMPD/work" | env "$@" bash "$HOOK"; }
+present() { [ -e "$PLANS/$1" ] || [ -L "$PLANS/$1" ]; }
+
+seed
+out=$(run_hook 2>&1) || fail "temp folder works: the hook must succeed, got: $out"
+for name in "${EXPIRED_NAMES[@]}"; do
+  present "$name" && fail "temp folder works: $name is past its limit and must be gone from the plans folder"
+done
+for name in "${FRESH_NAMES[@]}"; do
+  present "$name" || fail "temp folder works: $name is within its limit and must stay"
+done
+[ -z "$(find "$PLANS" -name '.set-aside.*')" ] || fail "temp folder works: nothing may be renamed to a .set-aside.* name"
+
+seed
+out=$(run_hook PATH="$TMPD/brokenbin:$PATH" 2>&1) || fail "mktemp -d fails: the hook must still succeed, got: $out"
+for name in "${EXPIRED_NAMES[@]}"; do
+  present "$name" && fail "mktemp -d fails: $name must no longer answer to its name"
+  [ "$(find "$PLANS" -name ".set-aside.${name}.*" | wc -l | tr -d ' ')" -ge 1 ] || fail "mktemp -d fails: $name must be kept under a .set-aside.* name"
+done
+for name in "${FRESH_NAMES[@]}"; do
+  present "$name" || fail "mktemp -d fails: $name is within its limit and must stay"
+done
+
+echo "PASS: inject-plan-sweeps"
 ) || exit 1
 
 echo "PASS: lib-context"

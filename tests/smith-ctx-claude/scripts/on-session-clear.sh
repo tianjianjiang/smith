@@ -1,6 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$HERE/../on-session-clear.sh"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/on-session-clear.sh"
 TMPD="$(mktemp -d)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$HOOK" ] || fail "the hook under test does not exist: $HOOK"

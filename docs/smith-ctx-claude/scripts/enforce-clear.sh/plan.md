@@ -5,8 +5,7 @@ Source: `intent.md` and `spec.md` in this folder.
 ## Files that change
 
 - `smith-ctx-claude/scripts/enforce-clear.sh`
-- `tests/smith-ctx-claude/scripts/enforce-clear.sh`,
-  `enforce-clear-state-dispatch.test.sh`
+- `tests/smith-ctx-claude/scripts/enforce-clear.sh`
 - `smith-mode-plan-claude/references/HOOKS.md` (the launch command line)
 - this folder
 
@@ -33,9 +32,7 @@ A stack of three pull requests, each one signed commit:
 
 ## Proof
 
-- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh`,
-  `enforce-clear-state-dispatch.test.sh`,
-  `enforce-clear-state.test.sh`: every line `PASS`, none `FAIL`.
+- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh`: every line `PASS`, none `FAIL`.
 - From unit 2 on, `git grep -n check_resume_allowed -- smith-ctx-claude`: no output.
 - `tools/test/run.sh --all`: ends without a failure
   other than the known `test-inject-plan.sh` Tests 23 to 31.
@@ -54,7 +51,7 @@ Source: "Update of 2026-12-15" in `intent.md` and `spec.md`.
 - `smith-ctx-claude/scripts/ctx-reset-state.sh` (lock)
 - `smith-ctx-claude/scripts/enforce-clear.sh` (launcher, profile guard)
 - `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`,
-  `smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh` (new)
+  `tests/smith-ctx-claude/scripts/enforce-clear.sh` (new)
 - `smith-ctx-claude/SKILL.md` "Stop Hook (60%)" and
   `smith-mode-plan-claude/references/HOOKS.md` "enforce-clear.sh (Stop)"
 - `smith-ctx-claude/references/auto-context-reset/` (open questions answered,
@@ -85,9 +82,7 @@ A stack of three pull requests, each one signed commit:
 
 - `bash tests/smith-ctx-claude/scripts/ctx-reset-state.sh`: every line
   `PASS`, including the overlapping stops.
-- `bash smith-ctx-claude/scripts/tests/enforce-clear-orca-launch.test.sh`,
-  `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` and
-  `bash smith-ctx-claude/scripts/tests/enforce-clear-state-dispatch.test.sh`:
+- `bash tests/smith-ctx-claude/scripts/enforce-clear.sh`:
   every line `PASS`, none `FAIL`.
 - `sh tools/test/run-affected.sh origin/main` and
   `sh tools/test/run.sh --all`: no failure other than the known

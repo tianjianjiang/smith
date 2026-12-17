@@ -78,7 +78,8 @@ gates, `smith-preflight` GO, and the `smith-review` receipt.
   §pointers-follow.
 - `git ls-files | grep smith-maintainability-rework` prints nothing.
 - `sh tests/smith-szz/scripts/rework-census.sh` prints `PASS: rework-census`.
-- `sh smith-skills/scripts/tests/atomic-hierarchical-names.test.sh` passes.
+- Proof command 1 of `docs/smith-skills/plan.md` for 2026-12-16 prints
+  nothing.
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` passes.
 - `sh tools/test/run.sh --all` passes.
 

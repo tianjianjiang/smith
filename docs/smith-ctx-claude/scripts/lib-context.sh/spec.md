@@ -110,7 +110,7 @@ return a failure and leave the file where it is.
 - And with a `mv` that always fails, the function returns non-zero and the
   file is unchanged
 
-The test is `smith-ctx-claude/scripts/tests/move-to-temp.test.sh`. The
+The test is `tests/smith-ctx-claude/scripts/lib-context.sh`. The
 decision is `adr/2026-12-06-count-set-aside.md`.
 
 ## §names-and-links
@@ -154,4 +154,4 @@ stay on disk under `.set-aside.*` names and the hook still succeeds.
 - Then the older files are gone from their names, the younger stay, and the
   second time each older file exists as `.set-aside.«name».*`
 
-The test is `smith-ctx-claude/scripts/tests/inject-plan-sweeps.test.sh`.
+The test is `tests/smith-ctx-claude/scripts/lib-context.sh`.

@@ -3,6 +3,11 @@
     "smith-ctx-claude/scripts/attribution-model-source.sh"
   ],
   "smith-axiom-identifier/scripts/verify-anchors.sh": ["**/*.md"],
+  "smith-gh-pr/scripts/verify-wording.sh": [
+    "smith-gh-pr/SKILL.md",
+    "smith-gh-pr/references/REVIEW-WORKFLOW.md",
+    "smith-review/SKILL.md"
+  ],
   "smith-ctx-claude/scripts/correction-census.mjs": ["*/SKILL.md"],
   "tests/smith-ctx-claude/scripts/ctx-reset-state.sh": [
     "smith-checkpoint/SKILL.md"

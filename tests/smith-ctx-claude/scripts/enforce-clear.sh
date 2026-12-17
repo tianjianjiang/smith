@@ -1,6 +1,7 @@
 #!/bin/bash
-# Two sections, each in its own subshell: the hook with the dispatch off,
-# then the hook with the dispatch on. Each section keeps its own helpers.
+# Each section runs in its own subshell and keeps its own helpers: the hook
+# with the dispatch off, then with it on, then the recorded session state,
+# the state with the dispatch, and the Orca launch of the successor.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
@@ -1130,6 +1131,958 @@ OUT=$(PATH="$TMP/bin:$PATH" run_continuing_stop acceptEdits)
 FILES_AFTER=$(cd "$TMP" && find . -type f ! -path './plans/*' ! -name 'claude-calls.log*' | LC_ALL=C sort)
 [ "$FILES_BEFORE" = "$FILES_AFTER" ] || fail "the hook should write no file outside its flag folder: $(diff <(printf '%s\n' "$FILES_BEFORE") <(printf '%s\n' "$FILES_AFTER"))"
 pass "the hook keeps no log file"
+) || exit 1
+
+(
+HERE="$(cd "$(dirname "$0")" && pwd)"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
+STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
+
+readonly CRITICAL_PCT=60
+readonly SONNET_4_CONTEXT_TOKENS=200000
+
+fail() { echo "FAIL: $1"; exit 1; }
+pass() { echo "PASS: enforce-clear-state - $1"; }
+
+new_sandbox() {
+  TMP=$(mktemp -d)
+  mkdir -p "$TMP/plans"
+  export CLAUDE_CONFIG_DIR="$TMP"
+  export _SMITH_PPID=12345
+  unset CTX_CONTEXT_CRITICAL_PCT CTX_AUTO_RESET_DISPATCH CLAUDE_JOB_DIR
+}
+
+make_transcript() {
+  local tokens=$((SONNET_4_CONTEXT_TOKENS * $1 / 100))
+  printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-sonnet-4-20250514\",\"usage\":{\"input_tokens\":$tokens,\"output_tokens\":0}}}" > "$TMP/transcript.jsonl"
+}
+
+readonly BEFORE_ANY_WRITE=2000-01-01T00:00:00.000Z
+readonly AFTER_ANY_WRITE=2099-01-01T00:00:00.000Z
+
+prepend_to_transcript() {
+  printf '%s\n' "$1" | cat - "$TMP/transcript.jsonl" > "$TMP/transcript.jsonl.new"
+  mv "$TMP/transcript.jsonl.new" "$TMP/transcript.jsonl"
+}
+
+add_tool_call_at() {
+  prepend_to_transcript "{\"type\":\"assistant\",\"timestamp\":\"$1\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"name\":\"Bash\",\"input\":{}}]}}"
+}
+
+add_machine_message_at() {
+  prepend_to_transcript "{\"type\":\"user\",\"timestamp\":\"$1\",\"message\":{\"role\":\"user\",\"content\":\"<task-notification>placeholder</task-notification>\"}}"
+  prepend_to_transcript "{\"type\":\"assistant\",\"timestamp\":\"$1\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"noted\"}]}}"
+}
+
+write_checkpoint_of() {
+  "$STATE_SCRIPT" "$1" checkpoint-written label=zq_label "flag=${2-$TMP/plans/.pending-memory-restore-x}" > /dev/null
+}
+
+stop_of() {
+  local session=$1 active=$2
+  printf '%s' "{\"stop_hook_active\":$active,\"cwd\":\"$TMP\",\"session_id\":\"$session\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | bash "$HOOK"
+}
+
+state_of() {
+  "$STATE_SCRIPT" "$1" show
+}
+
+new_sandbox
+make_transcript $((CRITICAL_PCT - 1))
+OUT=$(stop_of s1 false)
+[ -z "$OUT" ] || fail "a stop below the threshold should print nothing: $OUT"
+[ "$(state_of s1)" = "state=idle" ] || fail "a stop below the threshold should leave the session idle, got $(state_of s1)"
+pass "a stop below the threshold is allowed as before and the session stays idle"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+OUT=$(stop_of s1 false)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a stop at the threshold should block as before: $OUT"
+[ "$(state_of s1)" = "state=idle" ] || fail "a blocked stop should leave the session idle, got $(state_of s1)"
+[ "$("$STATE_SCRIPT" s1 known)" = no ] || fail "a blocked stop should write no state record"
+OUT=$(stop_of s1 false)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a second stop at the threshold should block as before: $OUT"
+pass "a stop at the threshold blocks every time and leaves the session idle with no record"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+printf '%s' "{\"cwd\":\"$TMP\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | bash "$HOOK" > /dev/null
+[ -z "$(find "$TMP/plans" -name '.ctx-reset-state-*')" ] || fail "a stop without a session id should record nothing"
+pass "a stop without a session id records nothing"
+
+write_fake_claude() {
+  mkdir -p "$TMP/bin"
+  printf '#!/bin/sh\necho call >> "%s"\nprintf "%%s\\n" "%s"\nexit %s\n' "$TMP/claude-calls.log" "$1" "$2" > "$TMP/bin/claude"
+  chmod +x "$TMP/bin/claude"
+}
+
+claude_calls() {
+  [ -f "$TMP/claude-calls.log" ] || { echo 0; return; }
+  grep -c '^call$' "$TMP/claude-calls.log"
+}
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+stop_of s1 true > /dev/null
+[ "$(state_of s1)" = "state=idle" ] || fail "a continuation stop of a session never blocked should leave it idle, got $(state_of s1)"
+pass "a continuation stop of a session never blocked leaves it idle"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+"$STATE_SCRIPT" s1 checkpoint-started > /dev/null
+stop_of s1 true > /dev/null
+[ "$(state_of s1)" = "state=checkpointing" ] || fail "a continuation stop during the checkpoint should keep the session checkpointing, got $(state_of s1)"
+pass "a continuation stop during the checkpoint keeps the session checkpointing"
+
+expect_allowed_with_code() {
+  local description=$1 code=$2 output=$3
+  [ "$(printf '%s' "$output" | jq -r 'has("decision")' 2>/dev/null)" = false ] || fail "$description: the stop must be allowed: $output"
+  case "$(printf '%s' "$output" | jq -r '.systemMessage // empty' 2>/dev/null)" in
+    "[$code] "*) ;;
+    *) fail "$description: the system message should start with [$code]: $output" ;;
+  esac
+}
+
+for job_dir in set unset; do
+  new_sandbox
+  [ "$job_dir" = set ] && export CLAUDE_JOB_DIR="$TMP"
+  write_fake_claude "backgrounded · abc12345" 0
+  make_transcript "$CRITICAL_PCT"
+  "$STATE_SCRIPT" s1 checkpoint-started > /dev/null
+  for active in false true; do
+    OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 "$active")
+    expect_allowed_with_code "job folder $job_dir, stop_hook_active $active, during the checkpoint" SMITH_CTX_CHECKPOINT_IN_PROGRESS "$OUT"
+  done
+  [ "$(state_of s1)" = "state=checkpointing" ] || fail "job folder $job_dir: a stop during the checkpoint should keep the session checkpointing, got $(state_of s1)"
+  [ "$(claude_calls)" -eq 0 ] || fail "job folder $job_dir: a stop during the checkpoint should not call claude"
+done
+pass "a stop during the checkpoint is allowed with the in-progress notice"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+write_checkpoint_of s1
+OUT=$(stop_of s1 false)
+expect_allowed_with_code "dispatch off, a stop after the checkpoint" SMITH_CTX_CHECKPOINT_WRITTEN "$OUT"
+case "$(printf '%s' "$OUT" | jq -r .systemMessage)" in
+  *zq_label*/clear*) ;;
+  *) fail "dispatch off: the notice should name the label and /clear: $OUT" ;;
+esac
+[ "$(state_of s1)" = "state=checkpointed" ] || fail "dispatch off: the session should stay checkpointed, got $(state_of s1)"
+pass "with dispatch off a stop after the checkpoint is allowed and names the label and /clear"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+write_checkpoint_of s1
+"$STATE_SCRIPT" s1 stop high=1 active=0 dispatch=on worked=0 > /dev/null
+"$STATE_SCRIPT" s1 dispatched successor=abc12345 > /dev/null
+export CLAUDE_JOB_DIR="$TMP"
+write_fake_claude "backgrounded · abc99999" 0
+for active in false true; do
+  OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 "$active")
+  expect_allowed_with_code "continued, stop_hook_active $active" SMITH_CTX_ALREADY_CONTINUED "$OUT"
+  case "$(printf '%s' "$OUT" | jq -r .systemMessage)" in
+    *abc12345*) ;;
+    *) fail "continued: the notice should name the successor: $OUT" ;;
+  esac
+done
+[ -z "$(find "$TMP/plans" -name '.pending-reload-*')" ] || fail "continued: a stop should write no pending reload"
+[ "$(claude_calls)" -eq 0 ] || fail "continued: a stop should not call claude"
+[ "$(state_of s1)" = "state=continued" ] || fail "continued: the session should stay continued, got $(state_of s1)"
+pass "a stop of a continued session is allowed, names the successor and neither blocks nor dispatches"
+
+new_sandbox
+"$STATE_SCRIPT" s1 checkpoint-started > /dev/null
+make_transcript $((CRITICAL_PCT - 1))
+for active in false true; do
+  OUT=$(stop_of s1 "$active")
+  expect_allowed_with_code "below the threshold, stop_hook_active $active, during the checkpoint" SMITH_CTX_CHECKPOINT_IN_PROGRESS "$OUT"
+done
+pass "a stop below the threshold during the checkpoint is allowed with the in-progress notice"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+write_checkpoint_of s1
+OUT=$(stop_of s1 true)
+expect_allowed_with_code "dispatch off, a continuation stop after the checkpoint" SMITH_CTX_CHECKPOINT_WRITTEN "$OUT"
+case "$(printf '%s' "$OUT" | jq -r .systemMessage)" in
+  *zq_label*/clear*) ;;
+  *) fail "dispatch off, continuation stop: the notice should name the label and /clear: $OUT" ;;
+esac
+pass "with dispatch off a continuation stop after the checkpoint is allowed and names the label and /clear"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+write_checkpoint_of s1 ""
+OUT=$(stop_of s1 false)
+expect_allowed_with_code "dispatch off, a checkpoint without a restore flag" SMITH_CTX_CHECKPOINT_WRITTEN "$OUT"
+MESSAGE=$(printf '%s' "$OUT" | jq -r .systemMessage)
+case "$MESSAGE" in
+  *zq_label*"no restore flag was written"*) ;;
+  *) fail "no restore flag: the notice should name the label and say no restore flag was written: $OUT" ;;
+esac
+case "$MESSAGE" in
+  *"/clear to continue"*|*"/clear still restores"*) fail "no restore flag: the notice must not say /clear restores the checkpoint: $OUT" ;;
+esac
+pass "with dispatch off a checkpoint without a restore flag is named and not said to be restored by /clear"
+
+copy_hook_without_state_script() {
+  TREE=$(mktemp -d)
+  mkdir -p "$TREE/smith-ctx-claude/scripts"
+  cp "$HOOK" "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh" "$HERE/../../../smith-ctx-claude/scripts/lib-plan.sh" "$TREE/smith-ctx-claude/scripts/"
+}
+
+stop_of_copied_hook() {
+  printf '%s' "{\"stop_hook_active\":false,\"cwd\":\"$TMP\",\"session_id\":\"s1\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | bash "$TREE/smith-ctx-claude/scripts/enforce-clear.sh"
+}
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+copy_hook_without_state_script
+OUT=$(stop_of_copied_hook)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "missing state script: a stop at the threshold should block on the older path: $OUT"
+[ -n "$(find "$TMP/plans" -name '.pending-reload-*')" ] || fail "missing state script: the older path should write the pending reload"
+[ -z "$(find "$TMP/plans" -name '.ctx-reset-state-*')" ] || fail "missing state script: nothing should record a state"
+pass "a missing state script falls back to the older path"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+copy_hook_without_state_script
+printf '#!/bin/bash\necho "allow - idle"\nexit 1\n' > "$TREE/smith-ctx-claude/scripts/ctx-reset-state.sh"
+chmod +x "$TREE/smith-ctx-claude/scripts/ctx-reset-state.sh"
+OUT=$(stop_of_copied_hook)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "failing state script: a stop at the threshold should block on the older path, whatever the script printed: $OUT"
+[ -n "$(find "$TMP/plans" -name '.pending-reload-*')" ] || fail "failing state script: the older path should write the pending reload"
+pass "a state script that exits non-zero falls back to the older path"
+
+new_sandbox
+make_transcript "$CRITICAL_PCT"
+OUT=$(stop_of s1 false)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "dispatch off: a stop at the threshold should block: $OUT"
+REASON=$(printf '%s' "$OUT" | jq -r .reason)
+case "$REASON" in
+  "["*) fail "dispatch off: the block reason should carry no code: $REASON" ;;
+  *"Checkpoint this session, then /clear.") ;;
+  *) fail "dispatch off: the block reason should end with the uncoded request: $REASON" ;;
+esac
+OUT=$(stop_of s1 false)
+case "$(printf '%s' "$OUT" | jq -r .reason)" in
+  "["*) fail "dispatch off: a repeated block reason should carry no code: $OUT" ;;
+  *"Checkpoint this session, then /clear.") ;;
+  *) fail "dispatch off: a repeated block reason should end with the uncoded request: $OUT" ;;
+esac
+pass "with dispatch off the block reason is uncoded"
+
+dispatch_sandbox() {
+  new_sandbox
+  export CLAUDE_JOB_DIR="$TMP"
+  write_fake_claude "backgrounded · abc12345" 0
+  make_transcript "$CRITICAL_PCT"
+}
+
+for active in false true; do
+  dispatch_sandbox
+  add_tool_call_at "$BEFORE_ANY_WRITE"
+  write_checkpoint_of s1
+  PATH="$TMP/bin:$PATH" stop_of s1 "$active" > /dev/null
+  [ "$(state_of s1)" = "state=continued" ] || fail "stop_hook_active $active, no tool call after the write: the session should be continued, got $(state_of s1)"
+  [ "$(claude_calls)" -eq 1 ] || fail "stop_hook_active $active, no tool call after the write: claude should be called once, got $(claude_calls)"
+done
+pass "a checkpoint with no tool call after its write is handed on at the threshold"
+
+dispatch_sandbox
+write_checkpoint_of s1
+add_tool_call_at "$AFTER_ANY_WRITE"
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 false)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a tool call after the write: the stop at the threshold should block and ask again: $OUT"
+case "$(printf '%s' "$OUT" | jq -r .reason)" in
+  "[SMITH_CTX_AUTO_RESET_BLOCKED] "*) ;;
+  *) fail "a tool call after the write: the block should be the checkpoint request: $OUT" ;;
+esac
+case "$(printf '%s' "$OUT" | jq -r .reason)" in
+  *"tool call followed the earlier checkpoint"*) ;;
+  *) fail "a tool call after the write: the block should say why it asks again: $OUT" ;;
+esac
+[ "$(state_of s1)" = "state=idle" ] || fail "a tool call after the write: the session should be idle, got $(state_of s1)"
+[ "$(claude_calls)" -eq 0 ] || fail "a tool call after the write: claude should not be called"
+pass "a checkpoint followed by a tool call is not handed on: the stop at the threshold asks for a new one"
+
+dispatch_sandbox
+write_checkpoint_of s1
+add_tool_call_at "$AFTER_ANY_WRITE"
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 true)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a tool call after the write, continuation stop: the stop should block and ask again: $OUT"
+case "$(printf '%s' "$OUT" | jq -r .reason)" in
+  "[SMITH_CTX_AUTO_RESET_BLOCKED] "*"tool call followed the earlier checkpoint"*) ;;
+  *) fail "a tool call after the write, continuation stop: the block should be the checkpoint request and say why: $OUT" ;;
+esac
+[ "$(state_of s1)" = "state=idle" ] || fail "a tool call after the write, continuation stop: the session should be idle, got $(state_of s1)"
+[ "$(claude_calls)" -eq 0 ] || fail "a tool call after the write, continuation stop: neither path should call claude"
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 true)
+[ -z "$OUT" ] || fail "a continuation stop after that request, with no new checkpoint: nothing should be printed: $OUT"
+pass "a checkpoint followed by a tool call is asked for again by a continuation stop too, once"
+
+dispatch_sandbox
+write_checkpoint_of s1
+add_machine_message_at "$AFTER_ANY_WRITE"
+PATH="$TMP/bin:$PATH" stop_of s1 false > /dev/null
+[ "$(state_of s1)" = "state=continued" ] || fail "a machine message after the write: the session should be continued, got $(state_of s1)"
+[ "$(claude_calls)" -eq 1 ] || fail "a machine message after the write: claude should be called once"
+pass "a message after the write with no tool call leaves the checkpoint current"
+
+dispatch_sandbox
+printf 'state=checkpointed\nlabel=zq_label\nflag=\n' > "$TMP/plans/.ctx-reset-state-s1"
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 false)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "no recorded write time: the stop at the threshold should block: $OUT"
+[ "$(claude_calls)" -eq 0 ] || fail "no recorded write time: claude should not be called"
+pass "a checkpoint with no recorded write time counts as worked on"
+
+dispatch_sandbox
+write_checkpoint_of s1
+mv "$TMP/transcript.jsonl" "$TMP/transcript-elsewhere.jsonl"
+for active in false true; do
+  OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 "$active")
+  [ -z "$OUT" ] || fail "a transcript that cannot be read, stop_hook_active $active: the stop should be allowed with no output: $OUT"
+done
+[ "$(claude_calls)" -eq 0 ] || fail "a transcript that cannot be read: claude should not be called"
+[ "$(state_of s1)" = "state=checkpointed" ] || fail "a transcript that cannot be read: the session should stay checkpointed, got $(state_of s1)"
+pass "a checkpoint is not handed on while the transcript cannot be read"
+
+new_sandbox
+make_transcript $((CRITICAL_PCT - 1))
+write_checkpoint_of s1
+OUT=$(stop_of s1 false)
+[ -z "$OUT" ] || fail "below the threshold, no tool call after the write: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=checkpointed" ] || fail "below the threshold, no tool call after the write: the session should stay checkpointed, got $(state_of s1)"
+add_tool_call_at "$AFTER_ANY_WRITE"
+OUT=$(stop_of s1 false)
+[ -z "$OUT" ] || fail "below the threshold, a tool call after the write: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=idle" ] || fail "below the threshold, a tool call after the write: the session should be idle, got $(state_of s1)"
+pass "below the threshold a checkpoint is kept until a tool call follows it"
+
+record_checkpoint_written_at() {
+  printf 'state=checkpointed\nlabel=zq_label\nflag=\nwritten_at=%s\n' "$1" > "$TMP/plans/.ctx-reset-state-s1"
+}
+
+add_line_to_transcript() {
+  prepend_to_transcript "$1"
+}
+
+expect_handed_on() {
+  PATH="$TMP/bin:$PATH" stop_of s1 false > /dev/null
+  [ "$(state_of s1)" = "state=continued" ] || fail "$1: the checkpoint should be handed on, got $(state_of s1)"
+}
+
+expect_asked_again() {
+  local out
+  out=$(PATH="$TMP/bin:$PATH" stop_of s1 false)
+  [ "$(printf '%s' "$out" | jq -r .decision)" = block ] || fail "$1: the stop should block and ask again: $out"
+  [ "$(claude_calls)" -eq 0 ] || fail "$1: claude should not be called"
+}
+
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:00-05:00
+add_tool_call_at 2026-11-22T12:59:59.000Z
+expect_handed_on "a write time west of Greenwich, a tool call one second before it"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:00-05:00
+add_tool_call_at 2026-11-22T13:00:01.000Z
+expect_asked_again "a write time west of Greenwich, a tool call one second after it"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T18:30:00+05:30
+add_tool_call_at 2026-11-22T12:59:59.000Z
+expect_handed_on "a write time east of Greenwich with a half hour, a tool call one second before it"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T18:30:00+05:30
+add_tool_call_at 2026-11-22T13:00:01.000Z
+expect_asked_again "a write time east of Greenwich with a half hour, a tool call one second after it"
+pass "the write time is compared as an instant, whatever its offset"
+
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:00-05:00
+add_tool_call_at 2026-11-22T13:00:00.900Z
+expect_asked_again "a tool call in the same second as the write"
+pass "a tool call in the same second as the write counts as work, since the write time holds no fraction"
+
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:00-05:00
+add_line_to_transcript '{"type":"assistant","timestamp":"2026-11-22T13:00:00.100Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{"command":"\"$HOME/.claude/skills/smith-checkpoint/scripts/write-checkpoint.sh\" zq_label"}}]}}'
+expect_asked_again "a call of write-checkpoint.sh in the same second as the recorded write"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:00-05:00
+add_line_to_transcript '{"type":"assistant","timestamp":"2026-11-22T13:00:01.000Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{"command":"\"$HOME/.claude/skills/smith-checkpoint/scripts/write-checkpoint.sh\" zq_label"}}]}}'
+expect_asked_again "a call of write-checkpoint.sh dated after the recorded write"
+pass "a call of write-checkpoint.sh counts as the write only when it is dated before the second of the recorded write"
+
+add_write_call_at() {
+  add_line_to_transcript "{\"type\":\"assistant\",\"timestamp\":\"$1\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"name\":\"Bash\",\"input\":{\"command\":\"\\\"\$HOME/.claude/skills/smith-checkpoint/scripts/write-checkpoint.sh\\\" zq_label\"}}]}}"
+}
+
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:20-05:00
+add_tool_call_at 2026-11-22T13:00:00.200Z
+add_write_call_at 2026-11-22T13:00:00.100Z
+expect_asked_again "a tool call sent with the write, after it, and dated before the write finished"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:20-05:00
+add_write_call_at 2026-11-22T13:00:00.200Z
+add_tool_call_at 2026-11-22T13:00:00.100Z
+expect_handed_on "a tool call sent with the write, before it"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:20-05:00
+add_line_to_transcript '{"type":"assistant","timestamp":"2026-11-22T13:00:00.100Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{"command":"sh write-checkpoint.sh zq_label"}},{"type":"tool_use","name":"Edit","input":{}}]}}'
+expect_asked_again "a tool call in the same transcript line as the write, after it"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:20-05:00
+add_write_call_at 2026-11-22T13:00:00.100Z
+add_tool_call_at 2026-11-22T12:59:00.000Z
+add_write_call_at 2026-11-22T12:58:00.000Z
+expect_handed_on "an earlier checkpoint write, a tool call, then the write that was recorded"
+pass "a tool call that comes after the call of write-checkpoint.sh in the transcript counts as work, whatever its timestamp"
+
+dispatch_sandbox
+write_checkpoint_of s1
+add_line_to_transcript '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{}}]}}'
+expect_asked_again "a tool call with no timestamp"
+pass "a tool call that carries no timestamp counts as work"
+
+dispatch_sandbox
+write_checkpoint_of s1
+add_line_to_transcript 'not json {'
+expect_handed_on "a line that is not JSON, no tool call after the write"
+dispatch_sandbox
+write_checkpoint_of s1
+add_tool_call_at "$AFTER_ANY_WRITE"
+add_line_to_transcript 'not json {'
+expect_asked_again "a line that is not JSON, a tool call after the write"
+pass "a transcript line that is not JSON is skipped and the other lines still decide"
+
+new_sandbox
+make_transcript $((CRITICAL_PCT - 1))
+write_checkpoint_of s1
+chmod 000 "$TMP/transcript.jsonl"
+stop_of s1 false > /dev/null 2>&1
+chmod 644 "$TMP/transcript.jsonl"
+[ "$(state_of s1)" = "state=idle" ] || fail "a transcript that exists but cannot be opened: the checkpoint should count as worked on, got $(state_of s1)"
+pass "a transcript that exists but cannot be opened counts as work"
+
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:05-05:00
+add_line_to_transcript '{"type":"assistant","timestamp":"2026-11-22T13:00:05.950Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{"command":"git add smith-checkpoint/scripts/write-checkpoint.sh"}}]}}'
+add_tool_call_at 2026-11-22T13:00:05.900Z
+add_write_call_at 2026-11-22T13:00:00.100Z
+expect_asked_again "a command that names write-checkpoint.sh in the second of the write, after a tool call that followed the write"
+dispatch_sandbox
+record_checkpoint_written_at 2026-11-22T08:00:05-05:00
+add_line_to_transcript '{"type":"assistant","timestamp":"2026-11-22T13:00:05.900Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{"command":"sed -i s/a/b/ src.py; git diff -- write-checkpoint.sh"}}]}}'
+add_write_call_at 2026-11-22T13:00:00.100Z
+expect_asked_again "a single command that works and names write-checkpoint.sh in the second of the write"
+pass "a later command that only names write-checkpoint.sh does not hide a tool call that followed the write"
+
+make_transcript_without_usage() {
+  printf '%s\n' '{"type":"assistant","message":{"role":"assistant","model":"claude-sonnet-4-20250514"}}' > "$TMP/transcript.jsonl"
+}
+
+for active in false true; do
+  dispatch_sandbox
+  write_checkpoint_of s1
+  make_transcript_without_usage
+  OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 "$active")
+  expect_allowed_with_code "stop_hook_active $active, checkpointed, context not measurable" SMITH_CTX_CONTEXT_UNMEASURED "$OUT"
+  case "$(printf '%s' "$OUT" | jq -r .systemMessage)" in
+    *zq_label*"/clear"*) ;;
+    *) fail "stop_hook_active $active, context not measurable: the notice should name the label and /clear: $OUT" ;;
+  esac
+  [ "$(claude_calls)" -eq 0 ] || fail "stop_hook_active $active, context not measurable: claude should not be called"
+  [ "$(state_of s1)" = "state=checkpointed" ] || fail "stop_hook_active $active, context not measurable: the session should stay checkpointed, got $(state_of s1)"
+done
+pass "a checkpoint whose context level cannot be measured is not handed on, and the stop says so"
+
+exit_marker_sandbox() {
+  dispatch_sandbox
+  write_checkpoint_of s1
+  add_tool_call_at "$AFTER_ANY_WRITE"
+  local key
+  key=$(bash -c 'source "$1"; session_key "" "$2"' _ "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh" "$TMP")
+  printf '\ns1\n' > "$TMP/plans/.pending-reload-$key"
+  : > "$TMP/plans/.pending-reload-$key.exit-marker"
+  EXIT_MARKER_FILE="$TMP/plans/.pending-reload-$key.exit-marker"
+}
+
+exit_marker_sandbox
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 true)
+[ -z "$OUT" ] || fail "a continuation stop with work done and this session's exit marker: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=idle" ] || fail "a continuation stop with work done and this session's exit marker: the record should be reset to idle, got $(state_of s1)"
+[ "$(claude_calls)" -eq 0 ] || fail "a continuation stop with work done and this session's exit marker: claude should not be called"
+[ ! -e "$EXIT_MARKER_FILE" ] || fail "a continuation stop with work done and this session's exit marker: the marker should be consumed"
+pass "a continuation stop of a checkpoint a tool call followed, with this session's exit marker, resets the record and is allowed silently"
+
+exit_marker_sandbox
+OUT=$(PATH="$TMP/bin:$PATH" stop_of s1 false)
+[ -z "$OUT" ] || fail "a stop with work done and this session's exit marker: nothing should be printed: $OUT"
+[ "$(state_of s1)" = "state=checkpointed" ] || fail "a stop with work done and this session's exit marker: the record should stay checkpointed, got $(state_of s1)"
+pass "a stop other than a continuation stop, with this session's exit marker, is allowed before the state is asked"
+
+echo "PASS: enforce-clear-state"
+) || exit 1
+
+(
+HERE="$(cd "$(dirname "$0")" && pwd)"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
+STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
+source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
+
+readonly CRITICAL_PCT=60
+readonly SONNET_4_CONTEXT_TOKENS=200000
+readonly LABEL=zq_label
+readonly SUCCESSOR=abc12345
+
+fail() { echo "FAIL: $1"; exit 1; }
+pass() { echo "PASS: enforce-clear-state-dispatch - $1"; }
+
+new_sandbox() {
+  TMP=$(mktemp -d)
+  mkdir -p "$TMP/plans" "$TMP/bin"
+  export CLAUDE_CONFIG_DIR="$TMP"
+  export _SMITH_PPID=12345
+  export CLAUDE_JOB_DIR="$TMP"
+  unset CTX_CONTEXT_CRITICAL_PCT CTX_AUTO_RESET_DISPATCH
+  CALLS_LOG="$TMP/claude-calls.log"
+  RESTORE_FLAG="$TMP/plans/.pending-memory-restore-20260101T010000-1"
+  PHYSICAL_KEY=$(session_key "" "$(cd "$TMP" && pwd -P)")
+}
+
+write_fake_claude() {
+  local exit_status=$1 output=$2
+  cat > "$TMP/bin/claude" <<FAKE
+#!/bin/bash
+{ echo call; printf '%s\n' "\$@"; } >> "$CALLS_LOG"
+printf '%s\n' "$output"
+exit $exit_status
+FAKE
+  chmod +x "$TMP/bin/claude"
+}
+
+call_count() {
+  [ -f "$CALLS_LOG" ] || { echo 0; return; }
+  grep -c '^call$' "$CALLS_LOG"
+}
+
+call_arguments() {
+  sed -n '2,$p' "$CALLS_LOG"
+}
+
+make_transcript() {
+  local tokens=$((SONNET_4_CONTEXT_TOKENS * $1 / 100))
+  printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-sonnet-4-20250514\",\"usage\":{\"input_tokens\":$tokens,\"output_tokens\":0}}}" > "$TMP/transcript.jsonl"
+}
+
+stop_of() {
+  local session=$1 active=$2
+  printf '%s' "{\"stop_hook_active\":$active,\"cwd\":\"$TMP\",\"session_id\":\"$session\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | PATH="$TMP/bin:$PATH" bash "$HOOK"
+}
+
+state_of() {
+  "$STATE_SCRIPT" "$1" show
+}
+
+write_restore_flag() {
+  local label=$1 key=$2
+  printf 'smith-checkpoint\n2026-01-01T01:00:00+0000\n%s\n%s\n%s\n' "$(cd "$TMP" && pwd -P)" "$label" "$key" > "$RESTORE_FLAG"
+}
+
+reach_checkpointed_by_the_hook() {
+  make_transcript "$CRITICAL_PCT"
+  stop_of s1 false > /dev/null
+  write_restore_flag "$LABEL" "$PHYSICAL_KEY"
+  "$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" "flag=$RESTORE_FLAG" > /dev/null
+}
+
+message_of() {
+  printf '%s' "$1" | jq -r '.systemMessage // empty' 2>/dev/null
+}
+
+for active in true false; do
+  new_sandbox
+  write_fake_claude 0 "backgrounded · $SUCCESSOR"
+  reach_checkpointed_by_the_hook
+  OUT=$(stop_of s1 "$active")
+  [ "$(call_count)" -eq 1 ] || fail "stop_hook_active $active: a stop after the checkpoint should call claude once, got $(call_count): $OUT"
+  args=()
+  while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+  [ "${args[0]}" = --bg ] || fail "stop_hook_active $active: claude should get --bg first: ${args[*]}"
+  [ "${args[1]}" = "--name=2026-01-01T01:00 $LABEL" ] || fail "stop_hook_active $active: the name should be one --name= argument of the checkpoint time to the minute, then the label: ${args[1]}"
+  [ "${args[2]}" = -- ] || fail "stop_hook_active $active: -- should follow the name: ${args[*]}"
+  [ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "stop_hook_active $active: a recognized launch should block once: $OUT"
+  case "$(printf '%s' "$OUT" | jq -r .reason)" in
+    "[SMITH_CTX_CONTINUED] "*"$SUCCESSOR"*) ;;
+    *) fail "stop_hook_active $active: the block reason should start with its code and name the successor: $OUT" ;;
+  esac
+  [ "$(state_of s1)" = "state=continued" ] || fail "stop_hook_active $active: the session should be continued, got $(state_of s1)"
+  [ "$("$STATE_SCRIPT" s1 show-field successor)" = "$SUCCESSOR" ] || fail "stop_hook_active $active: the successor should be recorded"
+  [ ! -e "$RESTORE_FLAG" ] || fail "stop_hook_active $active: the restore flag should no longer match the pending restore glob"
+  [ -f "$TMP/plans/.consumed-memory-restore-20260101T010000-1" ] || fail "stop_hook_active $active: the restore flag should be renamed to its consumed name"
+  OUT=$(stop_of s1 true)
+  [ "$(call_count)" -eq 1 ] || fail "stop_hook_active $active: a later stop should not call claude again"
+  [ "$(printf '%s' "$OUT" | jq -r 'has("decision")')" = false ] || fail "stop_hook_active $active: a later stop must not block: $OUT"
+  case "$(message_of "$OUT")" in "[SMITH_CTX_ALREADY_CONTINUED] "*) ;; *) fail "stop_hook_active $active: a later stop should give the already-continued notice: $OUT" ;; esac
+done
+pass "a stop after the checkpoint dispatches once, blocks with the successor and consumes the restore flag"
+
+new_sandbox
+write_fake_claude 1 "error: background sessions are unavailable"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 true)
+[ "$(call_count)" -eq 1 ] || fail "unrecognized launch: claude should be called once, got $(call_count)"
+[ "$(printf '%s' "$OUT" | jq -r 'has("decision")')" = false ] || fail "unrecognized launch: the stop must be allowed: $OUT"
+MESSAGE=$(message_of "$OUT")
+case "$MESSAGE" in "[SMITH_CTX_DISPATCH_FAILED] "*) ;; *) fail "unrecognized launch: the notice should start with its code: $OUT" ;; esac
+case "$MESSAGE" in *"$LABEL"*"error: background sessions are unavailable"*"/clear"*) ;; *) fail "unrecognized launch: the notice should name the label, the launch output and /clear: $OUT" ;; esac
+[ "$(state_of s1)" = "state=continued" ] || fail "unrecognized launch: the session should be continued, got $(state_of s1)"
+[ -f "$RESTORE_FLAG" ] || fail "unrecognized launch: the restore flag should stay for /clear"
+OUT=$(stop_of s1 true)
+[ "$(call_count)" -eq 1 ] || fail "unrecognized launch: a later stop should never retry"
+MESSAGE=$(message_of "$OUT")
+case "$MESSAGE" in "[SMITH_CTX_ALREADY_CONTINUED] "*"is not tried again"*) ;; *) fail "unrecognized launch: a later stop should say the launch is not tried again: $OUT" ;; esac
+pass "an unrecognized launch is reported, keeps the restore flag and is never retried"
+
+for active in true false; do
+  new_sandbox
+  write_fake_claude 0 "backgrounded · $SUCCESSOR"
+  reach_checkpointed_by_the_hook
+  "$STATE_SCRIPT" s1 stop high=1 active=0 dispatch=on worked=0 > /dev/null
+  OUT=$(stop_of s1 "$active")
+  [ "$(call_count)" -eq 0 ] || fail "launch never reported, stop_hook_active $active: claude should not be called"
+  case "$(message_of "$OUT")" in "[SMITH_CTX_ALREADY_CONTINUED] "*"is not tried again"*) ;; *) fail "launch never reported, stop_hook_active $active: the stop should say the launch is not tried again: $OUT" ;; esac
+  [ "$(state_of s1)" = "state=continued" ] || fail "launch never reported, stop_hook_active $active: the session should stay continued, got $(state_of s1)"
+done
+pass "a session recorded as continued whose launch was never reported is not launched again"
+
+new_sandbox
+write_fake_claude 0 "usage: claude [options]"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 true)
+case "$(message_of "$OUT")" in "[SMITH_CTX_DISPATCH_FAILED] "*) ;; *) fail "exit 0 with an unrecognized output: the launch should be reported as failed: $OUT" ;; esac
+new_sandbox
+write_fake_claude 1 "backgrounded · $SUCCESSOR"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 true)
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "exit 1 with a recognized output: the launch should block as continued: $OUT"
+case "$(printf '%s' "$OUT" | jq -r .reason)" in "[SMITH_CTX_CONTINUED] "*"$SUCCESSOR"*) ;; *) fail "exit 1 with a recognized output: the block reason should name the successor: $OUT" ;; esac
+pass "a launch is recognized by its output, not by its exit status"
+
+new_sandbox
+write_fake_claude 0 "backgrounded · $SUCCESSOR"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+"$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" flag= > /dev/null
+OUT=$(stop_of s1 true)
+[ "$(call_count)" -eq 1 ] || fail "no restore flag: claude should be called once, got $(call_count): $OUT"
+args=()
+while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+[ "${args[1]}" = "--name=$LABEL" ] || fail "no restore flag: the name should be the label alone, got '${args[1]}'"
+pass "without a restore flag the background session is named by the label alone"
+
+new_sandbox
+write_fake_claude 0 "backgrounded · $SUCCESSOR"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+"$STATE_SCRIPT" s1 checkpoint-written "label=-zq_dashed" flag= > /dev/null
+stop_of s1 true > /dev/null
+args=()
+while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+[ "${args[1]}" = "--name=-zq_dashed" ] || fail "a label that starts with - should stay inside the --name= argument, got '${args[1]}'"
+[ "${args[2]}" = -- ] || fail "-- should follow the name, got '${args[2]}'"
+pass "a label that starts with - is passed as the value of --name=, never as an option"
+
+new_sandbox
+write_fake_claude 0 "backgrounded · $SUCCESSOR"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+printf 'smith-checkpoint\n2030-05-05T05:05:00+0000\n%s\n%s\n%s\n' "$TMP" "$LABEL" "$PHYSICAL_KEY" > "$TMP/outside-flag"
+"$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" "flag=$TMP/outside-flag" > /dev/null
+stop_of s1 true > /dev/null
+args=()
+while IFS= read -r line; do args+=("$line"); done < <(call_arguments)
+[ "${args[1]}" = "--name=$LABEL" ] || fail "a flag outside the flags folder should not be read, got '${args[1]}'"
+[ -f "$TMP/outside-flag" ] || fail "a flag outside the flags folder should be left alone"
+pass "a restore flag outside the flags folder is neither read nor moved"
+
+new_sandbox
+write_fake_claude 1 "error: background sessions are unavailable"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+"$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" flag= > /dev/null
+MESSAGE=$(message_of "$(stop_of s1 true)")
+case "$MESSAGE" in "[SMITH_CTX_DISPATCH_FAILED] "*"$LABEL"*"restore it by its label in a new session"*) ;; *) fail "failed launch without a restore flag: the notice should say to restore by the label: $MESSAGE" ;; esac
+case "$MESSAGE" in *"/clear"*) fail "failed launch without a restore flag: the notice must not say /clear restores the checkpoint: $MESSAGE" ;; esac
+pass "a failed launch of a checkpoint without a restore flag says to restore it by its label"
+
+new_sandbox
+cat > "$TMP/bin/claude" <<FAKE
+#!/bin/bash
+echo call >> "$CALLS_LOG"
+chmod 555 "$TMP/plans"
+printf '%s\n' "backgrounded · $SUCCESSOR"
+FAKE
+chmod +x "$TMP/bin/claude"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 true 2>"$TMP/stderr")
+chmod 755 "$TMP/plans"
+[ "$(call_count)" -eq 1 ] || fail "state write failing after the launch: claude should be called once, got $(call_count)"
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "state write failing after the launch: the stop should still block once: $OUT"
+case "$(printf '%s' "$OUT" | jq -r .reason)" in "[SMITH_CTX_CONTINUED] "*"$SUCCESSOR"*) ;; *) fail "state write failing after the launch: the block reason should name the successor: $OUT" ;; esac
+grep -qF "$RESTORE_FLAG" "$TMP/stderr" || fail "state write failing after the launch: the failed set-aside of the restore flag should be reported on stderr: $(cat "$TMP/stderr")"
+pass "a recognized launch is reported with the successor even when the state cannot record it, and a failed set-aside is reported"
+
+new_sandbox
+cat > "$TMP/bin/claude" <<FAKE
+#!/bin/bash
+echo call >> "$CALLS_LOG"
+chmod 555 "$TMP/plans"
+printf '%s\n' "error: background sessions are unavailable"
+FAKE
+chmod +x "$TMP/bin/claude"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 true 2>"$TMP/stderr")
+chmod 755 "$TMP/plans"
+[ "$(call_count)" -eq 1 ] || fail "state write failing after an unrecognized launch: claude should be called once, got $(call_count)"
+[ "$(printf '%s' "$OUT" | jq -r 'has("decision")')" = false ] || fail "state write failing after an unrecognized launch: the stop must be allowed: $OUT"
+MESSAGE=$(message_of "$OUT")
+case "$MESSAGE" in "[SMITH_CTX_DISPATCH_FAILED] "*"$LABEL"*"error: background sessions are unavailable"*) ;; *) fail "state write failing after an unrecognized launch: the failure should still be reported: $OUT" ;; esac
+pass "an unrecognized launch is reported even when the state cannot record it"
+
+make_the_restore_flag_newest() {
+  touch -t 203001010000.00 "$RESTORE_FLAG"
+}
+
+add_tool_call_after_the_write() {
+  printf '%s\n' '{"type":"assistant","timestamp":"2099-01-01T00:00:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{}}]}}' | cat - "$TMP/transcript.jsonl" > "$TMP/transcript.jsonl.new"
+  mv "$TMP/transcript.jsonl.new" "$TMP/transcript.jsonl"
+}
+
+for active in true false; do
+  new_sandbox
+  write_fake_claude 0 "backgrounded · $SUCCESSOR"
+  reach_checkpointed_by_the_hook
+  make_the_restore_flag_newest
+  add_tool_call_after_the_write
+  OUT=$(stop_of s1 "$active")
+  [ "$(call_count)" -eq 0 ] || fail "a tool call after the write, stop_hook_active $active: neither the state nor the older path should call claude, got $(call_count): $OUT"
+  [ "$(state_of s1)" = "state=idle" ] || fail "a tool call after the write, stop_hook_active $active: the session should be idle, got $(state_of s1)"
+  [ -f "$RESTORE_FLAG" ] || fail "a tool call after the write, stop_hook_active $active: the restore flag should stay for /clear"
+  stop_of s1 true > /dev/null
+  [ "$(call_count)" -eq 0 ] || fail "a tool call after the write, stop_hook_active $active: a later continuation stop should not let the older path dispatch the restore flag, got $(call_count)"
+done
+pass "a checkpoint followed by a tool call is dispatched by neither the state nor the older path, and its restore flag stays"
+
+echo "PASS: enforce-clear-state-dispatch"
+) || exit 1
+
+(
+# The successor of a foreground session hosted in Orca: `orca agent launch`,
+# behind a profile guard. `claude` and `orca` are stubs on PATH; no real
+# session starts. See docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md
+# EC-8 to EC-10.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
+STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
+source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
+
+readonly CRITICAL_PCT=60
+readonly SONNET_4_CONTEXT_TOKENS=200000
+readonly LABEL=zq_orca_label
+readonly NULL_ACCOUNT='{"ok":true,"result":{"accounts":[],"activeAccountId":null}}'
+
+fail() { echo "FAIL: $1"; exit 1; }
+pass() { echo "PASS: enforce-clear-orca-launch - $1"; }
+
+new_sandbox() {
+  TMP=$(mktemp -d)
+  mkdir -p "$TMP/.claude/plans" "$TMP/bin"
+  export HOME="$TMP"
+  export _SMITH_PPID=12345
+  export ORCA_TERMINAL_HANDLE=term_stub
+  unset CLAUDE_CONFIG_DIR CLAUDE_JOB_DIR CTX_CONTEXT_CRITICAL_PCT CTX_AUTO_RESET_DISPATCH
+  CLAUDE_LOG="$TMP/claude-calls.log"
+  ORCA_LOG="$TMP/orca-calls.log"
+  RESTORE_FLAG="$TMP/.claude/plans/.pending-memory-restore-20260101T010000-1"
+  PHYSICAL_KEY=$(session_key "" "$(cd "$TMP" && pwd -P)")
+  write_fake_claude
+  write_fake_orca 0 "$NULL_ACCOUNT" 0 "launched"
+}
+
+write_fake_claude() {
+  printf '#!/bin/bash\necho "$@" >> "%s"\necho "backgrounded · abc12345"\n' "$CLAUDE_LOG" > "$TMP/bin/claude"
+  chmod +x "$TMP/bin/claude"
+}
+
+# write_fake_orca «account query status» «account query output» «launch status» «launch output»
+write_fake_orca() {
+  printf '%s' "$2" > "$TMP/account.json"
+  printf '#!/bin/bash\ncase "$1 $2" in\n  "account list") echo "account list $*" >> "%s"; cat "%s"; exit %s ;;\n  "agent launch") printf "%%s\\n" "$*" >> "%s"; echo "%s"; exit %s ;;\nesac\nexit 2\n' \
+    "$ORCA_LOG" "$TMP/account.json" "$1" "$ORCA_LOG.launch" "$4" "$3" > "$TMP/bin/orca"
+  chmod +x "$TMP/bin/orca"
+}
+
+launches_of_orca() { [ -f "$ORCA_LOG.launch" ] && wc -l < "$ORCA_LOG.launch" | tr -d ' ' || echo 0; }
+calls_of_claude() { [ -f "$CLAUDE_LOG" ] && wc -l < "$CLAUDE_LOG" | tr -d ' ' || echo 0; }
+
+make_transcript() {
+  local tokens=$((SONNET_4_CONTEXT_TOKENS * $1 / 100))
+  printf '%s\n' "{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"model\":\"claude-sonnet-4-20250514\",\"usage\":{\"input_tokens\":$tokens,\"output_tokens\":0}}}" > "$TMP/transcript.jsonl"
+}
+
+stop_of() {
+  printf '%s' "{\"stop_hook_active\":$2,\"cwd\":\"$TMP\",\"session_id\":\"$1\",\"transcript_path\":\"$TMP/transcript.jsonl\"}" | PATH="$TMP/bin:$PATH" bash "$HOOK"
+}
+
+reach_checkpointed_by_the_hook() {
+  make_transcript "$CRITICAL_PCT"
+  FIRST_BLOCK=$(stop_of s1 false)
+  printf 'smith-checkpoint\n2026-01-01T01:00:00+0000\n%s\n%s\n%s\n' "$(cd "$TMP" && pwd -P)" "$LABEL" "$PHYSICAL_KEY" > "$RESTORE_FLAG"
+  "$STATE_SCRIPT" s1 checkpoint-written "label=$LABEL" "flag=$RESTORE_FLAG" > /dev/null
+}
+
+code_of() {
+  printf '%s' "$1" | jq -r '(.reason // .systemMessage // "") | capture("^\\[(?<c>[A-Z_]+)\\]").c // "none"'
+}
+
+# EC-8: a foreground session in an Orca host with the profile shown to stay the same
+new_sandbox
+reach_checkpointed_by_the_hook
+[ "$(code_of "$FIRST_BLOCK")" = SMITH_CTX_AUTO_RESET_BLOCKED ] || fail "the first block should carry the auto-reset code: $FIRST_BLOCK"
+OUT=$(stop_of s1 false)
+[ "$(launches_of_orca)" -eq 1 ] || fail "orca agent launch should be called once, got $(launches_of_orca)"
+LAUNCH=$(cat "$ORCA_LOG.launch")
+case "$LAUNCH" in "agent launch --agent claude --worktree current --prompt "*"$LABEL"*) ;; *) fail "the launch should name the agent, the worktree and a prompt with the label: $LAUNCH" ;; esac
+[ "$(calls_of_claude)" -eq 0 ] || fail "claude should not be called in an Orca host"
+[ "$(printf '%s' "$OUT" | jq -r .decision)" = block ] || fail "a recognized launch should block once: $OUT"
+[ "$(code_of "$OUT")" = SMITH_CTX_CONTINUED ] || fail "the block should carry the continued code: $OUT"
+[ "$("$STATE_SCRIPT" s1 show)" = "state=continued" ] || fail "the session should be continued"
+[ "$("$STATE_SCRIPT" s1 show-field successor)" = orca ] || fail "the successor should be recorded as orca"
+[ -f "$TMP/.claude/plans/.consumed-memory-restore-20260101T010000-1" ] || fail "the restore flag should be consumed"
+OUT=$(stop_of s1 true)
+[ "$(launches_of_orca)" -eq 1 ] || fail "a later stop should not launch again"
+[ "$(code_of "$OUT")" = SMITH_CTX_ALREADY_CONTINUED ] || fail "a later stop should give the already-continued notice: $OUT"
+pass "a foreground Orca session at the threshold gets one successor from orca agent launch, and claude is not called"
+
+# EC-8: a background session keeps claude --bg
+new_sandbox
+export CLAUDE_JOB_DIR="$TMP"
+reach_checkpointed_by_the_hook
+stop_of s1 false > /dev/null
+[ "$(calls_of_claude)" -eq 1 ] || fail "a background session should call claude once, got $(calls_of_claude)"
+[ "$(launches_of_orca)" -eq 0 ] || fail "a background session should not call orca agent launch"
+[ ! -e "$ORCA_LOG" ] || fail "a background session should not ask orca about accounts"
+pass "a background session in an Orca host keeps claude --bg"
+
+# EC-9: every case where the profile is not shown to stay the same starts no successor
+assert_no_successor() {
+  local description=$1
+  reach_checkpointed_by_the_hook
+  [ "$(code_of "$FIRST_BLOCK")" = none ] || fail "$description: the first block should be the uncoded one: $FIRST_BLOCK"
+  case "$(printf '%s' "$FIRST_BLOCK" | jq -r .reason)" in *"/clear"*) ;; *) fail "$description: the block should tell to /clear: $FIRST_BLOCK" ;; esac
+  OUT=$(stop_of s1 false)
+  [ "$(launches_of_orca)" -eq 0 ] || fail "$description: orca agent launch should not be called"
+  [ "$(calls_of_claude)" -eq 0 ] || fail "$description: claude should not be called"
+  [ "$(code_of "$OUT")" = SMITH_CTX_CHECKPOINT_WRITTEN ] || fail "$description: the stop should give the checkpoint-written notice: $OUT"
+  [ -f "$RESTORE_FLAG" ] || fail "$description: the restore flag should stay for /clear"
+}
+
+new_sandbox
+export CLAUDE_CONFIG_DIR="$TMP/.claude"
+assert_no_successor "a profile variable is set in the hook"
+[ ! -e "$ORCA_LOG" ] || fail "a set profile variable should end the guard before orca is asked"
+
+new_sandbox
+write_fake_orca 0 '{"ok":true,"result":{"accounts":[{"id":"a1"}],"activeAccountId":"a1"}}' 0 launched
+assert_no_successor "Orca selects an account"
+
+new_sandbox
+write_fake_orca 1 '' 0 launched
+assert_no_successor "the account query fails"
+
+new_sandbox
+write_fake_orca 0 '{"ok":true,"result":{"accounts":[]}}' 0 launched
+assert_no_successor "the answer names no active account"
+
+new_sandbox
+write_fake_orca 0 'not json' 0 launched
+assert_no_successor "the answer is not JSON"
+pass "no successor starts when the profile is not shown to stay the same, and the user is told to /clear"
+
+# EC-10: outside Orca, and CTX_AUTO_RESET_DISPATCH=0, nothing changes
+new_sandbox
+unset ORCA_TERMINAL_HANDLE
+assert_no_successor "a foreground session outside Orca"
+[ ! -e "$ORCA_LOG" ] || fail "a session outside Orca should not ask orca"
+
+new_sandbox
+export CTX_AUTO_RESET_DISPATCH=0
+assert_no_successor "dispatch turned off"
+pass "a foreground session outside Orca, or with dispatch off, gets today's texts and no launch"
+
+# A failing launch is reported and never retried
+new_sandbox
+write_fake_orca 0 "$NULL_ACCOUNT" 1 "orca is not running"
+reach_checkpointed_by_the_hook
+OUT=$(stop_of s1 false)
+[ "$(code_of "$OUT")" = SMITH_CTX_DISPATCH_FAILED ] || fail "a failed launch should give the dispatch-failed code: $OUT"
+case "$(printf '%s' "$OUT" | jq -r .systemMessage)" in *"orca is not running"*"/clear"*) ;; *) fail "the notice should give the reason and /clear: $OUT" ;; esac
+[ -f "$RESTORE_FLAG" ] || fail "the restore flag should stay for /clear"
+OUT=$(stop_of s1 true)
+[ "$(launches_of_orca)" -eq 1 ] || fail "a failed launch should never be retried"
+pass "a failed Orca launch is reported with its reason, keeps the restore flag and is not retried"
+
+# The notices that say no session was started name the session that would have run
+text_of() { printf '%s' "$1" | jq -r '.systemMessage // .reason // ""'; }
+
+expect_orca_noun() {
+  local description=$1 output=$2 code=$3
+  [ "$(code_of "$output")" = "$code" ] || fail "$description: wanted $code: $output"
+  case "$(text_of "$output")" in *"new Orca session"*) ;; *) fail "$description: the notice should name a new Orca session: $output" ;; esac
+  case "$(text_of "$output")" in *"background session"*) fail "$description: the notice should not name a background session: $output" ;; esac
+}
+
+blocked_once_in_an_orca_host() {
+  new_sandbox
+  make_transcript "$CRITICAL_PCT"
+  FIRST_BLOCK=$(stop_of s1 false)
+}
+
+blocked_once_in_an_orca_host
+mv "$TMP/transcript.jsonl" "$TMP/moved-transcript.jsonl"
+expect_orca_noun "an unreadable transcript" "$(stop_of s1 true)" SMITH_CTX_TRANSCRIPT_UNREADABLE
+
+blocked_once_in_an_orca_host
+make_transcript $((CRITICAL_PCT - 1))
+jq -cn --arg error "$(printf '%s' "$FIRST_BLOCK" | jq -r .reason)" '{type:"system",subtype:"stop_hook_summary",toolUseID:"batch-1",hookErrors:[$error]}' >> "$TMP/transcript.jsonl"
+expect_orca_noun "a context below the threshold after the block" "$(stop_of s1 true)" SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL
+
+blocked_once_in_an_orca_host
+expect_orca_noun "no checkpoint after the block" "$(stop_of s1 true)" SMITH_CTX_NO_CHECKPOINT
+
+new_sandbox
+reach_checkpointed_by_the_hook
+make_transcript 0
+expect_orca_noun "a checkpoint with an unmeasurable context" "$(stop_of s1 false)" SMITH_CTX_CONTEXT_UNMEASURED
+
+new_sandbox
+reach_checkpointed_by_the_hook
+"$STATE_SCRIPT" s1 stop high=1 active=0 dispatch=on worked=0 > /dev/null
+expect_orca_noun "a launch that was never reported" "$(stop_of s1 true)" SMITH_CTX_ALREADY_CONTINUED
+pass "in an Orca host the notices that no session was started name a new Orca session"
+
+new_sandbox
+export CLAUDE_JOB_DIR="$TMP"
+make_transcript "$CRITICAL_PCT"
+stop_of s1 false > /dev/null
+OUT=$(stop_of s1 true)
+[ "$(code_of "$OUT")" = SMITH_CTX_NO_CHECKPOINT ] || fail "a background session: wanted the no-checkpoint code: $OUT"
+case "$(text_of "$OUT")" in *"background session"*) ;; *) fail "a background session: the notice should still name a background session: $OUT" ;; esac
+pass "in a background session the notice still names a background session"
+
+echo "PASS: enforce-clear-orca-launch"
 ) || exit 1
 
 echo "PASS: enforce-clear"

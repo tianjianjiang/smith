@@ -1,9 +1,9 @@
 # smith-skills atomic and hierarchical names — Spec (the contract)
 
 > The why is in `intent.md`; the decisions are in `adr/`; the order of work
-> is in `plan.md`. The test is
-> `smith-skills/scripts/tests/atomic-hierarchical-names.test.sh`; the rule
-> is under "Critical Rules" in `smith-skills/SKILL.md`.
+> is in `plan.md`. The Proof commands of `plan.md` for 2026-12-16 carry out
+> the scenarios; the test that once did is gone. The rule is under
+> "Critical Rules" in `smith-skills/SKILL.md`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
 
@@ -322,3 +322,12 @@ always-loaded skill.
 - Then no listed path begins with `smith-guidance/`, `smith-principles/`,
   `smith-standards/`, `smith-ctx/`, `smith-axiom-identifier/`,
   `smith-axiom-objective/` or `smith-removal/`
+
+## 2026-12-16: the scenarios are carried out by Proof commands
+
+In §one-concern, §second-trigger, §hierarchical-name, §root-by-shared-knowledge
+and §from-now-on, "the test reads" means Proof command 1 of `plan.md` for this
+date. In §name-matches-folder, "the test compares" means
+`node smith-ctx-claude/scripts/skill-lint.mjs`, which reports `name must be
+«folder»` for every `SKILL.md` and is tested by
+`tests/smith-ctx-claude/scripts/skill-lint.sh`.

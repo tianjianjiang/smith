@@ -6,8 +6,8 @@
 ## Files that change
 
 - `smith-standards/SKILL.md`: the notice line and the locator bullet.
-- `smith-standards/scripts/tests/locator-pointer.test.sh`: new, and run
-  by `tools/test/run.sh`.
+- the test of the locator pointer: new, run by `tools/test/run.sh`;
+  replaced by Proof commands on 2026-12-16.
 - `docs/smith-standards/`: these documents. No ADR: the change takes no
   decision that outlives it.
 
@@ -28,9 +28,9 @@
 
 ## Proof
 
-- `sh smith-standards/scripts/tests/locator-pointer.test.sh` fails before
-  the change, naming each unmet requirement, and prints
-  `PASS: locator-pointer` after it.
+- the test of the locator pointer failed before the change, naming each unmet
+  requirement, and printed `PASS: locator-pointer` after it; its checks are
+  the Proof of 2026-12-16.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
 - `sh tools/test/run.sh --all` prints `ALL PASS`.
 
@@ -287,3 +287,40 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-16: the locator-pointer test is erased
+
+The test `locator-pointer` carried out three scenarios of `spec.md`. The
+notice line and the anchor hashes (§pointer-notice and §anchors-hold) are
+checked for every skill by `smith-axiom-identifier/scripts/verify-anchors.sh`,
+whose own test is `tests/smith-axiom-identifier/scripts/verify-anchors.sh`, so
+no check is lost there. What only this test checked is that the bullet holds
+the pointer (§locator-pointer); that is Proof command 1 below. Its second
+half, that the bullet does not restate two phrases of the former locator
+rule, guarded the one rewrite that made the bullet a pointer and states no
+invariant, so it goes.
+
+### Files that change
+
+- the test `locator-pointer`, in `smith-standards/scripts/tests/`: erased by `git rm` in the
+  reviewable diff.
+- This folder.
+
+### Risks
+
+- A reworded bullet makes command 1 print `0` until the command follows it.
+
+### Proof
+
+Run in the repository root.
+
+1. `awk '/^- Name any referenced work in full on first use/ { on = 1; print; next } on && /^- / { exit } on { print }' smith-standards/SKILL.md | grep -c -F 'axiom-identifier/SKILL.md#locator-v'`
+   prints `1`.
+2. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and prints
+   `0 problems`; it reports a missing or misplaced pointer notice line.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.
