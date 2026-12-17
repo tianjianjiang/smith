@@ -151,3 +151,34 @@ incomplete.
 - Given the Step 0 labels of `smith-review/SKILL.md`
 - When `git grep -n "for its own criteria only" -- smith-review/SKILL.md` runs
 - Then it prints the Required label
+
+## 2026-12-18 — Generic receipt
+
+The requirements `§test-only-paths` and `§test-only-not-wider` are withdrawn (ADR `docs/smith-review-claude/adr/2026-12-18-no-test-only-exemption.md`, `proposed`). `§review-pr-agents-named`, `§review-pr-agents-valid`, `§review-pr-agents-accepted`, `§other-tools-plain`, `§stored-plain-ran` and `§skill-names-agents` moved to `docs/smith-review-claude/spec.md`. The scenarios below are carried out by `tests/smith-review/scripts/review-receipt.sh`.
+
+### §receipt-names-harness-tools
+
+**EARS**: `smith-review/SKILL.md` shall require a receipt that names each review tool available in the harness and whether it ran, and shall say how a harness with and without a member `smith-review-«harness»` names its tools.
+
+**GWT**:
+- Given `smith-review/SKILL.md`
+- When `git grep -n "takes its tool names from it" -- smith-review/SKILL.md` runs
+- Then it prints the one sentence, and `git grep -n "code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing
+
+### §script-names-no-tool
+
+**EARS**: The generic receipt script shall name no tool of any harness.
+
+**GWT**:
+- Given `smith-review/scripts/review-receipt.mjs` and `smith-review/scripts/lib/review-receipt.mjs`
+- When the test searches them for the tool names of `smith-review-claude/review-tools.json`
+- Then none is found
+
+### §unnamed-tools-pass
+
+**EARS**: Where a line names no tool of a profile and no profile is active, the script shall accept it when every entry is `«tool» ran` or `«tool» NA:«reason»`, and refuse an empty line or an unreadable entry.
+
+**GWT**:
+- Given the line `alpha ran · beta NA:docs`, with `CLAUDECODE` unset
+- When the line is written
+- Then it is written and `check` prints `review-converged PASS`; `alpha`, `beta NA:` and an empty line are refused

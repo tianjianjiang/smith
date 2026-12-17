@@ -64,7 +64,7 @@ The plugin-pass receipt that `/smith-preflight` reads records `pr-review-toolkit
 ### Open questions
 
 - The wording the already-merged receipts of PRs #390 to #398 should have used for five reviewers spawned by hand. The form above names toolkit agents only, so it has no entry for hand-started reviewers; the owner has not ruled on the wording. Those receipts stay as they are.
-- Whether the form of #329 is the one the owner wants. No ruling names it; see the ADR `2026-12-07-review-pr-agents`, status `proposed`.
+- Whether the form of #329 is the one the owner wants. No ruling names it; see the ADR `docs/smith-review-claude/adr/2026-12-07-review-pr-agents.md`, status `accepted`.
 
 ### Out of scope
 
@@ -102,3 +102,29 @@ Rewriting the step references in other skills.
 ### Required label and deferral (2026-12-11)
 
 The Required label allows a deferral with the user's agreement only for the change's own criteria, never for the shared definition of done; the ADR is `docs/smith-axiom-objective/adr/2026-12-11-user-owns-criteria.md`.
+
+## 2026-12-18 — Claude Code content moves to smith-review-claude
+
+### Problem
+
+`smith-review/SKILL.md` and its receipt script named Claude Code tools, agents and effort levels, which a skill for any harness may not.
+
+### Proposed outcome
+
+`smith-review` keeps the generic loop and a receipt that names each review tool of the harness; the Claude Code part is `smith-review-claude` (`docs/smith-review-claude/intent.md`). The ADRs `2026-12-06-caused-findings`, `2026-12-06-convergence-criteria` and `2026-12-06-fix-step-wording` are `accepted` and stay here; `2026-12-06-test-only-paths` (`superseded` by `2026-12-18-no-test-only-exemption`), `2026-12-07-review-pr-agents` and `2026-12-07-review-pr-docs-diffs` moved to `docs/smith-review-claude/adr/`.
+
+### Affected users and systems
+
+Anyone who reads `smith-review/SKILL.md` or runs its receipt script.
+
+### Constraints
+
+Receipts of merged pull requests keep validating; they are not rewritten.
+
+### Open questions
+
+None. The three open questions of the first section are closed: the official pages list no skipped paths and no minimum round count is stated (see the ADR `2026-12-06-convergence-criteria`).
+
+### Out of scope
+
+A member for another harness.
