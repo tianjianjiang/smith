@@ -28,6 +28,16 @@ pi_expect "registers tool_call" '"registered":["tool_call"]' "$out"
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "gh pr comment 5 --body-file $SCRATCH/good.txt")" "$UI") || fail "crashed on a good PR comment"
 pi_expect "a PR comment with the line runs" '"result":null' "$out"
 
+# the pi side reads nothing of Claude Code: a Claude Code session id and config folder that leak into
+# the pi process, with a stamped model file, change nothing
+mkdir -p "$SCRATCH/claude-config/plans"
+printf 'claude-opus-4-8\n' > "$SCRATCH/claude-config/plans/.assisted-model-leaked"
+out=$(CLAUDE_CODE_SESSION_ID=leaked CLAUDE_CONFIG_DIR="$SCRATCH/claude-config" pi_run "$EXTENSION" "$(pi_bash_event "git commit -F $SCRATCH/good.txt")" "$UI") || fail "crashed with leaked Claude Code variables"
+pi_expect "a leaked Claude Code session id changes nothing: the Pi line still passes" '"result":null' "$out"
+out=$(CLAUDE_CODE_SESSION_ID=leaked CLAUDE_CONFIG_DIR="$SCRATCH/claude-config" pi_run "$EXTENSION" "$(pi_bash_event "git commit -F $SCRATCH/missing.txt")" "$UI") || fail "crashed with leaked Claude Code variables on a missing line"
+pi_expect "the reason names the Pi line, not the Claude line" "$LINE" "$(pi_field "$out" .result.reason)"
+if printf '%s' "$out" | grep -q 'Claude:claude-opus-4-8'; then fail "the pi guard read the Claude Code model file: $out"; fi
+
 # §block: the line is missing, or names another agent, or the write is not in a recipe form
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "git commit -F $SCRATCH/missing.txt")" "$UI") || fail "crashed on a draft without the line"
 [ "$(pi_field "$out" .result.block)" = true ] || fail "a draft without the line must be blocked: $out"
@@ -72,8 +82,11 @@ out=$(node --input-type=module -e "
 pi_expect "a failure blocks" '"block":true' "$out"
 pi_expect "the failure names the guard" "attribution-guard: the guard failed" "$out"
 
-# §independent
-if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE_(CONFIG|PROJECT)' "$EXTENSION" "$CORE" > /dev/null; then fail "the extension or the core names Claude Code"; fi
+# §independent: what the pi side names and what it runs
+PI_SOURCE=$(sed -n 's/^const PI_MODEL_SOURCE = "\(.*\)";$/\1/p' "$EXTENSION")
+case "$PI_SOURCE" in smith-ctx-pi/scripts/*) ;; *) fail "the pi guard must ask a source of smith-ctx-pi only, got: '$PI_SOURCE'" ;; esac
+[ -x "$ROOT/$PI_SOURCE" ] || fail "the source the pi guard asks does not exist or is not executable: $PI_SOURCE"
+if grep -nE 'smith-ctx-claude|[.]claude|CLAUDE' "$EXTENSION" "$CORE" "$ROOT/$PI_SOURCE" > /dev/null; then fail "the extension, the core or the source it runs names Claude Code"; fi
 
 pi_loads "$EXTENSION"; status=$?
 case "$status" in

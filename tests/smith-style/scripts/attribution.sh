@@ -172,6 +172,24 @@ out=$("$CMD" value s7)
 out=$("$CMD" line s7)
 [ "$out" = "Assisted-by: Other:model-s7" ] || fail "line mode: got: $out"
 
+# --only names the one source to ask: it must be a line of the list, and nothing else runs
+out=$("$CMD" value --only agents/other.sh s8)
+[ "$out" = "Other:model-s8" ] || fail "--only asks the named source, arguments pass through: got: $out"
+out=$("$CMD" line --only agents/other.sh s8)
+[ "$out" = "Assisted-by: Other:model-s8" ] || fail "--only in line mode: got: $out"
+out=$("$CMD" value --only agents/silent.sh 2>/dev/null); rc=$?
+[ "$rc" = 1 ] && [ -z "$out" ] || fail "--only a source that knows nothing: expected exit 1 and no output, got $rc and: $out"
+printf '#!/bin/sh\ntouch "%s"\necho "Ran:model"\n' "$TMP/ran" > "$ROOT/agents/outside.sh"
+chmod +x "$ROOT/agents/outside.sh"
+for path in agents/outside.sh "$ROOT/agents/other.sh" ../agents/other.sh "agents/other.sh " ""; do
+  out=$("$CMD" value --only "$path" 2>"$TMP/err"); rc=$?
+  [ "$rc" = 2 ] && [ -z "$out" ] || fail "--only a path that is no line of the list ($path): expected exit 2 and no value, got $rc and: $out"
+  [ "$(wc -l < "$TMP/err" | tr -d " ")" = 1 ] || fail "--only a path that is no line of the list ($path): expected one line on standard error, got: $(cat "$TMP/err")"
+done
+[ ! -e "$TMP/ran" ] || fail "--only ran a script that is not a line of the list"
+out=$("$CMD" value --only 2>/dev/null); rc=$?
+[ "$rc" = 2 ] && [ -z "$out" ] || fail "--only without a path: expected exit 2 and no value, got $rc and: $out"
+
 command -v node >/dev/null 2>&1 || { echo "SKIP: attribution core check (node not installed)"; exit 0; }
 
 check() {

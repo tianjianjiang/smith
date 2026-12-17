@@ -152,8 +152,12 @@ id»`: the guard gives the model sources the model of the session
 (`ctx.model`) as `PI_MODEL` and `PI_PROVIDER`, the variables that pi sets in the
 shell it runs, and the source `smith-ctx-pi/scripts/attribution-model-source.sh`,
 listed in `smith-style/scripts/attribution-model-sources.txt`, answers `Pi:«id»`.
-The recipe is the one of `@smith-style`: write the text to a draft file, append
-`smith-style/scripts/attribution.sh` output, then commit with `-F`.
+The guard asks that source alone (`attribution.sh value --only «source»`), so
+no Claude Code source runs whatever variables pi inherited. The recipe is the
+one of `@smith-style`: write the text to a draft file, append
+`smith-style/scripts/attribution.sh` output, then commit with `-F`. A plain
+`attribution.sh` run in pi with inherited Claude Code variables prints a Claude
+line; the pi guard refuses it and prints the expected Pi line.
 
 **personal-data-guard** (`personal-data-guard.mjs`, core
 `smith-guidance/scripts/lib/personal-data.mjs`) blocks any tool call whose

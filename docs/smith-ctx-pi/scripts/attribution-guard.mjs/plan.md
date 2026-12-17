@@ -7,6 +7,7 @@
 - `smith-ctx-pi/scripts/attribution-guard.mjs` (new): the extension.
 - `tests/smith-ctx-pi/scripts/attribution-guard.sh` (new).
 - `smith-ctx-pi/SKILL.md` and `smith-ctx-pi/references/EXTENSIONS.md`: "Git guards".
+- `smith-style/scripts/attribution.sh`: the option `--only «source»`, which asks one line of the sources list and refuses a path that is no line; `smith-style/scripts/lib/attribution.mjs`: `expectedAttributionWithEnv` passes it.
 - `docs/smith-ctx-pi/scripts/attribution-guard.mjs/`: these documents.
 
 ## Order of work

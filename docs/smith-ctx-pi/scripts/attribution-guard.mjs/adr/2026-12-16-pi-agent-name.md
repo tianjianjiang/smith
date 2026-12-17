@@ -21,6 +21,6 @@ In the context of the `Assisted-by:` line for commits and pull request text writ
 - `Pi:«model id»`. Pro: names the tool; the model id passes the existing format.
 - `Claude:«model id»`. Con: wrong for a model of another provider and names a different tool.
 
-**Decision outcome.** Chosen option: `Pi:«model id»`, from `smith-ctx-pi/scripts/attribution-model-source.sh`, listed after the Claude Code source in `smith-style/scripts/attribution-model-sources.txt`. The pi guard gives the model sources `PI_MODEL` and `PI_PROVIDER` from `ctx.model`.
+**Decision outcome.** Chosen option: `Pi:«model id»`, from `smith-ctx-pi/scripts/attribution-model-source.sh`, listed after the Claude Code source in `smith-style/scripts/attribution-model-sources.txt`. The pi guard gives its source `PI_MODEL` and `PI_PROVIDER` from `ctx.model` and asks that source alone, with `attribution.sh value --only`, so no Claude Code source runs for pi.
 
 **Consequences.** In a session where no Claude Code model file exists and `PI_MODEL` is set, `attribution.sh` prints a `Pi:` value; the tests of `attribution.sh` clear `PI_MODEL` where they expect no source.

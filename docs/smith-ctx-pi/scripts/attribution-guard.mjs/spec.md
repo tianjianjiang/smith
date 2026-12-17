@@ -44,10 +44,22 @@ the reason shall name the guard and the first line of the error.
 - When the handler runs
 - Then it returns `block` with a reason that starts `attribution-guard: the guard failed`.
 
+## §own-source
+
+**EARS**: The extension shall ask the model source of pi alone, and no model
+source of another harness shall run on its behalf, whatever environment the pi
+process inherited.
+
+**GWT**:
+- Given `CLAUDE_CODE_SESSION_ID` and `CLAUDE_CONFIG_DIR` set in the pi process, pointing at a folder with a stamped model file
+- When the handler judges a draft that carries `Assisted-by: Pi:model-x`
+- Then the call runs, and for a draft without the line the reason names the Pi line, never the Claude line.
+
 ## §independent
 
-**EARS**: The extension and the core shall name no Claude Code folder, file or
-variable.
+**EARS**: The extension, the core and the model source that the extension asks
+shall name no Claude Code folder, file or variable, and the source it asks
+shall be a file of `smith-ctx-pi/scripts/`.
 
 **GWT**:
 - Given `smith-ctx-pi/scripts/attribution-guard.mjs` and `smith-style/scripts/lib/attribution-check.mjs`
