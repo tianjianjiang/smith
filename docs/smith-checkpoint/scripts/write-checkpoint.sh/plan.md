@@ -40,3 +40,43 @@ What `smith-dev` "Pre-PR Quality Gates" and "Before You Finish", `smith-prefligh
 and `smith-review` already require of every change: the tests pass, the
 secret scan is clean, `/smith-review` has converged, and `/smith-preflight`
 reports `GO`.
+
+## 2026-12-17: retry with `at=`
+
+Implements the section of the same date in `spec.md`.
+
+### Files that change
+
+- `smith-checkpoint/scripts/write-checkpoint.sh`: the `at=` argument and its
+  check, the skip of a backend that holds the heading, no rollback of a
+  skipped Serena, the start line and the rerun hint.
+- `smith-checkpoint/SKILL.md`: the argument list and the sentence about a
+  partially completed retry.
+- `tests/smith-checkpoint/scripts/write-checkpoint.sh`: cases R1 to R10.
+- `docs/smith-checkpoint/adr/2026-12-17-retry-heading-identity.md`.
+
+### Order of work
+
+1. Documents, one commit.
+2. The failing cases R1 to R10, then the change; the suite passes.
+
+### Risks
+
+- A backend skipped on a heading match keeps older text if the retry's body
+  differs; accepted, see the intent.
+- `audit-checkpoint.sh` reads only the body file and never the heading, so it
+  is unaffected.
+
+### Proof
+
+- `sh tests/smith-checkpoint/scripts/write-checkpoint.sh` fails at R1 before
+  the change and exits 0 after it.
+- `bash smith-checkpoint/scripts/audit-checkpoint.sh` on a body still passes.
+- `grep -n 'at=' smith-checkpoint/SKILL.md` shows the argument and the
+  sentence.
+
+### Definition of done
+
+What `smith-dev`, `smith-preflight` and `smith-review` already require of
+every change: tests pass, secret scan clean, `/smith-review` converged,
+`/smith-preflight` reports `GO`.
