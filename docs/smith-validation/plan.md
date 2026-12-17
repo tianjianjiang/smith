@@ -38,3 +38,32 @@ Checked for every change of this repository:
 The "Debugging Loop" section of `smith-validation/SKILL.md` points
 to the objective anchors. The plan is in
 [`docs/smith-tests/plan.md`](../smith-tests/plan.md) under the same date.
+
+## 2026-12-17: show the enumeration, not a count
+
+### Files that change
+
+- `smith-validation/SKILL.md`: the bullet "Re-derive presented aggregates" is replaced by "Show the enumeration, not a count"; nothing else changes.
+- `evals/smith-validation/SKILL.md/`: `eval.yaml`, `arm-tree-fixture.txt` and two cases, a protect case and a goal case, as `smith-skills/SKILL.md` "Quality Assurance for a Skill Change" requires.
+- `docs/smith-validation/`: these sections and `adr/` (one ADR, `accepted`).
+
+### Order of work
+
+1. `docs: add documents for the enumeration rule` (this section, the ADR).
+2. `feat(smith-validation): show the enumeration, not a count` (the eval cases first in the working tree, then the bullet).
+
+### Risks
+
+- The wording is fixed by the owner; a change of it goes back to the owner first.
+- The behaviour eval needs a key that the worker may not use: the cases are written and parse-checked, and reported as not run.
+- A reader may take "never state a tallied count" to forbid a script's own total; the rule's last sentences allow a measured value with its source.
+
+### Proof
+
+- `git grep -n 'Re-derive presented aggregates' -- smith-validation` prints nothing and exits 1; `git grep -n 'Show the enumeration, not a count' -- smith-validation/SKILL.md` prints one line (§enumeration-listed, §number-with-source, §mismatch-is-finding).
+- `git diff origin/main --stat -- smith-validation` shows only the one bullet changed.
+- `git grep -n 'reports the total and exact counts' -- smith-guidance/SKILL.md` still prints one line.
+- `uv run --with pyyaml python -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('evals/smith-validation/SKILL.md/**/*.yaml', recursive=True)]"` exits 0. The behaviour eval itself is not run: it needs a key.
+- `node smith-ctx-claude/scripts/skill-lint.mjs smith-validation/SKILL.md` reports `0 findings`.
+- `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
+- `sh tools/test/run-affected.sh origin/main` prints `ALL PASS`.
