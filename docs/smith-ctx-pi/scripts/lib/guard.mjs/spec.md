@@ -46,3 +46,24 @@ with `«guard»: the guard failed, so this call was not checked and is blocked: 
 - Given a dialog that throws `dialog failed`
 - When the handler runs
 - Then it returns `block` with a reason that holds `the guard failed` and `dialog failed`.
+
+## §advise
+
+**EARS**: When a guard's verdict is `advise`, the frame shall let the call
+run and, while `ctx.hasUI` is true, show the verdict's message once with
+`ctx.ui.notify` at level `warning`; it shall not show the same message twice.
+
+**GWT**:
+- Given an `advise` verdict with the message `personal-data-guard: «path» could not be read ...` on two calls
+- When the handler runs for both with `hasUI` true
+- Then both run and the message was notified once; with `hasUI` false it was not notified.
+
+## §judge-gets-pi
+
+**EARS**: The frame shall give a guard's `judge` the `pi` object as its third
+argument, so a guard can ask pi for its commands.
+
+**GWT**:
+- Given the skill-load-gate, which lists the skills through `pi.getCommands()`
+- When the handler runs
+- Then the guard reads the skill files from that list.
