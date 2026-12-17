@@ -14,7 +14,7 @@
     { "action": "issue create or edit", "skill": "smith-tickets", "command": { "program": "gh", "subcommands": ["issue create", "issue new", "issue edit"] } },
     { "action": "subagent spawn", "skill": "smith-subagents", "tool": "^(Agent|Task)$" },
     { "action": "web fetch or search", "skill": "smith-research", "tool": "^(WebFetch|WebSearch)$" },
-    { "action": "skill file write", "skill": "smith-skills", "tool": "^(Edit|Write|mcp__(plugin_serena_)?serena__(replace_content|replace_symbol_body|insert_after_symbol|insert_before_symbol|create_text_file))$", "path": "(^|/)SKILL\\.md$", "harness": { "pi": { "tool": "^(edit|write)$", "pathKeys": ["path"] } } },
+    { "action": "skill file write", "skill": "smith-skills", "tool": "^(Edit|Write|mcp__(plugin_serena_)?serena__(replace_content|replace_symbol_body|insert_after_symbol|insert_before_symbol|create_text_file))$", "path": "(^|/)SKILL\\.md$", "harness": { "pi": { "tool": "^(edit|write|mcp__(plugin_serena_)?serena__(replace_content|replace_symbol_body|insert_after_symbol|insert_before_symbol|create_text_file))$", "pathKeys": ["path", "relative_path"] } } },
     { "action": "leave plan mode", "skill": "smith-mode-plan-claude", "tool": "^ExitPlanMode$" }
   ]
 }

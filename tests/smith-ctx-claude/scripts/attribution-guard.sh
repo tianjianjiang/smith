@@ -45,6 +45,13 @@ bash_json() { jq -n --arg s "$1" --arg c "$2" '{session_id: $s, cwd: "/", tool_n
 assert_bash() { assert_exit "$1" "$(bash_json s "$2")" "$3"; }
 slack_json() { jq -n --arg m "$1" --argjson extra "${2:-null}" '{session_id: "s", tool_name: "mcp__plugin_slack_slack__slack_send_message_draft", tool_input: ({channel_id: "C1", message: $m} + ($extra // {}))}'; }
 
+echo "--- the Claude Code hook asks its own model source only"
+printf 'fix: x\n\nAssisted-by: Pi:model-x\n' > "$D/pi-line.txt"
+PI_MODEL=model-x
+export PI_MODEL
+assert_exit "a session with no model stamp and an inherited PI_MODEL gives no model to accept a Pi line" "$(bash_json nostamp "git commit -F $D/pi-line.txt")" 2
+unset PI_MODEL
+
 echo "--- not a covered write"
 assert_exit "empty input allowed" '{}' 0
 assert_bash "unrelated command allowed" "ls -la" 0

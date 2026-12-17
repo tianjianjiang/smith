@@ -38,6 +38,13 @@ out=$(CLAUDE_CODE_SESSION_ID=leaked CLAUDE_CONFIG_DIR="$SCRATCH/claude-config" p
 pi_expect "the reason names the Pi line, not the Claude line" "$LINE" "$(pi_field "$out" .result.reason)"
 if printf '%s' "$out" | grep -q 'Claude:claude-opus-4-8'; then fail "the pi guard read the Claude Code model file: $out"; fi
 
+# without ctx.model the guard knows no model: an inherited PI_MODEL stands for nothing
+NO_MODEL='{"hasUI":true,"cwd":"/"}'
+printf 'fix: x\n\nAssisted-by: Pi:stale-model\n' > "$SCRATCH/stale.txt"
+out=$(PI_MODEL=stale-model PI_PROVIDER=stale pi_run "$EXTENSION" "$(pi_bash_event "git commit -F $SCRATCH/stale.txt")" "$NO_MODEL") || fail "crashed without ctx.model"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "without ctx.model an inherited PI_MODEL must not satisfy the guard: $out"
+pi_expect "the reason says no model source knows the model" "no model source knows this session's model yet" "$(pi_field "$out" .result.reason)"
+
 # §block: the line is missing, or names another agent, or the write is not in a recipe form
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "git commit -F $SCRATCH/missing.txt")" "$UI") || fail "crashed on a draft without the line"
 [ "$(pi_field "$out" .result.block)" = true ] || fail "a draft without the line must be blocked: $out"

@@ -154,10 +154,11 @@ shell it runs, and the source `smith-ctx-pi/scripts/attribution-model-source.sh`
 listed in `smith-style/scripts/attribution-model-sources.txt`, answers `Pi:«id»`.
 The guard asks that source alone (`attribution.sh value --only «source»`), so
 no Claude Code source runs whatever variables pi inherited. The recipe is the
-one of `@smith-style`: write the text to a draft file, append
-`smith-style/scripts/attribution.sh` output, then commit with `-F`. A plain
-`attribution.sh` run in pi with inherited Claude Code variables prints a Claude
-line; the pi guard refuses it and prints the expected Pi line.
+one of `@smith-style`: write the text to a draft file, append the output of
+`smith-style/scripts/attribution.sh value --only smith-ctx-pi/scripts/attribution-model-source.sh`
+as `Assisted-by: «value»` (or run `attribution.sh line --only …`), then commit with
+`-F`. A plain `attribution.sh` run in pi with inherited Claude Code variables
+prints a Claude line; the pi guard refuses it and prints the expected Pi line.
 
 **personal-data-guard** (`personal-data-guard.mjs`, core
 `smith-guidance/scripts/lib/personal-data.mjs`) blocks any tool call whose
@@ -176,7 +177,7 @@ runs for every tool, so a bug in it blocks every call: recover as under
 pull request write, a message to another person, a write of a `SKILL.md`)
 while the skill that governs it is not loaded. In pi a skill counts as loaded
 when, on the current branch of the session, an earlier assistant message read
-its `SKILL.md` in full (no `offset`, no `limit`) and the result is not an error,
+its `SKILL.md` in full (no `offset`, no `limit`; a leading `@` in the path is dropped, as pi's read tool drops it) and the result is neither an error nor cut short (`details.truncation`),
 or a `/skill:«name»` command was expanded into a user message. Skills that
 Claude Code always loads count for nothing here: the table's `alwaysLoaded` is
 not used. A command wrapped in shells too deeply to scan is put to the user in

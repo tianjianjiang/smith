@@ -7,11 +7,13 @@ import { bashCommand, guardExtension } from "./lib/guard.mjs";
 // and asks that source alone.
 const PI_MODEL_SOURCE = "smith-ctx-pi/scripts/attribution-model-source.sh";
 
+// Without a model in the session the variables are emptied, so that a model
+// the pi process inherited cannot stand for the session's.
 function modelEnvironment(ctx) {
-  const environment = {};
-  if (ctx.model?.id) environment.PI_MODEL = ctx.model.id;
-  if (ctx.model?.provider) environment.PI_PROVIDER = ctx.model.provider;
-  return environment;
+  return {
+    PI_MODEL: ctx.model?.id ?? "",
+    PI_PROVIDER: ctx.model?.provider ?? "",
+  };
 }
 
 function judge(event, ctx) {

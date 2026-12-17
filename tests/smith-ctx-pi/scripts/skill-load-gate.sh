@@ -63,6 +63,22 @@ for branch in "$(read_in_full smith-git '{"offset":5}')" "$(read_in_full smith-g
   [ "$(pi_field "$out" .result.block)" = true ] || fail "a partial, failed or other read must not load smith-git: $branch"
 done
 
+# pi's read tool drops a leading @ from a path: that read loads the skill too
+AT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[0].message.content[0].arguments.path = "@" + b[0].message.content[0].arguments.path; console.log(JSON.stringify(b))')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$AT" ui)") || fail "crashed on an @ path"
+pi_expect "a read of an @ path loads the skill" '"result":null' "$out"
+
+# a read that pi cut short (details.truncation) is no full read
+CUT=$(read_in_full smith-git | node -e 'const b = JSON.parse(require("fs").readFileSync(0, "utf8")); b[1].message.details = { truncation: { truncated: true, truncatedBy: "lines" } }; console.log(JSON.stringify(b))')
+out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$CUT" ui)") || fail "crashed on a truncated read"
+[ "$(pi_field "$out" .result.block)" = true ] || fail "a truncated read must not load the skill: $out"
+
+# a Serena write of a SKILL.md is governed in pi as it is in Claude Code, and its relative_path is read
+out=$(pi_run "$EXTENSION" "$(event mcp__serena__replace_content '{"relative_path":"smith-x/SKILL.md","needle":"a","repl":"b","mode":"literal"}')" "$(fields "$EMPTY" ui)") || fail "crashed on a Serena write"
+pi_expect "a Serena write of a SKILL.md needs smith-skills" "skill file write is governed by @smith-skills" "$(pi_field "$out" .result.reason)"
+out=$(pi_run "$EXTENSION" "$(event mcp__serena__replace_content '{"relative_path":"notes/a.txt","needle":"a","repl":"b","mode":"literal"}')" "$(fields "$EMPTY" ui)") || fail "crashed on another Serena write"
+pi_expect "a Serena write of another file is free" '"result":null' "$out"
+
 # a /skill:name command that pi expanded loads the skill
 SLASH='[{"type":"message","message":{"role":"user","content":"<skill name=\"smith-git\" location=\"/skills/smith-git/SKILL.md\">\nReferences are relative to /skills/smith-git.\n\nbody\n</skill>"}}]'
 out=$(pi_run "$EXTENSION" "$(pi_bash_event 'git commit -m x')" "$(fields "$SLASH" ui)") || fail "crashed with a skill command"
