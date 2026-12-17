@@ -6,7 +6,7 @@
 > `smith-review/scripts/review-receipt.mjs`.
 
 EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then. A
-scenario is carried out by `tests/smith-review-claude/scripts/review-receipt.sh`
+scenario is carried out by `tests/smith-review-claude/review-tools.sh`
 or by the command under "Proof" of `plan.md`.
 
 The requirements `§review-pr-agents-named`, `§review-pr-agents-valid`,

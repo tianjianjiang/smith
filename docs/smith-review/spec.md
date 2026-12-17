@@ -162,8 +162,8 @@ The requirements `§test-only-paths` and `§test-only-not-wider` are withdrawn (
 
 **GWT**:
 - Given `smith-review/SKILL.md`
-- When `git grep -n "takes its tool names from it" -- smith-review/SKILL.md` runs
-- Then it prints the one sentence, and `git grep -n "code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing
+- When `git grep -n "tool names from it" -- smith-review/SKILL.md` runs
+- Then it prints the one sentence, and `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing
 
 ### §script-names-no-tool
 

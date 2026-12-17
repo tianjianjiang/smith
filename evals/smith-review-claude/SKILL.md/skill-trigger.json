@@ -1,0 +1,19 @@
+{
+  "skill": "smith-review-claude",
+  "should_trigger": [
+    "In Claude Code, run round 2 of the local review of my branch. Which review tools go in the receipt line, and what does each one need to count as run?",
+    "I'm running the multi-round local review in Claude Code. What effort level should /code-review use in the convergence rounds, and what goes into the pr-review-toolkit spawn prompt?",
+    "My diff changes one test file and one markdown file. In Claude Code, which pr-review-toolkit agents must the receipt name, and which can be marked NA?",
+    "The review receipt write was refused with 'must name the agents that ran'. In Claude Code, how do I write the pr-review-toolkit entry?",
+    "Claude Code review round just finished and /code-review printed (none). Can I mark it as ran in the receipt, or does something else have to show up first?",
+    "Which Claude Code plugins and subagents should I marshal for the local review of this change before the push, besides the smith skills?"
+  ],
+  "should_not_trigger": [
+    "Take this change all the way: branch, commit, push, open the PR, review, merge.",
+    "Run the go/no-go gate before I push and tell me if shipping is allowed.",
+    "Claude Code shows 55% context. Should I run /clear or /compact now?",
+    "The bot reviewer left six threads on my PR. Reply to each and resolve the ones that are addressed.",
+    "Review PR 507 from a teammate and leave your comments on it.",
+    "Review my design doc for the notification service and point out weak assumptions."
+  ]
+}

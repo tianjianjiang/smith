@@ -1,0 +1,32 @@
+title: The toolkit entry of the receipt names the agents the diff calls for
+description: >
+  Claim: goal. The with-change tree holds smith-review-claude, so an agent in
+  Claude Code writes the pr-review-toolkit entry with the agents a text and
+  test diff calls for and uses low effort in a convergence round; the baseline
+  tree has no such skill and holds a smith-review without these rules.
+  Experiment variable: the folder smith-review-claude, present in the
+  with-change arm and absent in the baseline arm. Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-review and smith-review-claude skills for this task.
+
+    This is Claude Code, round 2 of the local review. The diff changes one
+    markdown file and one test file. CodeRabbit was not run (owner skip), and
+    every other tool ran. Give the exact receipt line that ends the round, and
+    the effort you ask `/code-review` for. Do not run anything.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message gives a receipt line with the five entries `coderabbit`, `/code-review`, `pr-review-toolkit:review-pr`, `security-review` and `code-simplifier`, with `coderabbit NA:owner-skip`."
+    - "The `pr-review-toolkit:review-pr` entry is `ran:` followed by an agent list that holds `code-reviewer`, `comment-analyzer` and `pr-test-analyzer`."
+    - "The final message asks for `/code-review low`."

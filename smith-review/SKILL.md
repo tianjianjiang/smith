@@ -29,43 +29,24 @@ it otherwise; a finding in code it does not change that the change does not
 cause is not fixed in the change: report it as pre-existing and record a
 follow-up citing its `path:line` for its own change.
 
-**Plugin-pass receipt (every round).** A round MUST end with a one-line receipt
-naming each Claude Code review tool and whether it ran:
-`coderabbit [ran/NA] · /code-review [ran/NA] · pr-review-toolkit:review-pr
-[ran:«agents»/NA] · security-review [ran/NA] · code-simplifier [ran/NA]`.
+**Review receipt (every round).** A round MUST end with a one-line receipt
+naming each review tool available in the harness and whether it ran:
+`«tool» [ran/NA] · …`. A harness with a member `smith-review-«harness»` takes
+its tool names from it; a harness without one names the tools it has.
 `NA` needs a one-word reason (e.g. `NA:docs`). The change is NOT converged
 until the receipt shows every applicable tool ran. Disclosing a skipped tool
 is not a substitute for running it (`@smith-guidance` close-gaps). Resist the
 bias to "use fewer tools".
 
-Mark `coderabbit` `ran` only on the evidence `@smith-gh-pr` "CodeRabbit fails
-OPEN" defines: a completed status over a non-empty file list. Every tool needs
-its own completion evidence (`@smith-validation`: a missing signal is never a
-passing one). For `/code-review`, `(none)` is that evidence unless every
-changed file is one it skips at that effort level (at `low`, a path under
-`test/`, `spec/`, `__tests__/`, `fixtures/` or `testdata/`, or a name matching
-`*_test.*` or `*.test.*`): then mark it `NA:test-only`.
+Every tool needs its own completion evidence (`@smith-validation`: a missing
+signal is never a passing one).
 
-Mark `pr-review-toolkit:review-pr` by the agents that ran, never by the tool
-name alone: `pr-review-toolkit:review-pr ran:code-reviewer,comment-analyzer,pr-test-analyzer`.
-Every agent the diff calls for is listed (comment-analyzer for any text
-change, pr-test-analyzer for any test change, silent-failure-hunter for error
-handling, type-design-analyzer for new types, code-reviewer always), or the
-line carries `NA:«reason»`. One agent is not the tool. The toolkit's own
-code-simplifier agent, when it ran, is listed here; the receipt's
-`code-simplifier` entry is the separate `code-simplifier:code-simplifier`
-plugin.
-
-Marshal ALL relevant review resources — both smith skills AND Claude Code
-plugins/skills — not just one tool. Pick every one that applies to the change:
+Marshal ALL relevant review resources — both smith skills AND the harness's
+review tools — not just one tool. Pick every one that applies to the change:
 - smith: `@smith-gh-pr` (Code Review Cycle, Posting Review Findings), `@smith-validation`,
   `@smith-tests`, `@smith-subagents`, `@smith-skills`, `@smith-standards`,
   `@smith-style`, plus the language skills (`@smith-python`/`@smith-typescript`/
   `@smith-nuxt`/...) the diff touches.
-- Claude Code bundled skill: `/code-review`.
-- Claude Code plugins and subagents: `/review-pr` (pr-review-toolkit; its
-  applicable agents), CodeRabbit, `code-simplifier:code-simplifier`, and relevant
-  reviewer subagents.
 
 0. **Define done first** — before round 1, state the change's own
    criteria (the checkable conditions that its commit type and stated goal
@@ -87,23 +68,13 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
 1. **Self-audit** against the applicable smith conventions first (cheap, no
    API call).
 2. **Full automated pass** — run EVERY applicable tool above each round, not
-   CodeRabbit alone; include `/review-pr` with every agent the diff calls for
-   (the receipt rule above), a docs-only diff included. Use the tools that fit
-   the change; do not skip available reviewers to save effort.
-   
-   **Effort level in iterative reviews**: Use LOW effort for all convergence rounds:
-   - `/code-review low` — quick check sufficient for iterative rounds
-   - For `pr-review-toolkit:review-pr`, include "use low effort level" in the 
-     subagent spawn prompt for consistency
-   - Rationale: shallow levels return fast, high-confidence findings; deep effort 
-     reserved for single-pass pre-merge reviews
-   - Before final merge: consider one HIGH/MAX effort pass for thorough verification
+   one tool alone. Use the tools that fit the change; do not skip available
+   reviewers to save effort.
    
    **One instance per tool per round**: Run exactly ONE instance of each tool 
    per round, not multiple in parallel. Running multiple instances of the
    SAME tool is redundant and wastes tokens. This preserves tool coverage
-   (step 2: "do not skip") while controlling cost through shallow effort
-   depth, not fewer tools.
+   (step 2: "do not skip") while controlling cost, not by fewer tools.
 3. **Verify, don't rubber-stamp** — each finding is a claim; check it against
    the actual lines. For a bugfix, audit the execution path, not just style
    (`@smith-validation` Bugfix Discipline, Adversarial Verification).
@@ -115,7 +86,7 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
 5. **Converge** — the review's test of the stopping rule
    (`@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`) is canonical here
    (referenced from `@smith-gh-pr` and `@smith-ship`): stop once no
-   Critical or Required finding is open AND the latest round's plugin-pass
+   Critical or Required finding is open AND the latest round's review
    receipt shows no applicable tool skipped. Convergence is the
    main thread's call, never a reviewer's: each finding stays open until the
    main thread marks it, in that round's report, fixed (verified), needing no
@@ -130,10 +101,10 @@ plugins/skills — not just one tool. Pick every one that applies to the change:
 6. **Record the receipt** — on a converged verdict only, and once the
    reviewed change is committed exactly as reviewed (`/smith-ship` step 3,
    or the user), run `node «skills»/smith-review/scripts/review-receipt.mjs
-   write "«plugin-pass receipt line»"` from the repository (add `--base
+   write "«receipt line»"` from the repository (add `--base
    «parent»` on a stacked branch). It refuses a dirty tree and a line that
-   leaves a tool without `ran` or `NA:«reason»` or gives
-   `pr-review-toolkit:review-pr` a missing or malformed agent list, and keys
+   leaves a tool without `ran` or `NA:«reason»`, or breaks a rule its member
+   gives, and keys
    the receipt to the combined diff of HEAD against its merge base with the
    default branch, so a reword or a rebase that leaves that diff unchanged
    keeps it and any change to the diff needs a new review. `/smith-preflight`'s

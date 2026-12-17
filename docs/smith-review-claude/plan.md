@@ -7,7 +7,7 @@
 
 - New: `smith-review-claude/SKILL.md`, `smith-review-claude/review-tools.json`, `evals/smith-review-claude/SKILL.md/` (`skill-trigger.json`, one behaviour case).
 - `smith-review/SKILL.md`, `smith-review/scripts/review-receipt.mjs`, `smith-review/scripts/lib/review-receipt.mjs`, `evals/smith-review/SKILL.md/` (one behaviour case).
-- `tests/smith-review/scripts/review-receipt.sh` (generic), `tests/smith-review-claude/scripts/review-receipt.sh` (moved from the former path).
+- `tests/smith-review/scripts/review-receipt.sh` (generic), `tests/smith-review-claude/review-tools.sh` (the former `tests/smith-review/scripts/review-receipt.sh`, which tests the profile; its subject is `smith-review-claude/review-tools.json`).
 - `smith-ctx-claude/REFERENCE.md` (catalog), `README.md` (skill table), `smith-ctx-claude/scripts/tests/erasing-calls.allowlist` (moved test path).
 - `docs/smith-review-claude/` and `docs/smith-review/` (dated sections; three ADRs `accepted`).
 
@@ -24,9 +24,9 @@
 
 ## Proof
 
-- `sh tests/smith-review/scripts/review-receipt.sh` and `sh tests/smith-review-claude/scripts/review-receipt.sh` print `PASS: review-receipt`; run on the tree of `origin/main` plus the tests, both fail.
+- `sh tests/smith-review/scripts/review-receipt.sh` prints `PASS: review-receipt`; `sh tests/smith-review-claude/review-tools.sh` prints `PASS: review-tools`; run on the tree of `origin/main` plus the tests, both fail.
 - `sh tests/smith-preflight/scripts/verify-review-receipt.sh` prints `PASS: verify-review-receipt`.
-- `git grep -n "code-review\|pr-review-toolkit\|coderabbit" -- smith-review` prints nothing outside `smith-review/references/`.
+- `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review` prints nothing outside `smith-review/references/`.
 - `sh tools/test/run.sh --all` ends with all tests passing.
 
 ## Definition of done

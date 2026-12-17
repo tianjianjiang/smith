@@ -110,4 +110,4 @@ See `docs/smith-review-claude/plan.md`.
 ### Proof
 
 - `sh tests/smith-review/scripts/review-receipt.sh` prints `PASS: review-receipt`.
-- `git grep -n "code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing.
+- `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing.

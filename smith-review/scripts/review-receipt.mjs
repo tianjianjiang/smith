@@ -3,7 +3,7 @@ import { receiptState, reviewedChange, writeReviewReceipt } from "./lib/review-r
 
 const USAGE = [
   "usage:",
-  "  review-receipt.mjs write \"<plugin-pass receipt line>\" [--base <ref>]",
+  "  review-receipt.mjs write \"<receipt line>\" [--base <ref>]",
   "  review-receipt.mjs check [--base <ref>]",
   "",
   "The receipt names the combined diff of HEAD against its merge base with",
