@@ -77,6 +77,20 @@ row has doc.md - 'Para:' epsilon > "$WORK/scoped/wording.txt"
 verdict scoped 0 'verify-wording: PASS' "a paragraph runs over its lines"
 row has doc.md - 'Para:' zeta > "$WORK/scoped/wording.txt"
 verdict scoped 1 'has doc.md Para:: zeta' "a paragraph stops at the blank line"
+plant bold <<'EOF'
+Para: delta
+**Note:** zeta
+- Item: beta
+
+1. Step: gamma
+**Bold** stops a numbered step
+EOF
+row has doc.md - 'Para:' zeta > "$WORK/bold/wording.txt"
+verdict bold 0 'verify-wording: PASS' "a bold line continues a paragraph"
+row has doc.md - 'Para:' beta > "$WORK/bold/wording.txt"
+verdict bold 1 'has doc.md Para:: beta' "a paragraph stops at a list item"
+row has doc.md - '1. Step:' Bold > "$WORK/bold/wording.txt"
+verdict bold 1 'has doc.md 1. Step:: Bold' "a bold line ends a numbered step"
 row has doc.md - 'Nothing:' beta > "$WORK/scoped/wording.txt"
 verdict scoped 1 'no text under' "a block label that matches no line fails"
 row has doc.md '## Third' - beta > "$WORK/scoped/wording.txt"

@@ -32,8 +32,6 @@
   requirement, and printed `PASS: locator-pointer` after it; its checks are
   the Proof of 2026-12-16.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
-- `sh tools/test/run.sh smith-guidance/scripts/tests`
-  prints a pass for the test.
 
 ## Definition of done
 
@@ -329,7 +327,7 @@ invariant, so it goes.
 
 Run in the repository root.
 
-1. `awk '/^- Give every source and finding a locator/ { on = 1; print; next } on && /^- / { exit } on { print }' smith-guidance/SKILL.md | grep -c -F '#locator-v'`
+1. `awk '/^- Give every source and finding a locator/ { on = 1; print; next } on && /^- / { exit } on { print }' smith-guidance/SKILL.md | grep -c -F 'axiom-identifier/SKILL.md#locator-v'`
    prints `1`.
 2. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and prints
    `0 problems`; it reports a missing or misplaced pointer notice line.

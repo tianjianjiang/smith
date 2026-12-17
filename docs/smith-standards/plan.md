@@ -314,7 +314,7 @@ invariant, so it goes.
 
 Run in the repository root.
 
-1. `awk '/^- Name any referenced work in full on first use/ { on = 1; print; next } on && /^- / { exit } on { print }' smith-standards/SKILL.md | grep -c -F '#locator-v'`
+1. `awk '/^- Name any referenced work in full on first use/ { on = 1; print; next } on && /^- / { exit } on { print }' smith-standards/SKILL.md | grep -c -F 'axiom-identifier/SKILL.md#locator-v'`
    prints `1`.
 2. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 and prints
    `0 problems`; it reports a missing or misplaced pointer notice line.

@@ -60,7 +60,7 @@ Run in the repository root; `H` is `smith-mode-plan-claude/references/HOOKS.md`.
 
 1. `awk '/"matcher": "compact"/ { on = 1 } on { print } on && /^      }/ { exit }' $H | grep -c 'smith-ctx-claude/scripts/on-session-compact\.sh"'`
    prints `1` (§block-registers-compact-reminder).
-2. `git grep -c -E '^\| `on-session-compact\.sh` \| SessionStart \(`compact`\)' -- $H`
+2. `` git grep -c -E '^\| `on-session-compact\.sh` \| SessionStart \(`compact`\)' -- $H ``
    prints `$H:1`, and
    `sed -n '/^## Installation/,/^### 2\./p' $H | grep -c 'on-session-compact\.sh'`
    prints `1` (§table-lists-compact-reminder).

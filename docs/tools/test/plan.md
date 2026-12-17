@@ -644,7 +644,7 @@ Run in the repository root.
   prints only the line of the merged record named above and two lines of
   `docs/skill-atomization/plan.md`, which cite line numbers of the merged
   `move-to-temp` test as history of an audit; `git grep -c verify-wording -- docs` prints a
-  count for each of three files as the control.
+  count for each of four files as the control.
 - The Proof of each dated 2026-12-16 section of the five owning plans, which
   `spec.md` §no-document-search-test names.
 - `grep -H '^status:' docs/tools/test/adr/2026-12-16-*.md` prints `proposed`

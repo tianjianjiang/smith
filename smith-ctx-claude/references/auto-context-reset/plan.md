@@ -95,7 +95,7 @@ the stop.
   `worked=1` and `worked=1`; a late machine message with no tool call does
   not change the answer.
 - Verification:
-  `sh tests/smith-ctx-claude/scripts/enforce-clear.sh`, red
+  `bash tests/smith-ctx-claude/scripts/enforce-clear.sh`, red
   first.
 - Dependencies: tasks 1 and 2. Size: small, 2 files plus fixtures.
 
@@ -109,7 +109,7 @@ is reported and never retried.
   reports `SMITH_CTX_DISPATCH_FAILED`; the restore flag is set aside only on
   a recognized launch.
 - Verification:
-  `sh tests/smith-ctx-claude/scripts/enforce-clear.sh`,
+  `bash tests/smith-ctx-claude/scripts/enforce-clear.sh`,
   red first; `enforce-clear.test.sh`
   passes with no assertion edited.
 - Dependencies: task 3. Size: small, 2 files.
@@ -328,7 +328,8 @@ that `spec.md` did not state, and lists what stays open.
 ### Proof
 
 - `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` ends with
-  `PASS: enforce-clear-state`, including the two exit-marker cases and
+  `PASS: enforce-clear-state` for its section and `PASS: enforce-clear` last,
+  including the two exit-marker cases and
   "a transcript line that is not JSON is skipped and the other lines still
   decide".
 - `sh smith-ctx-claude/scripts/tests/erasing-calls.test.sh` passes; its

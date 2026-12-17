@@ -226,9 +226,10 @@ home.
 
 Run in the repository root.
 
-Command 1 is the block below; it prints nothing.
+Command 1 is the block below; it prints nothing and exits 0.
 
 ```sh
+missing=
 rules=$(awk '$0 == "## Critical Rules" { on = 1; next } on && /^## / { exit } on' smith-skills/SKILL.md | tr '\n' ' ' | sed 's/  */ /g')
 for phrase in \
   'Keep each smith skill atomic' \
@@ -244,8 +245,9 @@ for phrase in \
   'Applies to skills created or edited from now on' \
   'split or renamed only when a change touches them'
 do
-  case "$rules" in *"$phrase"*) ;; *) echo "missing: $phrase" ;; esac
+  case "$rules" in *"$phrase"*) ;; *) echo "missing: $phrase"; missing=1 ;; esac
 done
+test -z "$missing"
 ```
 
 2. `node smith-ctx-claude/scripts/skill-lint.mjs` ends with `0 findings`.

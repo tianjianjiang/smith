@@ -11,6 +11,7 @@
 # the next `## ` heading, or `-` for the whole file.
 # block: the start of a line that opens a paragraph, list item or numbered
 # step, which limits the scope to that block, or `-` for the whole section.
+# A list item or step ends at a bold line, a paragraph does not.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
   echo "Usage: verify-wording.sh «repository root» [«wording file»]" >&2
@@ -29,7 +30,7 @@ flatten() { tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//'; }
 scope() {
   awk -v section="$2" -v block="$3" '
     function opens_other(line) {
-      return line ~ /^- / || line ~ /^[0-9]+\. / || line ~ /^\*\*/ || line ~ /^## /
+      return line ~ /^- / || line ~ /^[0-9]+\. / || line ~ /^## / || (line ~ /^\*\*/ && block ~ /^(- |[0-9]+\. )/)
     }
     section != "-" && !inside_section { if ($0 == section) inside_section = 1; next }
     section != "-" && /^## / { exit }
