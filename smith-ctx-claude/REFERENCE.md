@@ -425,6 +425,8 @@ frontmatter / triggers).
 
 <!-- Context (platform-specific) -->
 <skill name="smith-ctx-claude" description="Claude Code context, hooks, permissions, agents, model routing">`@smith-ctx-claude/SKILL.md`</skill>
+<skill name="smith-ctx-pi" description="Pi coding agent guards and context management. Use when running in pi, or when installing or changing a pi extension that enforces a smith rule.">`@smith-ctx-pi/SKILL.md`</skill>
+<skill name="smith-ctx-orca" description="Successor session for a context reset in an Orca host. Use when a context reset is suggested or done in a session hosted in Orca, or when a fresh agent must continue the work of this session in the current Orca worktree.">`@smith-ctx-orca/SKILL.md`</skill>
 <skill name="smith-settings" description="settings.json scope/precedence + convention-validator hook recipe">`@smith-settings/SKILL.md`</skill>
 <skill name="smith-serena" description="Serena MCP integration">`@smith-serena/SKILL.md`</skill>
 
@@ -464,6 +466,7 @@ frontmatter / triggers).
 
 <!-- Communication -->
 <skill name="smith-slack" description="Slack drafting discipline: pre-send gate (draft-not-send, attribution footnote, evidence URLs, no formatting, confirm-before-send)">`@smith-slack/SKILL.md`</skill>
+<skill name="smith-illocution" description="Stating progress and results in message text. Use when a run is asynchronous, in the background or an agent run, whose readers and status trackers see message text only.">`@smith-illocution/SKILL.md`</skill>
 
 <!-- Other -->
 <skill name="smith-prompts" description="Prompt engineering">`@smith-prompts/SKILL.md`</skill>
@@ -520,6 +523,10 @@ documentation and trigger design.
 **smith-ctx**: Universal context-management foundation. Always active. Use when context usage grows, when deciding how much of a file or directory to read, or when choosing what to keep or discard across a context reset.
 
 **smith-ctx-claude**: Claude Code context management. Use when context passes the warning threshold in Claude Code, a context hook fires, or choosing between /clear and /compact.
+
+**smith-ctx-pi**: Pi coding agent guards and context management. Use when running in pi, or when installing or changing a pi extension that enforces a smith rule.
+
+**smith-ctx-orca**: Successor session for a context reset in an Orca host. Use when a context reset is suggested or done in a session hosted in Orca, or when a fresh agent must continue the work of this session in the current Orca worktree.
 
 ### Git & GitHub
 
@@ -613,6 +620,8 @@ documentation and trigger design.
 
 **smith-slack**: Slack drafting discipline (draft, never send). Use when drafting or replying to a Slack message, calling any slack_* MCP tool, or running a /slack command.
 
+**smith-illocution**: Stating progress and results in message text. Use when a run is asynchronous, in the background or an agent run, whose readers and status trackers see message text only.
+
 ### Testing & Quality
 
 **smith-maintainability**: Shared rules for deterministic maintainability signals. Use when choosing, placing or reading a code-quality signal, or when setting a repository's quality bar.
@@ -634,8 +643,6 @@ documentation and trigger design.
 **smith-tickets**: Ticket creation by convention. Use when the user runs /smith-tickets or asks to create, file, split or draft tickets, issues, stories or sub-tasks.
 
 **smith-research**: Proactive research protocol. Use when a question involves library or tool versions, API or CLI behaviour, or current best practices, and before recommending an external dependency.
-
-**smith-secret-guard-local**: Local-only leak guard for the PUBLIC smith repo — scan staged diff, commit message, branch name, and PR title against the gitignored denylist of internal tokens (Jira keys, codenames, internal services) before any commit/push. Use when committing/pushing in the smith repo, editing a SKILL.md/AGENTS.md, writing a commit message or PR title, or when the user mentions a leak, a Jira key, or internal project names.
 
 ### Other
 
