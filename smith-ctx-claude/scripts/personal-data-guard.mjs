@@ -8,7 +8,7 @@ import {
   carriesProtectedString,
   identifiersFromGitListing,
   usableIdentifiers,
-} from "./lib/protected-text.mjs";
+} from "../../smith-guidance/scripts/lib/protected-text.mjs";
 
 const CONFIG_FILE_NAME = "personal-data-guard.json";
 const GIT_IDENTITY_KEYS = "^user\\.(email|name)$";

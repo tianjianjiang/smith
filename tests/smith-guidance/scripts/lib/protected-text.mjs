@@ -3,7 +3,7 @@ import {
   carriesProtectedString,
   identifiersFromGitListing,
   usableIdentifiers,
-} from "../../../../smith-ctx-claude/scripts/lib/protected-text.mjs";
+} from "../../../../smith-guidance/scripts/lib/protected-text.mjs";
 
 const EMAIL = "someone@example.invalid";
 const NAME = "Fixture Person Name";
