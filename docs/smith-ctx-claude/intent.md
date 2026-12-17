@@ -104,3 +104,34 @@ None.
 ### Out of scope
 
 - The profile guard (`smith-ctx-claude/scripts/enforce-clear.sh`).
+
+## 2026-12-17: interactive-authentication constraint for Claude Code
+
+### Problem
+
+`smith-ctx-claude/REFERENCE.md` "Agent Dispatch Protocol" does not state
+that a Claude Code subagent has no `AskUserQuestion` and cannot reach the
+user, so the main thread has no harness-specific guidance on keeping
+interactive-authentication work in the main conversation.
+
+### Proposed outcome
+
+- A "Reaching the User" paragraph in "Agent Dispatch Protocol" stating the
+  constraint and the consequence.
+
+### Affected users and systems
+
+- Every Claude Code session that dispatches subagents.
+
+### Constraints
+
+- The text names only Claude Code facts.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The general criterion: `smith-ctx/SKILL.md`.
+- Orca worker channel: `smith-ctx-orca/SKILL.md`.

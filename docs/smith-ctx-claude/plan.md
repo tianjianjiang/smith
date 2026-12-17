@@ -87,3 +87,28 @@ Files that change: `smith-ctx-claude/SKILL.md`, one paragraph outside "Stop
 Hook (60%)". Order of work, risks, Proof and definition of done are those of
 the section of `docs/smith-ctx/plan.md` dated 2026-12-15, which carries the
 same change.
+
+## 2026-12-17 — Interactive-authentication constraint
+
+### Files that change
+
+- `smith-ctx-claude/REFERENCE.md`: one paragraph in "Agent Dispatch Protocol".
+- `docs/smith-ctx-claude/`: these documents.
+
+### Order of work
+
+1. `docs(smith-ctx-claude): intent, spec, plan for interactive-auth constraint`
+2. The skill change, together with the other skills of this package.
+
+### Risks
+
+- None specific; the paragraph states a platform fact.
+
+### Proof
+
+11. `git grep -c 'Reaching the User' -- smith-ctx-claude/REFERENCE.md && git grep -c 'AskUserQuestion' -- smith-ctx-claude/REFERENCE.md`
+    Expected: at least 1 each.
+
+### Definition of done
+
+Per `smith-dev`, `smith-preflight` and `smith-review`.

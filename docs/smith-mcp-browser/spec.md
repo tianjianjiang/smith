@@ -75,3 +75,46 @@ no calendar date and no issue reference.
 
 These are wording requirements of a document; `plan.md` Proof lists the
 commands that check them. No script behaviour changes, so no test carries them.
+
+## 2026-12-17 — Browser hand-off pre-checks and during-hand-off discipline
+
+### §confirm-connection
+
+**EARS**: "Interactive Login" shall contain a bullet telling the agent to
+take a fresh snapshot before handing off and to restore the connection when
+it is stale.
+
+**GWT**:
+- Given `smith-mcp-browser/SKILL.md`
+- When Proof command 7 searches for the bullet
+- Then the bullet is present once
+
+### §no-calls-during-handoff
+
+**EARS**: "Interactive Login" shall contain a bullet telling the agent to
+make no browser tool call between the hand-off message and the user's reply.
+
+**GWT**:
+- Given `smith-mcp-browser/SKILL.md`
+- When Proof command 8 searches for the bullet
+- Then the bullet is present once
+
+### §retry-after-verify
+
+**EARS**: "Verify, don't assume" shall tell the agent what to do when the
+challenge remains after the user's reply.
+
+**GWT**:
+- Given `smith-mcp-browser/SKILL.md`
+- When Proof command 9 searches for the retry clause
+- Then the clause is present once
+
+### §login-wall-checklist
+
+**EARS**: "On a login wall" shall include a snapshot-before step and a
+no-browser-calls step.
+
+**GWT**:
+- Given `smith-mcp-browser/SKILL.md`
+- When Proof command 10 searches for the updated checklist
+- Then it contains "snapshot confirms the challenge" and "no browser calls"

@@ -62,3 +62,41 @@ None.
   check. No profile file is read or changed here.
 - Any claim that Playwright MCP supports `moz-firefox` beyond what the source
   and the run above show.
+
+## 2026-12-17: browser hand-off pre-checks and during-hand-off discipline
+
+### Problem
+
+The "Interactive Login: Hand Off, Don't Guess" section tells the agent to
+hand the keyboard to the user and to verify after the user's "done", but
+says nothing about confirming the driven window before handing off or
+about not calling browser tools while the user has the keyboard. In an
+incident the MCP server had no live connection when the user solved the
+challenge, and the solved state was lost.
+
+### Proposed outcome
+
+- A bullet "Confirm the connection before handing off" in the
+  "Interactive Login" section.
+- A bullet "No browser tool calls during a hand-off" in the same section.
+- A retry clause extending "Verify, don't assume".
+- An updated "On a login wall" checklist line.
+
+### Affected users and systems
+
+- Every session that uses browser MCP tools.
+
+### Constraints
+
+- The text names no harness, tool or product command beyond those the
+  section already names.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- Delegation-specific rules: those belong in `smith-subagents`.
+- Harness-specific worker channels: those belong in `smith-ctx-claude` and
+  `smith-ctx-orca`.

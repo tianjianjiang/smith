@@ -158,3 +158,37 @@ None.
 - `smith-guidance/references/IN-BAND-PROGRESS.md`: not part of this change.
 - The words "Recommend" and "platform-specific" in "Before You Finish" of
   `smith-ctx/SKILL.md`.
+
+## 2026-12-17: delegation interactivity criterion
+
+### Problem
+
+The delegation criteria in `smith-ctx/SKILL.md` are context-cost criteria
+only. No rule weighs whether the delegated task may need the user to
+interact through a channel the delegate cannot reach.
+
+### Proposed outcome
+
+- A section "Delegation Interactivity" in `smith-ctx/SKILL.md` with one
+  rule: before delegating, check whether the task may need the user; such
+  work stays in a thread that can reach the user, or the delegation prompt
+  tells the delegate to stop and return where it stopped.
+
+### Affected users and systems
+
+- Every agent session, because `smith-ctx` is always loaded.
+
+### Constraints
+
+- The text names no harness, tool or product command.
+- Harness-specific mechanics go to `smith-ctx-claude` and `smith-ctx-orca`.
+- Token budget: 446 → 500 cl100k_base.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The spawning and return rules in `smith-subagents/SKILL.md`: own intent.
+- Browser hand-off pre-checks: `smith-mcp-browser/SKILL.md`.

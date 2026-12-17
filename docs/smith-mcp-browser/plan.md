@@ -56,3 +56,35 @@ No decision outlives the change, so there is no `adr/` folder.
 - `/smith-preflight` gives GO (`smith-preflight/SKILL.md`).
 - The review loop of `smith-review` has converged and its receipt is written.
 - The secret scan of `smith-secret-guard-local` is clean.
+
+## 2026-12-17 — Browser hand-off pre-checks and during-hand-off discipline
+
+### Files that change
+
+- `smith-mcp-browser/SKILL.md`: two new bullets in "Interactive Login",
+  one clause extending "Verify, don't assume", updated "On a login wall".
+- `docs/smith-mcp-browser/`: these documents and one ADR.
+
+### Order of work
+
+1. `docs(smith-mcp-browser): intent, spec, plan and ADR for hand-off pre-checks`
+2. The skill change, together with the other skills of this package.
+
+### Risks
+
+- No script or hook enforces these rules; they are natural language.
+
+### Proof
+
+7. `git grep -c 'Confirm the connection before handing off' -- smith-mcp-browser/SKILL.md`
+   Expected: 1.
+8. `git grep -c 'No browser tool calls during a hand-off' -- smith-mcp-browser/SKILL.md`
+   Expected: 1.
+9. `git grep -c 'challenge remains after' -- smith-mcp-browser/SKILL.md`
+   Expected: 1.
+10. `git grep 'snapshot confirms the challenge' -- smith-mcp-browser/SKILL.md`
+    Expected: one line in "On a login wall".
+
+### Definition of done
+
+Per `smith-dev`, `smith-preflight` and `smith-review`.

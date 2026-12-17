@@ -189,3 +189,31 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-17 — Delegation interactivity criterion
+
+### Files that change
+
+- `smith-ctx/SKILL.md`: one new section "Delegation Interactivity".
+- `docs/smith-ctx/`: these documents and two ADRs.
+
+### Order of work
+
+1. `docs(smith-ctx): intent, spec, plan and ADRs for delegation interactivity`
+2. The skill change, together with the other skills of this package.
+
+### Risks
+
+- No script or hook enforces this rule; it is natural language.
+- Token growth (446 → 500) is within the 2000-token budget.
+
+### Proof
+
+5. `git grep -c 'Delegation Interactivity' -- smith-ctx/SKILL.md && git grep -c 'Before delegating' -- smith-ctx/SKILL.md`
+   Expected: both return 1.
+6. `uv run --with tiktoken python3 -c "import tiktoken; enc=tiktoken.get_encoding('cl100k_base'); print(len(enc.encode(open('smith-ctx/SKILL.md').read())))"`
+   Expected: at most 520.
+
+### Definition of done
+
+Per `smith-dev`, `smith-preflight` and `smith-review`.

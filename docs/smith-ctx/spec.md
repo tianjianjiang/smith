@@ -168,3 +168,26 @@ stay the same.
 - When Proof command 4 searches for the paragraph and `git diff` is limited
   to the lines of that section
 - Then the paragraph is found once and the section is unchanged
+
+## 2026-12-17 — Delegation interactivity criterion
+
+### §delegation-interactivity
+
+**EARS**: `smith-ctx/SKILL.md` shall contain a section "Delegation
+Interactivity" with one rule about checking whether a task may need the
+user before delegating.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 5 searches for the section heading and the rule
+- Then both are present once
+
+### §delegation-interactivity-tokens
+
+**EARS**: `smith-ctx/SKILL.md` with the new section shall not exceed 520
+cl100k_base tokens.
+
+**GWT**:
+- Given `smith-ctx/SKILL.md`
+- When Proof command 6 counts cl100k_base tokens
+- Then the count is at most 520
