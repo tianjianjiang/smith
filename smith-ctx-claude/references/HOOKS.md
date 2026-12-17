@@ -372,7 +372,9 @@ tool's native 1–4-question behaviour.
 
 ## volatile-artifact-guard
 
-**volatile-artifact-guard** (`smith-ctx-claude/scripts/volatile-artifact-guard.mjs`)
+**volatile-artifact-guard** (`smith-ctx-claude/scripts/volatile-artifact-guard.mjs`, over the
+core `smith-removal/scripts/lib/volatile-paths.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/volatile-artifact-guard.mjs`)
 — Stop/SubagentStop/SessionEnd guard that streams the transcript and, if the
 session wrote files under volatile prefixes (`/tmp`, `~/Downloads`,
 `$CLAUDE_JOB_DIR/tmp`), prints an **advisory** `systemMessage` listing them so
