@@ -23,7 +23,7 @@ grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
   || fail "the allowed-tools line of smith-preflight/SKILL.md does not grant $GRANT, so the probe cannot run in the normal permission mode"
 
 TMPD="$(mktemp -d)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
-for probed_skill in smith-preflight smith-review; do
+for probed_skill in smith-preflight smith-review smith-review-claude; do
   mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills"
   cp -R "$ROOT/$probed_skill" "$TMPD/config/skills/" \
     || fail "could not copy $probed_skill into the CLAUDE_CONFIG_DIR fixture"

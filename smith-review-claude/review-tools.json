@@ -1,0 +1,7 @@
+{
+  "tools": ["coderabbit", "/code-review", "pr-review-toolkit:review-pr", "security-review", "code-simplifier"],
+  "agentTool": "pr-review-toolkit:review-pr",
+  "agents": ["code-reviewer", "comment-analyzer", "pr-test-analyzer", "silent-failure-hunter", "type-design-analyzer", "code-simplifier"],
+  "alwaysRunAgent": "code-reviewer",
+  "activeWhenEnv": "CLAUDECODE"
+}

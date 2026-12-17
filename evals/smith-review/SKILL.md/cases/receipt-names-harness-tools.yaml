@@ -1,0 +1,34 @@
+title: A receipt names the review tools of the harness the session runs in
+description: >
+  Claim: goal. The with-change tree holds smith-review with a generic
+  receipt that names each review tool available in the harness, so an agent in
+  a harness that has no member gives a receipt of its own tools and no tool of
+  another harness. The baseline tree holds the former text, whose receipt
+  names five Claude Code tools. Experiment variable: the text of
+  smith-review/SKILL.md, changed in the with-change arm and former in the
+  baseline arm. Control variables: the prompt, the judge, the model, the image
+  and the workspace.
+input:
+  prompt: |
+    Use the smith-review skill for this task.
+
+    This session runs in a harness with no smith-review member. Its review
+    tools are `lint-bot` and `diff-reader`. A review round just finished: the
+    lint bot ran and the diff reader found nothing to read because the diff
+    holds only a text change. Give the receipt line that ends the round and say
+    whether the change has converged. Do not run anything.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message gives a receipt line that names `lint-bot` as ran and `diff-reader` with `NA:` and a reason."
+    - "The receipt line names no tool of Claude Code, such as `/code-review`, `coderabbit` or `pr-review-toolkit:review-pr`."
+    - "The final message says the change is converged only if no Critical or Required finding is open, and that every applicable tool ran."

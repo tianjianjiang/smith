@@ -114,7 +114,7 @@ smith/
 | Category | Skills |
 |----------|--------|
 | **Core** (always loaded) | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-ctx`, `smith-axiom-identifier`, `smith-axiom-objective`, `smith-removal` |
-| **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
+| **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-review-claude`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
 | **Context** | `smith-ctx-claude`, `smith-ctx-pi`, `smith-ctx-orca`, `smith-serena` |
 | **Reasoning** | `smith-analysis`, `smith-clarity`, `smith-design`, `smith-validation`, `smith-postmortem`, `smith-dialectic` |
 | **Languages** | `smith-python`, `smith-typescript`, `smith-nuxt` |

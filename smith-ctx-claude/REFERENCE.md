@@ -481,6 +481,7 @@ frontmatter / triggers).
 <!-- Commands (invoke with /name; also auto-trigger on task match) -->
 <skill name="smith-ship" description="/smith-ship — review-to-convergence then atomic commit, push, PR, address review, squash-merge, ff-only sync, cleanup">`@smith-ship/SKILL.md`</skill>
 <skill name="smith-review" description="/smith-review — multi-round local worktree review until convergence (no shipping)">`@smith-review/SKILL.md`</skill>
+<skill name="smith-review-claude" description="Claude Code review tools, receipt entries and effort for the review loop. Use when running /smith-review in Claude Code, or writing its review receipt there.">`@smith-review-claude/SKILL.md`</skill>
 <skill name="smith-preflight" description="/smith-preflight — gate the current change against the invariants; PASS, FAIL, SKIP or N/A per check plus a GO or NO-GO verdict">`@smith-preflight/SKILL.md`</skill>
 <skill name="smith-checkpoint" description="/smith-checkpoint — save session state to all 3 memory systems in their formats">`@smith-checkpoint/SKILL.md`</skill>
 <skill name="smith-recon" description="/smith-recon — guided, bounded multi-source investigation; asks sources, cross-verifies, evidence-linked brief">`@smith-recon/SKILL.md`</skill>
@@ -559,6 +560,8 @@ documentation and trigger design.
 **smith-removal**: Irreversible and shared-state actions. Use for anything that cannot be rebuilt, before erasing or overwriting it, such as uncommitted or untracked work; for shared state, before changing it, such as a remote or default branch, a pull request merge, a deployment, permissions or shared infrastructure; for a standing authorization of such an action, such as an allow rule, alias or script; for a guard, before or after it blocks one; and for Chesterton's fence, before removing code, configuration or a rule.
 
 **smith-review**: Multi-round local review loop. Use when the user runs /smith-review or asks to review local changes before a push.
+
+**smith-review-claude**: Claude Code review tools, receipt entries and effort for the review loop. Use when running /smith-review in Claude Code, or writing its review receipt there.
 
 **smith-preflight**: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
 

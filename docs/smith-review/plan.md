@@ -87,3 +87,27 @@ The file grows by the length of two hashes.
 
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
 - `git grep -c "@smith-axiom-objective/SKILL.md#" -- smith-review/SKILL.md` prints `2`.
+
+## Claude Code content moves to smith-review-claude (2026-12-18)
+
+Part of `docs/smith-review-claude/plan.md`.
+
+### Files that change
+
+- `smith-review/SKILL.md`: the receipt, evidence, marshal and effort text (`§receipt-names-harness-tools`).
+- `smith-review/scripts/review-receipt.mjs` and `lib/review-receipt.mjs`: the tool list leaves (`§script-names-no-tool`, `§unnamed-tools-pass`).
+- `tests/smith-review/scripts/review-receipt.sh`: the generic cases.
+- `docs/smith-review/`: this section; three ADRs `accepted`.
+
+### Order of work
+
+The commits of `docs/smith-review-claude/plan.md`.
+
+### Risks
+
+See `docs/smith-review-claude/plan.md`.
+
+### Proof
+
+- `sh tests/smith-review/scripts/review-receipt.sh` prints `PASS: review-receipt`.
+- `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing.

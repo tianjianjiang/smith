@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { receiptState, reviewedChange, writeReviewReceipt } from "./lib/review-receipt.mjs";
+import { checkProfiles, receiptState, reviewedChange, writeReviewReceipt } from "./lib/review-receipt.mjs";
 
 const USAGE = [
   "usage:",
-  "  review-receipt.mjs write \"<plugin-pass receipt line>\" [--base <ref>]",
+  "  review-receipt.mjs write \"<receipt line>\" [--base <ref>]",
   "  review-receipt.mjs check [--base <ref>]",
   "",
   "The receipt names the combined diff of HEAD against its merge base with",
@@ -33,6 +33,7 @@ function check(directory, base) {
 
 function main(commandArguments) {
   const [command, line] = commandArguments;
+  if (command === "write" || command === "check") checkProfiles();
   const directory = process.cwd();
   const base = baseOption(commandArguments);
   if (base === "") throw new Error(`${BASE_OPTION} needs a ref`);

@@ -1,24 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const AGENT_TOOL = "pr-review-toolkit:review-pr";
-const REVIEW_TOOLS = [
-  "coderabbit",
-  "/code-review",
-  AGENT_TOOL,
-  "security-review",
-  "code-simplifier",
-];
-const AGENT_TOOL_AGENTS = [
-  "code-reviewer",
-  "comment-analyzer",
-  "pr-test-analyzer",
-  "silent-failure-hunter",
-  "type-design-analyzer",
-  "code-simplifier",
-];
-const ALWAYS_RUN_AGENT = "code-reviewer";
+const SKILLS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const PROFILE_FOLDER = /^smith-review-.+/;
+const PROFILE_FILE = "review-tools.json";
 const RECEIPT_DIRECTORY = "smith-review-receipts";
 const RECEIPT_ENTRY = /^(\S+)\s+(ran(?::\S*)?|NA:\S.*)$/;
 const RECEIPT_SEPARATOR = "·";
@@ -54,38 +41,70 @@ function localTimestamp(date = new Date()) {
   return `${day}T${time}${sign}${twoDigits(offsetMinutes / 60)}:${twoDigits(offsetMinutes % 60)}`;
 }
 
-function agentListProblems(tool, status) {
+function loadProfiles() {
+  return readdirSync(SKILLS_ROOT)
+    .filter((name) => PROFILE_FOLDER.test(name) && existsSync(join(SKILLS_ROOT, name, PROFILE_FILE)))
+    .sort()
+    .map((name) => readProfile(join(SKILLS_ROOT, name, PROFILE_FILE)));
+}
+
+function readProfile(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf-8"));
+  } catch (error) {
+    throw new Error(`${path} is unreadable: ${String(error.message).split("\n")[0]}`);
+  }
+}
+
+function applicableProfiles(profiles, tools) {
+  return profiles.filter(
+    (profile) => (profile.activeWhenEnv && process.env[profile.activeWhenEnv]) || profile.tools.some((tool) => tools.has(tool)),
+  );
+}
+
+function agentListProblems(tool, status, profiles) {
   if (status.startsWith("NA:")) return [];
-  if (tool !== AGENT_TOOL) return status === "ran" ? [] : [`${tool} takes plain "ran", not an agent list`];
+  const profile = profiles.find((candidate) => candidate.agentTool === tool);
+  if (!profile) return status === "ran" ? [] : [`${tool} takes plain "ran", not an agent list`];
   const agents = status.startsWith("ran:") ? status.slice(4).split(",") : [];
   if (agents.every((agent) => agent === "")) return [`${tool} must name the agents that ran: ${tool} ran:«agent,…»`];
   const problems = [];
   if (agents.includes("")) problems.push(`${tool} has an empty agent name; separate agents with single commas`);
   const named = agents.filter(Boolean);
   if (new Set(named).size !== named.length) problems.push(`${tool} names an agent twice`);
-  const unknown = named.filter((agent) => !AGENT_TOOL_AGENTS.includes(agent));
-  problems.push(...unknown.map((agent) => `${tool} names unknown agent "${agent}"; known: ${AGENT_TOOL_AGENTS.join(", ")}`));
-  if (!agents.includes(ALWAYS_RUN_AGENT)) problems.push(`${tool} must include ${ALWAYS_RUN_AGENT}`);
+  const unknown = named.filter((agent) => !profile.agents.includes(agent));
+  problems.push(...unknown.map((agent) => `${tool} names unknown agent "${agent}"; known: ${profile.agents.join(", ")}`));
+  if (!agents.includes(profile.alwaysRunAgent)) problems.push(`${tool} must include ${profile.alwaysRunAgent}`);
   return problems;
 }
 
 function receiptProblems(line) {
-  const statusByTool = new Map();
+  const profiles = loadProfiles();
+  const entries = [];
   const problems = [];
   for (const entry of String(line).split(RECEIPT_SEPARATOR).map((part) => part.trim()).filter(Boolean)) {
     const match = RECEIPT_ENTRY.exec(entry);
-    if (!match) {
-      problems.push(`unreadable entry "${entry}"; write «tool» ran, «tool» NA:«reason», or ${AGENT_TOOL} ran:«agent,…» without spaces`);
-      continue;
-    }
-    statusByTool.set(match[1], match[2]);
-    problems.push(...agentListProblems(match[1], match[2]));
+    if (match) entries.push([match[1], match[2]]);
+    else problems.push(`unreadable entry "${entry}"; write «tool» ran or «tool» NA:«reason»${agentForms(profiles)}`);
   }
-  for (const tool of REVIEW_TOOLS) {
-    const ranForm = tool === AGENT_TOOL ? "ran:«agent,…»" : "ran";
-    if (!statusByTool.has(tool)) problems.push(`${tool} has no "${ranForm}" or "NA:«reason»"`);
+  if (entries.length === 0 && problems.length === 0) problems.push("receipt has no entries");
+  const statusByTool = new Map(entries);
+  const applicable = applicableProfiles(profiles, new Set(statusByTool.keys()));
+  for (const [tool, status] of entries) problems.push(...agentListProblems(tool, status, applicable));
+  for (const profile of applicable) {
+    for (const tool of profile.tools) {
+      const ranForm = tool === profile.agentTool ? "ran:«agent,…»" : "ran";
+      if (!statusByTool.has(tool)) problems.push(`${tool} has no "${ranForm}" or "NA:«reason»"`);
+    }
   }
   return problems;
+}
+
+function agentForms(profiles) {
+  return profiles
+    .filter((profile) => profile.agentTool)
+    .map((profile) => `, or ${profile.agentTool} ran:«agent,…» without spaces`)
+    .join("");
 }
 
 function defaultBase(root) {
@@ -107,13 +126,15 @@ export function reviewedChange(dir, requestedBase) {
 }
 
 export function receiptState(change) {
+  let receipt;
   try {
-    const receipt = JSON.parse(readFileSync(change.path, "utf-8"));
-    if (receipt.changeId !== change.changeId) return "mismatched";
-    return receiptProblems(receipt.receipt).length === 0 ? "present" : "incomplete";
+    receipt = JSON.parse(readFileSync(change.path, "utf-8"));
   } catch {
     return "missing";
   }
+  if (!receipt) return "missing";
+  if (receipt.changeId !== change.changeId) return "mismatched";
+  return receiptProblems(receipt.receipt).length === 0 ? "present" : "incomplete";
 }
 
 export function writeReviewReceipt(dir, line, requestedBase) {
@@ -131,4 +152,8 @@ export function writeReviewReceipt(dir, line, requestedBase) {
     JSON.stringify({ changeId: change.changeId, base: change.base, head, receipt: String(line).trim(), writtenAt: localTimestamp() }) + "\n",
   );
   return change;
+}
+
+export function checkProfiles() {
+  loadProfiles();
 }
