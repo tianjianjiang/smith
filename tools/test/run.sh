@@ -133,6 +133,7 @@ case "$1" in
   --all)
     [ "$#" = 1 ] || usage
     shift
+    RECORD=1
     ;;
   --list)
     [ "$#" = 1 ] || usage
@@ -195,7 +196,53 @@ path_from_root() {
     printf '%s\n' "$path"
   fi
 }
+# The tree of the working tree: HEAD, changes to tracked files and untracked
+# files that git does not ignore, in a temporary index that is not the real one.
+tree_of() {
+  index_file="$LOGS/index-$1"
+  if git -C "$ROOT" rev-parse -q --verify HEAD > /dev/null 2>&1; then
+    GIT_INDEX_FILE="$index_file" git -C "$ROOT" read-tree HEAD || return 1
+  fi
+  GIT_INDEX_FILE="$index_file" git -C "$ROOT" add -A > /dev/null 2>&1 || return 1
+  GIT_INDEX_FILE="$index_file" git -C "$ROOT" write-tree
+}
+# After a --all run: state in the git folder of the checkout what happened.
+write_record() {
+  [ -n "$RECORD" ] && [ -n "$START_TREE" ] || return 0
+  end_tree="$(tree_of end 2> /dev/null)" || end_tree=
+  reason=
+  if [ "$end_tree" != "$START_TREE" ]; then
+    result=FAIL
+    reason=tree-changed
+  elif [ "$1" != 0 ]; then
+    result=FAIL
+    reason=tests-failed
+  else
+    result=PASS
+  fi
+  git_folder="$(git -C "$ROOT" rev-parse --absolute-git-dir 2> /dev/null)" || return 0
+  {
+    echo "tree=$START_TREE"
+    echo "result=$result"
+    [ -z "$reason" ] || echo "reason=$reason"
+    echo "skipped=$(wc -l < "$LOGS/skipped-paths" 2> /dev/null | tr -d ' ')"
+    while IFS= read -r skipped_path; do
+      echo "skipped_test=$skipped_path"
+    done < "$LOGS/skipped-paths"
+    echo "platform=$(uname -s)"
+    echo "started=$STARTED"
+    echo "ended=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } > "$git_folder/smith-test-run.$$" 2> /dev/null &&
+    mv -f "$git_folder/smith-test-run.$$" "$git_folder/smith-test-run" ||
+    echo "run: could not write the record of this run in $git_folder" >&2
+}
+START_TREE=
+if [ -n "$RECORD" ] && [ -n "$ROOT" ]; then
+  STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  START_TREE="$(tree_of start 2> /dev/null)" || START_TREE=
+fi
 mkdir -p "$LOGS/logs"
+: > "$LOGS/skipped-paths"
 index=0
 for test_file in "$@"; do
   index=$((index + 1))
@@ -218,8 +265,10 @@ for test_file in "$@"; do
     status=1
   elif grep -q '^SKIP' "$log"; then
     echo "SKIPPED: $(path_from_root "$test_file") printed a SKIP line and counts as passed" >> "$LOGS/skipped"
+    path_from_root "$test_file" >> "$LOGS/skipped-paths"
   fi
 done
 [ ! -f "$LOGS/skipped" ] || cat "$LOGS/skipped"
+write_record "$status"
 [ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit "$status"

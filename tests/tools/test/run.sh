@@ -228,6 +228,86 @@ out=$(sh "$repo/tools/test/run.sh" --all 2>&1) || fail "a suite of three passing
 printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "a passing repository must report ALL PASS, got: $out"
 [ ! -e "$TOOLING/list-folders.sh" ] || fail "list-folders.sh must not exist"
 
+# The record of a full run (docs/tools/test/run.sh/spec.md).
+scratch_git() {
+  scratch="$1"
+  shift
+  git -C "$scratch" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@"
+}
+record_repo() {
+  dir="$TMPD/$1"
+  mkdir -p "$dir"
+  cp "$TOOLING/run.sh" "$TOOLING/run-affected.sh" "$dir/"
+  git init -q -b main "$dir" || fail "could not make the scratch repository $1"
+  printf '#!/bin/sh\nexit 0\n' > "$dir/ok.test.sh"
+  scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m base || fail "could not commit in $1"
+  echo "$dir"
+}
+record_of() { cat "$1/.git/smith-test-run" 2>/dev/null; }
+
+dir=$(record_repo rec-pass)
+printf '#!/bin/sh\necho "SKIP: nothing checked"\nexit 0\n' > "$dir/skips.test.sh"
+scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m skips || fail "could not commit the skipping test"
+sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "a passing --all run must exit zero"
+rec=$(record_of "$dir")
+tree=$(git -C "$dir" rev-parse 'HEAD^{tree}')
+printf '%s\n' "$rec" | grep -qx "tree=$tree" || fail "the record must hold tree=HEAD^{tree} of a clean checkout, got: $rec"
+printf '%s\n' "$rec" | grep -qx 'result=PASS' || fail "a passing --all run must record result=PASS, got: $rec"
+printf '%s\n' "$rec" | grep -qx 'skipped=1' || fail "the record must count the skipped test, got: $rec"
+printf '%s\n' "$rec" | grep -q '^skipped_test=.*skips.test.sh$' || fail "the record must name the skipped test, got: $rec"
+printf '%s\n' "$rec" | grep -qx "platform=$(uname -s)" || fail "the record must hold the platform, got: $rec"
+printf '%s\n' "$rec" | grep -q '^started=20[0-9-]*T[0-9:]*Z$' || fail "the record must hold the start time, got: $rec"
+printf '%s\n' "$rec" | grep -q '^ended=20[0-9-]*T[0-9:]*Z$' || fail "the record must hold the end time, got: $rec"
+[ -z "$(git -C "$dir" status --porcelain)" ] || fail "the record must not appear in the working tree"
+
+printf '#!/bin/sh\nexit 1\n' > "$dir/bad.test.sh"
+scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m bad || fail "could not commit the failing test"
+sh "$dir/run.sh" --all > /dev/null 2>&1 && fail "a failing --all run must exit non-zero"
+rec=$(record_of "$dir")
+printf '%s\n' "$rec" | grep -qx 'result=FAIL' || fail "a failing run must replace the old pass with result=FAIL, got: $rec"
+printf '%s\n' "$rec" | grep -qx 'reason=tests-failed' || fail "a failing run must record reason=tests-failed, got: $rec"
+printf '%s\n' "$rec" | grep -qx "tree=$(git -C "$dir" rev-parse 'HEAD^{tree}')" || fail "the failed record must name the new tree, got: $rec"
+
+printf '#!/bin/sh\necho more >> "$(dirname "$0")/stray.txt"\nexit 0\n' > "$dir/bad.test.sh"
+scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m stray || fail "could not commit the stray writer"
+start_tree=$(git -C "$dir" rev-parse 'HEAD^{tree}')
+sh "$dir/run.sh" --all > /dev/null 2>&1
+rec=$(record_of "$dir")
+printf '%s\n' "$rec" | grep -qx 'result=FAIL' || fail "a run that changes the tree must record result=FAIL, got: $rec"
+printf '%s\n' "$rec" | grep -qx 'reason=tree-changed' || fail "a run that changes the tree must record reason=tree-changed, got: $rec"
+printf '%s\n' "$rec" | grep -qx "tree=$start_tree" || fail "the tree-changed record must hold the start tree, got: $rec"
+
+dir=$(record_repo rec-dirty)
+echo '# edit' >> "$dir/ok.test.sh"
+sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "an --all run with an uncommitted edit must pass"
+rec=$(record_of "$dir")
+printf '%s\n' "$rec" | grep -qx "tree=$(git -C "$dir" rev-parse 'HEAD^{tree}')" &&
+  fail "the tree of an uncommitted edit must differ from HEAD^{tree}, got: $rec"
+printf '%s\n' "$rec" | grep -q '^tree=[0-9a-f]\{40,\}$' || fail "the record must hold a tree id, got: $rec"
+[ "$(git -C "$dir" status --porcelain)" = ' M ok.test.sh' ] || fail "the run must leave the index and the working tree as they were"
+
+dir=$(record_repo rec-other-modes)
+sh "$dir/run.sh" --list > /dev/null 2>&1
+SMITH_TEST_JOBS=2 sh "$dir/run.sh" --jobs > /dev/null 2>&1
+sh "$dir/run.sh" "$dir/ok.test.sh" > /dev/null 2>&1
+sh "$dir/run.sh" "$dir" > /dev/null 2>&1
+[ ! -e "$dir/.git/smith-test-run" ] || fail "--list, --jobs and an explicit list must write no record"
+sh "$dir/run.sh" > /dev/null 2>&1
+[ -e "$dir/.git/smith-test-run" ] && grep -q 'result=PASS' "$dir/.git/smith-test-run" ||
+  fail "the changed-tests run with no merge base falls back to --all, which must write the record"
+
+dir=$(record_repo rec-affected)
+# The changed-tests path that selects some tests and never calls --all.
+printf 'exit 0\n' > "$dir/run-affected.sh"
+sh "$dir/run.sh" > /dev/null 2>&1
+[ ! -e "$dir/.git/smith-test-run" ] || fail "a changed-tests run that selects tests must write no record"
+
+dir=$(suite rec-no-git)
+fake_test "$dir" alpha 0
+out=$(sh "$dir/run.sh" --all 2>&1) || fail "--all outside a checkout must still pass, got: $out"
+printf '%s\n' "$out" | grep -q 'ALL PASS' || fail "--all outside a checkout must report ALL PASS, got: $out"
+[ -z "$(find "$dir" -name smith-test-run)" ] || fail "--all outside a checkout must write no record"
+
 ROOT="$(cd "$HERE/../../.." && pwd)"
 listed="$(git -C "$ROOT" ls-files)"
 printf '%s\n' "$listed" | grep -E '(^|/)\.claude-plugin/plugin\.json$' | grep -E '^(tools/test|tests)/' &&
