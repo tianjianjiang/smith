@@ -141,6 +141,8 @@ function commandBuiltinTargetIndex(tokens) {
   return index;
 }
 
+const TIMEOUT_VALUE_FLAGS = new Set(["-s", "--signal", "-k", "--kill-after"]);
+
 const WRAPPER_VALUE_FLAGS = {
   sudo: new Set([
     "-u",
@@ -157,17 +159,28 @@ const WRAPPER_VALUE_FLAGS = {
     "-R",
     "-T",
     "-U",
+    "--other-user",
+    "-r",
+    "--role",
+    "-t",
+    "--type",
   ]),
   nice: new Set(["-n", "--adjustment"]),
   time: new Set(["-o", "-f", "--format"]),
+  timeout: TIMEOUT_VALUE_FLAGS,
+  gtimeout: TIMEOUT_VALUE_FLAGS,
+  exec: new Set(["-a"]),
 };
 
-function wrapperTargetIndex(tokens, valueFlags) {
+// Words that follow a wrapper's options before the command: timeout's duration.
+const WRAPPER_OPERANDS = { timeout: 1, gtimeout: 1 };
+
+function wrapperTargetIndex(tokens, valueFlags, operands = 0) {
   let index = 1;
   while (index < tokens.length && tokens[index].startsWith("-")) {
     index += valueFlags && valueFlags.has(tokens[index]) ? 2 : 1;
   }
-  return index;
+  return index + operands;
 }
 
 const ENV_VALUE_FLAGS = new Set(["-u", "--unset", "-C", "--chdir", "-a", "--argv0"]);
@@ -279,7 +292,7 @@ function unwrapTokenWrappers(tokens, depth, exceeded) {
       continue;
     }
     if (Object.hasOwn(WRAPPER_VALUE_FLAGS, head)) {
-      const targetIndex = wrapperTargetIndex(current, WRAPPER_VALUE_FLAGS[head]);
+      const targetIndex = wrapperTargetIndex(current, WRAPPER_VALUE_FLAGS[head], WRAPPER_OPERANDS[head] ?? 0);
       if (targetIndex < current.length) {
         current = [basename(current[targetIndex]), ...current.slice(targetIndex + 1)];
         currentDepth += 1;
@@ -336,7 +349,7 @@ export function unwrappedCommandSegments(command, depth = 0, exceeded = { flag: 
   return segments;
 }
 
-export function gitSubcommandArguments(tokens) {
+export function gitInvocation(tokens) {
   if (tokens[0] !== "git") return null;
   let index = 1;
   while (index < tokens.length) {
@@ -346,5 +359,33 @@ export function gitSubcommandArguments(tokens) {
     else break;
   }
   if (index >= tokens.length) return null;
-  return { subcommand: tokens[index], args: tokens.slice(index + 1) };
+  return { globals: tokens.slice(1, index), subcommand: tokens[index], args: tokens.slice(index + 1) };
+}
+
+export function gitSubcommandArguments(tokens) {
+  const invocation = gitInvocation(tokens);
+  return invocation && { subcommand: invocation.subcommand, args: invocation.args };
+}
+
+const REPOSITORY_OPTIONS_TAKING_A_VALUE = new Set(["-C", "--git-dir", "--work-tree"]);
+const REPOSITORY_OPTION_WITH_ATTACHED_VALUE = /^--(git-dir|work-tree)=/;
+
+// The global options that select the repository a git command acts on, in
+// the order given, for a caller to hand to its own git call.
+export function repositoryOptions(globals) {
+  const options = [];
+  let index = 0;
+  while (index < globals.length) {
+    const token = globals[index];
+    if (REPOSITORY_OPTIONS_TAKING_A_VALUE.has(token) && index + 1 < globals.length) {
+      options.push(token, globals[index + 1]);
+      index += 2;
+    } else if (globalOptionKind(token) === "takes-value") {
+      index += 2;
+    } else {
+      if (REPOSITORY_OPTION_WITH_ATTACHED_VALUE.test(token)) options.push(token);
+      index += 1;
+    }
+  }
+  return options;
 }

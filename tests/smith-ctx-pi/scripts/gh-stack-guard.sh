@@ -34,6 +34,16 @@ for command in 'git push --force-with-lease=feat/a:0123456789abcdef origin 01234
   [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "$command must be asked: $out"
 done
 
+# §wrappers: a hand-rolled rebase or push behind a wrapper is seen
+for command in 'timeout 30 git rebase --onto main feat/a feat/b' 'timeout -s KILL 30 git rebase --onto main feat/a feat/b' 'exec git rebase --onto main feat/a feat/b' 'nice -n 5 env X=1 git rebase --onto main feat/a feat/b' 'timeout 30 git push --force-with-lease=feat/a:0123456789abcdef origin 0123456789abcdef:refs/heads/feat/a'; do
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI" true) || fail "crashed on $command"
+  [ "$(pi_field "$out" '.confirms.length')" = 1 ] || fail "$command must be asked: $out"
+done
+for command in 'timeout 30 git rebase main' 'timeout 30 git status'; do
+  out=$(pi_run "$EXTENSION" "$(pi_bash_event "$command")" "$UI") || fail "crashed on $command"
+  pi_expect "no dialog for $command" '"result":null' "$out"
+done
+
 # §declined and §no-ui
 out=$(pi_run "$EXTENSION" "$(pi_bash_event "$REBASE")" "$UI" false) || fail "crashed on a declined dialog"
 [ "$(pi_field "$out" .result.reason)" = "gh-stack-guard: the command was not run: the user did not approve it." ] || fail "the declined reason is wrong: $out"

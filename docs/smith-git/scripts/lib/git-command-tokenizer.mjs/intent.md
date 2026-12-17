@@ -13,6 +13,10 @@ get the options that name it: the reader skips them.
 
 - `timeout` (and `gtimeout`) with its options and its duration, and `exec` with
   its options, are looked through like the other wrappers.
+- The reader knows every value-taking option of `sudo` that the erasing-command
+  scan of `smith-git/scripts/lib/shell-scan.mjs` knows, so that a command that
+  was read behind `timeout` by the scan is still read once `timeout` is looked
+  through here.
 - The reader hands out the global options that come before a git subcommand, and
   the subset of them that select a repository (`-C`, `--git-dir`, `--work-tree`).
 - The guards of `amend-shared.mjs`, `branch-rename.mjs` and `gh-stack.mjs` use

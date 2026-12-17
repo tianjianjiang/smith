@@ -5,7 +5,8 @@
 ## Files that change
 
 - `smith-git/scripts/lib/git-command-tokenizer.mjs`: `timeout`, `gtimeout` and
-  `exec` join the table of wrappers; `gitInvocation` and `repositoryOptions` are
+  `exec` join the table of wrappers, and `sudo` gains the value-taking options
+  `--other-user`, `-r`, `--role`, `-t` and `--type` (found by the erasing-command test); `gitInvocation` and `repositoryOptions` are
   new; `gitSubcommandArguments` calls `gitInvocation`.
 - `smith-guidance/scripts/lib/external-write.mjs`: its own table of wrappers
   loses `timeout` and `exec`, which the shared table now holds; `builtin`,

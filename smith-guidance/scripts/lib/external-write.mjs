@@ -43,10 +43,8 @@ const STDIN_SHELLS = new Set(["sh", "bash", "zsh", "ksh", "dash"]);
 const SHELL_OPTIONS_WITH_A_VALUE = new Set(["-o", "-O", "+o", "+O"]);
 const SHELL_DASH_C = /^-[A-Za-z]*c[A-Za-z]*$/;
 const MAX_WRAPPER_DEPTH = 8;
-const TIMEOUT_VALUE_FLAGS = new Set(["-s", "--signal", "-k", "--kill-after"]);
+// Wrappers the shared tokenizer does not look through; it holds timeout and exec.
 const WRAPPERS = {
-  timeout: { valueFlags: TIMEOUT_VALUE_FLAGS, operands: 1 },
-  exec: { valueFlags: new Set(["-a"]), operands: 0 },
   builtin: { valueFlags: new Set(), operands: 0 },
   noglob: { valueFlags: new Set(), operands: 0 },
   rtk: { valueFlags: new Set(), operands: 0 },

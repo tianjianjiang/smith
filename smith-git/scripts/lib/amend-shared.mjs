@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import {
   UNWRAP_DEPTH_EXCEEDED,
-  gitSubcommandArguments,
+  gitInvocation,
+  repositoryOptions,
   unwrappedCommandSegments,
 } from "./git-command-tokenizer.mjs";
 
@@ -65,29 +66,37 @@ function lastAmendFlagIsPositive(args) {
   return result;
 }
 
-function commandAmendsHead(command) {
+// The repository options of each amend in the command, in order, or
+// DEPTH_EXCEEDED when the command could not be fully unwrapped.
+function amendedRepositories(command) {
   const segments = unwrappedCommandSegments(command);
   if (segments[UNWRAP_DEPTH_EXCEEDED]) return DEPTH_EXCEEDED;
-  return segments.some((tokens) => {
-    const parsed = gitSubcommandArguments(tokens);
-    return parsed !== null && parsed.subcommand === "commit" && lastAmendFlagIsPositive(parsed.args);
-  });
+  const repositories = [];
+  for (const tokens of segments) {
+    const parsed = gitInvocation(tokens);
+    if (parsed !== null && parsed.subcommand === "commit" && lastAmendFlagIsPositive(parsed.args)) {
+      repositories.push(repositoryOptions(parsed.globals));
+    }
+  }
+  return repositories;
 }
 
-function git(cwd, args) {
+// Git resolves the options itself, so several -C apply in order and a path it
+// cannot read fails the call.
+function git(cwd, options, args) {
   try {
-    return execFileSync("git", ["-C", cwd, ...args], SUBPROCESS_OPTIONS).trim();
+    return execFileSync("git", ["-C", cwd, ...options, ...args], SUBPROCESS_OPTIONS).trim();
   } catch {
     return UNVERIFIABLE;
   }
 }
 
-function otherBranchesAtHead(cwd) {
-  const currentBranch = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]);
+function otherBranchesAtHead(cwd, options) {
+  const currentBranch = git(cwd, options, ["rev-parse", "--abbrev-ref", "HEAD"]);
   if (currentBranch === UNVERIFIABLE) return UNVERIFIABLE;
   if (currentBranch === "HEAD") return [];
 
-  const pointsAtHead = git(cwd, ["branch", "--points-at", "HEAD", "--format=%(refname:short)"]);
+  const pointsAtHead = git(cwd, options, ["branch", "--points-at", "HEAD", "--format=%(refname:short)"]);
   if (pointsAtHead === UNVERIFIABLE) return UNVERIFIABLE;
 
   return pointsAtHead
@@ -141,12 +150,14 @@ function internalErrorReason() {
 export function judgeAmend(command, cwd) {
   if (typeof command !== "string") return null;
   try {
-    const amends = commandAmendsHead(command);
-    if (amends === DEPTH_EXCEEDED) return { decision: "ask", reason: depthExceededReason() };
-    if (!amends) return null;
-    const others = otherBranchesAtHead(cwd);
-    if (others === UNVERIFIABLE) return { decision: "ask", reason: unverifiableReason() };
-    return others.length > 0 ? { decision: "ask", reason: sharedCommitReason(others) } : null;
+    const repositories = amendedRepositories(command);
+    if (repositories === DEPTH_EXCEEDED) return { decision: "ask", reason: depthExceededReason() };
+    for (const options of repositories) {
+      const others = otherBranchesAtHead(cwd, options);
+      if (others === UNVERIFIABLE) return { decision: "ask", reason: unverifiableReason() };
+      if (others.length > 0) return { decision: "ask", reason: sharedCommitReason(others) };
+    }
+    return null;
   } catch {
     return { decision: "ask", reason: internalErrorReason() };
   }

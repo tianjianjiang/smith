@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { commandSegments } from "../../../smith-git/scripts/lib/git-command-tokenizer.mjs";
+import { unwrappedCommandSegments } from "../../../smith-git/scripts/lib/git-command-tokenizer.mjs";
 
 const CONFIG_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -82,7 +82,7 @@ function defaultBranch(cwd) {
 function classify(command, cwd) {
   let resolvedDefaultBranch;
   let advisory = false;
-  for (const tokens of commandSegments(command)) {
+  for (const tokens of unwrappedCommandSegments(command)) {
     if (rebasesOnto(tokens)) return "ask";
     if (pushesRawShaRefspec(tokens)) return "ask";
     if (touchesTrackingFile(tokens)) return "ask";

@@ -20,6 +20,17 @@ value), and return the command behind them.
 - When `unwrappedCommandSegments` reads it
 - Then it returns `[["timeout","5"]]`.
 
+## §sudo-flags
+
+**EARS**: When a segment starts with `sudo`, `unwrappedCommandSegments` shall skip
+the value of each of its value-taking options, among them `--other-user`, `-r`,
+`--role`, `-t` and `--type`.
+
+**GWT**:
+- Given `timeout 5 sudo --other-user bob --role r --type t echo x`, or `sudo -r admin -t admin_t echo x`
+- When `unwrappedCommandSegments` reads it
+- Then it returns `[["echo","x"]]`.
+
 ## §global-options
 
 **EARS**: The module shall give, for the tokens of a git command, the global
