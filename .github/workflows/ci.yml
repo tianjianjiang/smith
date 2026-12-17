@@ -52,5 +52,16 @@ jobs:
         run: |
           echo "expected the action to fail on a stale anchor, got ${{ steps.stale.outcome }}"
           exit 1
+      - name: The action refuses an option as root
+        id: option
+        continue-on-error: true
+        uses: $/smith-axiom-identifier
+        with:
+          root: --signatures
+      - name: Require that the option failed the action
+        if: steps.option.outcome != 'failure'
+        run: |
+          echo "expected the action to fail on an option, got ${{ steps.option.outcome }}"
+          exit 1
       - name: The action checks this repository by default
         uses: $/smith-axiom-identifier

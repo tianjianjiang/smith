@@ -12,4 +12,11 @@ runs:
       shell: bash
       env:
         VERIFY_ANCHORS_ROOT: ${{ inputs.root }}
-      run: sh "$GITHUB_ACTION_PATH/scripts/verify-anchors.sh" "$VERIFY_ANCHORS_ROOT"
+      run: |
+        case "$VERIFY_ANCHORS_ROOT" in
+          -*)
+            echo "verify-anchors action: root must be a folder path, not an option: $VERIFY_ANCHORS_ROOT" >&2
+            exit 2
+            ;;
+        esac
+        sh "$GITHUB_ACTION_PATH/scripts/verify-anchors.sh" "$VERIFY_ANCHORS_ROOT"
