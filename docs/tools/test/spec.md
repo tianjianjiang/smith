@@ -455,3 +455,85 @@ keep their paths, and the runner shall run them.
 - Given the default branch after this change
 - When `grep -H '^status:\|^superseded-by:' docs/tools/test/adr/2026-12-06-subjectless-tests-stay.md` runs
 - Then it prints `status: superseded` and the new record's id
+
+## Per-run scratch folder, 2026-12-18
+
+Requirement ids `§run-folder-removed-on-pass`, `§run-folder-kept-otherwise`,
+`§scratch-under-tmpdir`, `§bare-mktemp-fails` and `§short-path-test`. The
+decisions are `adr/2026-12-13-per-run-scratch-folder.md` and
+`adr/2026-12-18-explicit-mktemp-template.md`. The helper and the check have
+their own documents in `docs/tools/test/helpers/scratch.sh/` and
+`docs/tools/test/mktemp-calls.test.sh/`.
+
+### §run-folder-removed-on-pass
+
+**EARS**: When `tools/test/run.sh`, `tools/test/run-affected.sh` or
+`tests/smith-skills/scripts/behaviour-eval.sh` ends with status 0, it shall
+remove the scratch folder it made for itself and no other entry.
+
+**GWT**:
+- Given an empty folder as `TMPDIR` and a repository whose tests all pass
+- When `sh tools/test/run.sh --all` ends
+- Then its status is 0 and `TMPDIR` holds no entry.
+
+Carried by `tests/tools/test/run.sh` (`scratch-passing`),
+`tests/tools/test/run-affected.sh` and `tests/smith-skills/scripts/behaviour-eval.sh`.
+
+### §run-folder-kept-otherwise
+
+**EARS**: If a test fails, or the run receives HUP, INT or TERM, then
+`run.sh`, `run-affected.sh` and `behaviour-eval.sh` shall keep the folder,
+print `kept the scratch folder «path»`, and exit with a non-zero status, 129,
+130 and 143 for HUP, INT and TERM.
+
+**GWT**:
+- Given an empty folder as `TMPDIR` and a repository with one failing test
+- When `sh tools/test/run.sh --all` ends, or is sent TERM during a test
+- Then it exits non-zero, `TMPDIR` holds exactly one folder, and the output
+  names that folder's path.
+
+Carried by `tests/tools/test/run.sh` (`scratch-failing`, `scratch-interrupted`).
+
+### §scratch-under-tmpdir
+
+**EARS**: While `TMPDIR` names a folder, every test and every script that a
+test starts shall make its scratch folders and files inside it, with the
+template of `tools/test/helpers/scratch.sh` or the same template written out.
+
+**GWT**:
+- Given a run whose `TMPDIR` is a folder made for it
+- When `sh tools/test/run.sh --all` ends with every test passing
+- Then the user's temporary folder holds no entry that the run made.
+
+Carried by the full run recorded in `plan.md` of this section, and by
+`§bare-mktemp-fails` for the calls that would leave the folder.
+
+### §bare-mktemp-fails
+
+**EARS**: If a file in a tests folder or in `tools/test/` calls `mktemp`,
+`mktemp -d` or `mktemp -t` without a name template and the call is not in
+`tools/test/mktemp-calls.allowlist`, then `tools/test/mktemp-calls.test.sh`
+shall fail and name the file and line.
+
+**GWT**:
+- Given the planted calls of `tools/test/fixtures/mktemp-calls/planted.tsv`
+- When `sh tools/test/mktemp-calls.test.sh` runs
+- Then it prints one `UNALLOWED` line for each unlisted call and ends with
+  `PASS` only when none is left and no allowlist line is stale.
+
+Carried by `tools/test/mktemp-calls.test.sh`.
+
+### §short-path-test
+
+**EARS**: While `TMPDIR` is one folder level deeper than the user's temporary
+folder, `tests/smith-axiom-identifier/scripts/verify-anchors.sh` shall make
+its gpg home where the agent socket path is at most 104 bytes, and if the
+path cannot fit it shall fail once, naming the path, its length and the
+limit.
+
+**GWT**:
+- Given `TMPDIR` set to a folder one level below the user's temporary folder
+- When `sh tests/smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then it prints no `FAIL` line.
+
+Carried by the padded-`TMPDIR` command of `plan.md` "Proof" in this section.
