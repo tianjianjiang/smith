@@ -10,25 +10,33 @@ function run(args, limitMs) {
   return new Promise((resolve) => {
     let stdout = "";
     let stderr = "";
-    let timedOut = false;
+    let settled = false;
+    let timer = null;
+    const settle = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ stdout, stderr, ...result });
+    };
     let child;
     try {
       child = spawn("orca", ["orchestration", ...args], { stdio: ["ignore", "pipe", "pipe"] });
     } catch (error) {
-      resolve({ failed: String(error?.message ?? error), stdout, stderr, timedOut });
+      settle({ failed: String(error?.message ?? error) });
       return;
     }
-    const timer = limitMs ? setTimeout(() => { timedOut = true; child.kill(); }, limitMs) : null;
+    if (limitMs) {
+      timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        child.stdout.destroy();
+        child.stderr.destroy();
+        settle({ timedOut: true });
+      }, limitMs);
+    }
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
-    child.on("error", (error) => {
-      clearTimeout(timer);
-      resolve({ failed: String(error?.message ?? error), stdout, stderr, timedOut });
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      resolve({ code, stdout, stderr, timedOut });
-    });
+    child.on("error", (error) => settle({ failed: String(error?.message ?? error) }));
+    child.on("close", (code) => settle({ code }));
   });
 }
 
@@ -89,9 +97,9 @@ function failedBecause(detail) {
   return { approved: false, cause: `the question to the coordinator failed: ${detail}` };
 }
 
-export async function askCoordinator(question) {
+export async function askCoordinator(question, { limitMs = WAIT_MS + 60000 } = {}) {
   const args = ["ask", "--question", questionText(question), "--options", `${APPROVE},${DECLINE}`, "--wait", "--json", "--timeout-ms", String(WAIT_MS)];
-  const result = await run(args, WAIT_MS + 60000);
+  const result = await run(args, limitMs);
   const timedOut = result.timedOut || /timeout|timed_out/i.test(String(parsed(result.stdout)?.error?.code ?? ""));
   if (timedOut) return { approved: false, cause: "the coordinator did not answer within 30 minutes" };
   if (result.failed) return failedBecause(firstLine(result.failed));

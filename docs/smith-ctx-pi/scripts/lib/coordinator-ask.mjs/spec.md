@@ -123,3 +123,15 @@ guard shall block, as before.
 - Given the output of a real `ask --resume «id» --json`, kept in the test
 - When the parser reads it
 - Then it gives the `answer` string.
+
+## §timer
+
+**EARS**: When the guard's own timer ends, the guard shall kill the `orca`
+process, close its pipes and block the call as a timeout at once, without
+waiting for the process to close, and a close or an answer after that shall
+not approve the call.
+
+**GWT**:
+- Given a fake `orca` whose `ask` ignores TERM and keeps its pipes open, and a timer of 300 ms
+- When the guard asks
+- Then the call is blocked with the timeout reason in under 3 seconds.

@@ -40,11 +40,12 @@ case "$2" in
       garbage) echo 'not json' ;;
       noanswer) echo '{"ok":true,"result":{"pending":true,"messageId":"msg_1"}}' ;;
       timeout) echo '{"ok":false,"error":{"code":"timeout","message":"wait timed out"}}'; exit 1 ;;
+      hang) trap '' TERM; sleep 5 ;;
       fail) echo 'error: no coordinator for this terminal' >&2; exit 1 ;;
     esac ;;
 esac
 FAKE
-chmod +x "$SCRATCH/bin/orca"
+chmod +x "$SCRATCH/bin/orca" || fail "make the fake orca executable"
 PATH="$SCRATCH/bin:$PATH"
 export PATH
 
@@ -162,5 +163,16 @@ out=$(node --input-type=module -e "
   console.log(JSON.stringify(parseAnswer(process.argv[1])));
 " "$REAL") || fail "§real-answer: parseAnswer crashed"
 pi_expect "§real-answer: the answer string" '"answer":"approved, parts 1 to 6 as written."' "$out"
+
+# §timer: an orca that ignores TERM and keeps its pipes open is cut off at the timer
+: > "$LOG"
+out=$(export FAKE_ASK=hang; node --input-type=module -e "
+  import { askCoordinator } from '$LIB';
+  const started = Date.now();
+  const reply = await askCoordinator({ dispatchId: 'ctx_me', name: 'test-guard', reason: 'r', payload: 'p' }, { limitMs: 300 });
+  console.log(JSON.stringify({ reply, elapsed: Date.now() - started }));
+") || fail "§timer: the guard crashed"
+pi_expect "§timer: blocked as a timeout" '"cause":"the coordinator did not answer within 30 minutes"' "$out"
+[ "$(pi_field "$out" .elapsed)" -lt 3000 ] || fail "§timer: the guard must not wait for the process to close: $out"
 
 echo "PASS: coordinator-ask"
