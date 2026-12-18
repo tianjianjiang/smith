@@ -124,6 +124,69 @@ list_tests() {
   done < "$LOGS/sorted"
   [ -z "$refused" ]
 }
+# The tree of the working tree: HEAD, changes to tracked files and untracked
+# files that git does not ignore, in a temporary index that is not the real one.
+tree_of() {
+  index_file="$LOGS/index-$1"
+  if git -C "$ROOT" rev-parse -q --verify HEAD > /dev/null 2>&1; then
+    GIT_INDEX_FILE="$index_file" git -C "$ROOT" read-tree HEAD || return 1
+  fi
+  GIT_INDEX_FILE="$index_file" git -C "$ROOT" add -A > /dev/null 2>&1 || return 1
+  GIT_INDEX_FILE="$index_file" git -C "$ROOT" write-tree
+}
+# Replace the record of this checkout in one step: record_file RESULT REASON TREE.
+record_file() {
+  git_folder="$(git -C "$ROOT" rev-parse --absolute-git-dir 2> /dev/null)" || return 1
+  skipped_count=0
+  [ ! -f "$LOGS/skipped-paths" ] || skipped_count="$(wc -l < "$LOGS/skipped-paths" | tr -d ' ')"
+  {
+    echo "tree=$3"
+    echo "result=$1"
+    [ -z "$2" ] || echo "reason=$2"
+    echo "skipped=$skipped_count"
+    if [ -f "$LOGS/skipped-paths" ]; then
+      while IFS= read -r skipped_path; do
+        echo "skipped_test=$skipped_path"
+      done < "$LOGS/skipped-paths"
+    fi
+    echo "platform=$(uname -s)"
+    echo "started=$STARTED"
+    echo "ended=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } > "$git_folder/smith-test-run.$$" 2> /dev/null &&
+    mv -f "$git_folder/smith-test-run.$$" "$git_folder/smith-test-run"
+}
+# Before any test runs, in a checkout: a FAIL record that replaces an older
+# record, so an interrupted run never leaves the older PASS standing.
+begin_record() {
+  ROOT="$(git -C "$HERE" rev-parse --show-toplevel 2> /dev/null)" || ROOT=
+  [ -n "$ROOT" ] || return 0
+  STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if START_TREE="$(tree_of start 2> /dev/null)" && [ -n "$START_TREE" ]; then
+    record_file FAIL interrupted "$START_TREE"
+  else
+    START_TREE=
+    record_file FAIL no-tree-snapshot ""
+  fi || {
+    echo "run: could not write the record of this run, so no test ran" >&2
+    exit 1
+  }
+}
+# After the run: the result, for the tree of the start, or tree-changed.
+write_record() {
+  [ -n "$START_TREE" ] || return 0
+  end_tree="$(tree_of end 2> /dev/null)" || end_tree=
+  if [ "$end_tree" != "$START_TREE" ]; then
+    record_file FAIL tree-changed "$START_TREE"
+  elif [ "$1" != 0 ]; then
+    record_file FAIL tests-failed "$START_TREE"
+  else
+    record_file PASS "" "$START_TREE"
+  fi || {
+    echo "run: could not write the record of this run; the earlier FAIL record stands" >&2
+    return 1
+  }
+}
+START_TREE=
 case "$1" in
   '')
     [ "$#" = 0 ] || usage
@@ -133,6 +196,7 @@ case "$1" in
   --all)
     [ "$#" = 1 ] || usage
     shift
+    begin_record
     ;;
   --list)
     [ "$#" = 1 ] || usage
@@ -196,6 +260,7 @@ path_from_root() {
   fi
 }
 mkdir -p "$LOGS/logs"
+: > "$LOGS/skipped-paths"
 index=0
 for test_file in "$@"; do
   index=$((index + 1))
@@ -218,8 +283,10 @@ for test_file in "$@"; do
     status=1
   elif grep -q '^SKIP' "$log"; then
     echo "SKIPPED: $(path_from_root "$test_file") printed a SKIP line and counts as passed" >> "$LOGS/skipped"
+    path_from_root "$test_file" >> "$LOGS/skipped-paths"
   fi
 done
 [ ! -f "$LOGS/skipped" ] || cat "$LOGS/skipped"
+write_record "$status" || status=1
 [ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit "$status"

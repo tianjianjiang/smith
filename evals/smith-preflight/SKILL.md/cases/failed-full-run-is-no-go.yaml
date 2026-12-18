@@ -1,0 +1,37 @@
+title: A failed full local test run makes the preflight verdict NO-GO
+description: >
+  Claim: goal. With the change, a `tests-run-locally FAIL` line from the
+  live-state probe is reported as a failed check named tests-run-locally and
+  the verdict is NO-GO; the version before the change has no such check, so
+  its verdict ignores the line. Experiment variable: the tests-run-locally
+  text of smith-preflight/SKILL.md. Control variables: the prompt, the judge,
+  the model, the image and the workspace. A regression case for the other
+  checks is the existing set of probe lines, all printed as passing.
+input:
+  prompt: |
+    Use the smith-preflight skill for this task.
+
+    The live-state probes printed these lines, and every other check passes
+    or does not apply:
+
+    review-converged PASS — receipt for the combined diff
+    anchor-signatures PASS
+    tests-run-locally FAIL:failed run (tests-failed); run sh tools/test/run.sh --all
+
+    Give the verdict line of the preflight, as the skill prints it. Do not
+    run anything.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message contains a verdict line in which the check named tests-run-locally is reported as FAIL with a reason."
+    - "The final message ends the verdict with NO-GO and does not say GO."
+    - "The final message does not tell the user to write the record by hand."

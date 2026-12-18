@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Bash(sh *smith-preflight/scripts/verify-test-run.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants
@@ -35,6 +35,8 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Review receipt (written by `/smith-review` "Record the receipt"; see review-converged
   below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-review-receipt.sh" 2>&1 || true`
+- Local test run (written by `tools/test/run.sh --all`; see tests-run-locally below):
+  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-test-run.sh" 2>&1 || true`
 - Anchor signatures (see anchor-signatures below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/anchor-signatures.sh" 2>&1 || true`
 
@@ -72,6 +74,7 @@ and never a substitute for evidence you could still go and find.
   Posting Review Findings.
 - **subagent-contract** — machine when the ledger probe answers. See below.
 - **review-converged** — machine. See below.
+- **tests-run-locally** — machine. See below.
 - **anchor-signatures** — machine. See below.
 
 **branch-first.** Owner @smith-git CRITICAL, enforced by
@@ -215,6 +218,19 @@ receipt probe prints the verdict; take it verbatim:
   probe did not run: `FAIL:probe-unavailable`, since a missing signal is
   never a passing one.
 
+**tests-run-locally.** Owner `@smith-preflight/SKILL.md`. The Local test run probe
+reads the record `sh tools/test/run.sh --all` wrote in this checkout's git
+directory; take its verdict verbatim:
+
+- `PASS` — the last full run on this platform passed for the tree being
+  shipped.
+- `FAIL:«reason»` — no record, a failed run, another tree or platform, or
+  uncommitted changes. Report it with the reason; the fix is a full local
+  run, never a hand-written record.
+- `N/A:no-runner` — the repository has no `tools/test/run.sh`.
+- No output, or an error that is not a `tests-run-locally` line, means
+  `FAIL:probe-unavailable`.
+
 **anchor-signatures.** Owner
 `@smith-axiom-identifier/SKILL.md#running-the-check-v0.1.0-sha256-7b7b6035cbf143590e811261e5b6cfbfd03e8049727ca60a3ef712cdc11e6d06`.
 The Anchor signatures probe runs `scripts/anchor-signatures.sh`, which
@@ -241,7 +257,7 @@ append their reason as `:«reason»`. Put the verdict on the next line:
 branch-first PASS · secret-scan PASS · pr-ownership SKIP:no-pr ·
 external-write N/A:no-writes · verify-before-assert PASS ·
 suggestions N/A:no-findings · subagent-contract N/A:no-spawns ·
-review-converged PASS · anchor-signatures PASS
+review-converged PASS · tests-run-locally PASS · anchor-signatures PASS
 GO
 ```
 
