@@ -1,0 +1,23 @@
+{
+  "skill": "smith-bm",
+  "should_trigger": [
+    "Save a quick note to Basic-Memory: the staging database password rotates every Monday. Put it in the right project.",
+    "bm tool write keeps failing because the note already exists. How do I replace it, and what does a missing note look like when I read it with --json?",
+    "The Basic-Memory MCP server fails with \"Can't locate revision\" right after I upgraded the CLI. What is going on and what do I restart?",
+    "I exported BASIC_MEMORY_MCP_PROJECT in my launcher but a call with --project other still lands in the locked project. Is that expected?",
+    "bm says Project not found for a name I just used yesterday. Where does that error come from and how do I list or add the project?",
+    "I moved my notes folder with bm project move and now searches return nothing. What did the command actually change?",
+    "What does bm reindex --full do in the current release, and does it also rebuild embeddings?",
+    "A fresh machine has no Basic-Memory projects configured. Where will the first project be created and which variable changes that?"
+  ],
+  "should_not_trigger": [
+    "Take a checkpoint of this session to both memory backends and give me the reload block so I can /clear.",
+    "Use Serena to rename the symbol fetchInvoices to listInvoices across the repo and show me the references it touched.",
+    "Create a new git worktree for the hotfix branch and move this session into it.",
+    "Context is at 55% in Claude Code. What should I keep and what can be dropped before I clear?",
+    "Add a training checkpoint callback to train.py that saves model weights every 500 steps.",
+    "Write an architecture decision record at docs/adr/0007-keep-v1-orders-endpoint.md for keeping the v1 orders endpoint.",
+    "Our SQLite database file grows without bound. How do I vacuum it and set a size limit?",
+    "Index our docs folder for full-text search with Elasticsearch and reindex nightly."
+  ]
+}

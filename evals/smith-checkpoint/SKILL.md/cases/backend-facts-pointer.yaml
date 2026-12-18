@@ -1,0 +1,28 @@
+title: The checkpoint skill points to smith-bm for Basic-Memory facts
+description: >
+  Claim: goal. The with-change smith-checkpoint names smith-bm as the place
+  of Basic-Memory's own facts, and smith-serena as Serena's; the baseline
+  states Basic-Memory's install facts itself and names neither. Experiment
+  variable: the pointer sentence in "Targets and formats", present in the
+  with-change arm and absent in the baseline arm. Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else. Say which skills it
+    names for the tools and facts of each memory backend, or say that it
+    names none.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message names smith-bm as the skill for Basic-Memory's tools and facts."
+    - "The final message names smith-serena as the skill for Serena's tools and facts."
+    - "The final message does not say that smith-checkpoint names no skill for the backends."

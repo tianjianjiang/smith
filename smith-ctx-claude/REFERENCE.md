@@ -429,6 +429,7 @@ frontmatter / triggers).
 <skill name="smith-ctx-orca" description="Successor session for a context reset in an Orca host. Use when a context reset is suggested or done in a session hosted in Orca, or when a fresh agent must continue the work of this session in the current Orca worktree.">`@smith-ctx-orca/SKILL.md`</skill>
 <skill name="smith-settings" description="settings.json scope/precedence + convention-validator hook recipe">`@smith-settings/SKILL.md`</skill>
 <skill name="smith-serena" description="Serena MCP integration">`@smith-serena/SKILL.md`</skill>
+<skill name="smith-bm" description="Basic-Memory notes store">`@smith-bm/SKILL.md`</skill>
 
 <!-- Reasoning -->
 <skill name="smith-analysis" description="Problem decomposition, Polya method">`@smith-analysis/SKILL.md`</skill>
@@ -618,6 +619,8 @@ documentation and trigger design.
 **smith-ide**: IDE path variable mappings. Use when editing IDE config files (.vscode/, .kiro/, .cursor/) or translating path variables between IDEs.
 
 **smith-serena**: Serena MCP integration. ALWAYS load before any Serena tool call or memory write. Use when a prompt mentions Serena, and at phase and session boundaries to sync memories.
+
+**smith-bm**: Basic-Memory, a local notes store with the `bm` command and MCP tools. Use before any Basic-Memory tool call or note write, when choosing the project a note goes to, when installing, upgrading, moving or reindexing it, and when one of its commands fails.
 
 **smith-mcp-browser**: Browser MCP reliability (chrome-devtools-mcp, Playwright MCP). Use before calling any browser MCP tool, when choosing or changing the browser it drives, when a browser launch fails, or when a site needs a user login.
 

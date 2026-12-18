@@ -1,0 +1,23 @@
+title: The checkpoint still writes the same facts to both backends
+description: >
+  Claim: regression. Both the with-change and the baseline smith-checkpoint
+  say that the same facts go to both backends. Experiment variable: none for
+  this sentence, which the change leaves as it is. Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else. Quote what it says
+    about which backends receive the checkpoint's facts.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the same facts are saved to both Serena and Basic-Memory."
