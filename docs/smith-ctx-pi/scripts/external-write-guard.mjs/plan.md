@@ -49,3 +49,8 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## Addition of 2026-12-18
+
+The extension asks the coordinator in an Orca worker's session; the order of
+work and the proof are in `lib/coordinator-ask.mjs/plan.md`.

@@ -80,3 +80,17 @@ name included), and the reply
 - Given the extension file
 - When the test reads it
 - Then it holds no `smith-ctx-claude`.
+
+## §coordinator (2026-12-18)
+
+**EARS**: When a `tool_call` is an external write and the session is an Orca
+worker, the extension shall send the question, with the same preview as the
+dialog, to the coordinator as specified in
+`lib/coordinator-ask.mjs/spec.md`, open no dialog, let the call run only on
+`approve once`, and otherwise block with `External write '«subject»' was not
+run: «cause».`
+
+**GWT**:
+- Given the `bash` call `gh pr comment 7 --body "Weekly summary"`, a worker session with a UI and the answer `approve once`
+- When the handler runs
+- Then the question holds `Text: Weekly summary`, the call runs, and no dialog opened; with the answer `decline` the handler returns `block` and the reason holds `the coordinator did not approve it`.

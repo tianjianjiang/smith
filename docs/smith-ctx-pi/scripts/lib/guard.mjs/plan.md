@@ -38,3 +38,9 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## Addition of 2026-12-18
+
+`smith-ctx-pi/scripts/lib/guard.mjs` sends an ask to the coordinator when the
+session is an Orca worker; the order of work and the proof are in
+`lib/coordinator-ask.mjs/plan.md`.
