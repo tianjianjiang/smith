@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-test-run.sh'
@@ -39,7 +40,7 @@ case "$ship_text" in
   *) fail "smith-ship/SKILL.md step 4 does not run the full local test run before the preflight" ;;
 esac
 
-TMPD="$(mktemp -d)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
+TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills" "$TMPD/nogit"
 cp -R "$ROOT/smith-preflight" "$TMPD/config/skills/" || fail "could not copy smith-preflight into the CLAUDE_CONFIG_DIR fixture"
 cp -R "$ROOT/smith-preflight" "$TMPD/home/.claude/skills/" || fail "could not copy smith-preflight into the HOME fixture"
