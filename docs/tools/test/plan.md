@@ -53,7 +53,7 @@ them: `README.md`, `smith-ctx-claude/REFERENCE.md`,
 
 Stack four, in addition: every other `«skill»/scripts/tests/run-all.sh`, and
 the documents that name them, among them
-`smith-checkpoint/references/checkpoint-audit/plan.md`,
+`docs/smith-checkpoint/scripts/audit-checkpoint.sh/plan.md`,
 `smith-serena/references/HOOKS.md` and
 `smith-standards/references/HOOKS.md`.
 
