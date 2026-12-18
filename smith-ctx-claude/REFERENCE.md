@@ -70,8 +70,8 @@ token count — good enough to catch a large Read/Grep/WebFetch result).
 suggesting to summarize findings and use file:line references instead of
 keeping full output in context.
 
-**Registration**: Add to `~/.claude/settings.json` (user-global) or
-`.claude/settings.json` (project-specific). Self-check:
+**Registration**: `smith-ctx-claude/hooks.json`
+(`references/HOOKS.md` "Registration"). Self-check:
 `tests/smith-ctx-claude/scripts/tool-output-hygiene.sh` (run via
 `tools/test/run.sh`).
 
@@ -363,8 +363,7 @@ edit it, never as a substitute for invoking.
 **Instruction files.** `@smith-skills/SKILL.md` "Skill Loading Mechanics".
 
 **Guard hooks.** `branch-guard` and `worktree-dirty-guard` are PreToolUse
-guards registered user-globally in `~/.claude/settings.json` (registration
-snippets in README.md "Hooks"). Rules: `@smith-git/SKILL.md` and `@smith-worktree/SKILL.md`.
+guards registered by `smith-ctx-claude/hooks.json` (README.md "Hooks"). Rules: `@smith-git/SKILL.md` and `@smith-worktree/SKILL.md`.
 
 **Checkpoint prerequisites.** MCP servers, the reload-flag hook and cloud
 runs: `@smith-checkpoint/SKILL.md` "Runtime prerequisites".

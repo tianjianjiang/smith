@@ -37,86 +37,13 @@ chmod +x ~/.smith/smith-mode-plan-claude/scripts/*.sh
 chmod +x ~/.smith/smith-ctx-claude/scripts/*.sh
 ```
 
-### 2. Configure the Hooks
+### 2. Register the Hooks
 
-Add to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json`. The `command`
-values must resolve `CLAUDE_CONFIG_DIR` too — a hardcoded `~/.claude/skills/...`
-path points at the wrong install under a non-default profile:
+`smith-ctx-claude/hooks.json` registers them, and `smith-ctx-claude/references/HOOKS.md`
+"Registration" installs that file once per profile, so no `command` names a
+profile's folder.
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/inject-plan.sh",
-            "timeout": 5000
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/enforce-clear.sh",
-            "timeout": 5000
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/on-plan-exit.sh",
-            "timeout": 5000
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/on-session-clear.sh",
-            "timeout": 5000
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/mark-session-restart.sh",
-            "timeout": 5000
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/mark-session-restart.sh",
-            "timeout": 5000
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/on-session-compact.sh",
-            "timeout": 5000
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Register `mark-session-restart.sh` under BOTH matchers. Under `compact` alone the
+`hooks.json` registers `mark-session-restart.sh` under BOTH matchers. Under `compact` alone the
 gate is never armed, so nothing changes; under `clear` alone a `/compact` still
 produces the false "POST-CLEAR RESUME" this hook exists to remove.
 

@@ -2,8 +2,8 @@
 
 Detailed behavior for the guard/advisory hooks whose scripts live under
 `smith-ctx-claude/scripts/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table, the full `settings.json` registration block,
-and the manual verification checklist. `smith-git/references/HOOKS.md` and
+the cross-skill summary table, how the hooks register, and the manual
+verification checklist. `smith-git/references/HOOKS.md` and
 `smith-standards/references/HOOKS.md` cover hooks owned by those skills.
 
 ## Overview
@@ -117,18 +117,9 @@ dictates nothing; the way forward is a mode that shows a dialog. A `-p` run
 has no dialog and no question tool, and the hook input does not say that the
 run is `-p`: the host refuses the `ask`, and the write does not run.
 
-**Registration needed** (made by the registration change, not by this
-reference; no `settings.json` is edited here): the existing PreToolUse
-entries of `external-write-guard.mjs` stay; add a PostToolUse entry
-
-```json
-{
-  "matcher": "AskUserQuestion",
-  "hooks": [
-    { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/external-write-approval.mjs\"" }
-  ]
-}
-```
+**Registration**: `smith-ctx-claude/hooks.json` registers a PostToolUse entry
+on `AskUserQuestion` for `external-write-approval.mjs`, beside the PreToolUse
+entries of `external-write-guard.mjs`.
 
 Without it nothing records an approval: in the modes that show a dialog
 (`default`, `acceptEdits`, `plan`, `auto`) the guard still asks and the
@@ -1538,178 +1529,60 @@ checks both.
 
 ## Registration
 
-**Never register a hook against code that isn't on the branch its path
-resolves to yet.** `~/.smith` and `~/.claude/skills` are plain symlinks to
-this repo's checkout — whichever branch is currently checked out there,
-normally `main`. A `settings.json` entry naming a script under either path
-takes effect immediately, on every Bash call, in every session, the moment
-it's saved — it does not wait for a PR to merge. Adding a new hook's
-`settings.json` entry in the same step as writing the script on a feature
-branch/worktree points that entry at a file that doesn't exist on `main`
-yet, and every Bash call anywhere starts failing with
-`PreToolUse:Bash hook error ... No such file or directory` until the branch
-merges. The fix is sequencing, not a different path scheme: write and test
-the script on its branch, merge the PR, fast-forward-pull `main` in the
-primary checkout, confirm the file resolves through the live symlink
-(`test -x ~/.smith/<path>`), *then* add the `settings.json` entry — as a
-separate step, after merge, never bundled into the same PR/commit that adds
-the script.
+The hooks register through the Claude Code plugin `smith-hooks` of this
+repository. `.claude-plugin/plugin.json` names `smith-ctx-claude/hooks.json`,
+whose commands start at `${CLAUDE_PLUGIN_ROOT}`; the plugin runs from the
+checkout it was added from, normally the primary checkout that `~/.smith`
+points to.
 
-**Where to save it**: these are user-level hooks, so they belong in
-`$HOME/.claude/settings.json` — not a project's `.claude/settings.json`.
-Open (or create) it:
+**Order.** `hooks.json` and the scripts it names are one commit, so an entry
+never names a script that is absent from the checkout it resolves to. A new
+hook is live once the primary checkout is fast-forwarded to the merge:
+confirm the script resolves through the live symlink (`test -x
+~/.smith/<path>`). Retire a hook by deleting its entry in the commit that
+deletes its script; `tests/smith-ctx-claude/hooks.json.sh` fails on an entry
+whose script is missing.
+
+### Install once per profile
+
+Type these in a terminal of that profile; for a profile other than the
+default, set `CLAUDE_CONFIG_DIR` to its config folder first. An agent does not
+run them against a profile.
 
 ```shell
-mkdir -p "$HOME/.claude" && ${EDITOR:-nano} "$HOME/.claude/settings.json"
+claude plugin marketplace add «primary checkout»
+claude plugin install smith-hooks@smith
 ```
 
-- **No `settings.json` yet**: save the block below as-is — it's already a
-  complete, valid file.
-- **Already have one**: merge the `hooks` key in. If you already have
-  entries under `hooks.UserPromptSubmit`, `hooks.PreToolUse`, or
-  `hooks.PostToolUse`, append these hook objects to those arrays instead of
-  replacing them — overwriting the array silently drops your existing hooks.
+Start a new session; `/hooks` lists each handler with the plugin's name.
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/skills/smith-ctx-claude/scripts/context-warning.sh\"" }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|NotebookEdit|mcp__(plugin_serena_)?serena__(replace_content|replace_symbol_body|replace_in_files|insert_after_symbol|insert_before_symbol|safe_delete_symbol|rename_symbol|create_text_file)",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-git/scripts/hooks/branch-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "mcp__(plugin_serena_)?serena__.*",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-serena/scripts/worktree-path-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "EnterWorktree",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-git/scripts/hooks/worktree-dirty-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "mcp__.*",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/external-write-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/askuserquestion-arity.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/exit-plan-mode-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/branch-rename-open-pr.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-git/scripts/hooks/branch-name-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/gh-stack-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/rtk-find-symlink-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/stack-merge-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/amend-shared-commit-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/erase-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/heredoc-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/external-write-guard.mjs\"" },
-          { "type": "command", "command": "bash \"$HOME/.claude/skills/smith-ctx-claude/scripts/attribution-model-stamp.sh\"" }
-        ]
-      },
-      {
-        "matcher": "Bash|mcp__.*",
-        "hooks": [
-          { "type": "command", "command": "bash \"$HOME/.claude/skills/smith-ctx-claude/scripts/attribution-guard.sh\"" }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|NotebookEdit",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-standards/scripts/inline-comment-lint.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/coined-shorthand-lint.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "Agent|Task",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/review-orchestration-guard.mjs\"" },
-          { "type": "command", "command": "node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/subagent-contract-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "Read",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/skill-read-substitution-guard.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|Agent|Task|WebFetch|WebSearch|ExitPlanMode|mcp__.*",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/skill-load-gate.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/personal-data-guard.mjs\"" }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-git/scripts/hooks/post-merge-pull-reminder.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/coderabbit-status-check.mjs\"" }
-        ]
-      },
-      {
-        "matcher": "Edit|Write|mcp__(plugin_serena_)?serena__.*",
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/skill-lint.mjs\" --hook" }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/volatile-artifact-guard.mjs\"" },
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/skill-claim-lint.mjs\"" }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/volatile-artifact-guard.mjs\"" }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/volatile-artifact-guard.mjs\"" }
-        ]
-      }
-    ]
-  }
-}
+### Remove earlier entries
+
+A profile that registered the hooks by hand keeps those entries, and a hook
+registered both ways runs twice
+(https://code.claude.com/docs/en/hooks, "runs once" covers settings files
+only). Remove them once. Save this filter as `cleanup.jq`: it removes every
+handler whose command names a smith script and every group that leaves empty,
+and keeps all else.
+
+```jq
+.hooks |= (
+  map_values(
+    map(.hooks |= map(select((.command // "") | test("smith-[a-z-]+/scripts/") | not)))
+    | map(select(.hooks | length > 0))
+  )
+  | with_entries(select(.value | length > 0))
+)
+```
+
+In the profile's config folder, keep a backup, write the result beside the
+file, read the difference, then move it into place:
+
+```shell
+cp settings.json settings.json.before-smith-hooks
+jq -f «path of cleanup.jq» settings.json > settings.json.new
+diff settings.json settings.json.new
+mv settings.json.new settings.json
 ```
 
 ## Verification

@@ -40,12 +40,12 @@ ln -sf $HOME/.smith $HOME/.claude/skills
 
 Claude Code discovers skills and offers them based on task context. All skills use "smith-" prefix to avoid conflicts with built-in commands (`/context`, `/ide`, `/skills`, etc.).
 
-### Hooks (manual registration)
+### Hooks
 
 Some scripts in this repo are hooks, NOT self-activating skills — they only
-take effect once registered in `$HOME/.claude/settings.json` (see
-`@smith-settings/SKILL.md`). With the skills symlink above in place, register
-the hooks below. Every hook **fails open** on a parse/tool error unless noted
+take effect once the Claude Code plugin `smith-hooks` of this repository is
+installed in a profile (`smith-ctx-claude/references/HOOKS.md`
+"Registration"). The table lists what it registers. Every hook **fails open** on a parse/tool error unless noted
 otherwise — a guard bug never breaks unrelated work — and each ships a
 self-check under `tests/`, at the path of its script.
 
@@ -82,11 +82,11 @@ self-check under `tests/`, at the path of its script.
 | `link-worktree-memories` | SessionStart (all sources) | `smith-serena/scripts/link-worktree-memories.sh` | Links the `.serena/memories` of a worktree a session started in to the primary checkout's, a safety net for that breach of Serena's primary-checkout root | serena |
 | `worktree-path-guard` | PreToolUse (`mcp__(plugin_serena_)?serena__.*`) | `smith-serena/scripts/worktree-path-guard.mjs` | Blocks a Serena call whose path lands in the checkout Serena is rooted in while the session works in another, names the prefixed path | serena |
 
-**Full detail, known limitations, the complete `settings.json` registration
-block, and the manual verification checklist** live with each hook's owning
+**Full detail, known limitations, the registration, and the manual
+verification checklist** live with each hook's owning
 skill, not here:
-- `smith-ctx-claude/references/HOOKS.md` — most hooks above, the registration
-  JSON, and the verification steps
+- `smith-ctx-claude/references/HOOKS.md` — most hooks above, the registration,
+  and the verification steps
 - `smith-git/references/HOOKS.md` — `branch-guard`, `worktree-dirty-guard`,
   `branch-name-guard`, `post-merge-pull-reminder`
 - `smith-standards/references/HOOKS.md` — `inline-comment-lint`

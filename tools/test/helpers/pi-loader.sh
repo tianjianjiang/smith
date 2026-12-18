@@ -3,12 +3,16 @@
 # configuration is read or written. Pi's package is found from the pi on PATH:
 # its launcher's agent folder holds install/current-version.
 #
+# pi_find_package prints the entry file of pi's package; it returns 2 when no pi
+# is on PATH and 1, with the reason printed instead, when the package is not
+# found.
+#
 # pi_loads EXTENSION_PATH [EVENT]: prints the reason and returns 1 when pi does not
 # load the extension, the extension registers no handler of EVENT (tool_call by
 # default), or pi is
 # on PATH but its package is not found in the managed install layout; returns
 # 2 only when no pi is on PATH (the caller skips).
-pi_loads() {
+pi_find_package() {
   pi_launcher="$(command -v pi)" || return 2
   while [ -L "$pi_launcher" ]; do
     pi_link="$(readlink "$pi_launcher")"
@@ -21,6 +25,12 @@ pi_loads() {
     echo "pi is installed at $pi_launcher but its package was not found: layout not supported"
     return 1
   }
+  echo "$pi_package"
+}
+
+pi_loads() {
+  pi_package="$(pi_find_package)"; pi_status=$?
+  [ "$pi_status" = 0 ] || { [ -z "$pi_package" ] || echo "$pi_package"; return "$pi_status"; }
   pi_scratch="$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || { echo "mktemp failed"; return 1; }
   pi_out=$(node --input-type=module -e "
     import { discoverAndLoadExtensions } from '$pi_package';

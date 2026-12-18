@@ -2,10 +2,10 @@
 
 Detailed behavior for the guard hooks whose scripts live under
 `smith-git/scripts/hooks/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table, the full `settings.json` registration block,
-and the manual verification checklist (registration and verification steps
-for these hooks are numbered there alongside every other hook, since they all
-register into the same profile-level `settings.json`).
+the cross-skill summary table, how the hooks register, and the manual
+verification checklist (the verification steps for these hooks are numbered
+there alongside every other hook, since `smith-ctx-claude/hooks.json`
+registers them all).
 `smith-ctx-claude/references/HOOKS.md` and `smith-standards/references/HOOKS.md`
 cover hooks owned by those skills, including shared helpers
 (`smith-git/scripts/lib/git-command-tokenizer.mjs`,

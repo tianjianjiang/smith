@@ -2,6 +2,29 @@
 
 Scope: the pi extensions whose scripts live under `smith-ctx-pi/scripts/`.
 
+## Install
+
+The repository is a pi package: the `pi.extensions` pattern of `package.json`
+matches every `smith-ctx-pi/scripts/*.mjs`, so each extension loads without an
+entry of its own, and a new one loads once the primary checkout holds its
+merge. Once, in a terminal:
+
+```shell
+pi install «primary checkout»
+```
+
+pi stores the path and loads the package in place. Each extension imports
+sibling skill folders by relative path, so it must load from a checkout of the
+whole repository. A path left in the user-level `extensions` setting loads
+once, not twice (checked with pi 1.10.0); remove it, since a retired file
+stays named there unseen. For one run, `pi -e «absolute path»`. Folder
+discovery of pi takes only `.ts` and `.js`, so a `.mjs` file placed in its
+extensions folders is not loaded; a file that a package pattern or a path names
+loads whatever its suffix (checked with pi's own loader in a scratch folder:
+the file loaded, registered `tool_call`, and blocked a declined `gh pr comment`).
+The package form is
+https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md.
+
 ## external-write-guard
 
 **external-write-guard** (`smith-ctx-pi/scripts/external-write-guard.mjs`)
@@ -38,19 +61,9 @@ matches a write tool by its tool part whatever the server is named. The reply
 `fixed in «SHA»` to a bot-only thread is not exempted: pi passes no
 typed-command check, so it goes through the dialog.
 
-**Install** (not done by this repository; it edits no file of the user's pi
-configuration): pi discovers only `*.ts`, `*.js` and `index` or manifest
-entries in its extensions folders, so a `.mjs` file placed there is not
-loaded. Name the file by its absolute path in the `extensions` entry of the
-user-level pi settings, or load it for one run with `pi -e «absolute path»`.
-A path named that way loads whatever its suffix (checked with pi's own
-loader in a scratch folder: the file loaded, registered `tool_call`, and
-blocked a declined `gh pr comment`). Name the file in place, in this
-checkout: it imports the sibling skill folders `smith-guidance` and
-`smith-git` by relative path, so a copy elsewhere would not run. Use the
-user-level settings, not a project's, since pi reads a project's settings
-only after the project is trusted and an untrusted project would run without
-the guard.
+**Install**: see "Install". Use the user-level pi settings, not a project's,
+since pi reads a project's settings only after the project is trusted and an
+untrusted project would run without the guard.
 
 **Verify** it fires: in a pi chat ask the agent to run `gh pr comment «n»
 --body test` against a scratch pull request; confirm a dialog shows the
@@ -83,11 +96,8 @@ Decision per `bash` call:
 matches. Edit the `extensions` entry out of the user-level settings and run
 `/reload`, or start pi with `pi -ne` (no extensions), then repair the file.
 
-**Install**: as for external-write-guard, name the file by its absolute path
-in the `extensions` entry of the user-level pi settings, or use `pi -e
-«absolute path»`. The file imports sibling skill folders by relative path, so
-it stays in this checkout. Each guard of this skill is its own file and its
-own settings entry.
+**Install**: see "Install". Each guard of this skill is its own file, loaded by
+the one pattern.
 
 **A guard that fails to load is skipped.** Pi collects a load error as a
 warning and continues with the other extensions

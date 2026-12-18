@@ -1,0 +1,34 @@
+{
+  "theme": "dark",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-git/scripts/hooks/branch-name-guard.mjs\"" },
+          { "type": "command", "command": "other-tool hook claude" }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "/home/user/.claude-profile/skills/smith-ctx-claude/scripts/skill-lint.mjs", "timeout": 5000 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "~/.smith/smith-ctx-claude/scripts/enforce-clear.sh" }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "notify-tool" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "smith",
+  "private": true,
+  "pi": {
+    "extensions": ["smith-ctx-pi/scripts/*.mjs"]
+  }
+}
