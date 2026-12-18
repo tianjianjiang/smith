@@ -209,3 +209,52 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-18: a read-only command is not mistaken for a hidden `gh` write
+
+### Files that change
+
+- `smith-guidance/scripts/lib/ansi-c-quote.mjs` (new): the shell-aware scan.
+- `smith-guidance/scripts/lib/external-write.mjs`: the hidden-command test uses
+  the scan and a `gh` word test; the fallbacks keep the old text test.
+- `tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+  `tests/smith-ctx-pi/scripts/external-write-guard.sh`: the new cases.
+- This folder: `intent.md`, `spec.md`, `plan.md`, one ADR.
+
+### Order of work
+
+1. Add the failing cases to both tests; run them against the old code.
+2. Add the scan and use it in the core.
+3. Run the two tests, the approval test, then the verdict comparison.
+4. Commit documents, then ship with `/smith-ship`.
+
+### Risks
+
+- A heredoc body with an apostrophe leaves a quote open: the scan then asks,
+  as the old text test did.
+- A `gh` joined to a hyphen in a real command (for example `gh-pr` run as a
+  program) no longer counts as `gh`; it is not the GitHub CLI.
+
+### Proof
+
+- `sh tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+  `sh tests/smith-ctx-pi/scripts/external-write-guard.sh`: each prints `PASS`;
+  before the change each stops at the dialog "Not fully checked: an ANSI-C
+  quoted string".
+- Verdict comparison: record every input the Claude Code hook receives while
+  its test runs, replay each on a `git archive` of `origin/main` and on the
+  change, compare `permissionDecision`. Expected: 255 inputs; ask to ask 146,
+  deny to deny 57, silent to silent 46, ask to silent 6 (the new cases).
+- `sh tests/smith-ctx-claude/scripts/external-write-approval.sh`: `PASS`.
+
+### Definition of done
+
+What the repository requires of every change:
+
+- Formatters, linters and tests pass (`smith-dev/SKILL.md`, "Code Quality").
+- `/smith-preflight` gives GO (`smith-preflight/SKILL.md`).
+- `/smith-review` reports converged and its receipt is recorded
+  (`smith-review/SKILL.md`, steps 5 and 6).
+- Commit messages, branch name and pull request body follow
+  `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
+- This plan matches what was built.
