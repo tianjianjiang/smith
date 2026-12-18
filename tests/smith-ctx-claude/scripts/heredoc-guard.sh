@@ -2,8 +2,9 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$HERE/../../.."
 HOOK="$ROOT/smith-ctx-claude/scripts/heredoc-guard.mjs"
+. "$ROOT/tools/test/helpers/scratch.sh"
 CASES="$ROOT/tools/test/fixtures/smith-git/scripts/lib/incomplete-heredocs/commands.tsv"
-WORK="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+WORK="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 TAB="$(printf '\t')"
 . "$ROOT/tools/test/helpers/json-string.sh"
 . "$ROOT/tools/test/helpers/heredoc-cases.sh"
