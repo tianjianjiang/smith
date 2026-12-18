@@ -10,7 +10,7 @@ superseded-by: []
 
 # 2026-12-17-enumeration-not-count — Present the enumeration, never a tallied count
 
-In the context of the bullet "Re-derive presented aggregates" in `smith-validation/SKILL.md`, facing counts that a model tallies and gets wrong even after it re-ran the enumeration, the decision is to replace the bullet with one that has the agent present the items themselves, listed by a script from the primary source or cited with that script's output, and against keeping the re-derived count as the presented value, to achieve a report whose every claim a reader can check against listed items, accepting that a report of many items is longer than a number.
+In the context of the bullet "Re-derive presented aggregates" in `smith-validation/SKILL.md`, facing counts that a model tallies and gets wrong even after it re-ran the enumeration, the decision is to replace the bullet with one that has the agent present the items themselves, listed by a script from the primary source, or cited with that script's output, in the session that presents them, and against keeping the re-derived count as the presented value, to achieve a report whose every claim a reader can check against listed items, accepting that a report of many items is longer than a number.
 
 **Context.** The bullet treats a count as a derived value and asks for a re-run of the enumeration, but it still lets the agent state the count, and the agent tallies it. The text before the change is [smith-validation/SKILL.md lines 139-142](https://github.com/tianjianjiang/smith/blob/c960ebb7/smith-validation/SKILL.md#L139-L142).
 

@@ -25,12 +25,12 @@ The rule is the bullet "Show the enumeration, not a count" in `smith-validation/
 
 ### §enumeration-listed
 
-**EARS**: When an agent presents a collection of items, it shall present the items themselves, listed by a script from the primary source in the session that presents them, or cite that script and its output, and it shall not state a count it tallied.
+**EARS**: When an agent presents a collection of items, it shall present the items themselves, listed by a script from the primary source, or cite that script's output, in the session that presents them, and it shall not state a count it tallied.
 
 **GWT**:
 - Given a task that asks how many items are open and a primary source that holds them
 - When the agent answers
-- Then the answer lists the items, as a script printed them in that session or as cited script output, and holds no number the agent counted itself
+- Then the answer lists the items, as a script printed them or as cited script output, in that session, and holds no number the agent counted itself
 
 ### §number-with-source
 

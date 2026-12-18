@@ -138,8 +138,8 @@ unconditional, not fired by suspicion.
   Can't write those down → not ready to queue.
 - **Show the enumeration, not a count**: a count or "N open items" is a
   DERIVED value, and model-made tallies are unreliable. Present the items
-  themselves, listed by a script from the primary source in the session
-  that presents them, or cite that script and its output; never state a
+  themselves, listed by a script from the primary source, or cite that
+  script's output, in the session that presents them; never state a
   tallied count. A number stays only as a measured or documented value with
   its source beside it. A mismatch between any earlier count and the
   enumeration is a finding, never silently papered over.

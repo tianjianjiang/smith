@@ -38,7 +38,7 @@ The bullet "Re-derive presented aggregates" in `smith-validation/SKILL.md` lets 
 
 ### Proposed outcome
 
-An agent presents the items themselves, listed by a script from the primary source in the session that presents them, or cites that script and its output. It states no tallied count. A number stays only as a measured or documented value with its source beside it. A mismatch between an earlier count and the enumeration is a finding.
+An agent presents the items themselves, listed by a script from the primary source, or cites that script's output, in the session that presents them. It states no tallied count. A number stays only as a measured or documented value with its source beside it. A mismatch between an earlier count and the enumeration is a finding.
 
 ### Affected users and systems
 
