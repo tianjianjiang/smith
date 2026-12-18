@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: proposed
 date: 2026-12-13
 authors: []
 assisted-by: ["Pi:claude-sonnet-5-5"]
