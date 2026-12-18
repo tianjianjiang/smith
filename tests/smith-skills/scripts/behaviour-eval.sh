@@ -5,9 +5,21 @@ EGRESS="$HERE/../../../smith-skills/scripts/behaviour-eval-egress.sh"
 LEAK_SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 NODE="$(command -v node)"
 
-TMPD="$(mktemp -d)" && [ -n "$TMPD" ] && [ -d "$TMPD" ] && [ -z "$(ls -A "$TMPD")" ] && TMPD="$(cd "$TMPD" && pwd -P)" && [ -n "$TMPD" ] \
+TEMP_PARENT="${TMPDIR:-/tmp}"
+TMPD="$(mktemp -d "${TEMP_PARENT%/}/tmp.XXXXXX")" && [ -n "$TMPD" ] && [ -d "$TMPD" ] && [ -z "$(ls -A "$TMPD")" ] && TMPD="$(cd "$TMPD" && pwd -P)" && [ -n "$TMPD" ] \
   || { echo "FAIL: mktemp -d did not create a new empty folder"; exit 1; }
-trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT
+remove_scratch_after_a_pass() {
+  chmod -R u+rwx "$TMPD" 2>/dev/null
+  if [ "$1" = 0 ]; then
+    rm -rf "$TMPD"
+  else
+    echo "kept the scratch folder $TMPD"
+  fi
+}
+trap 'remove_scratch_after_a_pass "$?"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 fail() { echo "FAIL: $1"; exit 1; }
 [ "${BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER:-}" != 1 ] || exit 0
 
@@ -22,7 +34,10 @@ probe_temp_folder_guard() {
   printf '#!/bin/sh\n%s\n' "$2" > "$probe/bin/mktemp"
   chmod +x "$probe/bin/mktemp"
   : > "$probe/caller/canary"
-  (cd "$probe/caller" && PATH="$probe/bin:$PATH" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER=1 sh "$HERE/behaviour-eval.sh" > "$probe/out" 2>&1)
+  mkdir -p "$probe/tmp"
+  stop_after_temp_folder=1
+  [ -z "$3" ] || stop_after_temp_folder=0
+  (cd "$probe/caller" && PATH="$probe/bin:$PATH" TMPDIR="$probe/tmp" BEHAVIOUR_EVAL_TEST_STOP_AFTER_TEMP_FOLDER="$stop_after_temp_folder" sh "${3:-$HERE/behaviour-eval.sh}" > "$probe/out" 2>&1)
   probe_status=$?
   [ -e "$probe/caller/canary" ] || fail "temp folder guard, $1: the test must never delete the folder it was started from"
 }
@@ -32,6 +47,14 @@ probe_temp_folder_guard existing-folder 'echo .'
 [ "$probe_status" != 0 ] || fail "temp folder guard, existing-folder: a mktemp that names an existing folder with files must make the test exit non-zero"
 probe_temp_folder_guard working "exec $(command -v mktemp) \"\$@\""
 [ "$probe_status" = 0 ] || fail "temp folder guard, working: the guard must accept a folder mktemp created, got status $probe_status: $(cat "$probe/out")"
+[ -z "$(ls -A "$probe/tmp")" ] || fail "temp folder guard, working: a passing run must leave nothing in TMPDIR, left: $(ls -A "$probe/tmp")"
+mkdir -p "$TMPD/subject-missing"
+cp "$HERE/behaviour-eval.sh" "$TMPD/subject-missing/behaviour-eval.sh"
+probe_temp_folder_guard failing-after-folder "exec $(command -v mktemp) \"\$@\"" "$TMPD/subject-missing/behaviour-eval.sh"
+[ "$probe_status" = 1 ] || fail "temp folder guard, failing-after-folder: the test must exit 1, got status $probe_status: $(cat "$probe/out")"
+kept="$(ls -A "$probe/tmp")"
+[ -d "$probe/tmp/$kept" ] && grep -qF "kept the scratch folder $(cd "$probe/tmp" && pwd -P)/$kept" "$probe/out" \
+  || fail "temp folder guard, failing-after-folder: a failing run must keep its folder and print its path, found: $kept, printed: $(cat "$probe/out")"
 
 for git_variable in $(git rev-parse --local-env-vars); do unset "$git_variable"; done
 unset GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM DOCKER_HOST
@@ -94,7 +117,7 @@ case "$*" in
     ;;
   "rm -f "*)
     if [ -e "$CONTROL/hang-rm" ]; then
-      mv "$CONTROL/hang-rm" "$(mktemp -d)"
+      mv "$CONTROL/hang-rm" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
       echo $$ > "$CONTROL/rm-started"
       exec sleep 60
     fi
@@ -121,7 +144,7 @@ echo "rdctl $*" >> "$CONTROL/invocations.log"
 chain=SMITH-EGRESS
 if [ -s "$CONTROL/block-path" ]; then
   mkdir -p "$(cat "$CONTROL/block-path")"
-  mv "$CONTROL/block-path" "$(mktemp -d)"
+  mv "$CONTROL/block-path" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
 fi
 case "$*" in
   *"cat /etc/resolv.conf"*)
@@ -129,7 +152,7 @@ case "$*" in
     ;;
   *"iptables"*"-L $chain"*)
     if [ -e "$CONTROL/hang-chain-check" ]; then
-      mv "$CONTROL/hang-chain-check" "$(mktemp -d)"
+      mv "$CONTROL/hang-chain-check" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
       : > "$CONTROL/run-started"
       exec sleep 60
     fi
@@ -140,7 +163,7 @@ case "$*" in
     [ -f "$CONTROL/state/jump" ] || exit 1
     ;;
   *"iptables"*"-D DOCKER-USER"*)
-    [ ! -e "$CONTROL/state/jump" ] || mv "$CONTROL/state/jump" "$(mktemp -d)"
+    [ ! -e "$CONTROL/state/jump" ] || mv "$CONTROL/state/jump" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
     ;;
   *"iptables"*"-I DOCKER-USER"*)
     touch "$CONTROL/state/jump"
@@ -149,7 +172,7 @@ case "$*" in
     touch "$CONTROL/state/chain"
     ;;
   *"iptables"*"-X $chain"*)
-    [ ! -e "$CONTROL/state/chain" ] || mv "$CONTROL/state/chain" "$(mktemp -d)"
+    [ ! -e "$CONTROL/state/chain" ] || mv "$CONTROL/state/chain" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
     ;;
   *"iptables"*"-L $chain"*|*"iptables"*"-S $chain"*)
     [ -f "$CONTROL/state/chain" ] || exit 1
@@ -286,7 +309,7 @@ for argument in "$@"; do
   previous=$argument
 done
 asset=${archive_name%.tar.gz}
-staging="$(mktemp -d)" || exit 1
+staging="$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || exit 1
 mkdir -p "$staging/$asset"
 cp "$CONTROL/skilled-for-archive" "$staging/$asset/skilled"
 tar -czf "$directory/$archive_name" -C "$staging" "$asset"
@@ -323,7 +346,7 @@ write_skilled_conf() {
 reset_world() {
   : > "$FAKE_LOG"
   for stale in "$CONTROL/state" "$CALLS" "$CONTROL/trashed" "$CONTROL/run-started" "$CONTROL/grandchild-pid" "$CONTROL/hang-rm" "$CONTROL/rm-started" "$CONTROL/hang-chain-check" "$CONTROL/block-path" "$CONTROL/context-inspect-home"; do
-    [ ! -e "$stale" ] || mv "$stale" "$(mktemp -d)" || fail "could not move away: $stale"
+    [ ! -e "$stale" ] || mv "$stale" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || fail "could not move away: $stale"
   done
   mkdir -p "$CONTROL/state" "$CALLS" "$CONTROL/trashed"
   echo 0 > "$CALLS/count"
@@ -392,7 +415,7 @@ put evals/smith-second/SKILL.md/arm-tree-fixture.txt "evals/fixtures/repos/tree"
 put evals/smith-second/SKILL.md/fixtures/repos/tree/kept.txt "fixture file at head"
 put evals/smith-third/SKILL.md/eval.yaml "eval file at head for smith-third"
 put evals/smith-third/SKILL.md/arm-tree-fixture.txt "evals/fixtures/../../../outside"
-mv "$FIXTURE/evals/smith-fixture/SKILL.md/stale.yaml" "$(mktemp -d)"
+mv "$FIXTURE/evals/smith-fixture/SKILL.md/stale.yaml" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"
 fixture_git add -A
 fixture_git commit -q -m "head evals"
 COMMIT_BASE="$(fixture_git rev-parse fixture-base^{commit})"

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/gh-stack-guard.mjs"
 
-SHIM="$(mktemp -d)"
+SHIM="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 cat > "$SHIM/gh" <<'EOF'
@@ -26,7 +27,7 @@ EOF
 chmod +x "$SHIM/gh" "$SHIM/git"
 export PATH="$SHIM:$PATH"
 
-GIT_ONLY="$(mktemp -d)"
+GIT_ONLY="$(scratch_folder)"
 cp "$SHIM/git" "$GIT_ONLY/git"
 chmod +x "$GIT_ONLY/git"
 NODE="$(command -v node)"

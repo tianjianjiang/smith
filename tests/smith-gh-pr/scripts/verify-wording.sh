@@ -2,7 +2,8 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$HERE/../../.."
 TOOL="$ROOT/smith-gh-pr/scripts/verify-wording.sh"
-WORK="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+. "$ROOT/tools/test/helpers/scratch.sh"
+WORK="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 TAB="$(printf '\t')"
 
 failures=0

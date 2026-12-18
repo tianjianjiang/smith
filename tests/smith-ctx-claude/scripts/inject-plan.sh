@@ -42,13 +42,14 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")/../../../smith-ctx-claude" && pwd)"
+. "$SCRIPT_DIR/../tools/test/helpers/scratch.sh"
 INJECT_SCRIPT="$SCRIPT_DIR/scripts/inject-plan.sh"
 ENFORCE_SCRIPT="$SCRIPT_DIR/../smith-ctx-claude/scripts/enforce-clear.sh"
 PLAN_EXIT_SCRIPT="$SCRIPT_DIR/scripts/on-plan-exit.sh"
 SESSION_CLEAR_SCRIPT="$SCRIPT_DIR/scripts/on-session-clear.sh"
 source "$SCRIPT_DIR/../tools/test/helpers/set-aside.sh"
 
-TEST_DIR=$(mktemp -d -t smith-mode-plan-claude-tests.XXXXXX)
+TEST_DIR=$(scratch_folder)
 # Every scenario below builds its own repositories, so an INHERITED git environment
 # has nothing to contribute and plenty to break: rev-parse reads GIT_DIR before it
 # looks at -C, so the sandbox guard below reports every directory as inside a
@@ -3040,7 +3041,7 @@ printf '%s\n%s\n%s\n%s\n' "sess_104" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$CWD_104" "
 # Stand in for the concurrent hook: remove the flag, then fail, so the claim finds
 # the file gone rather than still present.
 REAL_MV_104=$(command -v mv)
-printf '#!/bin/sh\n%s -- "$1" "$(mktemp -d)"\nexit 1\n' "$REAL_MV_104" > "$TEST_DIR/shim-104/mv"
+printf '#!/bin/sh\n%s -- "$1" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"\nexit 1\n' "$REAL_MV_104" > "$TEST_DIR/shim-104/mv"
 chmod +x "$TEST_DIR/shim-104/mv"
 OUTPUT=$(echo '{"cwd":"'"$CWD_104"'"}' | PATH="$TEST_DIR/shim-104:$PATH" bash "$TEST_DIR/on-session-clear.sh" 2>/dev/null)
 if assert_contains "104" "$OUTPUT" "claimed concurrently by another session" && \
@@ -3190,7 +3191,7 @@ printf '%s\n%s\n%s\n%s\n' "sess_110" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$TEST_DIR/e
 touch -t "$(date -v-8d +%Y%m%d%H%M 2>/dev/null || date -d '8 days ago' +%Y%m%d%H%M)" "$MR_FLAG_110"
 # Stand in for the concurrent hook: take the file, then fail, so the claim finds it gone.
 REAL_MV_110=$(command -v mv)
-printf '#!/bin/sh\n%s -- "$1" "$(mktemp -d)"\nexit 1\n' "$REAL_MV_110" > "$TEST_DIR/shim-110/mv"
+printf '#!/bin/sh\n%s -- "$1" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"\nexit 1\n' "$REAL_MV_110" > "$TEST_DIR/shim-110/mv"
 chmod +x "$TEST_DIR/shim-110/mv"
 OUTPUT=$(echo '{"cwd":"'"$CWD_110"'"}' | PATH="$TEST_DIR/shim-110:$PATH" bash "$TEST_DIR/on-session-clear.sh" 2>/dev/null)
 # The race happened (the stand-in took the flag, so it is gone from the flags folder),
@@ -4712,7 +4713,7 @@ printf '%s\n%s\n%s\n%s\n' "s" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$TEST_DIR/elsewher
 printf '%s\n%s\n%s\n%s\n' "s" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$TEST_DIR/elsewhere-161" "second-161" \
     > "$PLANS_DIR/.pending-memory-restore-b161"
 REAL_STAT_161=$(command -v stat)
-printf '#!/bin/sh\n[ -e "%s" ] && mv -- "%s" "$(mktemp -d)"\nexec %s "$@"\n' "$PLANS_DIR/.pending-memory-restore-b161" "$PLANS_DIR/.pending-memory-restore-b161" "$REAL_STAT_161" \
+printf '#!/bin/sh\n[ -e "%s" ] && mv -- "%s" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")"\nexec %s "$@"\n' "$PLANS_DIR/.pending-memory-restore-b161" "$PLANS_DIR/.pending-memory-restore-b161" "$REAL_STAT_161" \
     > "$TEST_DIR/race-161/stat"
 chmod +x "$TEST_DIR/race-161/stat"
 OUTPUT=$(echo '{"cwd":"'"$CWD_161"'"}' | PATH="$TEST_DIR/race-161:$PATH" bash "$TEST_DIR/on-session-clear.sh")

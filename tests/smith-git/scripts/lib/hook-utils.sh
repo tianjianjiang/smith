@@ -1,12 +1,13 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../../smith-git/scripts/lib/hook-utils.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
 command -v node >/dev/null 2>&1 || { echo "SKIP: hook-utils - node not installed"; exit 0; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 read_input() {
   printf '%s' "$1" | node --input-type=module -e "
 import { readHookInput } from '$LIB';

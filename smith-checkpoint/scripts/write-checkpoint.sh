@@ -100,7 +100,7 @@ record_checkpoint_in_state() {
 move_to_temp() {
     local file="$1" destination
     [[ -e "$file" || -L "$file" ]] || return 0
-    destination=$(mktemp -d) && mv -n -- "$file" "$destination/"
+    destination=$(temp_parent="${TMPDIR:-/tmp}"; mktemp -d "${temp_parent%/}/tmp.XXXXXXXX") && mv -n -- "$file" "$destination/"
 }
 
 supersede_earlier_reload_flags() {
@@ -498,7 +498,7 @@ basic_memory_tool() {
 read_serena_memory() {
     local serena_project="$1"
     local output error_file error_output
-    error_file=$(mktemp)
+    error_file=$(temp_parent="${TMPDIR:-/tmp}"; mktemp "${temp_parent%/}/tmp.XXXXXXXX")
     if output=$(serena_memories read "${LABEL}" ${serena_project:+"$serena_project"} 2>"$error_file"); then
         printf '%s' "$output"
         return 0
@@ -718,7 +718,7 @@ is_basic_memory_note_not_found() {
 read_basic_memory_note_json() {
     local title="$1" bm_project="$2"
     local result error_file error_output
-    error_file=$(mktemp)
+    error_file=$(temp_parent="${TMPDIR:-/tmp}"; mktemp "${temp_parent%/}/tmp.XXXXXXXX")
     if ! result=$(basic_memory_tool read "$title" --json --no-include-frontmatter ${bm_project:+--project "$bm_project"} 2>"$error_file"); then
         error_output=$(cat "$error_file")
         if is_basic_memory_note_not_found "$error_output"; then

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 trap 'chmod -R u+rwx "$TMPD" 2>/dev/null' EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 

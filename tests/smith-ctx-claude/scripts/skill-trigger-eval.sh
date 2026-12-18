@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 EVAL="$HERE/../../../smith-ctx-claude/scripts/skill-trigger-eval.mjs"
 PROMPTS="$HERE/../../../evals/smith-nuxt/SKILL.md/skill-trigger.json"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 mkdir -p "$TMPD/bin"

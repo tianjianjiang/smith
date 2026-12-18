@@ -228,7 +228,7 @@ SET_ASIDE_COUNT=${SET_ASIDE_COUNT:-0}
 move_file_to_temp() {
     local file="$1" destination
     [[ -e "$file" || -L "$file" ]] || return 0
-    destination=$(mktemp -d 2>/dev/null) \
+    destination=$(temp_parent="${TMPDIR:-/tmp}"; mktemp -d "${temp_parent%/}/tmp.XXXXXXXX" 2>/dev/null) \
         && mv -n -- "$file" "$destination/" 2>/dev/null \
         && return 0
     [[ -e "$file" || -L "$file" ]] || return 0

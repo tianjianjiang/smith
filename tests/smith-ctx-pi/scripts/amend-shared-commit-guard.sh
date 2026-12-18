@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/amend-shared-commit-guard.mjs"
 CORE="$ROOT/smith-git/scripts/lib/amend-shared.mjs"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-git/scripts/lib/amend-shared.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/amend-shared-commit-guard.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 GIT="git -c user.email=a@b.c -c user.name=x"
 mkdir "$SCRATCH/shared" "$SCRATCH/alone"
 git init -q -b feat/child "$SCRATCH/shared" && $GIT -C "$SCRATCH/shared" commit -q --allow-empty -m init && git -C "$SCRATCH/shared" branch feat/parent

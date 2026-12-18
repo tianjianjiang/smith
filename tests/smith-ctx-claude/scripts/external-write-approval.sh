@@ -1,10 +1,11 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 GUARD="$HERE/../../../smith-ctx-claude/scripts/external-write-guard.mjs"
 RECORD="$HERE/../../../smith-ctx-claude/scripts/external-write-approval.mjs"
 . "$HERE/../../../tools/test/helpers/json-string.sh"
 
-WORK=$(mktemp -d)
+WORK=$(scratch_folder)
 TMPDIR="$WORK/tmp"
 mkdir "$TMPDIR"
 export TMPDIR

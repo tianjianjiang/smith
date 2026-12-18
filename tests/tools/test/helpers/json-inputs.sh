@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 . "$HERE/../../../../tools/test/helpers/json-inputs.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 mkdir "$TMPD/mixed"

@@ -1,8 +1,9 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/exit-plan-mode-guard.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 export CLAUDE_CONFIG_DIR="$TMPD"
 fail() { echo "FAIL: $1"; exit 1; }
 # HI-5: input the shared reader rejects ends the hook with status 1 (a

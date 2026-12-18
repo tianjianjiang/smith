@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 ROOT="$HERE/../../../.."
 LIB="$ROOT/smith-guidance/scripts/lib"
 
-WORK=$(mktemp -d)
+WORK=$(scratch_folder)
 TMPDIR="$WORK/tmp"
 mkdir "$TMPDIR"
 export TMPDIR

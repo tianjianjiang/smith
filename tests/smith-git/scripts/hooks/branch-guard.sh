@@ -1,5 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../../smith-git/scripts/hooks/branch-guard.mjs"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -10,7 +11,7 @@ command -v jq >/dev/null 2>&1 || { echo "SKIP: branch-guard - jq not installed";
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_CEILING_DIRECTORIES
 
-TMP=$(cd "$(mktemp -d)" && pwd -P)
+TMP=$(cd "$(scratch_folder)" && pwd -P)
 
 repo="$TMP/repo"
 git init -q -b main "$repo"

@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-review-receipt.sh'
@@ -22,7 +23,7 @@ GRANT="Bash(sh *$PROBE_MARK*)"
 grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
   || fail "the allowed-tools line of smith-preflight/SKILL.md does not grant $GRANT, so the probe cannot run in the normal permission mode"
 
-TMPD="$(mktemp -d)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
+TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
 for probed_skill in smith-preflight smith-review smith-review-claude; do
   mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills"
   cp -R "$ROOT/$probed_skill" "$TMPD/config/skills/" \

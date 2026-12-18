@@ -1,6 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
+. "$ROOT/tools/test/helpers/scratch.sh"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/personal-data-guard.mjs"
 CORE="$ROOT/smith-guidance/scripts/lib/personal-data.mjs"
 . "$ROOT/tools/test/helpers/pi-extension.sh"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-guidance/scripts/lib/personal-data.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/personal-data-guard.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 git init -q "$SCRATCH/repo"
 git -C "$SCRATCH/repo" config user.email "someone.else@example.invalid"
 git -C "$SCRATCH/repo" config user.name "Fixture Person Name"

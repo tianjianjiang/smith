@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="${ERASING_CALLS_ROOT:-$(unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR; git -C "$HERE" rev-parse --show-toplevel)}" || { echo "FAIL: setup: no checkout around $HERE"; exit 2; }
 ALLOWLIST="${ERASING_CALLS_ALLOWLIST:-$HERE/erasing-calls.allowlist}"
 ERASING='(^|[^A-Za-z0-9_.-])rm([^A-Za-z0-9_-]|$)|\\nrm([^A-Za-z0-9_-]|$)|--rm([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_])(rmdir|unlink)([^A-Za-z0-9_]|$)|-delete([^A-Za-z0-9_-]|$)|rmSync|rmdirSync|unlinkSync|(^|[^A-Za-z0-9_])(rm|unlink|rmdir)[[:space:]]*\(|os\.(remove|unlink|rmdir|removedirs)|rmtree|rimraf|(^|[^A-Za-z0-9_-])clean["'"'"'[:space:],]([^;&|]*["'"'"'[:space:],])?(-[A-Za-z]*[fi]|--force|--interactive)|worktree["'"'"'[:space:],]+remove|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*D|branch[^;&|]*["'"'"'[:space:],]-[A-Za-z]*(d[A-Za-z]*f|f[A-Za-z]*d)|branch[^;&|]*["'"'"'[:space:],](-d|--delete)[^;&|]*["'"'"'[:space:],](-f|--force)|branch[^;&|]*["'"'"'[:space:],](-f|--force)[^;&|]*["'"'"'[:space:],](-d|--delete)|(^|[^A-Za-z0-9_-])reset[^;&|]*["'"'"'[:space:],]--hard|stash["'"'"'[:space:],]+(-[^;&|]*["'"'"'[:space:],]+)?(drop|clear)|checkout[^;&|]*["'"'"'[:space:],]--(["'"'"'[:space:],]|$)|checkout[^;&|]*["'"'"'[:space:],](-[A-Za-z]*f[A-Za-z]*|--force|\.)(["'"'"'[:space:],]|$)|(^|[^A-Za-z0-9_-])tag[^;&|]*["'"'"'[:space:],](-[A-Za-z]*d[A-Za-z]*|--delete)(["'"'"'[:space:],]|$)|git["'"'"'[:space:],]+([^;&|]*["'"'"'[:space:],])?restore(["'"'"'[:space:],]|$)|checkout["'"'"'[:space:],]+HEAD["'"'"'[:space:],]+[^]"'"'"'[:space:],;&|)-]|update-ref[^;&|]*["'"'"'[:space:],](-d|--delete)(["'"'"'[:space:],]|$)'
@@ -74,7 +75,7 @@ judge() {
   ' "$2"
 }
 
-SCRATCH="$(mktemp -d)" || { echo "FAIL: setup: mktemp"; exit 2; }
+SCRATCH="$(scratch_folder)" || { echo "FAIL: setup: mktemp"; exit 2; }
 FIXTURES="$HERE/fixtures/erasing-calls"
 TAB="$(printf '\t')"
 

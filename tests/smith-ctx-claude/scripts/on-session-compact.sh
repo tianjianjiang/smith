@@ -1,5 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/on-session-compact.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
 source "$HERE/../../../tools/test/helpers/set-aside.sh"
@@ -7,7 +8,7 @@ source "$HERE/../../../tools/test/helpers/set-aside.sh"
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: on-session-compact - $1"; }
 
-TMP=$(mktemp -d) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
+TMP=$(scratch_folder) && [ -d "$TMP" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMP/plans"
 export CLAUDE_CONFIG_DIR="$TMP"
 export _SMITH_PPID=12345

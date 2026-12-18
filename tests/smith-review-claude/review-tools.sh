@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../tools/test/helpers/scratch.sh"
 TOOL="$HERE/../../smith-review/scripts/review-receipt.mjs"
 TOOLS_FILE="$HERE/../../smith-review-claude/review-tools.json"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 unset CLAUDECODE
 fail() { echo "FAIL: $1"; exit 1; }
 
@@ -65,7 +66,7 @@ expect_refused 'coderabbit ran · /code-review ran · security-review NA:docs ·
 expect_refused 'coderabbit ran · /code-review ran:code-reviewer · pr-review-toolkit:review-pr ran:code-reviewer · security-review NA:docs · code-simplifier NA:docs' '/code-review takes plain "ran", not an agent list'
 echo dirty > "$REPO/untracked.txt"
 tool write "$FULL_RECEIPT" >/dev/null 2>&1 && fail "a receipt over a dirty tree should be refused"
-mv "$REPO/untracked.txt" "$(mktemp -d)"
+mv "$REPO/untracked.txt" "$(scratch_folder)"
 
 tool write "$(receipt_with_review_pr NA:unavailable)" >/dev/null || fail "review-pr NA:«reason» over a clean tree should be written"
 expect_pass
@@ -76,7 +77,7 @@ tool write "$FULL_RECEIPT" >/dev/null || fail "a complete receipt over a clean t
 expect_pass
 echo dirty > "$REPO/untracked.txt"
 expect_fail "uncommitted changes"
-mv "$REPO/untracked.txt" "$(mktemp -d)"
+mv "$REPO/untracked.txt" "$(scratch_folder)"
 
 receipts="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/smith-review-receipts"
 change_id="$(ls "$receipts")"

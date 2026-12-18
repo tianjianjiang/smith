@@ -1,7 +1,8 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/mark-session-restart.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$HOOK" ] || fail "the script under test does not exist: $HOOK"
 command -v jq >/dev/null || fail "jq is required"

@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/rtk-find-symlink-guard.mjs"
 
-SHIM="$(mktemp -d)"
-NO_RTK="$(mktemp -d)"
+SHIM="$(scratch_folder)"
+NO_RTK="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 # HI-5: input the shared reader rejects ends the hook with status 1 (a
 # non-blocking error), with the reader's note as the only output.

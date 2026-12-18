@@ -61,3 +61,6 @@ tests/smith-git/scripts/hooks/branch-name-guard.sh	git checkout -fb feat/user_ba
 tests/smith-ctx-pi/scripts/erase-guard.sh	HARD_RESET=$(case_command "git reset --hard"	mention	the label of the git form whose notify line the test checks
 tests/smith-ctx-pi/scripts/erase-guard.sh	= "erase-guard blocked: git reset --hard"	mention	the notify line the extension shows for that form
 tests/smith-ctx-pi/scripts/erase-guard.sh	"$(bash_event 'rmdir empty-folder')"	mention	a command handed to the extension that it must allow: rmdir only removes an empty folder
+tools/test/run.sh	rm -rf "$LOGS"	rebuildable	the per-run scratch folder run.sh made, removed only after every test passed; rerunning the tests rebuilds it
+tools/test/run-affected.sh	rm -rf "$WORK"	rebuildable	the scratch folder run-affected.sh made, removed only after its tests passed; rerunning the tests rebuilds it
+tests/smith-skills/scripts/behaviour-eval.sh	rm -rf "$TMPD"	rebuildable	the scratch folder this test made, removed only after it passed; rerunning the test rebuilds it

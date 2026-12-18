@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/amend-shared-commit-guard.mjs"
 
 ORIG_PATH="$PATH"
-SHIM="$(mktemp -d)"
+SHIM="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 # HI-5: input the shared reader rejects ends the hook with status 1 (a
 # non-blocking error), with the reader's note as the only output.
@@ -157,7 +158,7 @@ GIT_STUB_BRANCH=feat/child GIT_STUB_POINTS_AT="feat/child feat/parent" assert_as
 
 # Real repositories: the repository the command names is the one judged, not
 # the session's folder; git itself resolves the options.
-REAL="$(mktemp -d)" || fail "mktemp"
+REAL="$(scratch_folder)" || fail "mktemp"
 GITC="git -c user.email=a@b.c -c user.name=x"
 (
   PATH="$ORIG_PATH"

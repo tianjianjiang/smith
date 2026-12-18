@@ -1,6 +1,7 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
+. "$ROOT/tools/test/helpers/scratch.sh"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/skill-lint.mjs"
 CORE="$ROOT/smith-skills/scripts/lib/skill-lint.mjs"
 . "$ROOT/tools/test/helpers/pi-extension.sh"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-skills/scripts/lib/skill-lint.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/skill-lint.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 mkdir "$SCRATCH/smith-bad" "$SCRATCH/smith-ok"
 printf -- '---\nname: smith-bad\ndescription: Does things\n---\n\n# Bad\n\nDone on 2026-01-02 in PR #12.\n' > "$SCRATCH/smith-bad/SKILL.md"
 printf -- '---\nname: smith-ok\ndescription: Rules for ok things. Use when doing ok things.\n---\n\n# Ok\n\n- Be ok\n' > "$SCRATCH/smith-ok/SKILL.md"

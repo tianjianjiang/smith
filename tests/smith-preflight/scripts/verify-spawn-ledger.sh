@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-spawn-ledger.sh'
@@ -28,7 +29,7 @@ grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
 # The line that smith-preflight/SKILL.md ran before the script took its place.
 OLD_PROBE='node -e '"'"'const configDir=process.env.CLAUDE_CONFIG_DIR||process.env.HOME+"/.claude";import(configDir+"/skills/smith-ctx-claude/scripts/spawn-ledger-report.mjs").catch(()=>{process.exitCode=1})'"'"' 2>/dev/null || echo "subagent-contract PROBE-UNAVAILABLE — this profile has no guard installed at its skills path"'
 
-TMPD="$(mktemp -d)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
+TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMPD/config/skills" "$TMPD/home/.claude/skills" "$TMPD/bare/skills" "$TMPD/bare-home/.claude/skills" \
   || fail "could not create the fixture folders"
 for skill in smith-preflight smith-ctx-claude; do

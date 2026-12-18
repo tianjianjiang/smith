@@ -273,3 +273,62 @@ whose entries name a file by path.
 - Any change of the runner or the selector: `tools/test/run.sh` still runs
   every `*.test.sh` that git lists, which the two need.
 - The ctx-claude evaluations and `smith-ctx-claude/scripts/test-inject-plan.sh`.
+
+## 2026-12-18: a test run keeps its scratch files in one folder it removes
+
+### Problem
+
+A run of the suite makes scratch folders and files in the user's temporary
+folder: the runner's logs, the folders of the tests, the files of the scripts
+the tests start. Nothing removes most of them, so each run leaves more
+entries beside the entries of every other program, and the owner of the
+machine cannot tell which of them a run made. On macOS the call that makes a
+scratch folder without a name template ignores the setting that moves
+temporary files, so a runner that points that setting at its own folder does
+not catch the folders of the tests. A run that stops early, by an interrupt or
+a termination signal, must not remove the folder as if every test had passed;
+on macOS the first version of the runner did so, because the status the exit
+handler saw was 0.
+
+### Proposed outcome
+
+- A run of the whole suite, of the affected tests, or of the behaviour
+  evaluation makes one folder for itself and removes it only when every test
+  passed. A run that fails or is stopped keeps the folder and prints its path.
+- Every scratch folder or file that a test or a script a test starts makes
+  lands inside that folder, so a passing run leaves no entry in the user's
+  temporary folder.
+- A new call that makes a scratch folder or file without a name template, in
+  a test or in test tooling, fails a check before it can leave entries.
+- A test that needs a short path still passes when the run's folder is one
+  level deeper than the user's temporary folder, or says once why it cannot.
+
+### Affected users and systems
+
+Everyone who runs the tests locally; the test runner and the change-based
+entry point; the behaviour evaluation; every test and test helper that makes
+a scratch folder; four skill scripts that the tests start.
+
+### Constraints
+
+- Only the folder the run itself made is removed, and only after a fully
+  passing run; nothing else is erased.
+- No test may write directly in `/tmp`.
+- The tests keep their cases; only where they put scratch files changes.
+
+### Open questions
+
+- A signal that stopped two earlier runs of the behaviour evaluation, exit
+  status 144 of the wrapper that started it, was seen once and not traced.
+  The suspected cause, that the evaluation sends a termination signal twice to
+  a process id that may have been reused, cannot happen while the process is a
+  child of the sending shell that has not been waited for. Five repeated runs
+  on 2026-12-18 did not show it (`plan.md` "Risks" of this section), so it
+  stays an untraced limit.
+
+### Out of scope
+
+- Removing the entries that earlier runs left in the user's temporary folder;
+  another owner removes them.
+- Writing evidence after every full run, which an open pull request changes in
+  `tools/test/run.sh`; whichever change lands second rebases onto the other.

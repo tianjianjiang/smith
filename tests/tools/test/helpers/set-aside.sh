@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../../tools/test/helpers/scratch.sh"
 LIB="$HERE/../../../../tools/test/helpers/set-aside.sh"
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$LIB" ] || fail "the helper under test does not exist: $LIB"
 . "$LIB"
@@ -9,7 +10,7 @@ fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 mkdir "$TMPD/fakebin" "$TMPD/aside"
 cat > "$TMPD/fakebin/mktemp" <<EOF
 #!/bin/sh
-[ "\$#" = 1 ] && [ "\$1" = "-d" ] || { echo "unexpected mktemp arguments: \$*" >&2; exit 2; }
+[ "\$#" = 2 ] && [ "\$1" = "-d" ] && [ "\$2" = "\${TMPDIR:-/tmp}/smith.XXXXXX" ] || { echo "unexpected mktemp arguments: \$*" >&2; exit 2; }
 folder="$TMPD/aside/\$(ls "$TMPD/aside" | wc -l | tr -d ' ')"
 mkdir "\$folder" && echo "\$folder"
 EOF

@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 CHECK="$HERE/../../../smith-axiom-identifier/scripts/verify-anchors.sh"
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 FAILURES=0
 
 fail() {
@@ -16,9 +17,14 @@ if ! command -v gpg >/dev/null 2>&1 || ! command -v gpgconf >/dev/null 2>&1; the
   exit 1
 fi
 OUTER_GNUPGHOME="${GNUPGHOME-}"
-GNUPGHOME="$WORK/gnupg"
+gpg_parent="${TMPDIR:-/tmp}"
+GNUPGHOME="$(mktemp -d "${gpg_parent%/}/g.XXXXXX")" || { echo "FAIL: no folder for the gpg home in $gpg_parent"; exit 1; }
 export GNUPGHOME
-mkdir -m 700 "$GNUPGHOME"
+GPG_SOCKET="$(cd "$GNUPGHOME" && pwd -P)/S.gpg-agent"
+if [ "${#GPG_SOCKET}" -gt 103 ]; then
+  echo "FAIL: the gpg agent socket path $GPG_SOCKET is ${#GPG_SOCKET} bytes and a Unix socket allows 103; use a shorter TMPDIR"
+  exit 1
+fi
 gpg --batch --passphrase '' --quick-gen-key 'Test Signer <signer@example.invalid>' ed25519 sign never >/dev/null 2>&1
 SIGNING_KEY="$(gpg --batch --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^fpr/ { print $10; exit }')"
 

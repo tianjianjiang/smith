@@ -1,7 +1,8 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/personal-data-guard.mjs"
-WORK="$(mktemp -d)"
+WORK="$(scratch_folder)"
 
 fail() { echo "FAIL: $1"; exit 1; }
 

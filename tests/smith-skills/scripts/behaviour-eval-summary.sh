@@ -1,9 +1,10 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 SUMMARY="$HERE/../../../smith-skills/scripts/behaviour-eval-summary.mjs"
 LEAK_SCAN="$HERE/../../../smith-skills/scripts/behaviour-eval-leak-scan.mjs"
 
-TMPD="$(mktemp -d)"
+TMPD="$(scratch_folder)"
 fail() { echo "FAIL: $1"; exit 1; }
 
 [ -f "$SUMMARY" ] || fail "the script under test does not exist: $SUMMARY"
@@ -309,7 +310,7 @@ run_summary leak-found "$VARIANT"
 expect_refusal "a folder with the LEAK-FOUND marker"
 
 variant_of_good scan-missing
-mv "$VARIANT/leak-scan.txt" "$(mktemp -d)"
+mv "$VARIANT/leak-scan.txt" "$(scratch_folder)"
 run_summary scan-missing "$VARIANT"
 expect_refusal "a folder without leak-scan.txt"
 
@@ -399,7 +400,7 @@ run_summary real-scan-hit-named-like-root "$VARIANT"
 expect_refusal "a run folder whose leak scan found a hit in a work file named like a root header"
 
 variant_of_good arms-missing
-mv "$VARIANT/arms.txt" "$(mktemp -d)"
+mv "$VARIANT/arms.txt" "$(scratch_folder)"
 run_summary arms-missing "$VARIANT"
 expect_refusal "a folder without arms.txt"
 
@@ -415,7 +416,7 @@ run_summary unparsable-result "$VARIANT"
 expect_refusal "a result.json that is not valid JSON"
 
 variant_of_good no-results
-mv "$VARIANT/skill-alpha" "$VARIANT/skill-beta" "$(mktemp -d)"
+mv "$VARIANT/skill-alpha" "$VARIANT/skill-beta" "$(scratch_folder)"
 mkdir -p "$VARIANT/skill-alpha/with-change" "$VARIANT/skill-alpha/baseline"
 run_summary no-results "$VARIANT"
 expect_refusal "a clean folder holding no result.json"

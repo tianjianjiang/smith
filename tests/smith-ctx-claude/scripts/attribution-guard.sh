@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/attribution-guard.sh"
 LIB="$HERE/../../../smith-ctx-claude/scripts/attribution-lib.sh"
 
@@ -8,7 +9,7 @@ command -v node >/dev/null 2>&1 || { echo "SKIP: attribution-guard (node not ins
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-TMP=$(mktemp -d) || fail "mktemp"
+TMP=$(scratch_folder) || fail "mktemp"
 CLAUDE_CONFIG_DIR="$TMP/config"
 export CLAUDE_CONFIG_DIR
 unset CLAUDE_CODE_SESSION_ID

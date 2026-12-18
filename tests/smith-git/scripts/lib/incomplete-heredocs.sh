@@ -2,6 +2,7 @@
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$HERE/../../../.."
 MODULE="$ROOT/smith-git/scripts/lib/incomplete-heredocs.mjs"
+. "$ROOT/tools/test/helpers/scratch.sh"
 CASES="$ROOT/tools/test/fixtures/smith-git/scripts/lib/incomplete-heredocs/commands.tsv"
 TAB="$(printf '\t')"
 . "$ROOT/tools/test/helpers/heredoc-cases.sh"
@@ -61,7 +62,7 @@ out=$(node --input-type=module -e "
 [ "$out" = ",,," ] || fail "a non-string has no verdict: $out"
 
 # §shell: what bash does with an unterminated heredoc when the command is one argument and stdin is closed
-OUT="$(mktemp -d)" || fail "mktemp"
+OUT="$(scratch_folder)" || fail "mktemp"
 bash -c 'cat <<EOF
 body line' < /dev/null > "$OUT/stdout" 2> "$OUT/stderr"
 [ "$?" = 0 ] || fail "bash must run an unterminated heredoc to the end of the command"

@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/branch-rename-open-pr.mjs"
 CORE="$ROOT/smith-git/scripts/lib/branch-rename.mjs"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-git/scripts/lib/branch-rename.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/branch-rename-open-pr.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 git init -q -b feat/work "$SCRATCH/repo" && git -C "$SCRATCH/repo" -c user.email=a@b.c -c user.name=x commit -q --allow-empty -m init
 # a stand-in gh whose answer the test chooses: open (one PR), none, or broken
 mkdir "$SCRATCH/bin"

@@ -656,3 +656,72 @@ Run in the repository root.
 What the repository requires of every change: the quality gates of
 `smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
 receipt.
+
+## 2026-12-18: the per-run scratch folder
+
+Intent and spec of the same date. Branch `fix/test-tmpdir-per-run`, rebased
+on `origin/main` ea65bb59.
+
+### Files that change
+
+- `tools/test/run.sh`, `tools/test/run-affected.sh` and
+  `tests/smith-skills/scripts/behaviour-eval.sh`: a per-run folder, an exit
+  handler that removes it after a pass, and exit statuses 129, 130 and 143.
+- `tools/test/helpers/scratch.sh` and its test
+  `tests/tools/test/helpers/scratch.sh`; `tools/test/mktemp-calls.test.sh`,
+  `tools/test/mktemp-calls.allowlist` and
+  `tools/test/fixtures/mktemp-calls/planted.tsv`.
+- The tests under `tests/` that made a folder without a template, and four
+  scripts the tests start: `smith-checkpoint/scripts/write-checkpoint.sh`,
+  `smith-ctx-claude/scripts/lib-context.sh`,
+  `smith-ctx-claude/scripts/mark-session-restart.sh` and
+  `smith-ctx-claude/scripts/write-reload-flag.sh`.
+- `tests/smith-axiom-identifier/scripts/verify-anchors.sh`: the gpg home.
+- Documents: this folder's `intent.md`, `spec.md`, `plan.md`, two records in
+  `adr/`, and the folders of the helper and the check.
+
+### Order of work
+
+1. Runner, entry point and evaluation, with the cases of `§run-folder-*`
+   (commit "remove the test runner's scratch folders after a passing run").
+2. The helper, the conversion of every bare call and the check (commit "make
+   every scratch folder of the test suite land under TMPDIR"); the rebase onto
+   `origin/main` converts the bare calls that main added since.
+3. Documents of this section.
+4. The gpg home of `verify-anchors.sh`, run first with the padded `TMPDIR`
+   to see it fail.
+
+### Risks
+
+- A TMPDIR that is longer than the user's temporary folder breaks anything
+  that binds a socket under it; step 4 handles the one test that does.
+- The fake `mktemp` in `tests/smith-ctx-claude/scripts/lib-context.sh` now
+  expects the two-argument form of `lib-context.sh`; a script that moves a
+  file aside with a bare `mktemp -d` would fail it.
+- An unexplained termination signal stopped two earlier runs of the behaviour
+  evaluation. The evaluation sends TERM twice to one child it has not waited
+  for, so the process id cannot belong to another process. Five runs of
+  `tests/smith-skills/scripts/behaviour-eval.sh` on 2026-12-18, beside other
+  suites, showed no stray signal; four passed and one failed its "interrupt
+  twice" case, whose 5-second limit for the runner to exit is too short under
+  load. The signal stays untraced, and no code changed for it.
+- `tools/test/run.sh` is also changed by an open pull request (#572); the one
+  that lands second rebases onto the other.
+
+### Proof
+
+- `sh tools/test/mktemp-calls.test.sh` prints `mktemp-calls: PASS (10 allowlisted lines)`.
+- `sh tests/tools/test/helpers/scratch.sh` prints `PASS: scratch`.
+- `sh tools/test/run.sh tests/tools/test/run.sh tests/tools/test/run-affected.sh`
+  ends with `ALL PASS`.
+- With `D` a folder made under `TMPDIR` and `P` a folder inside it,
+  `TMPDIR="$D/P/" sh tests/smith-axiom-identifier/scripts/verify-anchors.sh`
+  prints no `FAIL` line; before the change it printed ten.
+- `sh tools/test/run.sh --all` ends with `ALL PASS`, and the user's temporary
+  folder holds no entry that the run made.
+
+### Definition of done
+
+What the repository requires of every change: the quality gates of
+`smith-dev`, a `smith-preflight` GO, and a converged `smith-review` with its
+receipt.

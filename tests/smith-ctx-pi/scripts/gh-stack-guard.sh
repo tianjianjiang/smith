@@ -1,5 +1,6 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/gh-stack-guard.mjs"
 CORE="$ROOT/smith-gh-pr/scripts/lib/gh-stack.mjs"
@@ -9,7 +10,7 @@ CORE="$ROOT/smith-gh-pr/scripts/lib/gh-stack.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 [ -f "$EXTENSION" ] || fail "smith-ctx-pi/scripts/gh-stack-guard.mjs does not exist"
 
-SCRATCH="$(mktemp -d)" || fail "mktemp"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
 mkdir "$SCRATCH/bin" "$SCRATCH/installed" "$SCRATCH/absent"
 git init -q -b main "$SCRATCH/repo"
 # a stand-in gh whose extension list holds gh-stack, or does not

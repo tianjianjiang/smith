@@ -2,6 +2,7 @@
 # Rejects invisible and control characters in tracked text files.
 # Every character here is written as an octal escape, so this file holds none.
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 FAILURES=0
 
 fail() {
@@ -21,7 +22,7 @@ PATTERN='(*UTF)[\x{0080}-\x{009F}\x{00A0}\x{00AD}\x{061C}\x{1680}\x{180E}\x{2000
 
 scan() { LC_ALL="${2:-C}" git -C "$1" grep -InP -e "$PATTERN" 2>&1; }
 
-WORK="$(mktemp -d)" || { fail "mktemp"; exit 1; }
+WORK="$(scratch_folder)" || { fail "mktemp"; exit 1; }
 repo="$WORK/fixture"
 mkdir -p "$repo" || { fail "could not create the fixture folder"; exit 1; }
 git -C "$repo" init -q || { fail "could not init the fixture"; exit 1; }

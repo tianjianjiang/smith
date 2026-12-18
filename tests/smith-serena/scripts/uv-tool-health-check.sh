@@ -1,11 +1,12 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-serena/scripts/uv-tool-health-check.sh"
 
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: uv-tool-health-check - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 mkdir -p "$TMP/bin"
 
 fake_uv() {

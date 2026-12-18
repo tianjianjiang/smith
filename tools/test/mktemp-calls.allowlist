@@ -1,0 +1,11 @@
+# file	substring of the one line it covers	why
+tests/smith-ctx-claude/scripts/lib-context.sh	"$(command -v mktemp)" > "$TMPD/brokenbin/mktemp"	names the mktemp on PATH for a stand-in that fails for -d and execs it otherwise, and the stand-in intercepts the hook under test, which is not a test tool
+tests/smith-ctx-claude/scripts/on-session-clear.sh	"$(command -v mktemp)" > "$TMPD/brokenbin/mktemp"	names the mktemp on PATH for a stand-in that fails for -d and execs it otherwise, and the stand-in intercepts the hook under test
+tests/smith-checkpoint/scripts/write-checkpoint.sh	"$(command -v mktemp)" > "$SHIM/no-temp-folder/mktemp"	names the mktemp on PATH for a stand-in that fails for -d, and the stand-in intercepts write-checkpoint.sh under test
+tests/smith-ctx-claude/scripts/mark-session-restart.sh	exec $(command -v mktemp) "\$@"	a stand-in that execs the mktemp found on PATH with the arguments of the script under test
+tests/smith-ctx-claude/scripts/write-reload-flag.sh	exec $(command -v mktemp) "\$@"	a stand-in that execs the mktemp found on PATH with the arguments of the script under test
+tests/smith-skills/scripts/behaviour-eval.sh	probe_temp_folder_guard working "exec $(command -v mktemp)	a stand-in that execs the mktemp found on PATH with the arguments of the test it probes
+tests/smith-skills/scripts/behaviour-eval.sh	probe_temp_folder_guard failing-after-folder "exec $(command -v mktemp)	a stand-in that execs the mktemp found on PATH with the arguments of the test it probes
+tests/smith-ctx-claude/scripts/inject-plan.sh	MOVE_70C="d=\$(mktemp -d)	the move command the hook of smith-ctx-claude/scripts prints, which the test expects verbatim
+tests/smith-ctx-claude/scripts/inject-plan.sh	*'"$(mktemp -d)/"'*	a form of the hook output the test checks is absent
+tests/smith-ctx-claude/scripts/inject-plan.sh	grep -o 'd=\$(mktemp -d) && mv	a pattern that extracts the move command from the hook output

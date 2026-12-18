@@ -4,6 +4,7 @@
 # the state with the dispatch, and the Orca launch of the successor.
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
 source "$HERE/../../../tools/test/helpers/set-aside.sh"
 
@@ -13,7 +14,7 @@ readonly SONNET_4_CONTEXT_TOKENS=200000
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: enforce-clear - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 mkdir -p "$TMP/plans"
 export CLAUDE_CONFIG_DIR="$TMP"
 export _SMITH_PPID=12345
@@ -178,6 +179,7 @@ pass "inside an Orca terminal the block is unchanged and orca is not called"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-plan.sh"
 source "$HERE/../../../tools/test/helpers/set-aside.sh"
@@ -192,7 +194,7 @@ readonly NEWER=202601010100.00
 fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: enforce-clear - $1"; }
 
-TMP=$(mktemp -d)
+TMP=$(scratch_folder)
 mkdir -p "$TMP/plans" "$TMP/bin" "$TMP/failing-bin" "$TMP/silent-bin"
 export CLAUDE_CONFIG_DIR="$TMP"
 export _SMITH_PPID=12345
@@ -1135,6 +1137,7 @@ pass "the hook keeps no log file"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
 STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
 
@@ -1145,7 +1148,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: enforce-clear-state - $1"; }
 
 new_sandbox() {
-  TMP=$(mktemp -d)
+  TMP=$(scratch_folder)
   mkdir -p "$TMP/plans"
   export CLAUDE_CONFIG_DIR="$TMP"
   export _SMITH_PPID=12345
@@ -1326,7 +1329,7 @@ esac
 pass "with dispatch off a checkpoint without a restore flag is named and not said to be restored by /clear"
 
 copy_hook_without_state_script() {
-  TREE=$(mktemp -d)
+  TREE=$(scratch_folder)
   mkdir -p "$TREE/smith-ctx-claude/scripts"
   cp "$HOOK" "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh" "$HERE/../../../smith-ctx-claude/scripts/lib-plan.sh" "$TREE/smith-ctx-claude/scripts/"
 }
@@ -1627,6 +1630,7 @@ echo "PASS: enforce-clear-state"
 
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
 STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
@@ -1640,7 +1644,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: enforce-clear-state-dispatch - $1"; }
 
 new_sandbox() {
-  TMP=$(mktemp -d)
+  TMP=$(scratch_folder)
   mkdir -p "$TMP/plans" "$TMP/bin"
   export CLAUDE_CONFIG_DIR="$TMP"
   export _SMITH_PPID=12345
@@ -1884,6 +1888,7 @@ echo "PASS: enforce-clear-state-dispatch"
 # session starts. See docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md
 # EC-8 to EC-10.
 HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../../tools/test/helpers/scratch.sh"
 HOOK="$HERE/../../../smith-ctx-claude/scripts/enforce-clear.sh"
 STATE_SCRIPT="$HERE/../../../smith-ctx-claude/scripts/ctx-reset-state.sh"
 source "$HERE/../../../smith-ctx-claude/scripts/lib-context.sh"
@@ -1897,7 +1902,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 pass() { echo "PASS: enforce-clear-orca-launch - $1"; }
 
 new_sandbox() {
-  TMP=$(mktemp -d)
+  TMP=$(scratch_folder)
   mkdir -p "$TMP/.claude/plans" "$TMP/bin"
   export HOME="$TMP"
   export _SMITH_PPID=12345
