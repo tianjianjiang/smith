@@ -3,7 +3,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../../../tools/test/helpers/scratch.sh"
 fail() { echo "FAIL: $1"; exit 1; }
 
-PARENT="$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")" || fail "setup: no parent folder"
+PARENT="$(scratch_folder)" || fail "setup: no parent folder"
 EMPTY="$PARENT/empty"
 mkdir "$EMPTY" || fail "setup: no empty folder"
 
