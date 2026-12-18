@@ -407,3 +407,83 @@ by this rule. Only the values of the request fields (`-f`, `--raw-field`,
   and a `resolveReviewThread` mutation
 - When the hook reads each
 - Then none prints anything.
+
+## 2026-12-18: a read-only command is not mistaken for a hidden `gh` write
+
+> The code is `smith-guidance/scripts/lib/external-write.mjs` and
+> `smith-guidance/scripts/lib/ansi-c-quote.mjs`; the tokenizer is
+> `smith-git/scripts/lib/git-command-tokenizer.mjs`. The tests are
+> `tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+> `tests/smith-ctx-pi/scripts/external-write-guard.sh`. This section narrows
+> `§stdin-shell` and `§ansi-c`; their asks for real cases stay.
+
+## §ansi-c-shell-aware
+
+**EARS**: When a command mentions `gh` as a word, the hook shall treat `$'` as
+ANSI-C quoting only where the shell reads it so: outside single quotes, not
+escaped, not in a comment; inside double quotes only within `$(…)` or
+backticks.
+
+**GWT**:
+- Given `grep 'md$' f && gh pr view 1`, and `printf %s "$'" && gh pr view 1`,
+  and `echo \$'x' && gh pr view 1`
+- When the hook reads each
+- Then it stays silent for each.
+
+## §ansi-c-nested
+
+**EARS**: When text after `sh`, `bash`, `zsh`, `ksh`, `dash` or `eval` holds
+ANSI-C quoting, the hook shall ask, as for text at the top level.
+
+**GWT**:
+- Given `sh -c "gh pr \$'comment' 1 --body hi"`, and the same text after
+  `eval`, and `echo "$(gh pr $'comment' 1 --body hi)"`
+- When the hook reads each
+- Then it asks.
+
+## §ansi-c-real
+
+**EARS**: When a command mentions `gh` as a word and holds a real ANSI-C
+string, or a quote that never closes, the hook shall ask.
+
+**GWT**:
+- Given `gh pr comment 1 --body $'x\ny'`, and `gh pr $'comment' 1`, and
+  `echo 'x; gh pr view 1 $'a'`
+- When the hook reads each, through the Claude Code hook and through the pi
+  extension
+- Then each asks (hook) or shows a dialog (extension).
+
+## §gh-word
+
+**EARS**: Where the hidden-command tests need to know whether a command
+mentions `gh`, the hook shall count `gh` only when it is not joined to a
+letter, a digit, `_` or `-`, so `gh-pr` does not count.
+
+**GWT**:
+- Given `echo gh-pr; echo $'a\nb'`, and `echo gh-pr | sh`, and a listing whose
+  quoted regular expression names `smith-(checkpoint|ctx-claude|gh-pr|review)/`
+- When the hook reads each
+- Then it stays silent for each.
+
+## §gh-word-kept
+
+**EARS**: Where the hook asks for a shell reading standard input, it shall keep
+asking when `gh` stands as a word in the text, including inside a quoted
+argument.
+
+**GWT**:
+- Given `echo "gh pr comment 1 --body hi" | sh`
+- When the hook reads it
+- Then it asks.
+
+## §verdicts-unchanged
+
+**EARS**: The change shall alter no ask or deny verdict except the false
+triggers of `§ansi-c-shell-aware` and `§gh-word`.
+
+**GWT**:
+- Given the 255 inputs the Claude Code hook test sends, replayed on
+  `origin/main` and on the change
+- When the permission decisions are compared
+- Then 249 are equal and the 6 that differ are the new false-trigger inputs,
+  each changing from ask to silent.

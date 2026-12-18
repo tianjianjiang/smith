@@ -215,3 +215,57 @@ command to use.
   commits or discussions: no command is declared, so they keep asking.
 - The attribution guard and its hint.
 - A `gh issue edit` command: none is declared; this change does not add one.
+
+## 2026-12-18: a read-only command is not mistaken for a hidden `gh` write
+
+### Problem
+
+The guard asks "a `gh` command hidden from the guard" when a command mentions
+`gh` and holds an ANSI-C quoted string, or when a shell reads its commands from
+standard input. Both tests read the raw text of the command, not the shell's
+reading of it. A read-only listing that held a regular expression ending in
+`$` inside single quotes, followed by the closing quote, and the text `gh-pr`
+inside a quoted argument, stopped a pi worker at the dialog "Not fully checked:
+an ANSI-C quoted string". The same core serves the Claude Code hook, so Claude
+Code asks too. Every such command waits for a person.
+
+### Proposed outcome
+
+- A dollar sign followed by a single quote counts as ANSI-C quoting only where
+  the shell would read it so: outside single quotes and not escaped.
+- A command counts as mentioning `gh` only when `gh` stands as a word, not as
+  part of a longer name such as `gh-pr`.
+- Every real case keeps its verdict: a real ANSI-C string and a shell reading
+  standard input, in a command that mentions `gh`, still ask.
+
+### Affected users and systems
+
+- Agents and people using the Claude Code hook or the pi extension.
+- `smith-guidance/scripts/lib/external-write.mjs` (core), and the two tests
+  `tests/smith-ctx-claude/scripts/external-write-guard.sh` and
+  `tests/smith-ctx-pi/scripts/external-write-guard.sh`.
+
+### Constraints
+
+- The accepted decisions
+  [2026-12-06-ansi-c-ask](adr/2026-12-06-ansi-c-ask.md) and
+  [2026-12-06-stdin-shell-ask](adr/2026-12-06-stdin-shell-ask.md) hold.
+- Nothing the guard asks or denies may stop being asked or denied, except the
+  two false triggers above.
+- The shared tokenizer `smith-git/scripts/lib/git-command-tokenizer.mjs` is
+  used and not changed; no new tokenizer.
+- A command the tokenizer cannot split keeps asking when its text mentions
+  `gh`.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- Decoding ANSI-C escapes.
+- A command word test for `gh`: a shell reading `echo "gh pr comment 1" | sh`
+  has no `gh` command word, and `$'gh'` reads as the word `$gh`, so both would
+  go silent, which the accepted decisions forbid.
+- The test `smith-ctx-claude/scripts/test-inject-plan.sh`, which fails
+  independently.

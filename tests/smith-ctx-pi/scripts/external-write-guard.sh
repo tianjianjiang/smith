@@ -96,6 +96,18 @@ expect "a wrapped write is shown" "Text: Never shown text" "$(field "$out" '.sho
 out=$(run '{"toolName":"bash","input":{"command":"echo \"gh pr comment 1 --body hi\" | sh"}}' "$UI" true) || fail "the extension crashed on a stdin shell"
 expect "a hidden write says it was not fully checked" "Not fully checked" "$(field "$out" '.shown[0].message')"
 
+bash_event() { node -e 'console.log(JSON.stringify({ toolName: "bash", input: { command: process.argv[1] } }))' "$1"; }
+Q="'"
+READ_ONLY="cd /x && git status -sb | head -5 && git fetch -q && git log --oneline -1 origin/main && git ls-files | grep -E ${Q}(^|/)(intent|spec|plan|design)\\\\.md\$${Q} | grep -v ${Q}^docs/${Q}; echo ---; git ls-files docs | grep -E ${Q}smith-(checkpoint|ctx-claude|gh-pr|review)/${Q} | head -80"
+for command in "$READ_ONLY" "grep ${Q}md\$${Q} f && gh pr view 1" "echo gh-pr | sh"; do
+  out=$(run "$(bash_event "$command")" "$UI" false) || fail "the extension crashed on: $command"
+  expect "no dialog for: $command" '"shown":[]' "$out"
+done
+for command in "gh pr comment 1 --body \$${Q}x\\ny${Q}" "gh pr \$${Q}comment${Q} 1 --body hi"; do
+  out=$(run "$(bash_event "$command")" "$UI" true) || fail "the extension crashed on: $command"
+  [ "$(field "$out" '.shown.length')" = 1 ] || fail "a real ANSI-C string keeps the dialog: $command: $out"
+done
+
 # a reply of "fixed in" gets no exemption: pi passes no typed-command check
 out=$(run '{"toolName":"bash","input":{"command":"gh pr-review comments reply --pr 7 -R o/r --thread-id PRRT_x --body '"'"'fixed in abcdef1'"'"'"}}' "$UI" true) || fail "the extension crashed on a fixed-in reply"
 [ "$(field "$out" '.shown.length')" = 1 ] || fail "a fixed-in reply must go through the dialog: $out"
