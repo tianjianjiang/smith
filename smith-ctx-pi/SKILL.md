@@ -27,6 +27,14 @@ description: Pi coding agent guards and context management. Use when running in 
 - The rule is `@smith-removal` "Rule"
 - Install, load failures and limits: `references/EXTENSIONS.md`
 
+## Heredocs
+
+- A complete heredoc in the `bash` tool runs and cannot wait for input: pi
+  passes the command to the shell as one argument and ignores stdin
+- `scripts/heredoc-guard.mjs` blocks one that is empty or has no terminator,
+  with the reason of `smith-git/scripts/lib/incomplete-heredocs.mjs`
+- Evidence and install: `references/EXTENSIONS.md`, "heredoc-guard"
+
 ## Git guards
 
 - Six extensions (`branch-guard`, `branch-name-guard`, `branch-rename-open-pr`,

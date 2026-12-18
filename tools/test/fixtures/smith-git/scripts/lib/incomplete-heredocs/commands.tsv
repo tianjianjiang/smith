@@ -1,0 +1,38 @@
+# expectation	name	command (<NL> stands for a newline, <TAB> for a tab)
+# expectation: allow, deny-empty or deny-unterminated
+deny-empty	empty body, unquoted terminator	cat > f.md <<EOF<NL>EOF
+deny-empty	empty body, single-quoted terminator	python3 - <<'X'<NL>X
+deny-empty	empty body, double-quoted terminator	cat <<"EOF"<NL>EOF
+deny-empty	empty body, backslash terminator	cat <<\EOF<NL>EOF
+deny-empty	blank lines only	cat <<EOF<NL><NL>  <NL>EOF
+deny-empty	dash form, tab-indented terminator	cat <<-EOF<NL><TAB>EOF
+deny-empty	empty body inside a substitution	x=$(cat <<EOF<NL>EOF<NL>)
+deny-empty	empty body before a pipe	cat <<EOF | wc -l<NL>EOF
+deny-empty	second of two is empty	cat <<A <<B<NL>a<NL>A<NL>B
+deny-unterminated	body without terminator	cat <<EOF<NL>body
+deny-unterminated	operator last, no newline	cat <<EOF
+deny-unterminated	wrong terminator line	cat <<'X'<NL>text<NL>EOFX
+deny-unterminated	python without terminator	python3 - <<'X'<NL>print(1)
+deny-unterminated	dash form without terminator	cat <<-EOF<NL><TAB>text
+deny-unterminated	in a substitution	x=$(cat <<EOF<NL>text<NL>)
+allow	complete, unquoted	cat > f.md <<EOF<NL>text<NL>EOF
+allow	complete, single-quoted	cat <<'EOF'<NL>$x<NL>EOF
+allow	complete, double-quoted	cat <<"EOF"<NL>text<NL>EOF
+allow	complete, dash form with tabs	cat <<-EOF<NL><TAB>text<NL><TAB>EOF
+allow	complete, then a command	cat <<EOF | wc -l<NL>text<NL>EOF<NL>echo done
+allow	two complete	cat <<A <<B<NL>a<NL>A<NL>b<NL>B
+allow	complete in a substitution	x=$(cat <<EOF<NL>hi<NL>EOF<NL>)
+allow	terminator word inside a line of the body	cat <<EOF<NL>an EOF here<NL>EOF
+allow	here-string	cat <<< hello
+allow	empty here-string	cat <<< ""
+allow	in single quotes	echo 'cat <<EOF'
+allow	in double quotes	echo "a <<EOF"
+allow	in a comment	ls # cat <<EOF
+allow	shift of numbers	echo $((1<<2))
+allow	shift with spaces	echo $((1 << 2))
+allow	shift of variables	echo $(( x << y ))
+allow	arithmetic command	(( x << y ))
+allow	no heredoc	ls -la
+allow	indented copy of the delimiter inside the body	cat <<EOF<NL>  EOF<NL>text<NL>EOF
+deny-unterminated	trailing space after the terminator	cat <<EOF<NL>text<NL>EOF 
+deny-unterminated	dash form, terminator indented with spaces	cat <<-EOF<NL>text<NL>  EOF

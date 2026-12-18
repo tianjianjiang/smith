@@ -23,6 +23,12 @@ Start the successor in the same worktree:
 A worker that needs the user asks its coordinator with
 `orca orchestration ask` and ends its turn.
 
+## Terminal Input
+
+Text sent with `orca terminal send` holds no heredoc: the shell waits for the
+terminator line and hangs if it does not arrive. This is the case Orca's
+orchestration skill means when it forbids heredocs.
+
 ## Related
 
 - @smith-ctx/SKILL.md - what a handoff keeps and omits

@@ -12,6 +12,7 @@ const REDIRECTION_ALONE = /^(\d*[<>]|&>)/;
 const SHELL_PUNCTUATION_AFTER_A_WORD = /[)`;"']+$/;
 const HERE_DOCUMENT_OPERATOR =
   /<<(?!<)-?[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|\$\([^)\n]*\)|`[^`\n]*`|[^\s;&|()<>'"\\`])+)/y;
+const LEADING_TABS = /^\t+/;
 const REDIRECTION_OPERATOR = /&>>?|\d*(?:>>|>&|<&|<>|>\||<<<|[<>])/y;
 const FILE_DESCRIPTOR_START = /^\d/;
 const REDIRECTION_TARGET_END = /[\s;&|()<>]/;
@@ -163,7 +164,7 @@ function hereDocumentAt(command, index) {
   const match = HERE_DOCUMENT_OPERATOR.exec(command);
   if (!match || !DELIMITER_START.test(match[1])) return null;
   const delimiter = match[1].replace(DELIMITER_QUOTING, "");
-  return { text: match[0], delimiter, expands: delimiter === match[1] };
+  return { text: match[0], delimiter, expands: delimiter === match[1], stripsTabs: match[0].startsWith("<<-") };
 }
 
 function redirectionAt(command, index) {
@@ -177,19 +178,21 @@ function redirectionAt(command, index) {
 function hereDocumentBodies(command, start, documents) {
   const bodies = [];
   let position = start;
-  for (const document of documents) {
+  for (const [number, document] of documents.entries()) {
     const bodyStart = position;
+    let terminatorStart = position;
     let found = false;
     while (!found && position < command.length) {
+      terminatorStart = position;
       const lineEnd = command.indexOf("\n", position);
       const line = command.slice(position, lineEnd === -1 ? command.length : lineEnd);
       position = lineEnd === -1 ? command.length : lineEnd + 1;
-      found = line.trim() === document.delimiter;
+      found = (document.stripsTabs ? line.replace(LEADING_TABS, "") : line) === document.delimiter;
     }
-    if (!found) return null;
-    bodies.push({ ...document, body: command.slice(bodyStart, position) });
+    if (!found) return { end: position, bodies, missing: documents.slice(number) };
+    bodies.push({ ...document, body: command.slice(bodyStart, position), content: command.slice(bodyStart, terminatorStart) });
   }
-  return { end: position, bodies };
+  return { end: position, bodies, missing: [] };
 }
 
 function openerAt(command, index, context) {
@@ -210,6 +213,8 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
   const substitutions = [];
   const contexts = [outermostContext];
   const delimiters = [];
+  const hereDocuments = [];
+  const arithmeticDepths = new Set();
   let bodyStart = -1;
   let wordCharacterIndex = null;
   let redirectionTarget = null;
@@ -232,6 +237,7 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
       wordCharacterIndex = index + 1;
       index += 1;
     } else if (character === CONTEXT_CLOSERS[context]) {
+      arithmeticDepths.delete(contexts.length);
       contexts.pop();
       if (context !== "parentheses") wordCharacterIndex = index;
       if (BODY_CONTEXTS.has(context) && !contexts.some((open) => BODY_CONTEXTS.has(open))) {
@@ -243,6 +249,7 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
     } else if (opener) {
       emit(opener[0]);
       contexts.push(opener[1]);
+      if (opener[1] === "parentheses" && command[index - 1] === "(") arithmeticDepths.add(contexts.length);
       if (BODY_CONTEXTS.has(opener[1]) && bodyStart === -1) bodyStart = index + opener[0].length;
       index += opener[0].length - 1;
     } else if (!apostropheIsLiteralIn(contexts, apostrophesQuoteInParameters) && opensSingleQuotedSpan(command, index)) {
@@ -262,7 +269,7 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
       const hereDocument = hereDocumentAt(command, index);
       const redirection = hereDocument ? null : redirectionAt(command, index);
       if (hereDocument) {
-        delimiters.push(hereDocument);
+        delimiters.push({ ...hereDocument, reported: arithmeticDepths.size === 0 });
         emit(hereDocument.text);
         index += hereDocument.text.length - 1;
       } else if (redirection) {
@@ -272,12 +279,18 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
       } else if (character === "\n" && delimiters.length > 0) {
         emit("\n");
         const documents = hereDocumentBodies(command, index + 1, delimiters.splice(0));
-        if (documents) {
+        for (const { delimiter, reported, content } of documents.bodies) {
+          if (reported) hereDocuments.push({ delimiter, empty: content.trim() === "" });
+        }
+        for (const { delimiter, reported } of documents.missing) {
+          if (reported) hereDocuments.push({ delimiter, unterminated: true });
+        }
+        if (documents.missing.length === 0) {
           for (const { expands, body } of documents.bodies) {
             if (!expands) continue;
-            substitutions.push(
-              ...shellStructure(body, HERE_DOCUMENT_BODY, apostrophesQuoteInParameters).substitutions,
-            );
+            const inner = shellStructure(body, HERE_DOCUMENT_BODY, apostrophesQuoteInParameters);
+            substitutions.push(...inner.substitutions);
+            hereDocuments.push(...inner.hereDocuments);
           }
           index = documents.end - 1;
         }
@@ -287,7 +300,10 @@ function shellStructure(command, outermostContext = "command", apostrophesQuoteI
     }
   }
   if (bodyStart !== -1) substitutions.push(command.slice(bodyStart));
-  return { text, substitutions };
+  for (const { delimiter, reported } of delimiters) {
+    if (reported) hereDocuments.push({ delimiter, unterminated: true });
+  }
+  return { text, substitutions, hereDocuments };
 }
 
 function withoutLeadingAssignedSubstitutions(command) {
@@ -308,6 +324,13 @@ function scansOf(command, apostrophesQuoteInParameters) {
 
 export function shellReadings(command) {
   return [false, true].map((apostrophesQuoteInParameters) => scansOf(command, apostrophesQuoteInParameters));
+}
+
+// The here-documents of a command, each { delimiter, empty } when its terminator
+// line comes, or { delimiter, unterminated: true } when it never does. An
+// operator inside arithmetic (`$((1 << n))`, `((…))`) is a shift, not one.
+export function hereDocumentsIn(command) {
+  return shellStructure(command, "command", true).hereDocuments;
 }
 
 export function scansUnderEitherShellReading(command) {
