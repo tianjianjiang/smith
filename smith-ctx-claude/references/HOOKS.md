@@ -1539,22 +1539,26 @@ points to.
 never names a script that is absent from the checkout it resolves to. A new
 hook is live once the primary checkout is fast-forwarded to the merge:
 confirm the script resolves through the live symlink (`test -x
-~/.smith/<path>`). Retire a hook by deleting its entry in the commit that
-deletes its script; `tests/smith-ctx-claude/hooks.json.sh` fails on an entry
-whose script is missing.
+~/.smith/<path>`). A hook change needs no update command: the hooks run from
+the checkout and the next session reads its `hooks.json`, committed or not
+(checked with Claude Code 2.1.347). Claude Code also keeps a copy of the
+plugin in its plugin cache at the commit of the install; `claude plugin update`
+replaces that copy and marks the old one for removal, and no hook reads it.
+Retire a hook by deleting its entry in the commit that deletes its script;
+`tests/smith-ctx-claude/hooks.json.sh` fails on an entry whose script is
+missing.
 
 ### Install once per profile
 
 Type these in a terminal of that profile; for a profile other than the
-default, set `CLAUDE_CONFIG_DIR` to its config folder first. An agent does not
-run them against a profile.
+default, set `CLAUDE_CONFIG_DIR` to its config folder first. Install first and
+then remove the earlier entries, so a failed install leaves the hand entries
+working; start one new session after both.
 
 ```shell
 claude plugin marketplace add «primary checkout»
 claude plugin install smith-hooks@smith
 ```
-
-Start a new session; `/hooks` lists each handler with the plugin's name.
 
 ### Remove earlier entries
 
@@ -1584,6 +1588,9 @@ jq -f «path of cleanup.jq» settings.json > settings.json.new
 diff settings.json settings.json.new
 mv settings.json.new settings.json
 ```
+
+Then start a new session; `/hooks` lists each handler once, with the plugin's
+name.
 
 ## Verification
 

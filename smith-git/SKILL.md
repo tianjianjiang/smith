@@ -185,7 +185,7 @@ on the command line but not read from config files.
 
 **Why smith-git**: Hooks enforce git-level rules; branch is a git concept that comes before worktree. Pragmatic: hooks share lib dependencies (`lib/git-command-tokenizer.mjs`, `lib/transcript-turns.mjs`) and are Claude Code-specific mechanisms.
 
-**Hook registration**: `smith-ctx-claude/hooks.json`, the Claude Code plugin `smith-hooks` (`smith-ctx-claude/references/HOOKS.md` "Registration"). Each hook cites its authoritative rule skill in its header comment.
+**Hook registration**: `smith-ctx-claude/references/HOOKS.md` "Registration". Each hook cites its authoritative rule skill in its header comment.
 ## Related
 
 - `@smith-gh-pr/SKILL.md` - PR creation, review cycles, merge strategies, stacked PRs (linear history, force-with-lease)

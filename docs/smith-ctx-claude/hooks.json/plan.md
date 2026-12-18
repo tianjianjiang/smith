@@ -45,9 +45,14 @@
   has an earlier manual entry left, which the cleanup removes.
 - A profile that keeps both its earlier manual entries and the plugin runs every
   hook twice; the cleanup in `HOOKS.md` is the remedy and is shown before use.
-- `plugin.json` without a `version` makes Claude Code take the commit as the
-  version, so a copy in its cache is replaced when the commit changes; the
-  plugin itself runs from the checkout.
+- Claude Code records the install as a copy in its plugin cache at the commit;
+  the hooks run from the checkout, so a hook change reaches the next session
+  without `claude plugin update` (checked in a scratch plugin root), and the
+  update only replaces the cached copy.
+- The `SKILL.md` lines this change edits (`smith-tools`, `smith-git`,
+  `smith-ctx-claude`, `smith-ctx-pi`) correct statements the change makes false
+  and add no instruction or pointer line, so no behaviour case is written for
+  them.
 - The `timeout` values that read like milliseconds are carried over unchanged.
 
 ## Proof
