@@ -126,3 +126,7 @@ None.
 ### Out of scope
 
 - The `link-worktree-memories` message and the hook: unchanged.
+
+## 2026-12-18: the Basic-Memory bullet points to smith-bm
+
+The bullet of `smith-serena/SKILL.md` that described the Basic-Memory store is now a pointer to `smith-bm`, and the line that Serena memories are typically gitignored moved here from `smith-checkpoint`. The intent is [`docs/smith-bm/intent.md`](../smith-bm/intent.md).

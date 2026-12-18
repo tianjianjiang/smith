@@ -38,17 +38,29 @@ write function it defines.
 ## §remaining-line-locators
 
 **EARS**: Where a document keeps a line-number locator into Basic-Memory,
-the line shall be one of Basic-Memory 0.22.1: `project_resolver.py:61-67`
-(the environment constraint), `config.py:744-748` (creating `main` when no
-project exists), `cli/commands/project.py:991` (`move_project`) and
-`cli/commands/db.py:278-286` (`reindex`).
+the locator shall be a commit-pinned URL with a line selector into
+Basic-Memory 1.1.0 and shall carry the version and the check date:
+[project_resolver.py#line=52,59](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/project_resolver.py#line=52,59) (the environment constraint before an explicit project), [config_models.py#line=957,961](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/config_models.py#line=957,961) (creating `main` when no
+project exists), [project.py#line=1457,1467](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/project.py#line=1457,1467) (`move` updates only the configured path),
+[db.py#line=332,337](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/db.py#line=332,337) and [db.py#line=343,345](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/db.py#line=343,345) (`reindex --full`: a full project-index run plus a full
+re-embed when semantic search is on; 0.22.1 gave it
+`cli/commands/db.py:278-286`).
 
 **GWT**:
-- Given the source of `basic-memory==0.22.1`
+- Given the source of `basic-memory==1.1.0`
 - When a reader opens each file at the named lines
-- Then the lines hold the code the document describes (verified by hand
-  once, 2026-12-06; the source is not in this repository, so the test does
-  not carry it out)
+- Then the lines hold the code the document describes (verified by hand,
+  2026-12-18, against the installed 1.1.0, whose files equal the files of
+  the pinned commit; the source is not in this repository, so no command
+  carries it out)
+
+## 2026-12-18: locators of 1.1.0, backend facts in smith-bm
+
+§remaining-line-locators above now names Basic-Memory 1.1.0, checked
+2026-12-18; the moves are in
+[the decision record](adr/2026-12-06-cite-wrong-locators.md). The
+Basic-Memory facts of `smith-checkpoint/SKILL.md` moved to `smith-bm`; the
+spec is [`docs/smith-bm/spec.md`](../smith-bm/spec.md) BM-3.
 
 ## 2026-12-09: loop pointers
 

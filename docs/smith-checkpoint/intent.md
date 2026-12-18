@@ -47,6 +47,13 @@ None.
   name is raised in `resolve_project_identifier` of the same file.
 - Line-number locators that hold in 0.22.1 (see the spec).
 
+## 2026-12-18: locators of 1.1.0, backend facts in smith-bm
+
+The line locators named above for 0.22.1 moved in Basic-Memory 1.1.0 and
+are now commit-pinned URLs checked on 2026-12-18; the intent is in
+[`docs/smith-bm/intent.md`](../smith-bm/intent.md) under the same subject.
+The Basic-Memory facts of `smith-checkpoint/SKILL.md` moved to `smith-bm`.
+
 ## 2026-12-09: loop pointers
 
 The audit rounds of `smith-checkpoint/SKILL.md` item 5 point to the

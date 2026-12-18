@@ -118,9 +118,10 @@ under the label, strip its `# LABEL` title line, and write back `# LABEL` +
 the new entry + the prior entries as one document. Neither backend's write
 primitive appends, so the merge happens in the script, not the CLI. A
 backend-native `prepend`/`append` edit was deliberately NOT used for
-Basic-Memory: it inserts before/after the whole note body, which would push
-the `# LABEL` title line down under the growing entry stack instead of
-leaving it at the top.
+Basic-Memory: it would push the `# LABEL` title line down under the growing
+entry stack instead of leaving it at the top.
+
+Each backend's tools and facts: `@smith-serena/SKILL.md`, `@smith-bm/SKILL.md`.
 
 1. **Serena** (`serena memories read` + `serena memories write`): a
    snake_case memory named after the label, written into the primary
@@ -527,20 +528,11 @@ writes succeed (the skill reports which failed rather than claiming success),
 and reload degrades:
 
 - **MCP servers** — the lifecycle writes and reads through them: **Serena**
-  (`write_memory`/`read_memory`), **Basic-Memory** (`bm_write` / `bm_read` /
-  `bm_search`, 1.0 tool names).
-  Both are **local-only** in a default setup (Serena memories live under
-  `.serena/memories`, typically gitignored; Basic-Memory is a local SQLite DB
-  unless Basic-Memory Cloud is enabled).
+  and **Basic-Memory**. Both are **local-only** in a default setup.
 - **Basic-Memory version** — `write-checkpoint.sh` runs the installed
-  `basic-memory` executable (`uv tool install basic-memory`, 1.0 or later)
-  and exits before any write when it is not on `PATH` or lacks the 1.0
-  `tool read` command; launch the MCP server
-  from the same install (`basic-memory mcp`). The CLI and the server share
-  one SQLite database, and each runs pending migrations when it first opens
-  it; a build that does not know the database's newest migration fails with
-  `Can't locate revision`, so one install keeps both on one version. After
-  upgrading it, restart the MCP server. The script reads with
+  `basic-memory` executable and exits before any write when it is not on
+  `PATH` or lacks the 1.0 `tool read` command; install and upgrade:
+  `@smith-bm/SKILL.md`. The script reads with
   `tool read --json --no-include-frontmatter` and treats only a `NOT_FOUND`
   error as a brand-new note; any other read error fails the checkpoint.
 - **`jq`** — `write-checkpoint.sh` shells out to it to parse the Basic-Memory
@@ -548,17 +540,15 @@ and reload degrades:
   repository's `.claude/settings*.json`; not preinstalled on stock macOS.
   Its absence aborts the whole checkpoint (Serena side included) with a
   clear error before either backend is touched.
-- **Backend selection** — one Basic-Memory config
-  (`~/.basic-memory/config.json`) holds every project; the script never
-  chooses a config directory. The project comes from
+- **Backend selection** — the script never chooses a config directory
+  (`@smith-bm/SKILL.md` for the config and the lock). The project comes from
   `basicMemory.primaryProject` in the primary checkout's
   `.claude/settings.local.json`, else `.claude/settings.json` (the key the
   official Basic-Memory Claude Code plugin defines; the plugin itself is not
-  required); unset means the config's `default_project`. A profile launcher
+  required); unset passes no `--project`. A profile launcher
   that must confine every session to one project exports
-  `BASIC_MEMORY_MCP_PROJECT=<name>`, which Basic-Memory's own resolver
-  applies before any `--project` (MCP, CLI and background sync alike), so
-  the script passes no `--project` and reports the lock instead. Three
+  `BASIC_MEMORY_MCP_PROJECT=<name>`, so the script passes no `--project` and
+  reports the lock instead. Three
   conditions abort before any backend call: `BASIC_MEMORY_CONFIG_DIR` or
   `BASIC_MEMORY_HOME` set (retired variables; a stale value silently creates
   or selects the wrong store), a lock that differs from the repository's

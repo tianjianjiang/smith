@@ -150,9 +150,9 @@ Without `--project-from-cwd`, manual activation required.
 
 **Stores are not a uniform layout — do not assume one path scheme:**
 
-- Serena: `.serena/memories/*.md` (flat dir; naming = memory key).
-- Basic-Memory: own store (markdown files) backed by a SQLite index;
-  reach it via its MCP tools, not by path.
+- Serena: `.serena/memories/*.md` (flat dir; naming = memory key),
+  typically gitignored.
+- Basic-Memory: `@smith-bm/SKILL.md`.
 
 Read each store through its own tool; a path that works for one will not
 resolve the others.

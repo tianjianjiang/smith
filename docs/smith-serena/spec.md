@@ -98,3 +98,7 @@ block's `/smith-recon` line only when a checkpoint was written.
 
 Text requirement, checked by the `grep` commands under Proof in
 [plan.md](plan.md).
+
+## 2026-12-18: the Basic-Memory bullet points to smith-bm
+
+The bullet of `smith-serena/SKILL.md` that described the Basic-Memory store is now a pointer to `smith-bm`, and the line that Serena memories are typically gitignored moved here from `smith-checkpoint`. The spec is [`docs/smith-bm/spec.md`](../smith-bm/spec.md).

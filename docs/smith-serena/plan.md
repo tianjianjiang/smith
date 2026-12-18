@@ -101,3 +101,7 @@ The definition of done is the one above.
   the bullet.
 
 The definition of done is the one above.
+
+## 2026-12-18: the Basic-Memory bullet points to smith-bm
+
+The bullet of `smith-serena/SKILL.md` that described the Basic-Memory store is now a pointer to `smith-bm`, and the line that Serena memories are typically gitignored moved here from `smith-checkpoint`. The plan is [`docs/smith-bm/plan.md`](../smith-bm/plan.md).
