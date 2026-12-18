@@ -44,6 +44,6 @@ end a single-quoted `--body '…'` with the line it printed, unchanged.
 
 - `SKILL.md` - Full skill documentation
 - `references/REVIEW-WORKFLOW.md` - Review guidelines
-- `references/intent.md` - Attribution format fix intent
-- `references/spec.md` - Attribution format fix specification
-- `references/plan.md` - Attribution format fix plan
+- `docs/smith-gh-pr/intent.md` - Attribution format fix intent
+- `docs/smith-gh-pr/spec.md` - Attribution format fix specification
+- `docs/smith-gh-pr/plan.md` - Attribution format fix plan
