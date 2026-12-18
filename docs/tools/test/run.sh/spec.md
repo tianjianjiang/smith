@@ -99,6 +99,31 @@ run that is interrupted therefore leaves a `FAIL` record, never the older
 - When `sh run.sh --all` runs
 - Then it exits non-zero and no test runs
 
+## §final-write-fails
+
+**EARS**: When the final record cannot be written after the tests ran, the
+runner shall exit non-zero, shall not print `ALL PASS`, and shall leave the
+`FAIL` record of `§interrupted-record` in place.
+
+**GWT**:
+- Given a test that makes the git directory unwritable while it runs
+- When `sh run.sh --all` runs
+- Then it exits non-zero, prints no `ALL PASS`, and the record still says
+  `reason=interrupted`
+
+## §known-limits
+
+**EARS**: The record shall attest the tree at the start and at the end of
+the run, not its content in between.
+
+**GWT**:
+- Given a tracked file that changes during the run and is restored before
+  the end snapshot
+- When the run ends
+- Then the record is `PASS`; this is a known limit, as are a hidden edit
+  (`git update-index --assume-unchanged`) and two full runs at once in one
+  checkout
+
 ## §no-snapshot
 
 **EARS**: When git cannot make the start tree (for example a required clean

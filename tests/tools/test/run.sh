@@ -304,6 +304,16 @@ out=$(sh "$dir/run.sh" --all 2>&1) && fail "a run whose record cannot be written
 chmod u+w "$dir/.git"
 printf '%s\n' "$out" | grep -q 'ALL PASS' && fail "no test may run when the record cannot be written, got: $out"
 
+dir=$(record_repo rec-final-write)
+printf '#!/bin/sh\nchmod a-w "%s/.git"\n' "$dir" > "$dir/lock.test.sh"
+scratch_git "$dir" add -A && scratch_git "$dir" commit -q -m lock || fail "could not commit the locking test"
+out=$(sh "$dir/run.sh" --all 2>&1)
+status=$?
+chmod u+w "$dir/.git"
+[ "$status" != 0 ] || fail "a run whose final record cannot be written must exit non-zero, got: $out"
+printf '%s\n' "$out" | grep -q 'ALL PASS' && fail "a run whose final record cannot be written must not print ALL PASS, got: $out"
+grep -qx 'reason=interrupted' "$dir/.git/smith-test-run" || fail "the provisional FAIL record must stand, got: $(cat "$dir/.git/smith-test-run")"
+
 dir=$(record_repo rec-dirty)
 echo '# edit' >> "$dir/ok.test.sh"
 sh "$dir/run.sh" --all > /dev/null 2>&1 || fail "an --all run with an uncommitted edit must pass"

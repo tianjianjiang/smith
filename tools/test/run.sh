@@ -181,7 +181,10 @@ write_record() {
     record_file FAIL tests-failed "$START_TREE"
   else
     record_file PASS "" "$START_TREE"
-  fi || echo "run: could not write the record of this run; the earlier FAIL record stands" >&2
+  fi || {
+    echo "run: could not write the record of this run; the earlier FAIL record stands" >&2
+    return 1
+  }
 }
 START_TREE=
 case "$1" in
@@ -284,6 +287,6 @@ for test_file in "$@"; do
   fi
 done
 [ ! -f "$LOGS/skipped" ] || cat "$LOGS/skipped"
-write_record "$status"
+write_record "$status" || status=1
 [ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit "$status"
