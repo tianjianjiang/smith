@@ -43,3 +43,8 @@ payload.
 - A typed-command check for the reply `fixed in «SHA»`: pi passes none, so
   that reply goes through the dialog.
 - Other guards.
+
+## Addition of 2026-12-18
+
+In an Orca worker's session the question goes to the worker's coordinator and
+not to a dialog; see `lib/coordinator-ask.mjs/intent.md`.

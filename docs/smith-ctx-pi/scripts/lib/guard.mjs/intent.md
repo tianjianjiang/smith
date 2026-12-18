@@ -30,3 +30,11 @@ None.
 ## Out of scope
 
 - The decision of each guard; that is the core's.
+
+## Addition of 2026-12-18
+
+An ask of a guard in an Orca worker's session goes to the worker's
+coordinator and not to a dialog; see `lib/coordinator-ask.mjs/intent.md`.
+The constraint "The dialog waits until it is answered: no timeout" holds for
+the dialog; the wait for a coordinator is bounded by the 30 minutes that
+`orca orchestration ask --wait` allows.

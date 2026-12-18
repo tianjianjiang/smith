@@ -10,13 +10,17 @@ is the pi adapter of the neutral core under `smith-guidance/scripts/lib/`
 classifies each call; for a call that is an external write it shows
 `ctx.ui.confirm` with the payload preview and lets the call run only on a
 yes. The yes is taken in pi's own dialog at the moment of the write, so no
-session history is read and a message of another agent never counts.
+session history is read and a message of another agent never counts. In an
+Orca worker's session the yes is the coordinator's exact reply to a question,
+not a dialog ("Asks in an Orca worker session").
 
 Decision per matched call:
 
 - a `gh api` write of pull request text for which a `gh` command is declared:
   block with a reason that names the command, with or without a dialog
   (the endpoints are listed in `smith-ctx-claude/references/HOOKS.md`)
+- the session is an Orca worker: the question goes to the coordinator, not to
+  a dialog ("Asks in an Orca worker session")
 - `ctx.hasUI` false (print or JSON mode): block, no dialog exists
 - the user confirms: the call runs
 - the user cancels, the dialog times out, or the handler fails: block
@@ -150,7 +154,8 @@ and each is its own file with its own settings entry. They share
   user answers; a yes lets the call run, a no blocks with `«guard»: the
   command was not run: the user did not approve it.`; with `ctx.hasUI` false the
   call is blocked with `«guard»: «reason» No dialog is available to ask the
-  user, so the command was not run.`
+  user, so the command was not run.`; in an Orca worker's session the
+  question goes to the coordinator instead ("Asks in an Orca worker session")
 - **failure** (the handler throws): block, with `«guard»: the guard failed, so
   this call was not checked and is blocked: «first line of the error»`
 
@@ -169,6 +174,54 @@ Claude Code tool; it judges the `edit` and `write` tools only, since no Serena
 server is configured in pi. The Claude Code hook has more parts that pi does
 not have: `EnterWorktree` in `branch-name-guard`, and the suggestion of
 `gh-stack-guard` for a non-default `--base`.
+
+## Asks in an Orca worker session
+
+When a guard asks (the "ask" of the frame above, and the confirmation of
+external-write-guard) and the pi session is an Orca worker, no dialog opens in
+the worker's terminal. `smith-ctx-pi/scripts/lib/coordinator-ask.mjs` sends the
+question to the worker's coordinator and holds the call until the answer.
+
+**Worker signal.** Orca sets `ORCA_TERMINAL_HANDLE` in every terminal it
+opens, so the variable alone proves nothing. The session is a worker when
+`orca orchestration worker-list --json --terminal-state active` or
+`--terminal-state retained` (at most 20 pages of 100 per state) lists that
+handle with `liveness` `live` and `outcome` `in_progress`; its `dispatchId`
+goes into the question. No `orca` on the path, an unset handle, or no match in
+either search (a failed listing finds none, and so does a match beyond the
+20 pages) means not a worker: the dialog, or the block without a UI, as before.
+
+**Question.** One text, sent with `orca orchestration ask --options "approve
+once,decline" --wait --json --timeout-ms 1800000`; Orca routes it to the
+dispatch's coordinator:
+
+```text
+Guard question from dispatch «dispatch id»: «guard».
+Reason: «the guard's reason»
+Payload: «the call; for external-write-guard the same preview as its dialog»
+Reply exactly `approve once` to let this one call run. Any other reply, `decline` included, blocks it.
+```
+
+**How a coordinator answers.** Reply to the question with the text `approve
+once` (surrounding blanks ignored, case matters) to let that one call run, or
+with `decline`. Every other text is a decline. The coordinator decides within
+what the owner delegated, or forwards the question to the owner. An approval
+covers that call only: the next asking call sends a new question.
+
+**Blocks.** The call is blocked, with no dialog, and the reason is
+`«guard»: the call was not run: «cause».` (external-write-guard:
+`External write '«subject»' was not run: «cause».`), where the cause is:
+
+- `the coordinator did not approve it`: `decline`, or any other reply
+- `the coordinator did not answer within 30 minutes`: the wait ended; 30
+  minutes is the longest one `ask --wait` allows, and a late answer changes
+  nothing
+- `the question to the coordinator failed: «first line of the error»`: the
+  command failed, the worker has no coordinator, or the output holds no answer
+  (`the answer could not be read`)
+
+The Claude Code hooks are not changed: their questions go through Claude
+Code's own permission prompt.
 
 ## Content guards
 

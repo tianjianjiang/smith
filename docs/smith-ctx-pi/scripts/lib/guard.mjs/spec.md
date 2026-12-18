@@ -17,7 +17,8 @@ the verdict's reason, open no dialog, and, while `ctx.hasUI` is true, show one
 
 ## §ask
 
-**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is true, the frame
+**EARS**: When a guard's verdict is `ask`, the session is not an Orca worker and
+`ctx.hasUI` is true, the frame
 shall show `ctx.ui.confirm` titled `«guard»: confirm` with the reason as its
 message, let the call run on a yes, and otherwise return `block` with
 `«guard»: the command was not run: the user did not approve it.`
@@ -29,7 +30,8 @@ message, let the call run on a yes, and otherwise return `block` with
 
 ## §ask-without-ui
 
-**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is false, the frame
+**EARS**: When a guard's verdict is `ask`, the session is not an Orca worker and
+`ctx.hasUI` is false, the frame
 shall return `block` with `«guard»: «reason» No dialog is available to ask the user, so the command was not run.`, and shall try no dialog.
 
 **GWT**:
@@ -67,3 +69,16 @@ argument, so a guard can ask pi for its commands.
 - Given the skill-load-gate, which lists the skills through `pi.getCommands()`
 - When the handler runs
 - Then the guard reads the skill files from that list.
+
+## §ask-worker (2026-12-18)
+
+**EARS**: When a guard's verdict is `ask` and the session is an Orca worker,
+the frame shall send the question to the coordinator as specified in
+`lib/coordinator-ask.mjs/spec.md`, open no dialog, let the call run only on
+`approve once`, and otherwise return `block` with
+`«guard»: the call was not run: «cause».`
+
+**GWT**:
+- Given a verdict `ask`, a worker session with a UI, and the answer `decline`
+- When the handler runs
+- Then it returns `block` with `«guard»: the call was not run: the coordinator did not approve it.` and no dialog opened.
