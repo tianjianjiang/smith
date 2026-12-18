@@ -36,7 +36,7 @@ case "$ship_text" in
   *) fail "smith-ship/SKILL.md step 0 does not let tests-run-locally ride with a routed branch-first FAIL" ;;
 esac
 case "$ship_text" in
-  *'run the full local test run that the `tests-run-locally` check names, then re-run `/smith-preflight` on it'*) ;;
+  *'and, when the check is not N/A, run the full local test run that the `tests-run-locally` check names, then re-run `/smith-preflight` on it'*) ;;
   *) fail "smith-ship/SKILL.md step 4 does not run the full local test run before the preflight" ;;
 esac
 
