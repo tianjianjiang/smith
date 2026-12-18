@@ -52,3 +52,12 @@ shall state that a unit of about 400 changed lines or more is split.
 - Given the "Decompose first" bullet
 - When it is read for a second number
 - Then 400 is the only number in the size sentence
+
+## §tests-run-locally-expected
+
+**EARS**: Step 0 of `smith-ship/SKILL.md` shall treat a `tests-run-locally FAIL` as expected before step 4, and step 4 shall run the full local test run before it re-runs `/smith-preflight`; every other `FAIL` of step 0 still stops the pipeline.
+
+**GWT**:
+- Given an uncommitted change whose preflight shows `review-converged FAIL` and `tests-run-locally FAIL:uncommitted changes`
+- When `/smith-ship` reads step 0
+- Then it goes on to step 1 and the later steps, runs the full test run at step 4, and stops at step 0 only for another `FAIL`, such as `secret-scan` (`tests/smith-preflight/scripts/verify-test-run.sh` reads the words; `evals/smith-ship/SKILL.md/cases/` holds the behaviour cases, written and not run)

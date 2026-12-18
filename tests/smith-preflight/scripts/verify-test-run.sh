@@ -24,6 +24,21 @@ grep -q '^- \*\*tests-run-locally\*\* — machine' "$PREFLIGHT" \
 grep -q '^\*\*tests-run-locally\.\*\*' "$PREFLIGHT" \
   || fail "smith-preflight/SKILL.md has no tests-run-locally paragraph"
 
+SHIP="$ROOT/smith-ship/SKILL.md"
+ship_text="$(tr '\n' ' ' < "$SHIP" | tr -s ' ')"
+case "$ship_text" in
+  *'A `tests-run-locally FAIL` is expected before step 4 and is answered there.'*) ;;
+  *) fail "smith-ship/SKILL.md step 0 does not say a tests-run-locally FAIL is expected before step 4" ;;
+esac
+case "$ship_text" in
+  *'no check other than `review-converged` or `tests-run-locally` also fails'*) ;;
+  *) fail "smith-ship/SKILL.md step 0 does not let tests-run-locally ride with a routed branch-first FAIL" ;;
+esac
+case "$ship_text" in
+  *'run the full local test run that the `tests-run-locally` check names, then re-run `/smith-preflight` on it'*) ;;
+  *) fail "smith-ship/SKILL.md step 4 does not run the full local test run before the preflight" ;;
+esac
+
 TMPD="$(mktemp -d)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
 mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills" "$TMPD/nogit"
 cp -R "$ROOT/smith-preflight" "$TMPD/config/skills/" || fail "could not copy smith-preflight into the CLAUDE_CONFIG_DIR fixture"

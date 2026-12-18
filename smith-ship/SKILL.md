@@ -28,9 +28,10 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
 0. **Preflight** — run `/smith-preflight` to see which invariants the change
    already violates. Two results route instead of blocking. A
    `review-converged FAIL` is expected before step 2 and is answered there.
-   A `branch-first FAIL` caused by the checkout sitting on a protected
+   A `tests-run-locally FAIL` is expected before step 4 and is answered
+   there. A `branch-first FAIL` caused by the checkout sitting on a protected
    branch routes to step 1, but only when no check other than
-   `review-converged` also fails — paired with any other `FAIL` it stops
+   `review-converged` or `tests-run-locally` also fails — paired with any other `FAIL` it stops
    here like the rest, or the companion failure rides along unaddressed. A
    `branch-first FAIL` from a detached HEAD is never that case. Every other
    `FAIL` stops here — a secret-scan failure in particular must not reach
@@ -58,7 +59,9 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
    body ≤72/line, `Assisted-by:` trailer (see `@smith-style`). One concern per
    commit. Show each commit message and commit on a yes.
 4. **Push & PR** — record the review receipt for the finished commit
-   (`@smith-review/SKILL.md` "Record the receipt"), then re-run `/smith-preflight` on it
+   (`@smith-review/SKILL.md` "Record the receipt") and run the full local
+   test run that the `tests-run-locally` check names, then re-run
+   `/smith-preflight` on it
    and do NOT push on a `NO-GO`; its `review-converged` check is what
    refuses a push nobody reviewed (step 0's verdict was taken before the
    branch and commit existed, so it does not carry). Then show any commit

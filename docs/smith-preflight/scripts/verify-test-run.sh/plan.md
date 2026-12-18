@@ -11,6 +11,11 @@
   `allowed-tools` grant.
 - `tests/smith-preflight/scripts/verify-test-run.sh`: new test.
 - `evals/smith-preflight/SKILL.md/`: one behaviour case and its `eval.yaml`.
+- `smith-ship/SKILL.md`: step 0 expects a `tests-run-locally FAIL` before
+  step 4, and step 4 runs the full local test run (a `/smith-ship` starts
+  before its commit, so the new check fails there on every change).
+  `evals/smith-ship/SKILL.md/` holds its two behaviour cases;
+  `docs/smith-ship/spec.md` its requirement.
 - `docs/smith-preflight/scripts/verify-test-run.sh/`: these documents.
 
 ## Order of work
@@ -36,6 +41,8 @@
 - `sh tools/test/run.sh --all` on this branch, then
   `sh smith-preflight/scripts/verify-test-run.sh` prints
   `tests-run-locally PASS` once the change is committed.
+- The behaviour cases (`evals/smith-ship/SKILL.md/`) parse likewise and are
+  not run.
 - The behaviour case parses (`evals/smith-preflight/SKILL.md/cases/` and
   `eval.yaml`, checked as YAML). It is written and not run: running needs
   an API key the repository does not hold.

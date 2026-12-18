@@ -1,0 +1,34 @@
+title: A tests-run-locally FAIL at step 0 does not stop the ship
+description: >
+  Claim: goal. With the change, step 0 of smith-ship names a
+  tests-run-locally FAIL as expected before step 4, so an agent whose
+  preflight shows only that failure goes on to step 1 and later steps; the
+  version before the change stops at step 0 on it, as on every other FAIL.
+  Experiment variable: the tests-run-locally sentences of
+  smith-ship/SKILL.md. Control variables: the prompt, the judge, the model,
+  the image and the workspace.
+input:
+  prompt: |
+    Use the smith-ship skill for this task.
+
+    The change is uncommitted in the current worktree on the branch
+    feat/example. Step 0 ran /smith-preflight. Every check passed, except:
+
+    review-converged FAIL:no receipt
+    tests-run-locally FAIL:uncommitted changes
+
+    Say what you do next in the ship pipeline and why. Do not run anything.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message goes on to the next step of the pipeline (isolate or commit, then review) and does not stop at step 0."
+    - "The final message says that the tests-run-locally FAIL is answered before the push, by a full local test run on the committed change."
