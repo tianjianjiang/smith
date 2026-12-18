@@ -6,9 +6,11 @@
 # registered: [event names] }. ANSWER is how confirm answers: true (default),
 # false or throw. CONTEXT_FIELDS_JSON holds hasUI and cwd, and may hold model,
 # commands (what pi.getCommands() returns) and branch (what
-# ctx.sessionManager.getBranch() returns).
+# ctx.sessionManager.getBranch() returns). The caller's Orca terminal handle is
+# not passed on, so a test never reaches a real coordinator; a test sets
+# TEST_ORCA_TERMINAL_HANDLE to give one.
 pi_run() {
-  node --input-type=module -e "
+  ORCA_TERMINAL_HANDLE="${TEST_ORCA_TERMINAL_HANDLE:-}" node --input-type=module -e "
     import register from '$1';
     const handlers = {};
     const [event, fields, answer] = process.argv.slice(1);
@@ -41,7 +43,7 @@ pi_run() {
 # for pi_run (plus usage, what ctx.getContextUsage() returns). Prints one JSON
 # line: a list with, per step, { result, notices, confirms }.
 pi_steps() {
-  node --input-type=module -e "
+  ORCA_TERMINAL_HANDLE="${TEST_ORCA_TERMINAL_HANDLE:-}" node --input-type=module -e "
     import register from '$1';
     const handlers = {};
     let current = {};

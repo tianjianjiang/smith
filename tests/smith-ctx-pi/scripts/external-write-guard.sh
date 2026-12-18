@@ -7,7 +7,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 # Runs the extension against a fake pi. $1: JSON of the tool_call event,
 # $2: JSON of the context fields, $3: how confirm answers (true, false, throw).
 run() {
-  node --input-type=module -e "
+  ORCA_TERMINAL_HANDLE= node --input-type=module -e "
     import register from '$EXTENSION';
     const handlers = {};
     register({ on: (name, handler) => { handlers[name] = handler; } });
