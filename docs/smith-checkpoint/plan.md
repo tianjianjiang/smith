@@ -47,6 +47,14 @@ Checked for every change of this repository:
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
 
+## 2026-12-18: locators of 1.1.0, backend facts in smith-bm
+
+The files that change, the order and the proof are in
+[`docs/smith-bm/plan.md`](../smith-bm/plan.md). The documents of this
+folder change only in their locators into Basic-Memory (now 1.1.0, commit
+pinned, checked 2026-12-18) and in the decision record
+`adr/2026-12-06-cite-wrong-locators.md`, now `accepted`.
+
 ## 2026-12-09: loop pointers
 
 The audit rounds of `smith-checkpoint/SKILL.md` item 5 point to the

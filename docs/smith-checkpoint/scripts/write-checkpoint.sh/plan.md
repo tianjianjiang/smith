@@ -167,10 +167,12 @@ Modified:
       → `projects/sat/`; `elu-screen-analysis` → `projects/elu/`). Remove
       emptied directories.
    4. `bm project move main ~/basic-memory/main` (config + DB path only;
-      `cli/commands/project.py:991`).
+      [project.py#line=1457,1467](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/project.py#line=1457,1467)).
    5. `bm project add smith ~/basic-memory/projects/smith`, likewise `sat`
-      and `elu` (`bm project add {name} [path]`, verified in 0.22.1).
-   6. `bm reindex --full` (`cli/commands/db.py:278-286`); verify per-project
+      and `elu` (`bm project add {name} [path]`, [project.py#line=843,849](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/project.py#line=843,849); unchanged in 1.1.0, checked 2026-12-18).
+   6. `bm reindex --full` ([db.py#line=332,337](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/db.py#line=332,337), [db.py#line=343,345](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/cli/commands/db.py#line=343,345); in 1.1.0 a full
+      project-index run plus a full re-embed when semantic search is on,
+      checked 2026-12-18; 0.22.1: `cli/commands/db.py:278-286`); verify per-project
       entity counts with `sqlite3 ~/.basic-memory/memory.db` (expected
       about main 256, smith 94, sat 332, elu 131) and that `main` holds no
       `projects/<other>` rows beyond the strays moved in step 3.
@@ -221,8 +223,7 @@ Test scenarios (shim environment; `$R` = fake repository,
   mid-loop leaves a half-moved set. Per-file `mv` is atomic on one
   filesystem, every file is logged, and the primary is never overwritten.
 - `--project` on a name absent from the config fails hard ("Project not
-  found: '<name>'", `resolve_project_identifier` in
-  `api/v2/routers/project_router.py`): expected after the runbook;
+  found: '<name>'", `resolve_project_identifier`, [project_router.py#line=559,560](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/api/v2/routers/project_router.py#line=559,560), 1.1.0 checked 2026-12-18): expected after the runbook;
   before it, the tests only ever hit the shim.
 - Public repository: every message string, fixture, and doc line must avoid
   client, company, and ticket identifiers (§S9; the leak guard blocks the

@@ -183,15 +183,15 @@ naming the conflict. Where `BASIC_MEMORY_MCP_PROJECT` is set and
 `primaryProject` is unset, the system shall pass no `--project` and shall
 report the locked name.
 
-Rationale (verified 2026-09-17, basic-memory 0.22.1): the resolver honours
-the environment lock before any explicit `--project`
-(`project_resolver.py:61-67`), so passing one would make every report lie
+Rationale (basic-memory 1.1.0, checked 2026-12-18; first verified
+2026-09-17 against 0.22.1): the resolver honours the environment lock before
+any explicit `--project` ([project_resolver.py#line=52,59](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/project_resolver.py#line=52,59)), so passing one would make every report lie
 about the destination; a retired config-directory variable pointing at a
-deleted directory makes `config.py:744-748` silently create a fresh store,
-and one pointing at a surviving old directory makes `--project <name>`
-fail with "Project not found: '<name>'" (`resolve_project_identifier` in
-`api/v2/routers/project_router.py`, verified 2026-09-17 against 0.22.1 with
-`basic-memory tool read-note x --project nosuch --local`).
+deleted directory makes the config silently create a fresh store with `main`
+([config_models.py#line=957,961](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/config_models.py#line=957,961)), and one pointing at a surviving old directory makes
+`--project <name>` fail with "Project not found: '<name>'"
+(`resolve_project_identifier`, [project_router.py#line=559,560](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/api/v2/routers/project_router.py#line=559,560); checked 2026-12-18 with
+`basic-memory tool read x --project nosuch --local`).
 
 **GWT**:
 - Given `BASIC_MEMORY_CONFIG_DIR=/x` in the environment
