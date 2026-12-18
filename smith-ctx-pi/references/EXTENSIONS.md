@@ -10,7 +10,9 @@ is the pi adapter of the neutral core under `smith-guidance/scripts/lib/`
 classifies each call; for a call that is an external write it shows
 `ctx.ui.confirm` with the payload preview and lets the call run only on a
 yes. The yes is taken in pi's own dialog at the moment of the write, so no
-session history is read and a message of another agent never counts.
+session history is read and a message of another agent never counts. In an
+Orca worker's session the yes is the coordinator's exact reply to a question,
+not a dialog ("Asks in an Orca worker session").
 
 Decision per matched call:
 
@@ -183,10 +185,11 @@ question to the worker's coordinator and holds the call until the answer.
 **Worker signal.** Orca sets `ORCA_TERMINAL_HANDLE` in every terminal it
 opens, so the variable alone proves nothing. The session is a worker when
 `orca orchestration worker-list --json --terminal-state active` or
-`--terminal-state retained` (all pages) lists that handle with `liveness`
-`live` and `outcome` `in_progress`; its `dispatchId` goes into the question. No
-`orca` on the path, an unset handle, no matching entry or a failed listing
-means not a worker: the dialog, or the block without a UI, as before.
+`--terminal-state retained` (at most 20 pages of 100 per state) lists that
+handle with `liveness` `live` and `outcome` `in_progress`; its `dispatchId`
+goes into the question. No `orca` on the path, an unset handle, or no match in
+either search (a failed listing finds none, and so does a match beyond the
+20 pages) means not a worker: the dialog, or the block without a UI, as before.
 
 **Question.** One text, sent with `orca orchestration ask --options "approve
 once,decline" --wait --json --timeout-ms 1800000`; Orca routes it to the

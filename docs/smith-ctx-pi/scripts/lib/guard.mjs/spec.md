@@ -17,7 +17,8 @@ the verdict's reason, open no dialog, and, while `ctx.hasUI` is true, show one
 
 ## §ask
 
-**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is true, the frame
+**EARS**: When a guard's verdict is `ask`, the session is not an Orca worker and
+`ctx.hasUI` is true, the frame
 shall show `ctx.ui.confirm` titled `«guard»: confirm` with the reason as its
 message, let the call run on a yes, and otherwise return `block` with
 `«guard»: the command was not run: the user did not approve it.`
@@ -29,7 +30,8 @@ message, let the call run on a yes, and otherwise return `block` with
 
 ## §ask-without-ui
 
-**EARS**: When a guard's verdict is `ask` and `ctx.hasUI` is false, the frame
+**EARS**: When a guard's verdict is `ask`, the session is not an Orca worker and
+`ctx.hasUI` is false, the frame
 shall return `block` with `«guard»: «reason» No dialog is available to ask the user, so the command was not run.`, and shall try no dialog.
 
 **GWT**:
