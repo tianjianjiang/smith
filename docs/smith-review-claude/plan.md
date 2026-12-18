@@ -26,7 +26,7 @@
 
 - `sh tests/smith-review/scripts/review-receipt.sh` prints `PASS: review-receipt`; `sh tests/smith-review-claude/review-tools.sh` prints `PASS: review-tools`; run on the tree of `origin/main` plus the tests, both fail.
 - `sh tests/smith-preflight/scripts/verify-review-receipt.sh` prints `PASS: verify-review-receipt`.
-- `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review` prints nothing outside `smith-review/references/`.
+- `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review` prints nothing.
 - `sh tools/test/run.sh --all` ends with all tests passing.
 
 ## Definition of done
