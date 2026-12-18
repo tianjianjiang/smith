@@ -22,7 +22,7 @@
 - Moved text keeps its words; only connecting lines are new.
 - A receipt that `origin/main` refuses in Claude Code does not start to pass there.
 - Receipts of merged pull requests (390 to 398) are history and are not rewritten.
-- `smith-review/references/intent.md` and `spec.md` stay where they are.
+- `smith-review/references/intent.md` and `spec.md` moved to `docs/smith-review/` on 2026-12-18.
 
 ## Open questions
 
@@ -32,4 +32,3 @@ None.
 
 - A member for pi or another harness: a harness without a member names its own tools, in one sentence of `smith-review/SKILL.md`.
 - Whether a higher effort level shows the diff it read: the official pages do not say, and the rule does not depend on it.
-- Moving `smith-review/references/intent.md` and `spec.md`.

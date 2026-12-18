@@ -313,7 +313,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
 6. **Audit before writing.** After `/clear` the next session has only the
    body, the plan and what they point at; make them current, correct and
    complete first (checks and resolution rules:
-   `references/checkpoint-audit/spec.md`). Run these in order:
+   `docs/smith-checkpoint/scripts/audit-checkpoint.sh/spec.md`). Run these in order:
    1. Sync the plan file per `@smith-mode-plan/SKILL.md` Plan Sync
       Protocol: checkboxes match what is done, `<- CURRENT` moved,
       superseded tasks removed, a progress log entry added
@@ -489,7 +489,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
      backup; on a label's first checkpoint it deletes the document it
      created instead (Basic-Memory only by the permalink its write
      returned, never by title). It fails naming the backend and the
-     outcome (see `references/checkpoint-audit/spec.md`). A Basic-Memory
+     outcome (see `docs/smith-checkpoint/scripts/audit-checkpoint.sh/spec.md`). A Basic-Memory
      failure also rolls Serena back, so both backends keep the same
      entries. These verified writes are the only required success criteria
    - On Claude Code, also writes the post-`/clear` memory-restore flag via

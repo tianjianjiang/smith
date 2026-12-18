@@ -159,7 +159,7 @@ first is sent to the per-session state of
 `smith-ctx-claude/scripts/ctx-reset-state.sh`, which answers allow, block,
 dispatch or `unspecified`; the hook acts on that answer. What is sent, what
 each answer is given for, and when the older path runs:
-`smith-ctx-claude/references/auto-context-reset/spec.md` "Stop hook states".
+`docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md` "Stop hook states".
 
 Two facts that section does not hold:
 

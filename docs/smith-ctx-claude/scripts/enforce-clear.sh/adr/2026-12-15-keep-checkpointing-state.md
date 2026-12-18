@@ -12,7 +12,7 @@ superseded-by: []
 
 In the context of the state record of `smith-ctx-claude/scripts/ctx-reset-state.sh`, facing a checkpoint procedure that was abandoned and leaves the record in `checkpointing`, so that every later stop is allowed with the in-progress notice, the decision is to keep the state and its answer unchanged, and against a time limit on `checkpointing`, to achieve a checkpoint audit that no stop interrupts, accepting that an abandoned audit lets later stops through until a checkpoint is written.
 
-**Context.** The state exists so that the audit rounds of `smith-checkpoint` are not interrupted by a stop that asks for a checkpoint again (`smith-ctx-claude/references/auto-context-reset/spec.md`, "Stop hook states": `checkpointing`, stop, allow). The way out exists: the next `checkpoint-written` event moves the record to `checkpointed`, and a stop with work since then moves it back to `idle`.
+**Context.** The state exists so that the audit rounds of `smith-checkpoint` are not interrupted by a stop that asks for a checkpoint again (`docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md`, "Stop hook states": `checkpointing`, stop, allow). The way out exists: the next `checkpoint-written` event moves the record to `checkpointed`, and a stop with work since then moves it back to `idle`.
 
 **Decision drivers.** Never interrupt a live audit; the least change; no new field.
 
