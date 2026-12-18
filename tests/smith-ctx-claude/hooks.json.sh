@@ -31,13 +31,19 @@ missing_scripts() {
 
 # §one-file: every script of the README hooks table is registered
 table_scripts() {
-  grep '^| `' "$ROOT/README.md" | grep -o '`smith-[a-z-]*/scripts/[A-Za-z0-9_./-]*\.\(mjs\|sh\)`' | tr -d '`' | sort -u
+  grep '^| `' "$ROOT/README.md" | grep -o '`smith-[a-z-]*/scripts/[A-Za-z0-9_./-]*\.\(mjs\|sh\)' | tr -d '`' | sort -u
 }
-registered="$(scripts_of "$HOOKS")"
-for script in $(table_scripts); do
-  stem="${script%.*}"
-  printf '%s\n' "$registered" | grep -q -F -e "$stem." || fail "README lists $script but hooks.json registers no script of that name"
-done
+# Prints each script of the table that the hooks file $1 does not register.
+unregistered_table_scripts() {
+  registered="$(scripts_of "$1")"
+  for script in $(table_scripts); do
+    stem="${script%.*}"
+    printf '%s\n' "$registered" | grep -q -F -e "$stem." || echo "$script"
+  done
+}
+unregistered="$(unregistered_table_scripts "$HOOKS")"
+[ -z "$unregistered" ] || fail "README lists scripts that hooks.json does not register: $unregistered"
+table_scripts | grep -q 'skill-lint.mjs' || fail "the README table cell with arguments (skill-lint.mjs --hook) was not read"
 
 # §plugin-root
 bad="$(commands_of "$HOOKS" | grep -v '"\${CLAUDE_PLUGIN_ROOT}/' || true)"
@@ -60,6 +66,9 @@ jq '.hooks.Stop[0].hooks += [{"type":"command","command":"node \"${CLAUDE_PLUGIN
 missing="$(missing_scripts "$SCRATCH/retired.json")"
 [ "$missing" = "smith-ctx-claude/scripts/retired-script.mjs" ] || fail "an entry for a retired script must be named, got: $missing"
 
+jq 'del(.hooks.PostToolUse[] | select(.hooks[0].command | contains("skill-lint.mjs")))' "$HOOKS" > "$SCRATCH/without-lint.json"
+[ "$(unregistered_table_scripts "$SCRATCH/without-lint.json")" = "smith-ctx-claude/scripts/skill-lint.mjs" ] || fail "a README script whose handler is removed must be named, got: $(unregistered_table_scripts "$SCRATCH/without-lint.json")"
+
 # §no-repeat
 repeated="$(jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher // "") as $matcher | .hooks[] | "\($event)|\($matcher)|\(.command)"' "$HOOKS" | sort | uniq -d)"
 [ -z "$repeated" ] || fail "a handler is registered twice: $repeated"
@@ -79,9 +88,10 @@ awk '/^### Remove earlier entries$/ { in_section = 1 } in_section && /^```jq$/ {
 [ -s "$FILTER_FILE" ] || fail "HOOKS.md holds no cleanup filter under "Remove earlier entries""
 jq -f "$FILTER_FILE" "$FIXTURE" > "$SCRATCH/cleaned.json" || fail "the cleanup filter fails on the fixture"
 [ "$(jq -r '.theme' "$SCRATCH/cleaned.json")" = dark ] || fail "the cleanup must keep a key outside hooks"
-[ "$(jq '[.hooks[][].hooks[].command | select(test("smith-[a-z-]+/scripts/"))] | length' "$SCRATCH/cleaned.json")" = 0 ] || fail "the cleanup must remove every smith handler"
+[ "$(jq '[.hooks[][].hooks[].command | select(test("(^|[/ \"\\u0027])smith-[a-z-]+/scripts/"))] | length' "$SCRATCH/cleaned.json")" = 0 ] || fail "the cleanup must remove every smith handler"
 [ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$SCRATCH/cleaned.json")" = "other-tool hook claude" ] || fail "the cleanup must keep another tool's handler in the same group"
 [ "$(jq -r '.hooks.Notification[0].hooks[0].command' "$SCRATCH/cleaned.json")" = "notify-tool" ] || fail "the cleanup must keep an unrelated event"
+[ "$(jq -r '.hooks.Notification[0].hooks[1].command' "$SCRATCH/cleaned.json")" = "node /opt/acme-smith-helper/scripts/notify.mjs" ] || fail "the cleanup must keep a handler whose path only contains a smith folder name inside another name"
 [ "$(jq '[.hooks[][] | select(.hooks | length == 0)] | length' "$SCRATCH/cleaned.json")" = 0 ] || fail "the cleanup must leave no empty group"
 [ "$(jq '.hooks | has("Stop")' "$SCRATCH/cleaned.json")" = false ] || fail "the cleanup must drop an event whose groups are all gone"
 

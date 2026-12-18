@@ -26,7 +26,8 @@
     "Notification": [
       {
         "hooks": [
-          { "type": "command", "command": "notify-tool" }
+          { "type": "command", "command": "notify-tool" },
+          { "type": "command", "command": "node /opt/acme-smith-helper/scripts/notify.mjs" }
         ]
       }
     ]

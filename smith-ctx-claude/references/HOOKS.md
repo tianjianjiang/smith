@@ -1572,7 +1572,7 @@ and keeps all else.
 ```jq
 .hooks |= (
   map_values(
-    map(.hooks |= map(select((.command // "") | test("smith-[a-z-]+/scripts/") | not)))
+    map(.hooks |= map(select((.command // "") | test("(^|[/ \"'])smith-[a-z-]+/scripts/") | not)))
     | map(select(.hooks | length > 0))
   )
   | with_entries(select(.value | length > 0))
@@ -1583,9 +1583,14 @@ In the profile's config folder, keep a backup, write the result beside the
 file, read the difference, then move it into place:
 
 ```shell
-cp settings.json settings.json.before-smith-hooks
-jq -f «path of cleanup.jq» settings.json > settings.json.new
+cp settings.json settings.json.before-smith-hooks && jq -f «path of cleanup.jq» settings.json > settings.json.new
 diff settings.json settings.json.new
+```
+
+Move it into place only when both commands above succeeded and the difference
+shows only smith handlers removed:
+
+```shell
 mv settings.json.new settings.json
 ```
 

@@ -93,8 +93,19 @@ Decision per `bash` call:
 
 **Recovery when a guard misfires.** A handler that throws blocks the call
 (pi's default for `tool_call`), so a bug in a guard can block every call it
-matches. Edit the `extensions` entry out of the user-level settings and run
-`/reload`, or start pi with `pi -ne` (no extensions), then repair the file.
+matches. Exclude the one guard in the package entry of the user-level settings
+and run `/reload`, or start pi with `pi -ne` (no extensions), then repair the
+file:
+
+```json
+{ "source": "«primary checkout»", "extensions": ["-smith-ctx-pi/scripts/«guard».mjs"] }
+```
+
+Pi then loaded the other nineteen extensions (checked with pi 1.10.0 in a
+scratch agent folder); `-«path»` excludes one exact path
+(https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md,
+"Select package resources"). A guard still named by path in the `extensions`
+setting is removed from that list instead.
 
 **Install**: see "Install". Each guard of this skill is its own file, loaded by
 the one pattern.
