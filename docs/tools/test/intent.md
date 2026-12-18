@@ -322,8 +322,9 @@ a scratch folder; four skill scripts that the tests start.
   status 144 of the wrapper that started it, was seen once and not traced.
   The suspected cause, that the evaluation sends a termination signal twice to
   a process id that may have been reused, cannot happen while the process is a
-  child of the sending shell that has not been waited for. Repeated runs on
-  2026-12-18 are recorded in `plan.md` "Risks" of this section.
+  child of the sending shell that has not been waited for. Five repeated runs
+  on 2026-12-18 did not show it (`plan.md` "Risks" of this section), so it
+  stays an untraced limit.
 
 ### Out of scope
 

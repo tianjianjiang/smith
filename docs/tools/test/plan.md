@@ -700,8 +700,11 @@ on `origin/main` ea65bb59.
   file aside with a bare `mktemp -d` would fail it.
 - An unexplained termination signal stopped two earlier runs of the behaviour
   evaluation. The evaluation sends TERM twice to one child it has not waited
-  for, so the process id cannot belong to another process; no code changes
-  unless a repeated run reproduces the signal.
+  for, so the process id cannot belong to another process. Five runs of
+  `tests/smith-skills/scripts/behaviour-eval.sh` on 2026-12-18, beside other
+  suites, showed no stray signal; four passed and one failed its "interrupt
+  twice" case, whose 5-second limit for the runner to exit is too short under
+  load. The signal stays untraced, and no code changed for it.
 - `tools/test/run.sh` is also changed by an open pull request (#572); the one
   that lands second rebases onto the other.
 
