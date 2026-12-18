@@ -1,0 +1,75 @@
+# Plan: automatic registration of the Claude Code hooks
+
+> What is asked for, in `intent.md`; what must hold, in `spec.md`; the
+> decisions, in `adr/`.
+
+## Files that change
+
+- `smith-ctx-claude/hooks.json` (new): every hook handler, from the entries
+  the profiles hold today, with `${CLAUDE_PLUGIN_ROOT}` paths and with
+  `link-worktree-memories.sh` added.
+- `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (new).
+- `tests/smith-ctx-claude/hooks.json.sh` (new) and the fixture
+  `tools/test/fixtures/smith-ctx-claude/hooks.json/settings.json` (new).
+- `smith-ctx-claude/references/HOOKS.md`: "Registration" says how the plugin is
+  installed and how earlier manual entries are removed; the single JSON block
+  that duplicated the registration leaves.
+- The statements that registration is manual or user-global, which the change
+  makes wrong: `README.md` "Hooks", `smith-ctx-claude/REFERENCE.md`,
+  `smith-ctx-claude/SKILL.md`, `smith-git/SKILL.md`,
+  `smith-git/references/HOOKS.md`, `smith-standards/references/HOOKS.md`,
+  `smith-serena/references/HOOKS.md`, `smith-mode-plan-claude/references/HOOKS.md`
+  and `smith-tools/SKILL.md`.
+- `docs/smith-ctx-claude/hooks.json/`: these documents.
+
+## Order of work
+
+1. Commit these documents.
+2. Write `tests/smith-ctx-claude/hooks.json.sh` with its fixture; run it; it
+   fails because `hooks.json` and the manifests do not exist.
+3. Add `hooks.json` and the two manifests until the test passes.
+4. Change the texts listed above.
+5. Run the repository's test runner and `claude plugin validate`.
+6. Ship with `/smith-ship`.
+
+## Risks
+
+- A guard behaves differently when its path starts at the plugin root instead of
+  at a home folder. Checked once in a scratch plugin root: a model-less run of
+  `claude -p` with the plugin loaded ran seven hooks once each, from the
+  checkout path.
+- Claude Code could load a plugin from two places and run each hook twice
+  (https://github.com/anthropics/claude-code/issues/24115, closed as not
+  planned and locked). A marketplace added from a local path was observed to run
+  a hook once; the ADR records the check, and a profile that sees a hook twice
+  has an earlier manual entry left, which the cleanup removes.
+- A profile that keeps both its earlier manual entries and the plugin runs every
+  hook twice; the cleanup in `HOOKS.md` is the remedy and is shown before use.
+- `plugin.json` without a `version` makes Claude Code take the commit as the
+  version, so a copy in its cache is replaced when the commit changes; the
+  plugin itself runs from the checkout.
+- The `timeout` values that read like milliseconds are carried over unchanged.
+
+## Proof
+
+- `sh tests/smith-ctx-claude/hooks.json.sh` prints `PASS: hooks.json`; before the
+  files exist it fails.
+- `claude plugin validate .` at the repository root exits 0 and lists 44
+  `hooks:` lines, one per handler.
+- In a scratch plugin root, `claude plugin marketplace add «checkout»` and
+  `claude plugin install smith-hooks@smith` succeed, and
+  `claude -p … --debug-file «file»` shows each plugin hook that fired exactly
+  once.
+- `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+## Definition of done
+
+What the repository requires of every change:
+
+- Formatters, linters and tests pass (`smith-dev/SKILL.md`, "Code Quality").
+- `/smith-preflight` gives GO (`smith-preflight/SKILL.md`).
+- `/smith-review` reports converged and its receipt is recorded
+  (`smith-review/SKILL.md`, steps 5 and 6).
+- Commit messages, branch name and pull request body follow
+  `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
+- This plan matches what was built.
