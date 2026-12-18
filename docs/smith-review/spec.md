@@ -185,12 +185,12 @@ The requirements `§test-only-paths` and `§test-only-not-wider` are withdrawn (
 
 ## 2026-09-08: moved from `smith-review/references/spec.md`
 
-## Spec: Multi-round code review effort level control
+### Spec: Multi-round code review effort level control
 Status: approved. Based on: `smith-review/references/intent.md`
 
-### Requirements
+#### Requirements
 
-#### Functional Requirements
+##### Functional Requirements
 
 **FR1**: `smith-review/SKILL.md` MUST instruct using `/code-review low` in all convergence rounds
 - Location: Procedure § Full automated pass (after existing text)
@@ -208,7 +208,7 @@ Status: approved. Based on: `smith-review/references/intent.md`
 - Location: After "Spawning: scope and tools", before "Contract template"
 - Three rules: single instance, low effort, cost guard strategy
 
-#### Non-Functional Requirements
+##### Non-Functional Requirements
 
 **NFR1**: Preserve review signal quality
 - Low effort must still catch high-confidence bugs
@@ -222,9 +222,9 @@ Status: approved. Based on: `smith-review/references/intent.md`
 - Use official effort level names: `low`, `medium`, `high`, `xhigh`, `max`, `ultra`
 - Reference: https://code.claude.com/docs/en/code-review-local (retrieved 2026-11-10)
 
-### Design
+#### Design
 
-#### File Modifications
+##### File Modifications
 
 **smith-review/SKILL.md**:
 ```markdown
@@ -266,7 +266,7 @@ When spawning review tools in an iterative convergence loop (e.g.,
    with LOW effort.
 ```
 
-#### Design Decisions
+##### Design Decisions
 
 **D1**: All rounds use low effort (not just subsequent rounds)
 - Rationale: User confirmed strategy 2026-09-07
@@ -284,7 +284,7 @@ When spawning review tools in an iterative convergence loop (e.g.,
 - Rationale: Extends spawning guidance with review-specific discipline
 - Maintains logical flow: general spawning → review-specific → contract template
 
-### Dependencies
+#### Dependencies
 
 **External**:
 - Claude Code bundled skill `/code-review`
@@ -300,7 +300,7 @@ When spawning review tools in an iterative convergence loop (e.g.,
 - `smith-ship/SKILL.md` (references smith-review, no changes)
 - `smith-automation/SKILL.md` (references smith-review, no changes)
 
-### Acceptance Criteria
+#### Acceptance Criteria
 
 **AC1**: `grep -n "effort\|/code-review low" smith-review/SKILL.md` returns new guidance
 **AC2**: `grep -n "Multi-Round Review Discipline" smith-subagents/SKILL.md` returns new section
@@ -308,13 +308,13 @@ When spawning review tools in an iterative convergence loop (e.g.,
 **AC4**: Existing convergence criteria in smith-review unchanged
 **AC5**: No reduction in tool coverage (all applicable tools still required)
 
-### Evidence Base
+#### Evidence Base
 
 - [Review locally with /code-review - Claude Code Docs](https://code.claude.com/docs/en/code-review-local) (retrieved 2026-11-10)
   - Documents effort levels `low` through `max`, plus `ultra`; `xhigh` per https://code.claude.com/docs/en/model-config#adjust-effort-level
   - "At `low`, the review reports the findings it's most confident in, so you see fewer false positives."
 
-### Impact
+#### Impact
 
 **Expected benefit**: Significant cost reduction in multi-round review loops (exact % unmeasured)
 **Risk**: Low (shallow effort still catches high-confidence bugs per official docs)

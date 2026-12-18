@@ -157,11 +157,11 @@ structure.
 
 ## 2026-11-23: moved from `smith-ctx-claude/references/auto-context-reset/intent.md`
 
-## Intent: One continuation per checkpoint for the automatic context reset
+### Intent: One continuation per checkpoint for the automatic context reset
 
 Status: draft.
 
-### Problem
+#### Problem
 
 When a Claude Code session nears its context limit, the automatic context
 reset asks it to save a checkpoint and hands the work to a new session. The
@@ -180,7 +180,7 @@ the session sees three failures:
 The earlier session is also never told, in a way it reads, that its work has
 moved, so it carries on.
 
-### Proposed outcome
+#### Proposed outcome
 
 - A checkpoint's checks finish without the session being interrupted or
   asked again.
@@ -191,20 +191,20 @@ moved, so it carries on.
 - Each checker of a checkpoint sees only what it is meant to see.
 - The same situation always gets the same answer from the reset.
 
-### Affected users and systems
+#### Affected users and systems
 
 - People who run long Claude Code sessions with the automatic context reset,
   in every profile that uses it.
 - The checkpoint procedure and the automatic context reset of this
   repository.
 
-### Constraints
+#### Constraints
 
 - Restoring a session after a manual reset keeps working as it does now.
 - Setting it up in a profile stays as it is now.
 - No new dependency.
 
-### Correction of 2026-12-07
+#### Correction of 2026-12-07
 
 After the change merged (pull request 385), parts of `plan.md` and `spec.md`
 still read as if it were in review, one check of `plan.md` matched an
@@ -213,7 +213,7 @@ settled, three counts of recorded writes were left unexplained, and two
 behaviours of `enforce-clear.sh` were not stated. `plan.md` ends with the
 section that corrects them.
 
-### Open questions
+#### Open questions
 
 - When two stops of one session overlap, can both start a background
   session? Yes by reading the code; decided and fixed in "Update of
@@ -231,7 +231,7 @@ section that corrects them.
 - The older path of `smith-ctx-claude/scripts/enforce-clear.sh` is kept:
   `docs/smith-ctx-claude/scripts/enforce-clear.sh/adr/2026-12-15-keep-older-path.md`.
 
-### Out of scope
+#### Out of scope
 
 Each of these was found done or false at `origin/main` and is not built:
 

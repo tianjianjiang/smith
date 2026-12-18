@@ -131,10 +131,10 @@ A member for another harness.
 
 ## 2026-09-08: moved from `smith-review/references/intent.md`
 
-## Intent: Multi-round code review effort level control
+### Intent: Multi-round code review effort level control
 Author: Mike Tian-Jian Jiang. Status: approved.
 
-### Problem
+#### Problem
 Multi-round convergence code reviews (`@smith-review`, `/smith-ship`) 
 accumulate high costs because each round runs review tools 
 (`/code-review`, `pr-review-toolkit:review-pr`) at default effort levels. 
@@ -145,7 +145,7 @@ lack explicit guidance on:
 
 This affects: development teams using smith skills for PR quality gates.
 
-### Proposed outcome
+#### Proposed outcome
 `smith-review/SKILL.md` and `smith-subagents/SKILL.md` explicitly instruct:
 - Use `/code-review low` in all convergence rounds
 - For `pr-review-toolkit:review-pr`, explicitly include "use low effort level" in spawn prompt (explicit statement ensures consistent effort level)
@@ -154,7 +154,7 @@ This affects: development teams using smith skills for PR quality gates.
 Engineers see significant cost reduction in multi-round review loops while 
 maintaining convergence quality.
 
-### Affected users and systems
+#### Affected users and systems
 **Files to modify:**
 - `smith-review/SKILL.md` (Procedure § Full automated pass — add effort level guidance)
 - `smith-subagents/SKILL.md` (new section: Multi-Round Review Discipline)
@@ -167,11 +167,11 @@ maintaining convergence quality.
 **End users:**
 - Engineers running `/smith-review` or `/smith-ship` with multiple iterations
 
-### Constraints
+#### Constraints
 - Must preserve review signal quality (low effort still catches high-confidence bugs)
 - Cannot reduce tool coverage (still run all applicable tools, just once each at low effort)
 - Must align with Claude Code's `/code-review` effort levels (low/medium/high/xhigh/max/ultra per official docs; xhigh is model-dependent)
 - All rounds use low effort (strategy confirmed 2026-09-07)
 
-### Open questions
+#### Open questions
 None.

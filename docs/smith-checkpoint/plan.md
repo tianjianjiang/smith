@@ -95,9 +95,9 @@ receipt.
 
 ## 2026-09-08: moved from `smith-checkpoint/references/plan.md`
 
-## Fix smith-checkpoint's over-strict token budget
+### Fix smith-checkpoint's over-strict token budget
 
-### Context
+#### Context
 
 Mike observed that `smith-checkpoint` "almost always over summarize/trim/truncate,"
 undermining its own stated purpose: "faithful and complete handover between
@@ -136,7 +136,7 @@ convention this agentskills.io-compliant repo already uses for skills'
 durable supplementary docs (e.g. `smith-sdlc/references/PLAYBOOK.md`,
 `smith-mode-plan-claude/references/HOOKS.md`).
 
-### Files that change
+#### Files that change
 
 - `smith-checkpoint/references/intent.md` — new. Problem/outcome/affected
   systems/constraints per the `smith-sdlc` intent template
@@ -171,7 +171,7 @@ an unrelated, already-reasonable line-count guard, not a token-budget
 mechanism) or to `scripts/tests/write-checkpoint.test.sh` (confirmed via
 grep: no test asserts on the exact warning wording).
 
-### Order of work
+#### Order of work
 
 1. Write `smith-checkpoint/references/intent.md`.
 2. Write `smith-checkpoint/references/spec.md`.
@@ -188,7 +188,7 @@ grep: no test asserts on the exact warning wording).
    already covered by "actually fix it," push is not, so ask before
    pushing.
 
-### Risks
+#### Risks
 
 - Loosening the budget language could regress toward the *other* failure
   mode (bloated, unfocused checkpoints) if "completeness wins" is read as
@@ -200,7 +200,7 @@ grep: no test asserts on the exact warning wording).
   edited `SKILL.md`/`write-checkpoint.sh` text, not just by narrative
   description, so the contract is checkable later.
 
-### Proof
+#### Proof
 
 - `write-checkpoint.sh`'s test suite passes unchanged (`scripts/tests/write-checkpoint.test.sh`).
 - Manual re-read of the edited `SKILL.md` and `write-checkpoint.sh` sections

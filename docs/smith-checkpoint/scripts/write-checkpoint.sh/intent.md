@@ -90,11 +90,11 @@ limitation in its "Other known limitations".
 
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/intent.md`
 
-## Intent: Never lose or misplace checkpoint state
+### Intent: Never lose or misplace checkpoint state
 
 Author: Mike Tian-Jian Jiang (a.k.a. Chiang, Tien Chien). Status: accepted.
 
-### Problem
+#### Problem
 
 A `/smith-checkpoint` run can leave its state somewhere the next session
 cannot find, or lose it outright, in five ways (all measured 2026-09-16 on
@@ -128,7 +128,7 @@ the author's machine):
    2026-09-10 test runs; `on-session-clear.sh` scans all of them on every
    `/clear`.
 
-### Proposed outcome
+#### Proposed outcome
 
 - One Basic-Memory config (`~/.basic-memory/config.json`) holding four
   projects with disjoint paths: `main` -> `~/basic-memory/main` (personal
@@ -149,7 +149,7 @@ the author's machine):
   target another Serena project, and its tests run under an isolated
   `CLAUDE_CONFIG_DIR`.
 
-### Affected users and systems
+#### Affected users and systems
 
 - `smith-checkpoint` (`SKILL.md`, `scripts/write-checkpoint.sh`,
   `scripts/tests/write-checkpoint.test.sh`), used by every session that
@@ -163,7 +163,7 @@ the author's machine):
   outside this repository; the migration is a documented manual runbook
   (`plan.md`, "Order of work" step 0), not code in this change.
 
-### Constraints
+#### Constraints
 
 - No client, company, or ticket identifiers in any committed file (public
   repository; enforced by the local leak guard).
@@ -179,7 +179,7 @@ the author's machine):
   and the stranded worktree memories after relocation are separate manual
   steps needing their own explicit approval.
 
-### Open questions
+#### Open questions
 
 None outstanding. Resolved with the author on 2026-09-16 and 2026-09-17:
 store selection is a configuration question, not a client-folder question;

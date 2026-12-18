@@ -210,7 +210,7 @@ successor is recorded.
 
 ## 2026-11-23: moved from `smith-ctx-claude/references/auto-context-reset/spec.md`
 
-## Spec: Checkpoint audit that never ends a turn, and one continuation per checkpoint
+### Spec: Checkpoint audit that never ends a turn, and one continuation per checkpoint
 
 Source: `intent.md` in this directory. Status: revision 4, approved by the
 owner as a whole on 2026-11-20; the Open questions are not covered by that
@@ -221,7 +221,7 @@ adopted on 2026-11-20. That spec's job runtime, `worker-job.sh` with detached
 jobs, heartbeats, waiter leases and bounded joins, is deferred until a
 measured need.
 
-### Objective
+#### Objective
 
 Users are the main thread of a Claude Code session that reaches the context
 threshold, and the owner who reads its outcome. Success:
@@ -233,7 +233,7 @@ threshold, and the owner who reads its outcome. Success:
 - A checkpoint that no tool call has followed is continued by exactly one
   background session, and the earlier session is told so.
 
-### Capability map
+#### Capability map
 
 | Module id | Responsibility | Depends on | Owner |
 |---|---|---|---|
@@ -249,7 +249,7 @@ Build order: `role-catalog`, then `process-worker-runtime`, then
 `checkpoint-audit`, then `vet-panel`, then the rest. The worker-pool rule is
 `~/basic-memory/main/research/agent-scheduling-2026-11-09/candidate-generic-worker-pool.md.txt`.
 
-### Why the turn must not end
+#### Why the turn must not end
 
 Two designs that let the main thread end turns while background checkers ran
 were reviewed adversarially and failed: a Stop hook cannot tell a waiting
@@ -274,7 +274,7 @@ rounds ran up to about twenty-one minutes,
 ten-minute default ceiling, and raising the ceiling widens it for every
 command of a profile.
 
-### Roles and blinding
+#### Roles and blinding
 
 The labels single, double and triple blind are not used; each role is defined
 by what it is given, what it is kept from, which bias that prevents, and the
@@ -296,7 +296,7 @@ The AGGREGATOR follows the owner's comparison of an aggregating subagent to
 `~/.claude/plans/i-usually-ask-for-cached-pearl.md:1519`;
 applying it to the checkpoint is new and needs approval.
 
-### Audit runner
+#### Audit runner
 
 `smith-checkpoint/scripts/run-audit-round.sh «body» «plan» «expected» «worktree» «base ref» «record dir» «deadline»`,
 not written yet. Starting it with `worker-job.sh start` and joining it with
@@ -323,7 +323,7 @@ as subagents.
 - Outside Claude Code, or when `claude` is missing, SKILL keeps its inline
   path and the body records "double-blind audit not run: «reason»".
 
-### Stop hook states
+#### Stop hook states
 
 | State | Event | Condition | Action | Outcome code | Next state |
 |---|---|---|---|---|---|
@@ -435,7 +435,7 @@ existing codes and checks of the older path: `SMITH_CTX_TRANSCRIPT_UNREADABLE`,
 `SMITH_CTX_CONTEXT_UNMEASURED`, `SMITH_CTX_TRANSCRIPT_FORMAT_UNKNOWN` and
 `SMITH_CTX_PENDING_RELOAD_MISSING`.
 
-### Outcome codes
+#### Outcome codes
 
 Each code is a type, matched by the code and never by its wording, written in
 full with its module prefix, as `[«code»]` at the start of one channel, and
@@ -460,7 +460,7 @@ carry such a prefix.
 | `SMITH_CTX_CHECKPOINT_IN_PROGRESS` | notice | `systemMessage` | new, approved |
 | `SMITH_JOB_` codes of `smith-ctx-claude/references/process-worker-runtime/spec.md` on branch `feat/worker-job-runtime` | outcome or error | `worker-job.sh join` output | new, approved; deferred with the job runtime |
 
-### Decisions
+#### Decisions
 
 - **A checkpoint is out of date when a tool call follows its write.**
   "Stop hook states" defines what counts. A wrong answer costs one extra
@@ -534,7 +534,7 @@ carry such a prefix.
   that exist at `daf6c36` are untouched. Decided by the owner on
   2026-11-22.
 
-### Project structure
+#### Project structure
 
 - `smith-ctx-claude/scripts/ctx-reset-state.sh`: the states above, the
   write time and the `unspecified` answer
@@ -574,7 +574,7 @@ carry such a prefix.
   spawns; and the job runtime, `smith-ctx-claude/scripts/worker-job.sh` with
   `smith-ctx-claude/scripts/tests/worker-job.test.sh`
 
-### Testing strategy
+#### Testing strategy
 
 - Tests first, run red, not edited by the implementation; a later change
   needs the owner's yes.
@@ -597,7 +597,7 @@ carry such a prefix.
   records `stop-transcript-tool-calls.background.json` and
   `stop-transcript-tool-calls.print.json`, five sessions each.
 
-### Boundaries
+#### Boundaries
 
 - Always: tests first; codes from the one table; records durable with SHA-256.
 - Ask first: an edit to an existing test assertion; any profile's
@@ -605,7 +605,7 @@ carry such a prefix.
 - Never: a transcript as checker input; an MCP server in a checker; a client
   or employer term in this public repository.
 
-### Success criteria
+#### Success criteria
 
 - Every state-table, fault and runner test passes, and both suites pass.
 - A live checkpoint at the threshold finishes all its rounds inside tool calls,
@@ -613,13 +613,13 @@ carry such a prefix.
   `write-checkpoint.sh` other than `SMITH_CTX_CHECKPOINT_IN_PROGRESS`, and starts exactly
   one background session.
 
-### Cases stated on 2026-12-07
+#### Cases stated on 2026-12-07
 
 These state what `smith-ctx-claude/scripts/enforce-clear.sh` does at
 `origin/main`; none is a new decision. Each is carried out by a case of
 `tests/smith-ctx-claude/scripts/enforce-clear.sh`.
 
-#### §exit-marker-continuation-stop
+##### §exit-marker-continuation-stop
 
 **EARS**: When a continuation stop (`stop_hook_active` true) arrives in
 `checkpointed`, with a tool call after the write, at or above the threshold,
@@ -638,7 +638,7 @@ and allow the stop with no output; it shall not ask for a new checkpoint.
   continuation stop of a checkpoint a tool call followed, with this
   session's exit marker, resets the record and is allowed silently").
 
-#### §exit-marker-other-stop
+##### §exit-marker-other-stop
 
 **EARS**: When a stop with `stop_hook_active` false arrives and the exit
 marker of this session exists, the hook shall allow it with no output before
@@ -651,7 +651,7 @@ the state is asked, so the record is unchanged.
   (case "a stop other than a continuation stop, with this session's exit
   marker, is allowed before the state is asked").
 
-#### §transcript-line-not-json
+##### §transcript-line-not-json
 
 **EARS**: When a line of the transcript is not JSON, the hook shall skip it
 when it looks for tool calls after the write, and the other lines shall
@@ -668,7 +668,7 @@ still decide whether the session worked.
   `TOOL_CALL_AFTER_THE_WRITE` in `enforce-clear.sh`, which reads each line
   with `fromjson?`.
 
-#### §erase-scan-in-code-calls
+##### §erase-scan-in-code-calls
 
 **EARS**: When tracked code, that is a `.sh`, `.bash`, `.mjs`, `.js`, `.cjs`
 or `.py` file or a file that starts with `#!`, holds an in-code erasing call
@@ -687,7 +687,7 @@ reason.
   `unlink-sync`, `rmdir-sync`, `os-remove` and `os-removedirs` of
   `smith-ctx-claude/scripts/tests/fixtures/erasing-calls/planted.tsv`).
 
-### Open questions
+#### Open questions
 
 - Must `claude -p` worker processes appear in the spawn ledger that
   `/smith-preflight` reads through

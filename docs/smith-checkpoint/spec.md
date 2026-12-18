@@ -66,9 +66,9 @@ same scenarios, and "the test" in the scenarios above reads "the command".
 
 ## 2026-09-08: moved from `smith-checkpoint/references/spec.md`
 
-## smith-checkpoint token budget — Spec (the contract)
+### smith-checkpoint token budget — Spec (the contract)
 
-### §budget-is-a-guideline
+#### §budget-is-a-guideline
 
 **EARS (Easy Approach to Requirements Syntax)**: While drafting a checkpoint
 body, the drafting agent shall treat ~400 tokens as a non-binding starting
@@ -81,7 +81,7 @@ aim, not a ceiling.
   anchors, PR/commit references, open follow-ups) even if the body exceeds
   ~400 tokens
 
-### §completeness-takes-precedence
+#### §completeness-takes-precedence
 
 **EARS**: If capturing all durable content would exceed the token
 guideline, the system shall treat completeness as the binding requirement
@@ -93,7 +93,7 @@ and the token count as secondary.
 - When the agent drafts the body
 - Then the durable fact is kept and the token aim is exceeded
 
-### §warning-stays-non-blocking
+#### §warning-stays-non-blocking
 
 **EARS**: When a checkpoint body exceeds ~1600 bytes, the system shall
 print an informational stderr message and shall not truncate, summarize,
@@ -105,7 +105,7 @@ or block the write.
 - Then a stderr note is printed and the full body is still written to both
   backends unmodified
 
-### §durable-scoping-unchanged
+#### §durable-scoping-unchanged
 
 **EARS**: The system shall continue to exclude transient chatter and
 repo/git-recorded facts from the checkpoint body, unaffected by this

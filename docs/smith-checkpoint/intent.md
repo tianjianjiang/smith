@@ -55,11 +55,11 @@ objective anchors. The intent is in
 
 ## 2026-09-08: moved from `smith-checkpoint/references/intent.md`
 
-## Intent: Fix smith-checkpoint's over-strict token budget
+### Intent: Fix smith-checkpoint's over-strict token budget
 
 Author: Mike Tian-Jian Jiang (a.k.a. Chiang, Tien Chien). Status: implemented.
 
-### Problem
+#### Problem
 
 `smith-checkpoint/SKILL.md:27` states a hard-sounding "Target: <400 tokens
 per checkpoint body," repeated in Procedure step 4 (`SKILL.md:112-113`).
@@ -74,13 +74,13 @@ completeness requirement: a checkpoint is "not successful until all three
 backend writes succeed" (`SKILL.md:153`), and the skill's stated mission is
 to "capture what would otherwise be lost across sessions" (`SKILL.md:10`).
 
-### Proposed outcome
+#### Proposed outcome
 
 Reword the budget language so completeness is the explicit, binding
 requirement and the token figure is a non-blocking starting aim. No code
 behavior changes — the warning already only warns.
 
-### Affected users and systems
+#### Affected users and systems
 
 - `smith-checkpoint` skill (`SKILL.md`, `scripts/write-checkpoint.sh`) —
   used by any Claude Code session running `/smith-checkpoint`, invoked
@@ -89,7 +89,7 @@ behavior changes — the warning already only warns.
 - Every future session's post-`/clear` or post-restart handover quality
   depends on this.
 
-### Constraints
+#### Constraints
 
 - Must not regress the existing "durable only" scoping (`SKILL.md:18-23`)
   or "use references, not content duplication" format rules
@@ -97,7 +97,7 @@ behavior changes — the warning already only warns.
 - Must not turn the warning into a hard block; the script's job is to warn,
   not enforce.
 
-### Open questions
+#### Open questions
 
 None outstanding — resolved via `AskUserQuestion` with Mike: budget
 direction is "soft guideline, completeness wins"; SDLC artifacts for this

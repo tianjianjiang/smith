@@ -83,12 +83,12 @@ every change: tests pass, secret scan clean, `/smith-review` converged,
 
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/plan.md`
 
-## Plan: Checkpoint state integrity (from intent.md 2026-09-17)
+### Plan: Checkpoint state integrity (from intent.md 2026-09-17)
 
 Locators below refer to `main` at 91d9dd7 (last `smith-checkpoint` change
 #269) and are the *before* state.
 
-### Files that change
+#### Files that change
 
 New:
 - `smith-checkpoint/references/checkpoint-state-integrity/intent.md`,
@@ -147,7 +147,7 @@ Modified:
   `REFERENCE.md:372,413`, `skill-triggers.json:37`) — separate change per
   the recorded decision; not touched here.
 
-### Order of work
+#### Order of work
 
 0. **Basic-Memory migration runbook** (manual, outside the repository, run
    by the author with no `BASIC_MEMORY_*` variables exported; each step
@@ -215,7 +215,7 @@ Test scenarios (shim environment; `$R` = fake repository,
 | T9 | success from `$W` | Reload lines: `- Serena: $R/.serena/memories/<label>.md`, `- Basic-Memory: <permalink> (project: smith, folder: …)`, `- Worktree: $W (branch wt) — resume with EnterWorktree path=$W`, `- Reload flag: <path>` |
 | T10 | whole file | no flag under `~/.claude/plans` names the suite's temporary directory; `$SHIM/claude-home/plans` holds at least one flag, and at least one names it |
 
-### Risks
+#### Risks
 
 - Relocation moves files on disk before any backend write; a crash
   mid-loop leaves a half-moved set. Per-file `mv` is atomic on one
@@ -231,7 +231,7 @@ Test scenarios (shim environment; `$R` = fake repository,
   spaces; the existing 34 scenarios are the regression net.
 - The runbook is manual and outside git; its backup step is the rollback.
 
-### Proof
+#### Proof
 
 1. `bash tests/smith-checkpoint/scripts/write-checkpoint.sh` →
    `PASS: write-checkpoint` with T1–T10 added.

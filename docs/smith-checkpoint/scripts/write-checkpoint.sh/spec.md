@@ -118,14 +118,14 @@ still rolls Serena back to its prior document.
 
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/spec.md`
 
-## Checkpoint state integrity — Spec (the contract)
+### Checkpoint state integrity — Spec (the contract)
 
 > The *why* lives in `intent.md`; the procedure in `smith-checkpoint/SKILL.md`.
 > Sections §S0-§S2 describe the Basic-Memory layout the script assumes; the
 > migration that produces it is a manual runbook (`plan.md`, "Order of work"
 > step 0), not code in this repository.
 
-### §S0 one-config-many-projects
+#### §S0 one-config-many-projects
 
 **EARS (Easy Approach to Requirements Syntax)**: The system shall select a
 Basic-Memory *project* by name inside one config directory
@@ -145,7 +145,7 @@ choose, set, or compare a config directory.
   prerequisites "Basic-Memory version" documents that install and its 1.0
   minimum
 
-### §S1 project-from-settings
+#### §S1 project-from-settings
 
 **EARS**: When the primary checkout (parent of `git rev-parse
 --git-common-dir`; `$PWD` outside git) contains
@@ -171,7 +171,7 @@ call.
 - Then no `--project` argument is passed and the Reload block reports
   `project: (default)`
 
-### §S2 environment-lock-and-retired-variables
+#### §S2 environment-lock-and-retired-variables
 
 **EARS**: If `BASIC_MEMORY_CONFIG_DIR` or `BASIC_MEMORY_HOME` is set, the
 system shall exit 1 before any backend call, naming the variable, its
@@ -209,7 +209,7 @@ fail with "Project not found: '<name>'" (`resolve_project_identifier` in
 - Then no `--project` is passed and the Reload block reports
   `project: elu (locked by BASIC_MEMORY_MCP_PROJECT)`
 
-### §S3 worktree-header-and-resume
+#### §S3 worktree-header-and-resume
 
 **EARS**: When the checkpoint runs inside a linked git worktree
 (`git rev-parse --git-dir` differs from `--git-common-dir`), the entry
@@ -229,7 +229,7 @@ and no worktree lines; outside git, neither.
 - When a checkpoint is written
 - Then the header has `**Git**` and none of the four worktree lines
 
-### §S4 relocate-worktree-serena-memories
+#### §S4 relocate-worktree-serena-memories
 
 **EARS**: While the checkpoint runs inside a linked worktree whose
 `.serena/memories/` contains `*.md` files and the primary checkout has
@@ -320,7 +320,7 @@ warning that says so instead of naming a directory.
   create` with the path, ends with `no backend was written.`, `s.md` stays
   in the worktree, and no backend is called
 
-### §S5 serena-project-resolution
+#### §S5 serena-project-resolution
 
 **EARS**: The system shall pass the Serena project to the CLI as an
 absolute path: `serena=<abs-dir>` when given and it contains
@@ -342,7 +342,7 @@ warning naming both paths.
 - Then stderr contains `Warning: cwd <PWD> is itself a Serena project; this
   checkpoint is written to <primary> ... pass serena=<PWD>`
 
-### §S6 reload-block-absolute-locations
+#### §S6 reload-block-absolute-locations
 
 **EARS**: The system shall end stdout with a Reload block listing the
 Serena memory file's absolute path, the Basic-Memory permalink with
@@ -359,7 +359,7 @@ project.
   `- Worktree: <abs> (branch <b>) — resume with EnterWorktree path=<abs>`,
   `- Reload flag: <path>`
 
-### §S7 write-order-invariant
+#### §S7 write-order-invariant
 
 **EARS**: The system shall perform argument validation, project
 resolution, and worktree-memory relocation before the first backend
@@ -372,7 +372,7 @@ a Serena write failure shall never proceed to Basic-Memory.
 - Then no `serena_read.argv`, `serena.argv`, `bm_read.argv`, or `bm.argv`
   exists (existing `write-checkpoint.test.sh:141-143` invariant retained)
 
-### §S8 test-isolation
+#### §S8 test-isolation
 
 **EARS**: The test suite shall export `CLAUDE_CONFIG_DIR` to a temporary
 directory before the first test and shall assert at its end that no
@@ -388,7 +388,7 @@ own flags does record one.
   `CLAUDE_CONFIG_DIR` holds at least one flag, and at least one flag there
   names it
 
-### §S9 no-client-identifiers
+#### §S9 no-client-identifiers
 
 **EARS**: The system (script, tests, SKILL.md, references) shall contain
 no client, company, ticket, or client-folder identifier as defined by the

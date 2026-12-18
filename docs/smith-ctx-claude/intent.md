@@ -138,11 +138,11 @@ None.
 
 ## 2026-10-02: moved from `smith-ctx-claude/references/instruction-enforcement/intent.md`
 
-## Intent: stop the three mistakes the owner keeps correcting
+### Intent: stop the three mistakes the owner keeps correcting
 
 Author: repository owner. Status: accepted by the owner.
 
-### Problem
+#### Problem
 
 The owner's complaints about the agent that works under these instructions,
 in the owner's words:
@@ -157,7 +157,7 @@ in the owner's words:
 The instructions already forbid all three. The owner has repeated each
 correction across many sessions and the mistakes return.
 
-### Proposed outcome
+#### Proposed outcome
 
 - The agent closes what it opened before it ends a turn.
 - The agent loads and follows the skill that covers the task without being
@@ -167,7 +167,7 @@ correction across many sessions and the mistakes return.
   of its evidence.
 - The owner stops having to make these three corrections.
 
-### Affected users and systems
+#### Affected users and systems
 
 - The owner, in every project on this machine.
 - This repository: the skills, `AGENTS.md`, the hooks.
@@ -176,7 +176,7 @@ correction across many sessions and the mistakes return.
   repository.
 - The other two profiles on the machine.
 
-### Constraints
+#### Constraints
 
 - Evidence is a primary source read in full, a comparison with published
   skill libraries, a measurement on this machine, and an independent attempt
@@ -189,7 +189,7 @@ correction across many sessions and the mistakes return.
 - This repository is public: no client name, private path or ticket key.
 - The owner is not asked to choose how it is done.
 
-### Open questions
+#### Open questions
 
 - The same session history shows trouble with checkpoints and plan files.
   That is a separate intent.

@@ -102,14 +102,14 @@ conversation or goes to a delegate with a user-facing channel.
 
 ## 2026-10-02: moved from `smith-ctx-claude/references/instruction-enforcement/spec.md`
 
-## Instruction enforcement — Spec (the contract)
+### Instruction enforcement — Spec (the contract)
 
 > The *why* lives in `intent.md`. This file states what must hold; how it is
 > made to hold belongs in `plan.md`. "The agent" is the assistant working
 > under this repository's instructions; "the owner" is the person it works
 > for.
 
-### §no-open-item-at-turn-end
+#### §no-open-item-at-turn-end
 
 **EARS (Easy Approach to Requirements Syntax)**: If the last message of a
 turn names part of the request as unverified, not checked or not traced, or
@@ -128,7 +128,7 @@ to another person, a decision on scope, or access the agent does not have.
 - Then the turn does not end on that message; the agent traces the value,
   and the last message states where it comes from, with the file and line
 
-### §owner-item-carries-its-context
+#### §owner-item-carries-its-context
 
 **EARS**: When a turn ends with an item that only the owner can close, the
 agent shall have finished every part of the request that does not depend on
@@ -151,7 +151,7 @@ owner has not seen is defined where it is first used.
 - Then the last message says what makes a case stale, lists where the 12
   are, and says what each choice would do to them
 
-### §change-reaches-every-reference
+#### §change-reaches-every-reference
 
 **EARS**: When the agent changes a name, a path, a command, a number, a
 rule or a behaviour, the agent shall find every place in scope that states
@@ -175,7 +175,7 @@ them.
 - Then the last message shows the exact difference each other profile would
   receive and says that each waits for the owner's yes
 
-### §covering-skill-loaded-before-acting
+#### §covering-skill-loaded-before-acting
 
 **EARS**: When a task falls within what an available skill covers, the
 agent shall load that skill before the first action of the task, shall say
@@ -201,7 +201,7 @@ memory, or reading its file without loading it, does not count as loading.
 - When the agent acts
 - Then no skill is loaded for it and none is claimed
 
-### §skill-file-holds-no-point-in-time-content
+#### §skill-file-holds-no-point-in-time-content
 
 **EARS**: A skill file (`SKILL.md`) shall contain no calendar date, no
 status of work, no account of an incident or of how a rule came about, and
@@ -228,7 +228,7 @@ folder, which this requirement does not constrain.
 - When the skill files are cleaned
 - Then that document is unchanged
 
-### §change-carries-its-evidence
+#### §change-carries-its-evidence
 
 **EARS**: When the agent changes an instruction file, a skill, a hook or a
 setting for this work, the record of that change shall give the reason for
@@ -258,7 +258,7 @@ that §skill-file-holds-no-point-in-time-content still holds.
 - When the paper is cited
 - Then the citation says which sections were not read
 
-### §outcome-is-counted-the-way-the-baseline-was
+#### §outcome-is-counted-the-way-the-baseline-was
 
 **EARS**: When the changes of this work have been live for at least 14 days
 and the owner's personal profile has recorded at least 200 sessions since

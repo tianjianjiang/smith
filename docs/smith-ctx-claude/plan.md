@@ -115,7 +115,7 @@ Per `smith-dev`, `smith-preflight` and `smith-review`.
 
 ## 2026-10-02: moved from `smith-ctx-claude/references/instruction-enforcement/plan.md`
 
-## Plan: instruction enforcement (from intent.md 2026-10-02)
+### Plan: instruction enforcement (from intent.md 2026-10-02)
 
 > How the seven requirements of `spec.md` are made to hold. Where this plan
 > and `spec.md` disagree, `spec.md` wins and this file is corrected in the
@@ -129,7 +129,7 @@ procedure for one kind of task stays a skill. Anything true only at a point
 in time lives in a commit message, a pull request or a document under
 `references/`.
 
-### Files that change
+#### Files that change
 
 New, in this repository:
 
@@ -276,7 +276,7 @@ Outside this repository:
 - The 18 untracked project-local skills in another repository: the same
   description and point-in-time cleanup, edited in place.
 
-### Order of work
+#### Order of work
 
 Each step is its own branch and pull request, small enough to review, and
 each passes the repository's review, pre-ship and ship procedures. The
@@ -320,7 +320,7 @@ each of those waits for the owner's yes.
 9. The recount of §outcome-is-counted-the-way-the-baseline-was, once 14
    days and 200 sessions have passed since step 7.
 
-### Risks
+#### Risks
 
 - A model that reviews another model's output can make things worse. In
   the ContextCov study the reviewing model left 50.3% of patches clean
@@ -403,7 +403,7 @@ each of those waits for the owner's yes.
 - The threshold of zero in the recount is strict; one correction reports
   the outcome as not reached. That is the specification, not a defect.
 
-### Proof
+#### Proof
 
 - §no-open-item-at-turn-end, §owner-item-carries-its-context: the replay
   runs the command hook and the prompt text, on the model the hook will

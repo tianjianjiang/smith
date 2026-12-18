@@ -139,7 +139,7 @@ What the repository requires of every change: `smith-dev` quality gates,
 
 ## 2026-11-23: moved from `smith-ctx-claude/references/auto-context-reset/plan.md`
 
-## Plan: One continuation per checkpoint, decided by work done since the write
+### Plan: One continuation per checkpoint, decided by work done since the write
 
 <!-- checkpoint-label-v1: checkpoint_stop_hook_reentry_and_shared_worker_runtime -->
 
@@ -149,23 +149,23 @@ tasks 1 to 9 are done. It replaced an earlier five-state design on branch
 `fix/stop-hook-session-state`, which was never committed. Later changes to
 this document are the dated sections at its end.
 
-### Overview
+#### Overview
 
 The Stop hook hands a checkpoint to a new session only when the session has
 done nothing since that checkpoint was written. How that is measured, and
 which signals were rejected: "Stop hook states" and "Decisions" in
 `spec.md`, in this directory.
 
-### Design decisions
+#### Design decisions
 
 "Decisions" in `spec.md`.
 
-### State table
+#### State table
 
 "Stop hook states" in `spec.md`, in this directory. "The table" in the tasks
 below is that one.
 
-### Files that change
+#### Files that change
 
 - `smith-ctx-claude/scripts/ctx-reset-state.sh`: rewritten to the table.
 - `smith-ctx-claude/scripts/enforce-clear.sh`: measures "worked", passes it
@@ -184,7 +184,7 @@ below is that one.
 - Documents: `spec.md` and `intent.md` in this directory,
   `smith-mode-plan-claude/references/HOOKS.md`, `smith-ctx-claude/SKILL.md`.
 
-### Tasks
+#### Tasks
 
 - [x] Task 1: Probe what the transcript holds when the Stop hook runs
 - [x] Task 2: State script answers by the table
@@ -196,7 +196,7 @@ below is that one.
 - [x] Task 8: Full verification
 - [x] Task 9: `/smith-ship`, on the owner's instruction
 
-#### Task 1: Probe what the transcript holds when the Stop hook runs
+##### Task 1: Probe what the transcript holds when the Stop hook runs
 
 A live `claude -p` run whose Stop hook copies the transcript, saved as a
 record. It answers the one unknown the design rests on.
@@ -210,7 +210,7 @@ record. It answers the one unknown the design rests on.
 - If the entry is missing, stop and report a blocker; tasks 3 and 4 do not
   start.
 
-#### Task 2: State script answers by the table
+##### Task 2: State script answers by the table
 
 `ctx-reset-state.sh` takes `worked=0|1` with `stop` and records the write
 time on `checkpoint-written`. The events `checkpoint-requested` and
@@ -225,7 +225,7 @@ machine-message opening list go.
   red before the script changes, green after.
 - Dependencies: none. Size: small, 2 files.
 
-#### Task 3: The hook measures work done since the write
+##### Task 3: The hook measures work done since the write
 
 `enforce-clear.sh` reads from the transcript whether the session worked
 since the write, as `spec.md` defines "worked", and passes the result with
@@ -240,7 +240,7 @@ the stop.
   first.
 - Dependencies: tasks 1 and 2. Size: small, 2 files plus fixtures.
 
-#### Task 4: The hook launches at most once
+##### Task 4: The hook launches at most once
 
 `continued` is recorded before `claude --bg`; an unrecognized launch output
 is reported and never retried.
@@ -255,12 +255,12 @@ is reported and never retried.
   passes with no assertion edited.
 - Dependencies: task 3. Size: small, 2 files.
 
-#### Checkpoint: after tasks 1 to 4
+##### Checkpoint: after tasks 1 to 4
 
 - [x] `sh tools/test/run.sh` prints ALL PASS
 - [x] Report to the owner before going on
 
-#### Task 5: Take out the typed-prompt wiring
+##### Task 5: Take out the typed-prompt wiring
 
 - Acceptance: `git diff daf6c36 -- smith-ctx-claude/scripts/inject-plan.sh`
   is empty; `inject-plan-state.test.sh` and
@@ -270,7 +270,7 @@ is reported and never retried.
   scripts finds it only in the test that asserts the event is refused.
 - Dependencies: task 2. Size: small, 1 file and 3 set aside.
 
-#### Task 6: The checkpoint procedure sends only the start
+##### Task 6: The checkpoint procedure sends only the start
 
 - Acceptance: `smith-checkpoint/SKILL.md` holds no `checkpoint-requested`
   command; the start command stays before the audit and in the correction
@@ -280,7 +280,7 @@ is reported and never retried.
   PASS.
 - Dependencies: task 2. Size: small, 2 files.
 
-#### Task 7: Documents match the code
+##### Task 7: Documents match the code
 
 - Acceptance: the Decisions section of `spec.md` carries the replaced
   decision with its date;
@@ -298,12 +298,12 @@ is reported and never retried.
   `HOOKS.md` that repeats a row.
 - Dependencies: tasks 2 to 6. Size: medium, 4 files.
 
-#### Checkpoint: after tasks 5 to 7
+##### Checkpoint: after tasks 5 to 7
 
 - [x] Both runners print ALL PASS
 - [x] Report to the owner before going on
 
-#### Task 8: Full verification
+##### Task 8: Full verification
 
 - Acceptance: both runners pass after a rebase onto `origin/main`;
   a search of the scripts for the state `asked`, `checkpoint-requested`,
@@ -312,12 +312,12 @@ is reported and never retried.
   its control is caught.
 - Dependencies: task 7. Size: small, no file.
 
-#### Task 9: `/smith-ship`
+##### Task 9: `/smith-ship`
 
 Runs only on the owner's instruction; it owns preflight, review, commit,
 push and the pull request.
 
-### Risks
+#### Risks
 
 - **The transcript may lag the Stop hook.** If the last tool call is not yet
   written when the hook runs, "worked" reads 0 for a session that worked.
@@ -339,20 +339,20 @@ push and the pull request.
   one scan is not known, and neither carries a decision: the split of 180
   and 54 in "Decisions" of `spec.md` does, and it belongs to 245.
 
-### Proof
+#### Proof
 
 - One test per table row, the two sequences of task 2, and the fixtures of
   task 3.
 - The live record of task 1.
 - Both runners printing ALL PASS after the rebase.
 
-### Open questions
+#### Open questions
 
 "Open questions" in `intent.md`.
 
-### Progress Log
+#### Progress Log
 
-#### Iteration 1 (2026-11-22T22:20:00+09:00)
+##### Iteration 1 (2026-11-22T22:20:00+09:00)
 
 - Completed: tasks 1 to 6. Both runners printed ALL PASS after task 6.
 - Task 1 ran in two session modes, five sessions each: background, the
@@ -365,7 +365,7 @@ push and the pull request.
 - A block in `idle` writes no state record, so a blocked session that has
   not started a checkpoint is served by the older path as before.
 
-#### Iteration 2 (2026-11-22T23:05:00+09:00)
+##### Iteration 2 (2026-11-22T23:05:00+09:00)
 
 - Completed: task 7. A blind reviewer matched all 17 rows that the table then held in
   `spec.md` to the state script and named a test for each.
@@ -379,7 +379,7 @@ push and the pull request.
 - Remaining in task 8: the rebase onto `origin/main` and the leak scan,
   which `/smith-ship` runs.
 
-#### Iteration 3 (2026-11-23T01:30:00+09:00)
+##### Iteration 3 (2026-11-23T01:30:00+09:00)
 
 - Completed: five review rounds under `/smith-ship`, each with CodeRabbit,
   `/code-review`, the `pr-review-toolkit` agents, a security review and
@@ -400,7 +400,7 @@ push and the pull request.
   pull request. The rule for `smith-sdlc/SKILL.md` about `intent.md`
   holding no technical detail goes in a branch of its own.
 
-#### Iteration 4 (2026-11-23T05:36:39+09:00)
+##### Iteration 4 (2026-11-23T05:36:39+09:00)
 
 - Review rounds 6 and 7. Round 6 removed an unused helper from
   `tests/smith-ctx-claude/scripts/ctx-reset-state.sh`. Round 7 found
@@ -424,14 +424,14 @@ push and the pull request.
 - Next: the commit message for the owner's yes. Done: pull request 385
   merged it as `8a8c337c`.
 
-### Correction of 2026-12-07: documents that pull request 385 left stale
+#### Correction of 2026-12-07: documents that pull request 385 left stale
 
 Source: `intent.md` and `spec.md` in this directory. Their text was written
 while the change was in review and no one corrected it after the merge. This
 section corrects it in place, states two behaviours of `enforce-clear.sh`
 that `spec.md` did not state, and lists what stays open.
 
-#### Files that change
+##### Files that change
 
 - `plan.md` (this file): status line, tasks 8 and 9, the check of task 7,
   the Next of Iteration 4, the note on three counts under Risks, "Open
@@ -449,7 +449,7 @@ that `spec.md` did not state, and lists what stays open.
 - No ADR: no decision of the owner is taken here; every remaining question is
   under "Open questions" of `intent.md`.
 
-#### Order of work
+##### Order of work
 
 1. Check each item against `origin/main`: done, recorded in `intent.md`
    "Out of scope".
@@ -457,7 +457,7 @@ that `spec.md` did not state, and lists what stays open.
    `tests/smith-ctx-claude/scripts/enforce-clear.sh`; one commit.
 3. Run the tests below, then ship with `/smith-ship`.
 
-#### Risks
+##### Risks
 
 - A statement of existing behaviour becomes a contract: a later change of
   `enforce-clear.sh` then fails the two new cases and must change the spec
@@ -466,7 +466,7 @@ that `spec.md` did not state, and lists what stays open.
   `.pending-reload-«key»` and `.pending-memory-restore-*`) still exists and
   is kept as "Stop hook states" says; this section adds no removal.
 
-#### Proof
+##### Proof
 
 - `bash tests/smith-ctx-claude/scripts/enforce-clear.sh` ends with
   `PASS: enforce-clear-state` for its section and `PASS: enforce-clear` last,
@@ -481,7 +481,7 @@ that `spec.md` did not state, and lists what stays open.
   `smith-ctx-claude/SKILL.md`.
 - `sh tools/test/run.sh --all` prints ALL PASS.
 
-#### Definition of done
+##### Definition of done
 
 The checks every change of this repository meets, from `smith-dev`,
 `smith-preflight` and `smith-review`: the repository's test command passes;
