@@ -214,7 +214,7 @@ are not measured here.
   true only when it held in all of them.
 - Why it matters: `enforce-clear.sh` decides whether a session worked after
   its checkpoint from the tool calls in the transcript, as "Stop hook states"
-  in `smith-ctx-claude/references/auto-context-reset/spec.md` defines, so the last
+  in `docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md` defines, so the last
   tool call of the turn must be in the transcript by the time the hook
   reads it.
 - Seen in the copies, not checked by the eval: the closing text of the

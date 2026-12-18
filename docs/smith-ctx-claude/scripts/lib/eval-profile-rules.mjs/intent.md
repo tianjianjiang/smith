@@ -4,7 +4,7 @@
 
 The live evals of automatic context reset run Claude Code against a separate
 evaluation profile, so that the user's own configuration stays untouched
-(`smith-ctx-claude/references/auto-context-reset/spec.md`). The conditions
+(`docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md`). The conditions
 eval, `evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset-conditions.live-eval.mjs`,
 fails a run when a command of the transcript names the installed copy, the
 user's own `~/.claude` or `~/.smith`. It asks `namesAnInstalledCopy` in

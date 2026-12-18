@@ -48,7 +48,7 @@ Stack one, in `smith-ctx-claude/scripts/tests/`: `run-all.sh`,
 them: `README.md`, `smith-ctx-claude/REFERENCE.md`,
 `smith-ctx-claude/references/HOOKS.md`,
 `smith-ctx-claude/scripts/tests/records/README.md`,
-`smith-ctx-claude/references/instruction-enforcement/plan.md` and
+`docs/smith-ctx-claude/plan.md` and
 `smith-git/references/HOOKS.md`.
 
 Stack four, in addition: every other `«skill»/scripts/tests/run-all.sh`, and
@@ -159,7 +159,7 @@ fail on a test without a subject. Each unit keeps the suite green.
 5. Merge `enforce-clear-dispatch.test.sh` into `enforce-clear.test.sh`, the
    two tests of `smith-ctx-claude/scripts/enforce-clear.sh`, together with
    the two documents that name the merged test,
-   `smith-ctx-claude/references/auto-context-reset/plan.md` and
+   `docs/smith-ctx-claude/scripts/enforce-clear.sh/plan.md` and
    `smith-ctx-claude/scripts/tests/records/README.md`. Done 2026-12-06,
    after the hardening of `enforce-clear.sh` and its tests merged.
 6. `media-and-reading.test.sh` and `review-scope-alignment.test.sh`, which
@@ -191,7 +191,7 @@ Provisional.
    `smith-ctx-claude/scripts/tests/select.mjs:10`); the fake repositories
    of `run-affected.test.sh` in the same folder, which build `lib/` and
    `lib/helper.sh`; `smith-ctx-claude/references/HOOKS.md:1313`;
-   `smith-ctx-claude/references/auto-context-reset/spec.md:299`;
+   `docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md:511`;
    `smith-ctx-claude/scripts/test-inject-plan.sh` and the fixtures
    `dispatch-background-session-on-stop.sh` and `orca-stop-hook-clear.sh`;
    no runner runs `test-inject-plan.sh`, so it is run by hand after the
@@ -598,7 +598,7 @@ carries its check.
   `docs/smith-ctx-claude/scripts/enforce-clear.sh/`,
   `docs/smith-ctx-claude/scripts/on-session-compact.sh/`,
   `docs/smith-axiom-objective/plan.md`, `docs/smith-szz/plan.md` and
-  `smith-ctx-claude/references/auto-context-reset/{plan,spec}.md`.
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/{plan,spec}.md`.
   `docs/smith-skills/adr/2026-12-02-atomic-skills.md` also names an erased
   test; a merged record is not edited, so its path stays as history.
 - This folder, with the records `adr/2026-12-16-subjectless-tests-placed.md`

@@ -411,7 +411,7 @@ never blocks (a script cannot tell a meaningless code from a meaningful one).
 `smith-skills/scripts/lib/skill-lint.mjs`; the pi adapter is
 `smith-ctx-pi/scripts/skill-lint.mjs`) checks skill files
 against the rule that a `SKILL.md` holds no point-in-time content (decision
-ADR-004 in `smith-ctx-claude/references/design.md`) and the rule that its
+ADR-004 in `docs/smith-ctx-claude/design.md`) and the rule that its
 frontmatter `description` says when to use the skill (decision ADR-003): a
 description passes when it holds "use when", "use whenever", "use before",
 "use first" or "use for", in any letter case. It runs two ways:

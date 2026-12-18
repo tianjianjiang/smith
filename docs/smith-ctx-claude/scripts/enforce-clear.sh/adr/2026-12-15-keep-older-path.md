@@ -12,7 +12,7 @@ superseded-by: []
 
 In the context of the successor dispatch of `enforce-clear.sh`, facing an older path that compares the times of `.pending-reload-«key»` and `.pending-memory-restore-*` files, the decision is to keep it unchanged, and against removing it, to achieve a dispatch for the sessions the state record cannot answer, accepting a second mechanism in the hook.
 
-**Context.** The path runs only for a session the state holds no record of: a stop without a session id, or a session id with no `.ctx-reset-state-«session id»` file (`smith-ctx-claude/references/auto-context-reset/spec.md`, "Stop hook states"). It also serves a session blocked at the threshold that has not yet started a checkpoint, with the notices `SMITH_CTX_NO_CHECKPOINT`, `SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL` and `SMITH_CTX_CONTEXT_UNMEASURED`. `write-checkpoint.sh` sends no state event when it has no session id.
+**Context.** The path runs only for a session the state holds no record of: a stop without a session id, or a session id with no `.ctx-reset-state-«session id»` file (`docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md`, "Stop hook states"). It also serves a session blocked at the threshold that has not yet started a checkpoint, with the notices `SMITH_CTX_NO_CHECKPOINT`, `SMITH_CTX_CONTEXT_NO_LONGER_CRITICAL` and `SMITH_CTX_CONTEXT_UNMEASURED`. `write-checkpoint.sh` sends no state event when it has no session id.
 
 **Decision drivers.** The least change; no session loses a dispatch or a notice it has today.
 
@@ -23,4 +23,4 @@ In the context of the successor dispatch of `enforce-clear.sh`, facing an older 
 
 **Decision outcome.** Chosen option: keep it. It shares `launch_successor` with the state path, so it follows the same launcher and the same profile guard.
 
-**Consequences.** `intent.md` of `smith-ctx-claude/references/auto-context-reset/` no longer lists its removal as undecided.
+**Consequences.** `intent.md` of `docs/smith-ctx-claude/scripts/enforce-clear.sh/` no longer lists its removal as undecided.

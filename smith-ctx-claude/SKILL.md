@@ -100,7 +100,7 @@ Stop hook `enforce-clear.sh` blocks at 60% context. Uses real token counts from 
 - **Three branches**: Plan+pending, plan+completed, no-plan (plan filepath shown first, Serena optional)
 - **Loop prevention**: `ctx-reset-state.sh` keeps one checkpoint state per
   session and answers each stop the hook sends it; the state table is
-  `smith-ctx-claude/references/auto-context-reset/spec.md` "Stop hook states"
+  `docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md` "Stop hook states"
 
 **Config**: Both hooks in `smith-ctx-claude/scripts/`.
 

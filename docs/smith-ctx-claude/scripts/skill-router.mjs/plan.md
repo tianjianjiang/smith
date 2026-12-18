@@ -93,7 +93,7 @@ their text:
 `docs/smith-szz/plan.md`,
 `docs/smith-ctx-claude/scripts/tests/erasing-calls.test.sh/intent.md`,
 `docs/smith-checkpoint/scripts/write-checkpoint.sh/plan.md`,
-`smith-ctx-claude/references/instruction-enforcement/plan.md`,
+`docs/smith-ctx-claude/plan.md`,
 `smith-gh-pr/references/intent.md`, `smith-gh-pr/references/spec.md`, and the
 documents of this folder.
 
