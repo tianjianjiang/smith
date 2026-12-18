@@ -12,6 +12,7 @@ const REDIRECTION_ALONE = /^(\d*[<>]|&>)/;
 const SHELL_PUNCTUATION_AFTER_A_WORD = /[)`;"']+$/;
 const HERE_DOCUMENT_OPERATOR =
   /<<(?!<)-?[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|\$\([^)\n]*\)|`[^`\n]*`|[^\s;&|()<>'"\\`])+)/y;
+const LEADING_TABS = /^\t+/;
 const REDIRECTION_OPERATOR = /&>>?|\d*(?:>>|>&|<&|<>|>\||<<<|[<>])/y;
 const FILE_DESCRIPTOR_START = /^\d/;
 const REDIRECTION_TARGET_END = /[\s;&|()<>]/;
@@ -163,7 +164,7 @@ function hereDocumentAt(command, index) {
   const match = HERE_DOCUMENT_OPERATOR.exec(command);
   if (!match || !DELIMITER_START.test(match[1])) return null;
   const delimiter = match[1].replace(DELIMITER_QUOTING, "");
-  return { text: match[0], delimiter, expands: delimiter === match[1] };
+  return { text: match[0], delimiter, expands: delimiter === match[1], stripsTabs: match[0].startsWith("<<-") };
 }
 
 function redirectionAt(command, index) {
@@ -186,7 +187,7 @@ function hereDocumentBodies(command, start, documents) {
       const lineEnd = command.indexOf("\n", position);
       const line = command.slice(position, lineEnd === -1 ? command.length : lineEnd);
       position = lineEnd === -1 ? command.length : lineEnd + 1;
-      found = line.trim() === document.delimiter;
+      found = (document.stripsTabs ? line.replace(LEADING_TABS, "") : line) === document.delimiter;
     }
     if (!found) return { end: position, bodies, missing: documents.slice(number) };
     bodies.push({ ...document, body: command.slice(bodyStart, position), content: command.slice(bodyStart, terminatorStart) });

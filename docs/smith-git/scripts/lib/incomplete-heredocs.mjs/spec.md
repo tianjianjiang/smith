@@ -32,14 +32,19 @@ and its delimiter.
 ## §delimiters
 
 **EARS**: The module shall read the delimiter as the shell does: quoted with
-`'` or `"`, escaped or bare, and with `<<-` the terminator line may start
-with tabs.
+`'` or `"`, escaped or bare. A terminator line equals the delimiter exactly;
+with `<<-` leading tabs, and only tabs, are stripped first.
 
 **GWT**:
 - Given `cat <<-EOF`, a newline, a tab and `EOF`
 - When `judgeHeredocs` runs
 - Then it returns an `empty` finding; with a tab-indented line `text` before
   the terminator it returns `null`.
+- Given `cat <<EOF`, a body line of two spaces and `EOF`, and then `EOF`
+- When `judgeHeredocs` runs
+- Then it returns `null`; with `EOF` followed by a space as the last line, or
+  with `<<-` and a terminator indented by spaces, it returns an
+  `unterminated` finding.
 
 ## §complete
 

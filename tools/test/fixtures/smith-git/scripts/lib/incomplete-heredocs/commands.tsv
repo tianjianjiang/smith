@@ -33,3 +33,6 @@ allow	shift with spaces	echo $((1 << 2))
 allow	shift of variables	echo $(( x << y ))
 allow	arithmetic command	(( x << y ))
 allow	no heredoc	ls -la
+allow	indented copy of the delimiter inside the body	cat <<EOF<NL>  EOF<NL>text<NL>EOF
+deny-unterminated	trailing space after the terminator	cat <<EOF<NL>text<NL>EOF 
+deny-unterminated	dash form, terminator indented with spaces	cat <<-EOF<NL>text<NL>  EOF
