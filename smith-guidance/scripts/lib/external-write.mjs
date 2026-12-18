@@ -13,6 +13,7 @@ import {
   withoutRedirections,
 } from "./gh-command.mjs";
 import { BOT_THREAD_REPLY, PR_REVIEW_PUBLISHING_FLAGS, flagTokens, ghExternalWriteCommand } from "./gh-writes.mjs";
+import { hasAnsiCQuote } from "./ansi-c-quote.mjs";
 import { toolPart } from "./write-signatures.mjs";
 import { commandExpands, contentLeaves, ghPayload, mcpPayload } from "./write-payload.mjs";
 
@@ -37,8 +38,8 @@ const REVIEW_ACTION_WORDS = {
 const CLOSE_ACTION_WORDS = { "-d": "delete-branch", "--delete-branch": "delete-branch" };
 const GH_TARGET_ENV = /\bGH_(REPO|HOST)=/;
 const MENTIONS_GH = /\bgh\b/;
+const GH_WORD = /(?<![\w-])gh(?![\w-])/;
 const QUOTING_CHARACTERS = /[\\'"$]/g;
-const ANSI_C_QUOTE = /\$'/;
 const STDIN_SHELLS = new Set(["sh", "bash", "zsh", "ksh", "dash"]);
 const SHELL_OPTIONS_WITH_A_VALUE = new Set(["-o", "-O", "+o", "+O"]);
 const SHELL_DASH_C = /^-[A-Za-z]*c[A-Za-z]*$/;
@@ -190,6 +191,10 @@ function mentionsGh(command) {
   return MENTIONS_GH.test(command) || MENTIONS_GH.test(command.replace(QUOTING_CHARACTERS, ""));
 }
 
+function mentionsGhWord(command) {
+  return GH_WORD.test(command) || GH_WORD.test(command.replace(QUOTING_CHARACTERS, ""));
+}
+
 function shellQuote(token) {
   return `'${token.replaceAll("'", "'\\''")}'`;
 }
@@ -256,9 +261,9 @@ function bashExternalWrite(command, cwd, tokenizer, context = {}) {
   }
   segments = throughWrappers(segments, tokenizer);
   let hiddenText = null;
-  if (mentionsGh(command)) {
+  if (mentionsGhWord(command)) {
     if (segments.some(readsShellFromStdin)) hiddenText = "a shell reads its commands from standard input, which the guard cannot scan";
-    else if (ANSI_C_QUOTE.test(command)) hiddenText = "an ANSI-C quoted string ($'...'), which the guard does not decode";
+    else if (hasAnsiCQuote(command, tokenizer)) hiddenText = "an ANSI-C quoted string ($'...'), which the guard does not decode";
   }
   const expands = commandExpands(command);
   const setsGhTarget = GH_TARGET_ENV.test(command);
