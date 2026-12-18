@@ -31,9 +31,10 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
    A `tests-run-locally FAIL` is expected before step 4 and is answered
    there. A `branch-first FAIL` caused by the checkout sitting on a protected
    branch routes to step 1, but only when no check other than
-   `review-converged` or `tests-run-locally` also fails — paired with any other `FAIL` it stops
-   here like the rest, or the companion failure rides along unaddressed. A
-   `branch-first FAIL` from a detached HEAD is never that case. Every other
+   `review-converged` or `tests-run-locally` also fails —
+   paired with any other `FAIL` it stops here like the rest, or the
+   companion failure rides along unaddressed. A `branch-first FAIL` from a
+   detached HEAD is never that case. Every other
    `FAIL` stops here — a secret-scan failure in particular must not reach
    review or commit. The binding refusal on push stays at step 4.
 1. **Isolate** — a `branch-first FAIL` from step 0 is not cleared by being
