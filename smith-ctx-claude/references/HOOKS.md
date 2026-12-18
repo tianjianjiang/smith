@@ -30,6 +30,7 @@ and the manual verification checklist. `smith-git/references/HOOKS.md` and
 | `stack-merge-guard.mjs` | PreToolUse (`Bash`) | Asks before `gh pr merge --delete-branch` orphans an open child PR |
 | `amend-shared-commit-guard.mjs` | PreToolUse (`Bash`) | Asks before `git commit --amend` rewrites a parent branch's tip |
 | `erase-guard.mjs` | PreToolUse (`Bash`) | Denies a command that erases files (`rm`, `unlink`, `shred`, `truncate`, `find -delete`, `git clean -f`, `git rm -f`, `git reset --hard`, `git checkout --`, `git checkout HEAD «path»`, `git restore` unless it only unstages, `git stash drop`, `git stash clear`, `claude rm` with a discarding flag) and names the move or `/usr/bin/trash` instead |
+| `heredoc-guard.mjs` | PreToolUse (`Bash`) | Denies a heredoc with an empty body or a terminator that never appears; a complete heredoc passes |
 | `attribution-model-stamp.sh` | PreToolUse (`Bash`) | Refreshes the model-id file the Claude model source reads for `Assisted-by:` trailers |
 | `attribution-guard.sh` | PreToolUse (`Bash\|mcp__.*`) | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a declared write signature and its text passes the attribution rule |
 
@@ -1313,6 +1314,37 @@ says why.
 Test: `tests/smith-ctx-claude/scripts/erase-guard.sh`, with every
 denied and allowed form in `tests/fixtures/erase-guard/commands.tsv`.
 
+## heredoc-guard
+
+**heredoc-guard** (`smith-ctx-claude/scripts/heredoc-guard.mjs`, the Claude
+Code adapter of the harness-neutral core
+`smith-git/scripts/lib/incomplete-heredocs.mjs`, which reads the command
+through `smith-git/scripts/lib/shell-scan.mjs`; the pi adapter is
+`smith-ctx-pi/scripts/heredoc-guard.mjs`) — PreToolUse guard (matcher
+`Bash`). It denies a heredoc whose body holds no text (nothing, or blank
+lines) or whose terminator line never appears, with a reason that names the
+delimiter and the fix: write the body, or write the file with the file tool.
+It denies nothing else: a complete heredoc, a here-string `<<<`, a `<<` in
+quotes or a comment, and a shift in arithmetic (`$((1<<2))`) pass. A hook
+failure is written to standard error and denies nothing.
+
+**Why a complete heredoc is allowed.** The Bash tool runs each command in a
+separate process (https://code.claude.com/docs/en/tools-reference, "The Bash
+tool runs each command in a separate process", fetched 2026-12-18); that
+page does not say how the command reaches the shell. The check that a
+complete heredoc runs: in an empty `mktemp -d` folder, `claude -p
+--setting-sources project --model haiku --allowedTools Bash`, with a prompt
+that asks to run `cat <<'X'`, `heredoc-ok` and `X` (on three lines) once. It
+printed `heredoc-ok` and exited 0, with Claude Code 2.1.347 on 2026-12-18. An
+empty heredoc succeeds the same way and writes nothing, which is what the hook
+denies. An unterminated one is not a hang when the command is one argument
+and stdin is closed: bash warns that the here-document is delimited by end of
+file and takes the rest of the command as its body
+(`tests/smith-git/scripts/lib/incomplete-heredocs.sh`, "§shell").
+
+Test: `tests/smith-ctx-claude/scripts/heredoc-guard.sh`, with every case in
+`tools/test/fixtures/smith-git/scripts/lib/incomplete-heredocs/commands.tsv`.
+
 ## attribution-model-stamp
 
 **attribution-model-stamp** (`smith-ctx-claude/scripts/attribution-model-stamp.sh`)
@@ -1595,6 +1627,7 @@ mkdir -p "$HOME/.claude" && ${EDITOR:-nano} "$HOME/.claude/settings.json"
           { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/stack-merge-guard.mjs\"" },
           { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/amend-shared-commit-guard.mjs\"" },
           { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/erase-guard.mjs\"" },
+          { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/heredoc-guard.mjs\"" },
           { "type": "command", "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/external-write-guard.mjs\"" },
           { "type": "command", "command": "bash \"$HOME/.claude/skills/smith-ctx-claude/scripts/attribution-model-stamp.sh\"" }
         ]

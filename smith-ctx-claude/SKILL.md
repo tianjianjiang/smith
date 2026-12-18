@@ -249,6 +249,11 @@ reference to @AGENTS.md, project-specific preferences.
 **Put in skill files** (context-triggered): detailed technical guidelines,
 platform-specific patterns.
 
+## Heredocs
+
+A complete heredoc in the Bash tool runs and cannot hang; an empty one
+succeeds and writes nothing (`references/HOOKS.md`, "heredoc-guard").
+
 ## Related
 
 - `smith-ctx-claude/REFERENCE.md` - Hooks, permission modes, agent features, model routing, moved skill catalog (Layer-3 dumps)

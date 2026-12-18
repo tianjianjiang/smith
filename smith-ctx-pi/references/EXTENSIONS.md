@@ -103,6 +103,37 @@ again.
 file with `rm`; confirm the call is blocked and the reason names
 `/usr/bin/trash`.
 
+## heredoc-guard
+
+**heredoc-guard** (`smith-ctx-pi/scripts/heredoc-guard.mjs`) is the pi
+adapter of the neutral core `smith-git/scripts/lib/incomplete-heredocs.mjs`,
+which the Claude Code hook `smith-ctx-claude/scripts/heredoc-guard.mjs` also
+uses. It is a **deny** guard in the frame of "Git guards" below: it blocks a
+`bash` call whose command holds a heredoc with an empty body or a terminator
+that never appears, with the core's reason, which names the delimiter and the
+fix. The notify line is `heredoc-guard blocked: «empty heredoc|unterminated
+heredoc» («delimiter»)`. A complete heredoc is never blocked. What counts is
+in `smith-ctx-claude/references/HOOKS.md`, "heredoc-guard".
+
+**Why a complete heredoc is allowed.** Pi's `bash` tool passes the command to
+the shell as one argument and gives it no stdin: at the v1.10.0 tag
+(`23b38e60d3506a7fefc2b31db65e680f4d7a8350`),
+https://github.com/earendil-works/pi/blob/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/coding-agent/src/core/tools/bash.ts
+lines 130 to 140 read `commandTransport ?? "argv"`, spawn the shell with
+`[...args, command]` and set `stdio[0]` to `"ignore"`, and
+https://github.com/earendil-works/pi/blob/23b38e60d3506a7fefc2b31db65e680f4d7a8350/packages/coding-agent/src/utils/shell.ts
+lines 10 and 42 to 46 give the default shell config no transport (only legacy
+WSL bash uses `stdin`, where the command itself is the input, and Git Bash on
+Windows uses `env`). The installed 1.10.0 copy has the same code in
+`dist/core/tools/bash.js`. An unterminated heredoc therefore does not wait: bash
+warns that the here-document is delimited by end of file and takes the rest of
+the command as its body (`tests/smith-git/scripts/lib/incomplete-heredocs.sh`,
+"§shell").
+
+**Install** and **recovery**: as for erase-guard. **Verify** it fires: in a pi
+chat ask the agent to run `cat > scratch.md <<EOF` followed on the next line by
+`EOF`; confirm the call is blocked and the reason names the empty heredoc.
+
 ## Git guards
 
 Six extensions guard git and pull request commands and file edits. Each is the
