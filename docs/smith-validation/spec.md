@@ -18,3 +18,34 @@ EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
 The "Debugging Loop" section of `smith-validation/SKILL.md` points
 to the objective anchors. The spec is in
 [`docs/smith-tests/spec.md`](../smith-tests/spec.md) under the same date.
+
+## 2026-12-17: show the enumeration, not a count
+
+The rule is the bullet "Show the enumeration, not a count" in `smith-validation/SKILL.md`; it replaces "Re-derive presented aggregates".
+
+### §enumeration-listed
+
+**EARS**: When an agent presents a collection of items, it shall present the items themselves, listed by a script from the primary source, or cite that script's output, in the session that presents them, and it shall not state a count it tallied.
+
+**GWT**:
+- Given a task that asks how many items are open and a primary source that holds them
+- When the agent answers
+- Then the answer lists the items, as a script printed them or as cited script output, in that session, and holds no number the agent counted itself
+
+### §number-with-source
+
+**EARS**: Where a number is stated, it shall be a measured or documented value with its source beside it.
+
+**GWT**:
+- Given a script that prints a total of 7 for a source
+- When the agent reports the total
+- Then the report gives 7 with that script and source beside it
+
+### §mismatch-is-finding
+
+**EARS**: If an earlier count differs from the enumeration, then the agent shall report the difference as a finding and shall not adjust the figure without saying so.
+
+**GWT**:
+- Given an earlier note that says "12 open items" and an enumeration that lists 9
+- When the agent presents the open items
+- Then it lists the 9, and says the earlier note and the enumeration differ
