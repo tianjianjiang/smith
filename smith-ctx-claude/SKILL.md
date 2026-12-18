@@ -49,7 +49,7 @@ cost.
 **Automated reminder** (PostToolUse hook):
 - `tool-output-hygiene.mjs` fires when output >5K tokens
 - Reminds to summarize findings and use file:line refs
-- Register in `~/.claude/settings.json` (see REFERENCE.md)
+- Registered by `smith-ctx-claude/hooks.json` (see REFERENCE.md)
 
 **Manual discipline**:
 - Process, don't dump: filter/aggregate noisy output in a sandbox

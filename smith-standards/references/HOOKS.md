@@ -2,8 +2,8 @@
 
 Detailed behavior for the guard hook whose script lives under
 `smith-standards/scripts/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table, the full `settings.json` registration block,
-and the manual verification checklist. `smith-ctx-claude/references/HOOKS.md`
+the cross-skill summary table, how the hooks register, and the manual
+verification checklist. `smith-ctx-claude/references/HOOKS.md`
 and `smith-git/references/HOOKS.md` cover hooks owned by those skills.
 
 ## Overview

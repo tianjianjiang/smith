@@ -67,8 +67,8 @@ description: Pi coding agent guards and context management. Use when running in 
 
 ## Before You Finish
 
-- The extension is named in a form pi loads: an absolute path in the
-  `extensions` setting, or `pi -e`
+- The extension is a `*.mjs` file in `scripts/`, which the `pi.extensions`
+  pattern of `package.json` matches
 - A write is blocked when `ctx.hasUI` is false
 - Each extension of this skill names no file of `smith-ctx-claude` and no
   Claude Code folder or variable

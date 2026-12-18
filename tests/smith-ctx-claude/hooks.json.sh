@@ -1,0 +1,113 @@
+#!/bin/sh
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/../../tools/test/helpers/scratch.sh"
+ROOT="$(cd "$HERE/../.." && pwd)"
+HOOKS="$ROOT/smith-ctx-claude/hooks.json"
+PLUGIN="$ROOT/.claude-plugin/plugin.json"
+MARKETPLACE="$ROOT/.claude-plugin/marketplace.json"
+REFERENCE="$ROOT/smith-ctx-claude/references/HOOKS.md"
+FIXTURE="$ROOT/tools/test/fixtures/smith-ctx-claude/hooks.json/settings.json"
+fail() { echo "FAIL: $1"; exit 1; }
+command -v jq > /dev/null 2>&1 || fail "jq is not on PATH"
+for file in "$HOOKS" "$PLUGIN" "$MARKETPLACE"; do
+  [ -f "$file" ] || fail "${file#"$ROOT"/} does not exist"
+done
+jq -e '.hooks | type == "object"' "$HOOKS" > /dev/null || fail "hooks.json is not a hooks object"
+
+# Lists the command of every handler of a hooks file, one per line.
+commands_of() { jq -r '.hooks[][].hooks[].command' "$1"; }
+
+# The script paths of a hooks file, relative to the plugin root.
+scripts_of() {
+  commands_of "$1" | grep -o '\${CLAUDE_PLUGIN_ROOT}/[A-Za-z0-9_./-]*' | sed 's|^\${CLAUDE_PLUGIN_ROOT}/||' | sort -u
+}
+
+# Prints each entry of a hooks file that names a script the repository lacks.
+missing_scripts() {
+  scripts_of "$1" | while IFS= read -r script; do
+    [ -f "$ROOT/$script" ] || echo "$script"
+  done
+}
+
+# §one-file: every script of the README hooks table is registered
+table_scripts() {
+  grep '^| `' "$ROOT/README.md" | grep -o '`smith-[a-z-]*/scripts/[A-Za-z0-9_./-]*\.\(mjs\|sh\)' | tr -d '`' | sort -u
+}
+# Prints each script of the table that the hooks file $1 does not register.
+unregistered_table_scripts() {
+  registered="$(scripts_of "$1")"
+  for script in $(table_scripts); do
+    stem="${script%.*}"
+    printf '%s\n' "$registered" | grep -q -F -e "$stem." || echo "$script"
+  done
+}
+unregistered="$(unregistered_table_scripts "$HOOKS")"
+[ -z "$unregistered" ] || fail "README lists scripts that hooks.json does not register: $unregistered"
+table_scripts | grep -q 'skill-lint.mjs' || fail "the README table cell with arguments (skill-lint.mjs --hook) was not read"
+
+# §plugin-root
+bad="$(commands_of "$HOOKS" | grep -v '"\${CLAUDE_PLUGIN_ROOT}/' || true)"
+[ -z "$bad" ] || fail "a command does not name its script through \"\${CLAUDE_PLUGIN_ROOT}/: $bad"
+bad="$(commands_of "$HOOKS" | grep -e '\$HOME' -e '~' -e ' /' || true)"
+[ -z "$bad" ] || fail "a command names a home folder or an absolute path: $bad"
+bad="$(commands_of "$HOOKS" | sed 's|"\${CLAUDE_PLUGIN_ROOT}/[^"]*"||g' | grep 'CLAUDE_PLUGIN_ROOT' || true)"
+[ -z "$bad" ] || fail "a \${CLAUDE_PLUGIN_ROOT} is not inside double quotes: $bad"
+
+# §scripts-exist
+missing="$(missing_scripts "$HOOKS")"
+[ -z "$missing" ] || fail "hooks.json names scripts the repository lacks: $missing"
+commands_of "$HOOKS" | grep '^"\${CLAUDE_PLUGIN_ROOT}/[^"]*"$' | sed 's|^"\${CLAUDE_PLUGIN_ROOT}/||; s|"$||' | while IFS= read -r script; do
+  [ -x "$ROOT/$script" ] || { echo "FAIL: $script runs directly and is not executable"; exit 1; }
+done || exit 1
+
+# §retired-entry
+SCRATCH="$(scratch_folder)" || fail "mktemp"
+jq '.hooks.Stop[0].hooks += [{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/retired-script.mjs\""}]' "$HOOKS" > "$SCRATCH/retired.json"
+missing="$(missing_scripts "$SCRATCH/retired.json")"
+[ "$missing" = "smith-ctx-claude/scripts/retired-script.mjs" ] || fail "an entry for a retired script must be named, got: $missing"
+
+jq 'del(.hooks.PostToolUse[] | select(.hooks[0].command | contains("skill-lint.mjs")))' "$HOOKS" > "$SCRATCH/without-lint.json"
+[ "$(unregistered_table_scripts "$SCRATCH/without-lint.json")" = "smith-ctx-claude/scripts/skill-lint.mjs" ] || fail "a README script whose handler is removed must be named, got: $(unregistered_table_scripts "$SCRATCH/without-lint.json")"
+
+# §no-repeat
+repeated="$(jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher // "") as $matcher | .hooks[] | "\($event)|\($matcher)|\(.command)"' "$HOOKS" | sort | uniq -d)"
+[ -z "$repeated" ] || fail "a handler is registered twice: $repeated"
+
+# §manifest
+[ "$(jq -r '.hooks' "$PLUGIN")" = "./smith-ctx-claude/hooks.json" ] || fail "plugin.json must name ./smith-ctx-claude/hooks.json as hooks"
+[ "$(jq 'has("version")' "$PLUGIN")" = false ] || fail "plugin.json must carry no version"
+[ "$(jq -r '.plugins[] | select(.name == "smith-hooks") | .source' "$MARKETPLACE")" = "./" ] || fail "marketplace.json must list smith-hooks with the source ./"
+[ "$(jq -r '.name' "$PLUGIN")" = "smith-hooks" ] || fail "plugin.json must name the plugin smith-hooks"
+
+# §memories-link
+[ "$(jq '[.hooks.SessionStart[].hooks[].command | select(contains("smith-serena/scripts/link-worktree-memories.sh"))] | length' "$HOOKS")" -ge 1 ] || fail "SessionStart must run link-worktree-memories.sh"
+
+# §cleanup: the filter is the one the reference shows
+FILTER_FILE="$SCRATCH/filter.jq"
+awk '/^### Remove earlier entries$/ { in_section = 1 } in_section && /^```jq$/ { on = 1; next } on && /^```$/ { exit } on' "$REFERENCE" > "$FILTER_FILE"
+[ -s "$FILTER_FILE" ] || fail "HOOKS.md holds no cleanup filter under "Remove earlier entries""
+jq -f "$FILTER_FILE" "$FIXTURE" > "$SCRATCH/cleaned.json" || fail "the cleanup filter fails on the fixture"
+[ "$(jq -r '.theme' "$SCRATCH/cleaned.json")" = dark ] || fail "the cleanup must keep a key outside hooks"
+[ "$(jq '[.hooks[][].hooks[].command | select(test("(^|[/ \"\\u0027])smith-[a-z-]+/scripts/"))] | length' "$SCRATCH/cleaned.json")" = 0 ] || fail "the cleanup must remove every smith handler"
+[ "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$SCRATCH/cleaned.json")" = "other-tool hook claude" ] || fail "the cleanup must keep another tool's handler in the same group"
+[ "$(jq -r '.hooks.Notification[0].hooks[0].command' "$SCRATCH/cleaned.json")" = "notify-tool" ] || fail "the cleanup must keep an unrelated event"
+[ "$(jq -r '.hooks.Notification[0].hooks[1].command' "$SCRATCH/cleaned.json")" = "node /opt/acme-smith-helper/scripts/notify.mjs" ] || fail "the cleanup must keep a handler whose path only contains a smith folder name inside another name"
+[ "$(jq '[.hooks[][] | select(.hooks | length == 0)] | length' "$SCRATCH/cleaned.json")" = 0 ] || fail "the cleanup must leave no empty group"
+[ "$(jq '.hooks | has("Stop")' "$SCRATCH/cleaned.json")" = false ] || fail "the cleanup must drop an event whose groups are all gone"
+
+# §valid
+if command -v claude > /dev/null 2>&1; then
+  handlers="$(commands_of "$HOOKS" | wc -l | tr -d ' ')"
+  report="$(cd "$ROOT" && claude plugin validate . 2>&1)" || fail "claude plugin validate failed: $report"
+  listed="$(printf '%s\n' "$report" | grep -c '^  ❯ hooks:')"
+  [ "$listed" = "$handlers" ] || fail "claude plugin validate lists $listed hooks, hooks.json has $handlers"
+else
+  echo "SKIP: claude plugin validate (no claude on PATH)"
+fi
+
+# §independent
+if grep -l -e 'hooks.json' -e '.claude-plugin' -e 'CLAUDE_PLUGIN_ROOT' "$ROOT"/smith-ctx-pi/scripts/*.mjs "$ROOT/package.json" 2> /dev/null | grep -q .; then
+  fail "a pi extension or package.json names a file of the Claude Code registration"
+fi
+
+echo "PASS: hooks.json"
