@@ -45,7 +45,7 @@ evaluation with its record, and shall exit 0.
 
 **EARS**: Where an evaluation measures an app and no single file, its home
 shall be the folder of the design it serves,
-`evals/smith-ctx-claude/references/auto-context-reset/`.
+`evals/smith-ctx-claude/scripts/enforce-clear.sh/`.
 
 - Given the evaluations of Orca, T3 Code and Claude Code behaviour
 - When `--list` runs
@@ -80,7 +80,7 @@ evaluation through `tools/eval/run.sh «path»` shall print `SKIP` and exit 0
 without starting a model.
 
 - Given `SMITH_LIVE_CONTEXT_RESET_EVAL` unset
-- When `run.sh evals/smith-ctx-claude/references/auto-context-reset/host-clear-reset.live-eval.mjs` runs
+- When `run.sh evals/smith-ctx-claude/scripts/enforce-clear.sh/host-clear-reset.live-eval.mjs` runs
 - Then the output starts with `SKIP:` and the exit code is 0.
 
 ## EV-8 Evaluations are not tests

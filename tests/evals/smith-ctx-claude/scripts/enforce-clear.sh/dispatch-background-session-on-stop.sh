@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../../../../tools/test/helpers/scratch.sh"
-FIXTURE="$HERE/../../../../../evals/smith-ctx-claude/references/auto-context-reset/dispatch-background-session-on-stop.sh"
+FIXTURE="$HERE/../../../../../evals/smith-ctx-claude/scripts/enforce-clear.sh/dispatch-background-session-on-stop.sh"
 TMPD="$(scratch_folder)"
 fail() { printf 'FAIL: %s\n' "$1"; exit 1; }
 [ -f "$FIXTURE" ] || fail "the script under test does not exist: $FIXTURE"

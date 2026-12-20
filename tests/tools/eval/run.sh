@@ -12,7 +12,7 @@ LIST="$TMPD/list"
 sh "$RUN" --list > "$LIST" 2>&1 || fail "EV-3: --list must exit 0, got: $(cat "$LIST")"
 
 ENFORCE=evals/smith-ctx-claude/scripts/enforce-clear.sh
-DESIGN=evals/smith-ctx-claude/references/auto-context-reset
+DESIGN=$ENFORCE
 grep -q "^live	$ENFORCE/auto-context-reset.live-eval.mjs	auto-context-reset.json$" "$LIST" ||
   fail "EV-1: the enforce-clear live evaluation must be listed with its record"
 grep -q "^classifier	evals/smith-ctx-claude/scripts/exit-plan-mode-guard.mjs/exit-plan-mode-guard.classifier-eval.sh	-$" "$LIST" ||
@@ -85,7 +85,7 @@ TESTS="$TMPD/tests"
 sh "$ROOT/tools/test/run.sh" --list > "$TESTS" 2>&1 || fail "EV-8: the test runner --list must exit 0, got: $(cat "$TESTS")"
 grep -E 'live-eval\.mjs|classifier-eval\.sh|skill-trigger\.json' "$TESTS" && fail "EV-8: the test runner lists an evaluation"
 grep -F "$ROOT/evals/" "$TESTS" && fail "EV-8: the test runner lists a file under evals/"
-grep -q '/tests/evals/smith-ctx-claude/references/auto-context-reset/dispatch-background-session-on-stop.sh$' "$TESTS" ||
+grep -q '/tests/evals/smith-ctx-claude/scripts/enforce-clear.sh/dispatch-background-session-on-stop.sh$' "$TESTS" ||
   fail "EV-8: the test of a moved hook fixture must still be listed"
 pass "EV-8 evaluations are not tests"
 

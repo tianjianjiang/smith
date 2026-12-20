@@ -21,7 +21,7 @@ named):
   (all `.live-eval.mjs`), their records and the fixtures
   `orca-stop-hook-clear.sh`, `orca-report-hook-environment.sh` and
   `dispatch-background-session-on-stop.sh` go to
-  `evals/smith-ctx-claude/references/auto-context-reset/`.
+  `evals/smith-ctx-claude/scripts/enforce-clear.sh/`.
 - `smith-ctx-claude/evals/skill-trigger/smith-X.json` goes to
   `evals/smith-X/SKILL.md/skill-trigger.json`.
 - The tests of the two moved fixtures go to the mirror of their new path

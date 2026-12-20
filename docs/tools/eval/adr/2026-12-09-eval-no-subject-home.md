@@ -10,9 +10,9 @@ superseded-by: []
 
 # 2026-12-09-eval-no-subject-home — An evaluation with no single subject file sits in the folder of the design it serves
 
-In the context of eight evaluations that probe Claude Code, Orca and T3 Code and evaluate no single file of this repository, facing the rule of [2026-12-09-evals-tree-one-runner](2026-12-09-evals-tree-one-runner.md) that an evaluation sits at the path of its subject, the decision is to put them in `evals/smith-ctx-claude/references/auto-context-reset/`, the folder of the design they gather evidence for, and against a new folder name for apps, to achieve a home that mirrors an existing path, accepting that the subject is a folder and not a file.
+In the context of eight evaluations that probe Claude Code, Orca and T3 Code and evaluate no single file of this repository, facing the rule of [2026-12-09-evals-tree-one-runner](2026-12-09-evals-tree-one-runner.md) that an evaluation sits at the path of its subject, the decision is to put them in `evals/smith-ctx-claude/scripts/enforce-clear.sh/`, the folder of the design they gather evidence for, and against a new folder name for apps, to achieve a home that mirrors an existing path, accepting that the subject is a design and not a file.
 
-**Context.** `host-clear-reset`, `orca-clear-reset`, `orca-launch-variants`, `orca-session-reset-conditions`, `orca-terminal-identity`, `t3-fresh-context`, `chat-cli-sync` and `background-dispatch-fresh-session` measure how an app behaves; their findings feed `smith-ctx-claude/references/auto-context-reset/spec.md`.
+**Context.** `host-clear-reset`, `orca-clear-reset`, `orca-launch-variants`, `orca-session-reset-conditions`, `orca-terminal-identity`, `t3-fresh-context`, `chat-cli-sync` and `background-dispatch-fresh-session` measure how an app behaves; their findings feed `docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md`.
 
 **Decision drivers.** No invented path; the home is one folder; the design that uses the finding can be found from the evaluation.
 
