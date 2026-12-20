@@ -12,13 +12,13 @@ superseded-by: []
 
 In the context of seven handlers of `smith-ctx-claude/hooks.json` whose `timeout` is `5000`, `10000` or `30000`, and one handler with none, facing a Claude Code that counts `timeout` in seconds, the decision is to write each `timeout` in seconds as at least ten times the longest measured run of its script, and 600, the documented default, where no run could be measured, and against converting the figures alone and against removing the field, to achieve limits that are real and that no measured run reaches, accepting that a slower run than ten times the measured one is cancelled.
 
-**Context.** Claude Code documents the field as "Seconds before canceling" and gives a command handler 600 seconds when none is set (https://code.claude.com/docs/en/hooks, "Common fields" and "Timeouts", retrieved 2026-12-20), so `5000` allowed 5000 seconds, 83 minutes, and no hook has had a smaller limit in any profile. The same figures stood in every hand registration (`5000` from the first one, `10000` and `30000` first in `hooks.json`, with no text stating their unit). Read as seconds after dividing by 1000, `5` would cancel `on-session-clear.sh`, which takes 2.8 s with 100 pending flags. No test reads the values; `tests/smith-ctx-claude/hooks.json.sh` checks that each is from 1 to 600.
+**Context.** Claude Code documents the field as "Seconds before canceling" and gives a command handler 600 seconds when none is set (https://code.claude.com/docs/en/hooks, "Common fields" and "Timeouts", retrieved 2026-12-20), so `5000` allowed 5000 seconds, 83 minutes, and no hook has had a smaller limit in any profile. The same figures stood in every hand registration (`5000` from the first one, `10000` and `30000` first in `hooks.json`, with no text stating their unit). Read as seconds after dividing by 1000, `5` would leave `on-session-clear.sh`, which takes 2.8 s with 100 pending flags, less than the tenfold margin (28 s). No test reads the values; `tests/smith-ctx-claude/hooks.json.sh` checks that each is from 1 to 600.
 
 **Decision drivers.** A limit is a real limit; no limit sits below the time its script takes; a figure that cannot be backed by a measurement stays at the documented default; the change is one value per handler and can be reverted.
 
 **Considered options.**
 
-- Divide each figure by 1000 (`5`, `10`, `30`). Pro: the figures as their writers wrote them. Con: cancels `on-session-clear.sh` in a repository with many flags.
+- Divide each figure by 1000 (`5`, `10`, `30`). Pro: the figures as their writers wrote them. Con: 5 s for `on-session-clear.sh` is under the tenfold margin over its measured 2.8 s, so a slower machine or more flags would cancel it.
 - Measure, and set ten times the longest run. Pro: a limit with a margin. Con: a measurement on one machine.
 - Remove the field. Pro: the default is 600 s. Con: drops every limit.
 
