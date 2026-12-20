@@ -53,7 +53,8 @@
   `smith-ctx-claude`, `smith-ctx-pi`) correct statements the change makes false
   and add no instruction or pointer line, so no behaviour case is written for
   them.
-- The `timeout` values that read like milliseconds are carried over unchanged.
+- The `timeout` values that read like milliseconds were carried over unchanged;
+  the section dated 2026-12-20 changes them.
 
 ## Proof
 
@@ -78,3 +79,22 @@ What the repository requires of every change:
 - Commit messages, branch name and pull request body follow
   `smith-style/SKILL.md` and `smith-gh-pr/SKILL.md`.
 - This plan matches what was built.
+
+## 2026-12-20: timeouts in seconds
+
+Files that change: `smith-ctx-claude/hooks.json` (seven `timeout` values, in
+seconds: 5, 30, 5, 5, 60, 10 and 600, the table of the ADR),
+`tests/smith-ctx-claude/hooks.json.sh` (the check of `§timeout-seconds`), and
+these documents (`adr/2026-12-20-timeouts-in-seconds.md`, `spec.md`,
+`intent.md`).
+
+Order of work: write the check, run it and see it name the seven handlers,
+measure each script, change the values, run the check again.
+
+Risks: a handler slower than its figure is cancelled. The successor launch of
+`enforce-clear.sh` was not measured, so it keeps 600.
+
+Proof: `sh tests/smith-ctx-claude/hooks.json.sh` prints `PASS: hooks.json`, and
+before the values change it prints the seven handlers.
+
+The definition of done above applies unchanged.

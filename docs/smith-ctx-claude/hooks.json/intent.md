@@ -53,11 +53,14 @@ several.
 - Whether the maintainer gives a standing yes for an agent to run the one-time
   steps over the profiles of other accounts. Until then each step is typed by
   the person in that profile's terminal.
-- The `timeout` values of five handlers read like milliseconds (`5000`,
+- The `timeout` values of seven handlers read like milliseconds (`5000`,
   `10000`, `30000`) while Claude Code counts seconds
   (https://code.claude.com/docs/en/hooks, "Common fields", retrieved
-  2026-12-18). The registration keeps them as the profiles hold them; whether
-  to change them is a separate decision.
+  2026-12-18). The registration kept them as the profiles held them. Decided
+  on 2026-12-20: each is written in seconds, ten times the longest
+  measured run of its script, or 600 where none was measured
+  ([2026-12-20-timeouts-in-seconds](adr/2026-12-20-timeouts-in-seconds.md),
+  `proposed`).
 
 ## Out of scope
 

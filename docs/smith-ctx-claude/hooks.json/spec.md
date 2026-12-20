@@ -85,6 +85,21 @@ repository root shall succeed and list each handler of `hooks.json` once.
 - Then it exits 0 and its `hooks:` lines number as many as the handlers of
   `hooks.json`; without `claude` the check is skipped and says so.
 
+## §timeout-seconds
+
+**EARS**: Where a handler of `smith-ctx-claude/hooks.json` has a `timeout`, it
+shall be a number of seconds from 1 to 600, the unit Claude Code counts it in
+and the time it gives a command handler when none is set
+(https://code.claude.com/docs/en/hooks, "Common fields" and "Timeouts"). The
+figures are in
+[2026-12-20-timeouts-in-seconds](adr/2026-12-20-timeouts-in-seconds.md).
+
+**GWT**:
+- Given `smith-ctx-claude/hooks.json`
+- When every `timeout` is read
+- Then each is a number from 1 to 600, and the test fails naming a handler
+  whose `timeout` is `5000`.
+
 ## §memories-link
 
 **EARS**: The file shall register `smith-serena/scripts/link-worktree-memories.sh`

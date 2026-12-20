@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/on-plan-exit.sh\"",
-            "timeout": 5000
+            "timeout": 5
           }
         ]
       },
@@ -235,12 +235,12 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/on-session-clear.sh\"",
-            "timeout": 5000
+            "timeout": 30
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/mark-session-restart.sh\"",
-            "timeout": 5000
+            "timeout": 5
           }
         ]
       },
@@ -250,7 +250,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/mark-session-restart.sh\"",
-            "timeout": 5000
+            "timeout": 5
           },
           {
             "type": "command",
@@ -264,12 +264,12 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-serena/scripts/uv-tool-health-check.sh\"",
-            "timeout": 30000
+            "timeout": 60
           },
           {
             "type": "command",
             "command": "[ -x \"${CLAUDE_PLUGIN_ROOT}/smith-serena/scripts/link-worktree-memories.sh\" ] && \"${CLAUDE_PLUGIN_ROOT}/smith-serena/scripts/link-worktree-memories.sh\" || true",
-            "timeout": 10000
+            "timeout": 10
           }
         ]
       }
@@ -280,7 +280,7 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/enforce-clear.sh\"",
-            "timeout": 5000
+            "timeout": 600
           },
           {
             "type": "command",
