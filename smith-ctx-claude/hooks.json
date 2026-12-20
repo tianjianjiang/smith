@@ -254,7 +254,8 @@
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/on-session-compact.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/on-session-compact.sh\"",
+            "timeout": 30
           }
         ]
       },

@@ -83,7 +83,8 @@ What the repository requires of every change:
 ## 2026-12-20: timeouts in seconds
 
 Files that change: `smith-ctx-claude/hooks.json` (seven `timeout` values, in
-seconds: 5, 30, 5, 5, 60, 10 and 600, the table of the ADR),
+seconds: 5, 30, 5, 5, 60, 10 and 600, and a `timeout` of 30 for
+`on-session-compact.sh`, which had none; the table of the ADR),
 `tests/smith-ctx-claude/hooks.json.sh` (the check of `§timeout-seconds`), and
 these documents (`adr/2026-12-20-timeouts-in-seconds.md`, `spec.md`,
 `intent.md`).

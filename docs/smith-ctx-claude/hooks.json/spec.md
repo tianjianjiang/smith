@@ -99,6 +99,10 @@ figures are in
 - When every `timeout` is read
 - Then each is a number from 1 to 600, and the test fails naming a handler
   whose `timeout` is `5000`.
+- Given the `compact` group of `SessionStart`
+- When its handlers are read
+- Then each has a `timeout`, as the other handlers of its block have
+  (`docs/smith-ctx-claude/scripts/on-session-compact.sh/intent.md`).
 
 ## §memories-link
 
