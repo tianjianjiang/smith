@@ -10,8 +10,8 @@ allowed-tools: Bash(git *), Bash(gh *)
 
 Drive the change in the current worktree from review to merged, following smith
 conventions. Run phases in order; stop and surface only on the must-ask triggers
-in `@smith-gh-pr/SKILL.md` (references/REVIEW-WORKFLOW.md "Review Convergence Protocol"). Argument (if given) is
-the intended PR scope/title.
+in `@smith-gh-pr/SKILL.md` (references/REVIEW-WORKFLOW.md "Review Convergence
+Protocol"). Argument (if given) is the intended PR scope/title.
 
 ## Live state
 
@@ -66,10 +66,10 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
    and do NOT push on a `NO-GO`; its `review-converged` check is what
    refuses a push nobody reviewed (step 0's verdict was taken before the
    branch and commit existed, so it does not carry). Then show any commit
-   message the push would publish that was not yet approved and, if the user did not
-   specify the branch name, the branch name, and push only on an explicit
-   yes; when every commit message was already approved and the user chose
-   the branch name, push (`@smith-gh-pr` PR Creation Workflow step 4,
+   message the push would publish that was not yet approved and, if the user
+   did not specify the branch name, the branch name, and push only on an
+   explicit yes; when every commit message was already approved and the user
+   chose the branch name, push (`@smith-gh-pr` PR Creation Workflow step 4,
    `@smith-guidance` External writes);
    `gh pr create --base <default> --assignee @me` with a body per
    `@smith-gh-pr` "PR Body Format". Link issues only if real. The body and
@@ -78,8 +78,8 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
 5. **Address review** — follow `@smith-gh-pr` (Code Review Cycle, Posting
    Review Findings) for fetching, replying, attribution, suggestion blocks,
    and the payload-vs-mechanics gate. Ship-specific: fix verified findings
-   labelled Critical or Required (`@smith-review` "Define done first") locally, then
-   show the commit message and **amend** on a yes
+   labelled Critical or Required (`@smith-review` "Define done first") locally,
+   then show the commit message and **amend** on a yes
    (not new commits). Before each of those
    pushes, in this order: rerun the `/smith-review` loop to a fresh
    converged verdict (full receipt plus criteria — a mechanics-only recheck
@@ -107,8 +107,8 @@ Load and follow `@smith-gh-pr/SKILL.md`, `@smith-git/SKILL.md`,
 ## Stacked mode — `/smith-ship stack`
 
 For multi-part work that should ship as a dependent stack of PRs. Also load
-`@smith-gh-pr` "Stacked PRs" (+ `smith-gh-pr/references/STACKS.md` when operating on
-the stack) and `@smith-worktree`.
+`@smith-gh-pr` "Stacked PRs" (+ `smith-gh-pr/references/STACKS.md` when
+operating on the stack) and `@smith-worktree`.
 
 - **Decompose first** — split into logically AND semantically atomic units,
   each one branch/PR. A unit of about 400 changed lines or more is split;
