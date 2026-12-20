@@ -209,9 +209,10 @@ no pull-request, issue, commit or ticket reference. If the agent writes or
 edits a skill file, then the file shall satisfy this when the turn ends.
 
 A skill file may name the source of a rule by its URL or file path. The date
-a source was retrieved, the version of a tool that was checked, and the
-history behind a rule belong in a document under the skill's `references/`
-folder, which this requirement does not constrain.
+a source was retrieved and the version of a tool that was checked belong in
+a document under the skill's `references/` folder; the history behind a rule
+belongs in the documents of its subject under `docs/«mirrored path»/`
+(`smith-sdlc/SKILL.md`). This requirement constrains neither.
 
 **GWT**:
 - Given the tracked skill files of this repository
@@ -222,7 +223,7 @@ folder, which this requirement does not constrain.
 - When the turn ends
 - Then the skill file states the rule and, at most, the URL or path of its
   source; the date, the incident and the pull request that carried the fix
-  are in a document under `references/` or nowhere
+  are in a document under `references/` or `docs/«mirrored path»/`, or nowhere
 - Given a document under a skill's `references/` folder that holds dates
   and pull-request references
 - When the skill files are cleaned
@@ -240,7 +241,7 @@ measurement and not only a source.
 
 A summary produced by a fetching tool is not a source read in full. A
 source that was read only in part is cited with the parts that were not
-read. The record lives with the work documents under `references/`, so
+read. The record lives with the work documents under `docs/«mirrored path»/`, so
 that §skill-file-holds-no-point-in-time-content still holds.
 
 **GWT**:
@@ -294,3 +295,7 @@ the kind of error, never the content of another project.
 - When a recount is asked for
 - Then the report gives the numbers so far and says that the period is not
   yet complete
+
+## 2026-12-20: correction of where history and records live
+
+`§skill-file-holds-no-point-in-time-content` and `§change-carries-its-evidence` put the history of a rule and the record of a change under a skill's `references/` folder. Since the move of the work documents to `docs/` they live under `docs/«mirrored path»/`, where `smith-sdlc/SKILL.md` gives them a home; retrieval dates and checked tool versions stay under `references/` (`smith-ctx-claude/references/SOURCES.md`). The two requirements now say so.
