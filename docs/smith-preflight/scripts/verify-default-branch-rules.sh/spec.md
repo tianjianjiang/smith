@@ -1,0 +1,151 @@
+# smith-preflight default-branch-rules probe — Spec
+
+> The why is in `intent.md`; the order of work is in `plan.md`. The script is
+> `smith-preflight/scripts/verify-default-branch-rules.sh`, the test is
+> `tests/smith-preflight/scripts/verify-default-branch-rules.sh`. The probe
+> reads `GET repos/{owner}/{repo}` and
+> `GET repos/{owner}/{repo}/rules/branches/{branch}` and, when needed,
+> `GET repos/{owner}/{repo}/contents/.github/workflows?ref={branch}` through
+> `gh api`.
+
+EARS is Easy Approach to Requirements Syntax; GWT is Given-When-Then.
+The required rule names are `deletion`, `non_fast_forward`, `pull_request`
+and `required_signatures`, and `required_status_checks` while the default
+branch holds a CI workflow: a `.yml` or `.yaml` file directly under
+`.github/workflows/` on that branch. The recommended values
+are `required_status_checks.strict_required_status_checks_policy` true,
+`pull_request.required_review_thread_resolution` true,
+`pull_request.allowed_merge_methods` ["squash"] and
+`pull_request.required_approving_review_count` 0. Every verdict line starts
+`default-branch-rules`.
+
+## §probe-in-skill
+
+**EARS**: The Default branch rules probe line of `smith-preflight/SKILL.md`
+shall run `smith-preflight/scripts/verify-default-branch-rules.sh`, the tool
+grant of `SKILL.md` shall allow it, and `SKILL.md` shall hold a Checks entry
+and a paragraph named `default-branch-rules`.
+
+**GWT**:
+- Given `smith-preflight/SKILL.md`
+- When the test extracts the one live-state line that runs the probe, the
+  `allowed-tools` line, the Checks list and the paragraphs
+- Then the line runs with `CLAUDE_CONFIG_DIR` set and unset, the grant
+  covers it, and the entry and the paragraph exist
+
+## §verdict-pass
+
+**EARS**: While every required rule name applies to the default branch, the
+probe shall print `default-branch-rules PASS — «n» rules apply to «branch»:
+«names»` and exit 0.
+
+**GWT**:
+- Given a stub `gh` that answers with the five rules of a protected branch,
+  and one whose answer holds more than five rules
+- When the probe runs
+- Then it prints that line with the five names in the order the answer
+  gave them and exits 0
+
+## §verdict-missing
+
+**EARS**: While a required rule name does not apply, the probe shall print
+`default-branch-rules FAIL:missing-rules(«names»)` with the missing names
+comma-separated and exit 1; when no rule applies and the default branch
+holds a workflow, all five names are missing.
+
+**GWT**:
+- Given a stub `gh` whose answer lacks `required_status_checks` and whose
+  default branch holds a workflow, and another whose answer is empty
+- When the probe runs
+- Then the first prints `FAIL:missing-rules(required_status_checks)` and the
+  second names all five; both exit 1
+
+## §no-ci
+
+**EARS**: While `required_status_checks` does not apply and the default
+branch holds no workflow, the probe shall not count that name as missing and
+shall append `; note: no CI, so no required_status_checks` after the other
+notes; a missing name among the other four still fails.
+
+**GWT**:
+- Given a stub `gh` whose rules lack `required_status_checks` and whose
+  `.github/workflows` listing is a 404, or holds only `README.md`
+- When the probe runs
+- Then the line is `PASS — 4 rules apply to «branch»: «names»; note: no CI, so no required_status_checks` and exits 0
+- And with `deletion` also missing it prints `FAIL:missing-rules(deletion)`
+
+## §ci-lookup
+
+**EARS**: The probe shall list `.github/workflows` of the default branch only
+when `required_status_checks` does not apply, through `gh api` with a GET;
+a 404 means no workflow, and any other failure of that call prints
+`FAIL:«last line it printed»`.
+
+**GWT**:
+- Given a stub `gh` that logs its arguments, with the rule present, absent
+  with a workflow listing, and absent with a network failure on the listing
+- When the probe runs
+- Then the log holds two calls in the first case and three in the others,
+  and the last case prints a `FAIL:` line and exits 1
+
+## §note-differs
+
+**EARS**: While a recommended parameter of an applying rule differs from its
+recommended value, the probe shall append `; note: «rule».«parameter» is
+«value», recommended «value»` to the `PASS` line, one note per difference,
+and still exit 0.
+
+**GWT**:
+- Given a stub `gh` whose `pull_request` rule allows `["merge","squash"]`
+- When the probe runs
+- Then the line is `PASS` and ends with `; note: pull_request.allowed_merge_methods is ["merge","squash"], recommended ["squash"]`
+
+## §note-absent
+
+**EARS**: While a recommended parameter is missing from an applying rule,
+the probe shall print its note with `is absent`.
+
+**GWT**:
+- Given a stub `gh` whose `pull_request` rule has no
+  `required_approving_review_count`
+- When the probe runs
+- Then the line ends with `; note: pull_request.required_approving_review_count is absent, recommended 0`
+
+## §no-github-remote
+
+**EARS**: While `gh` cannot name a GitHub repository for the folder (not a
+git folder, no remote, or a remote that is not on GitHub), the probe shall
+print `default-branch-rules N/A:no-github-remote` and exit 0.
+
+**GWT**:
+- Given a stub `gh` that fails with "no git remotes found", with "none of
+  the git remotes configured", with "failed to run git" or with "unable to
+  expand placeholder"
+- When the probe runs
+- Then each prints that line and exits 0
+
+## §cannot-ask
+
+**EARS**: While `gh` is absent, the probe shall print
+`default-branch-rules FAIL:no-gh`; while `gh` exits 4 it shall print
+`FAIL:not-logged-in`; while `gh` fails otherwise it shall print
+`FAIL:«last line it printed»`; while the answer is not in the
+expected form it shall print `FAIL:unreadable-output`; each exits 1.
+
+**GWT**:
+- Given no `gh` on `PATH`, a stub that exits 4, stubs that fail with a
+  network text and with an HTTP 401 text, and a stub that prints
+  unexpected text
+- When the probe runs
+- Then each prints its line and exits 1
+
+## §read-only
+
+**EARS**: The probe shall call only `gh api` with a GET of the repository,
+of its branch rules and, under §ci-lookup, of its workflow folder.
+
+**GWT**:
+- Given a stub `gh` that logs its arguments
+- When the probe runs
+- Then every call is `api repos/{owner}/{repo}...` with no method flag and
+  no `--input` or `--field`
