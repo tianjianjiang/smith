@@ -15,15 +15,17 @@ fail() { echo "FAIL: verify-default-branch-rules: $1"; exit 1; }
 TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
 BIN="$TMPD/bin"
 NOGH="$TMPD/nogh"
+NOGIT="$TMPD/nogit"
 LOG="$TMPD/gh-log"
-mkdir -p "$BIN" "$NOGH" "$TMPD/work"
-for tool in sh sed grep awk head tr cat; do
-  path="$(command -v "$tool")" && ln -s "$path" "$NOGH/$tool"
+mkdir -p "$BIN" "$NOGH" "$NOGIT" "$TMPD/work"
+for tool in sh sed grep awk head tr cat od sort wc; do
+  path="$(command -v "$tool")" && ln -s "$path" "$NOGH/$tool" && ln -s "$path" "$NOGIT/$tool"
 done
 
 cat > "$BIN/gh" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$STUB_LOG"
+printf '%s %s\n' "${GH_REPO-unset}" "${GH_HOST-unset}" >> "$STUB_LOG.env"
 case "$*" in
   *rules/branches/*) call=rules ;;
   *contents/.github/workflows*) call=contents ;;
@@ -40,6 +42,7 @@ case "$call" in
 esac
 EOF
 chmod +x "$BIN/gh"
+cp "$BIN/gh" "$NOGIT/gh"
 
 cat > "$TMPD/smith.rules" <<'EOF'
 required_status_checks
@@ -169,6 +172,11 @@ for text in 'no git remotes found' \
 done
 reset
 
+FAIL_CALL=branch FAIL_TEXT='unable to expand placeholder in path: fatal: unable to access .git/config: Permission denied'
+probe "$TMPD/smith.rules" "$TMPD/ci.contents"
+expect "an unreadable git configuration is FAIL, not N/A" 1 "default-branch-rules FAIL:unable to expand placeholder in path: fatal: unable to access .git/config: Permission denied"
+reset
+
 FAIL_CALL=branch FAIL_TEXT='To get started with GitHub CLI, please run:  gh auth login' FAIL_STATUS=4
 probe "$TMPD/smith.rules" "$TMPD/ci.contents"
 expect "exit 4 is not logged in" 1 "default-branch-rules FAIL:not-logged-in"
@@ -188,6 +196,32 @@ expect "an unreadable answer is FAIL" 1 "default-branch-rules FAIL:unreadable-ou
 BRANCH=''
 probe "$TMPD/smith.rules" "$TMPD/ci.contents"
 expect "an empty default branch is FAIL" 1 "default-branch-rules FAIL:unreadable-output"
+reset
+
+OUT="$(cd "$TMPD/work" && PATH="$NOGIT" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" /bin/sh "$PROBE" 2>&1)"
+STATUS=$?
+expect "no git on PATH is FAIL" 1 "default-branch-rules FAIL:no-git"
+
+reset
+: > "$LOG.env"
+GH_REPO=other/repo GH_HOST=other.example probe "$TMPD/nostatus.rules" "$TMPD/ci.contents"
+[ "$(sort -u "$LOG.env")" = "unset unset" ] || fail "the probe let GH_REPO or GH_HOST reach gh: $(sort -u "$LOG.env")"
+[ "$(wc -l < "$LOG.env" | tr -d ' ')" = 3 ] || fail "expected three gh calls with the environment unset"
+
+BRANCH='release+stable'
+probe "$TMPD/nostatus.rules" "$TMPD/ci.contents"
+expect "a branch name with + is read" 1 "default-branch-rules FAIL:missing-rules(required_status_checks)"
+grep -q 'rules/branches/release%2Bstable ' "$LOG" || fail "the branch is not percent-encoded in the rules path: $(cat "$LOG")"
+grep -q 'ref=release%2Bstable ' "$LOG" || fail "the branch is not percent-encoded in the workflow query: $(cat "$LOG")"
+BRANCH='release/v2'
+probe "$TMPD/smith.rules" "$TMPD/ci.contents"
+expect "a branch name with a slash is read" 0 "default-branch-rules PASS — rules apply to release/v2: $SMITH_NAMES"
+grep -q 'rules/branches/release/v2 ' "$LOG" || fail "the slash of the branch is not kept in the rules path: $(cat "$LOG")"
+for bad in 'a~b' 'a b' 'a:b' 'a^b' 'a?b' 'a*b' 'a[b' 'a\b'; do
+  BRANCH="$bad"
+  probe "$TMPD/smith.rules" "$TMPD/ci.contents"
+  expect "a name git forbids ($bad) is unreadable" 1 "default-branch-rules FAIL:unreadable-output"
+done
 reset
 
 OUT="$(cd "$TMPD/work" && PATH="$NOGH" STUB_LOG="$LOG" sh "$PROBE" 2>&1)"

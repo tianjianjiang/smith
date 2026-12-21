@@ -122,27 +122,30 @@ type lack it.
 
 ## §no-github-remote
 
-**EARS**: While `gh` cannot name a GitHub repository for the folder (not a
-git folder, no remote, or a remote that is not on GitHub), the probe shall
-print `default-branch-rules N/A:no-github-remote` and exit 0.
+**EARS**: While `gh` reports that the folder is not a git checkout, has no
+remote, or has no remote on GitHub, the probe shall print
+`default-branch-rules N/A:no-github-remote` and exit 0. Any other failure to
+name the repository, such as an unreadable git configuration, is a `FAIL`
+under §cannot-ask.
 
 **GWT**:
 - Given a stub `gh` that fails with "no git remotes found", with "none of
-  the git remotes configured", with "failed to run git" or with "unable to
-  expand placeholder"
+  the git remotes configured", or with "not a git repository"
 - When the probe runs
 - Then each prints that line and exits 0
+- And a stub that fails with a permission error on `.git/config` prints
+  `FAIL:«its last line»` and exits 1
 
 ## §cannot-ask
 
 **EARS**: While `gh` is absent, the probe shall print
-`default-branch-rules FAIL:no-gh`; while `gh` exits 4 it shall print
+`default-branch-rules FAIL:no-gh`; while `git` is absent, `FAIL:no-git`; while `gh` exits 4 it shall print
 `FAIL:not-logged-in`; while `gh` fails otherwise it shall print
 `FAIL:«last line it printed»`; while the answer is not in the
 expected form it shall print `FAIL:unreadable-output`; each exits 1.
 
 **GWT**:
-- Given no `gh` on `PATH`, a stub that exits 4, stubs that fail with a
+- Given no `gh` on `PATH`, no `git` on `PATH`, a stub that exits 4, stubs that fail with a
   network text and with an HTTP 401 text, and a stub that prints
   unexpected text
 - When the probe runs
@@ -158,3 +161,30 @@ of its branch rules and, under §ci-lookup, of its workflow folder.
 - When the probe runs
 - Then every call is `api repos/{owner}/{repo}...` with no method flag and
   no `--input` or `--field`
+
+## §checkout-only
+
+**EARS**: The probe shall make every `gh` call without `GH_REPO` and
+`GH_HOST`, so that the repository it reports is the one of the checkout.
+
+**GWT**:
+- Given `GH_REPO` and `GH_HOST` set to another repository and host, and a
+  stub `gh` that logs the two variables it sees
+- When the probe runs
+- Then every call saw both unset
+
+## §branch-names
+
+**EARS**: The probe shall read the default branch of any name git allows,
+percent-encoding every byte of the name except letters, digits, `-`, `.`,
+`_`, `~` and `/` in the rules path and the workflow query, and shall print
+`FAIL:unreadable-output` for a name with a space, a control character or one
+of `~^:?*[\`.
+
+**GWT**:
+- Given a stub `gh` whose default branch is `release+stable`, then
+  `release/v2`, then `a~b`
+- When the probe runs
+- Then the first call logs `release%2Bstable` in the path and in `ref=`, the
+  second logs the slash unchanged, and the third prints
+  `FAIL:unreadable-output`

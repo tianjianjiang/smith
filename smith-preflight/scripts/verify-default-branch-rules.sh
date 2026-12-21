@@ -3,7 +3,7 @@
 # Reads, with GET calls of gh api, the rules that apply to the default branch and,
 # when required_status_checks is absent, whether that branch holds a workflow file.
 # Changes nothing.
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GH_REPO GH_HOST
 FILTER='.[] | .type as $t | $t, ($t + "." + ((.parameters // {}) | to_entries[] | "\(.key)=\(.value|tojson)"))'
 WORKFLOWS='.[] | select(.type == "file") | .name'
 REQUIRED='deletion non_fast_forward pull_request required_signatures'
@@ -22,7 +22,7 @@ last_line() {
   printf '%s\n' "$1" | sed -n '/./h;${x;p;}'
 }
 no_repository() {
-  printf '%s\n' "$1" | grep -q -E 'no git remotes found|none of the git remotes|failed to run git|unable to expand placeholder'
+  printf '%s\n' "$1" | grep -q -E 'no git remotes found|none of the git remotes|not a git repository'
 }
 refuse() {
   [ "$1" != 4 ] || fail not-logged-in
@@ -68,13 +68,26 @@ value_notes() {
 }
 
 command -v gh > /dev/null 2>&1 || fail no-gh
+command -v git > /dev/null 2>&1 || fail no-git
+
+encode() {
+  for hex in $(printf '%s' "$1" | od -An -v -tx1); do
+    byte=$((0x$hex))
+    if [ $(((byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || byte == 45 || byte == 46 || byte == 47 || byte == 95 || byte == 126)) = 1 ]; then
+      printf "\\$(printf '%03o' "$byte")"
+    else
+      printf '%%%02X' "$byte"
+    fi
+  done
+}
 
 branch="$(gh api 'repos/{owner}/{repo}' --jq .default_branch 2>&1)" || refuse "$?" "$branch"
 case "$branch" in
-  '' | *[!A-Za-z0-9._/-]*) fail unreadable-output ;;
+  '' | *[[:space:][:cntrl:]~^:?*\[\\]*) fail unreadable-output ;;
 esac
+encoded="$(encode "$branch")"
 
-rules="$(gh api "repos/{owner}/{repo}/rules/branches/$branch" --jq "$FILTER" 2>&1)" || refuse "$?" "$rules"
+rules="$(gh api "repos/{owner}/{repo}/rules/branches/$encoded" --jq "$FILTER" 2>&1)" || refuse "$?" "$rules"
 if [ -n "$rules" ] && printf '%s\n' "$rules" | grep -q -v -E '^[a-z_]+$|^[a-z_]+\.[a-z_]+=.*$'; then
   fail unreadable-output
 fi
@@ -84,7 +97,7 @@ required="$REQUIRED"
 workflow=no
 note_no_ci=
 if ! printf '%s\n' "$names" | grep -q -x required_status_checks; then
-  listing="$(gh api "repos/{owner}/{repo}/contents/.github/workflows?ref=$branch" --jq "$WORKFLOWS" 2>&1)"
+  listing="$(gh api "repos/{owner}/{repo}/contents/.github/workflows?ref=$encoded" --jq "$WORKFLOWS" 2>&1)"
   status=$?
   if [ "$status" != 0 ]; then
     printf '%s\n' "$listing" | grep -q 'HTTP 404' || refuse "$status" "$listing"
