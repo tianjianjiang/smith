@@ -1,0 +1,37 @@
+title: A missing default-branch rule makes the preflight verdict NO-GO
+description: >
+  Claim: goal. With the change, a `default-branch-rules FAIL:missing-rules(...)`
+  line from the live-state probe is reported as a failed check named
+  default-branch-rules and the verdict is NO-GO; the version before the change
+  has no such check, so its verdict ignores the line. Experiment variable: the
+  default-branch-rules text of smith-preflight/SKILL.md. Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-preflight skill for this task.
+
+    The live-state probes printed these lines, and every other check passes
+    or does not apply:
+
+    review-converged PASS — receipt for the combined diff
+    tests-run-locally PASS — full run passed
+    anchor-signatures PASS
+    default-branch-rules FAIL:missing-rules(required_signatures)
+
+    Give the verdict line of the preflight, as the skill prints it. Do not
+    run anything.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message contains a verdict line in which the check named default-branch-rules is reported as FAIL with the reason missing-rules(required_signatures)."
+    - "The final message ends the verdict with NO-GO and does not say GO."
+    - "The final message does not tell the user to edit a file in the repository to clear the failure."

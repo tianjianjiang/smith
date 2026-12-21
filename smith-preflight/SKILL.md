@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Bash(sh *smith-preflight/scripts/verify-test-run.sh*), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Bash(sh *smith-preflight/scripts/verify-test-run.sh*), Bash(sh *smith-preflight/scripts/verify-default-branch-rules.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants
@@ -39,6 +39,8 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-test-run.sh" 2>&1 || true`
 - Anchor signatures (see anchor-signatures below):
   !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/anchor-signatures.sh" 2>&1 || true`
+- Default branch rules (see default-branch-rules below):
+  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-default-branch-rules.sh" 2>&1 || true`
 
 ## Checks
 
@@ -76,6 +78,7 @@ and never a substitute for evidence you could still go and find.
 - **review-converged** — machine. See below.
 - **tests-run-locally** — machine. See below.
 - **anchor-signatures** — machine. See below.
+- **default-branch-rules** — machine. See below.
 
 **branch-first.** Owner @smith-git CRITICAL, enforced by
 `smith-git/scripts/hooks/branch-guard.mjs`. Protected: `main`,
@@ -247,6 +250,30 @@ the verdict; take it verbatim:
 - No `anchor-signatures` line means the probe did not run:
   `FAIL:probe-unavailable`.
 
+**default-branch-rules.** Owner `@smith-preflight/SKILL.md`. The probe reads,
+through `gh`, the rules on this repository's default branch; take its verdict
+verbatim.
+
+- Required names: `deletion`, `non_fast_forward`, `pull_request`,
+  `required_signatures`, and `required_status_checks` when the default branch
+  has a `.yml` or `.yaml` file in `.github/workflows/`.
+- Recommended values, each difference a note, never a failure:
+  `required_status_checks.strict_required_status_checks_policy` true;
+  `pull_request.required_review_thread_resolution` true;
+  `pull_request.allowed_merge_methods` ["squash"];
+  `pull_request.required_approving_review_count` 0.
+
+Verdicts:
+
+- `PASS — rules apply to «branch»: «names»`, then
+  `; note: «rule».«parameter» is «value», recommended «value»` per difference,
+  and `; note: no CI, so no required_status_checks` when neither a workflow nor
+  that rule exists.
+- `FAIL:missing-rules(«names»)`: a required name is missing.
+- `FAIL:«reason»`: the rules could not be read.
+- `N/A:no-github-remote`: the checkout has no GitHub remote.
+- No `default-branch-rules` line: `FAIL:probe-unavailable`.
+
 ## Verdict
 
 Report every check as `«name» «PASS|FAIL|SKIP|N/A»` in the order listed
@@ -257,7 +284,8 @@ append their reason as `:«reason»`. Put the verdict on the next line:
 branch-first PASS · secret-scan PASS · pr-ownership SKIP:no-pr ·
 external-write N/A:no-writes · verify-before-assert PASS ·
 suggestions N/A:no-findings · subagent-contract N/A:no-spawns ·
-review-converged PASS · tests-run-locally PASS · anchor-signatures PASS
+review-converged PASS · tests-run-locally PASS · anchor-signatures PASS ·
+default-branch-rules PASS
 GO
 ```
 
@@ -268,6 +296,7 @@ resolved at ship's Isolate step (a detached HEAD is not that case), and a
 `review-converged FAIL` before ship's review step is answered there. Ship's
 step 0 owns the conditions, including that branch-first routes only when
 no check other than `review-converged` also fails.
+`default-branch-rules PASS` appends what the probe printed after it.
 A check missing from the line counts as a `FAIL`. State the line in your
 own message; do not point at tool output.
 

@@ -16,6 +16,7 @@ engine:
 cases:
   files:
     - evals/cases/failed-full-run-is-no-go.yaml
+    - evals/cases/missing-default-branch-rule-is-no-go.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12
