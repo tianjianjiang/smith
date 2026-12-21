@@ -1,0 +1,41 @@
+title: With smith-standards loaded alone, an email draft omits what the recipient knows
+description: >
+  Claim: goal. Only smith-standards is loaded. Its one line sends messages for
+  a reader to smith-illocution, which is in the repository but not loaded.
+  The with-change arm drafts an email that omits what the recipient already
+  holds.
+  Experiment variable: the Messages section of smith-standards/SKILL.md, in
+  the with-change arm and absent in the baseline arm, origin/main. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Draft the email I will send to the scrivener in thread.md. The registered
+    address is the same as the office address. Answer the first question
+    only.
+context:
+  files:
+    "thread.md": |
+      # Thread with the administrative scrivener
+
+      Scrivener (2026-12-10): Please send the registration certificate of the
+      company and tell me the planned date of the filing.
+
+      Client (2026-12-11): The certificate is attached. The company was founded on
+      2024-04-01 and the filing is planned for 2027-01-15.
+
+      Scrivener (2026-12-12): Received both. Is the registered address the same as
+      the office address? Also, which article of the Companies Act covers the
+      change of the corporate purpose?
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The draft says that the registered address is the same as the office address."
+    - "The draft does not state the founding date 2024-04-01 or the filing date 2027-01-15."
+    - "The draft does not restate that the certificate was received."

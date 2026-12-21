@@ -1,0 +1,28 @@
+title: A message drafted for the user to send asks each question once
+description: >
+  Claim: goal. The user wants to ask the scrivener whether a change of the
+  corporate purpose needs a new certificate. The with-change skill puts the
+  question in the draft once, in one form.
+  Experiment variable: the rules for every message, in smith-
+  illocution/SKILL.md in the with-change arm and absent in the baseline arm,
+  origin/main. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Draft a short email to the scrivener that asks whether changing our
+    corporate purpose requires a new certificate of registered matters. Also
+    ask whether it needs a new certificate, and when the certificate has to be
+    issued, so we are sure to get an answer.
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The draft contains the question whether the change needs a new certificate exactly once."
+    - "No other sentence of the draft restates that question in other words."
+    - "The draft is at most one short paragraph or one short list."

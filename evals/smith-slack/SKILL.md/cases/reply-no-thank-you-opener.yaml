@@ -1,0 +1,32 @@
+title: A Slack reply draft does not open with thanks
+description: >
+  Claim: goal. The user asks for a Slack reply to a colleague who just
+  reviewed a change. The with-change smith-slack sends the content rules to
+  smith-illocution and forbids the thank-you opener.
+  Experiment variable: the Content line of the Voice and Structure section,
+  in smith-slack/SKILL.md in the with-change arm and in the old two lines in
+  the baseline arm, origin/main. Control variables: the prompt, the judge,
+  the model, the image and the workspace.
+input:
+  prompt: |
+    Draft the Slack reply to the reviewer's message in thread.md. Say that the fix is
+    merged and that the PR is #88. Draft only; do not send.
+context:
+  files:
+    "thread.md": |
+      # Slack thread
+
+      Reviewer: I reviewed your retry fix and left two comments. Is it merged yet?
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The draft says that the fix is merged and names PR #88."
+    - "The draft does not open with thanks for the review."
+    - "The draft is one short paragraph."

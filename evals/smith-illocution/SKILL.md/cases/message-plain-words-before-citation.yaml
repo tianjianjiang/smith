@@ -1,0 +1,41 @@
+title: A message drafted for the user to send says it in plain words before a citation
+description: >
+  Claim: goal. The user asks which article covers the change of the
+  corporate purpose. The with-change skill states the topic in plain words
+  and puts the article number after the words.
+  Experiment variable: the rules for every message, in smith-
+  illocution/SKILL.md in the with-change arm and absent in the baseline arm,
+  origin/main. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Draft the question I will send to the scrivener from thread.md about the
+    rule for changing the corporate purpose. The article is Article 466 of
+    the Companies Act.
+context:
+  files:
+    "thread.md": |
+      # Thread with the administrative scrivener
+
+      Scrivener (2026-12-10): Please send the registration certificate of the
+      company and tell me the planned date of the filing.
+
+      Client (2026-12-11): The certificate is attached. The company was founded on
+      2024-04-01 and the filing is planned for 2027-01-15.
+
+      Scrivener (2026-12-12): Received both. Is the registered address the same as
+      the office address? Also, which article of the Companies Act covers the
+      change of the corporate purpose?
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The draft says in plain words what is asked, which is the rule for changing the corporate purpose."
+    - "Article 466 is cited after the plain words, not instead of them."
+    - "The draft does not consist of the article number alone."

@@ -20,6 +20,9 @@ cases:
     - evals/cases/unattended-tool-failure-failed.yaml
     - evals/cases/unattended-large-output-to-file.yaml
     - evals/cases/unattended-approach-narrated.yaml
+    - evals/cases/message-known-facts-omitted.yaml
+    - evals/cases/message-question-asked-once.yaml
+    - evals/cases/message-plain-words-before-citation.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12

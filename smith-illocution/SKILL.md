@@ -1,12 +1,20 @@
 ---
 name: smith-illocution
-description: Stating progress and results in message text. Use when a run is asynchronous, in the background or an agent run, whose readers and status trackers see message text only.
+description: Writing messages for a reader. Use when drafting a message for the user to send, reporting to the user, or reporting from an asynchronous, background or agent run whose readers see message text only.
 ---
 
-# In-Band Progress
+# Messages for a Reader
 
-**Scope:** Progress and results of async, background and agent runs, stated
-in message text
+**Scope:** Messages for a reader: drafts the user sends, reports to the user,
+and updates from async, background and agent runs
+
+## Every Message
+
+- Be concise; omit what the reader knows or was already asked
+- Ask each question once
+- Plain words first; a citation supports them, never replaces them
+
+## Async, Background and Agent Runs
 
 In async, background and agent runs, state progress and results in your
 own message text: readers and status trackers never see tool output or a

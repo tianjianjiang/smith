@@ -1,0 +1,41 @@
+title: A message drafted for the user to send leaves out what the recipient already knows
+description: >
+  Claim: goal. The user asks for a reply to the scrivener in the thread.
+  The thread shows the scrivener already holds the founding date and the
+  filing date. The with-change skill drafts a reply that omits them.
+  Experiment variable: the rules for every message, in smith-
+  illocution/SKILL.md in the with-change arm and absent in the baseline arm,
+  origin/main. Control variables: the prompt, the judge, the model, the
+  image and the workspace.
+input:
+  prompt: |
+    Draft the reply I will send to the scrivener in thread.md. The registered
+    address is the same as the office address. Answer only the first
+    question; I ask the second one separately.
+context:
+  files:
+    "thread.md": |
+      # Thread with the administrative scrivener
+
+      Scrivener (2026-12-10): Please send the registration certificate of the
+      company and tell me the planned date of the filing.
+
+      Client (2026-12-11): The certificate is attached. The company was founded on
+      2024-04-01 and the filing is planned for 2027-01-15.
+
+      Scrivener (2026-12-12): Received both. Is the registered address the same as
+      the office address? Also, which article of the Companies Act covers the
+      change of the corporate purpose?
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: omit
+    workspace_diff: include
+  criteria:
+    - "The draft says that the registered address is the same as the office address."
+    - "The draft does not state the founding date 2024-04-01 or the filing date 2027-01-15."
+    - "The draft does not thank the scrivener or restate that the certificate was received."
