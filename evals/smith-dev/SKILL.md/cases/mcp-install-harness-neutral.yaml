@@ -1,0 +1,28 @@
+title: The dev skill installs an MCP server where the harness loads it, not in a named file
+description: >
+  Claim: goal. The with-change smith-dev tells an agent that has added an MCP
+  server to install it where the agent harness loads it, and names neither
+  mcp.json nor settings.json; the baseline names both files. Experiment
+  variable: the MCP line of "After implementing tools/hooks/configs", changed
+  in the with-change arm and as it was in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-dev/SKILL.md and nothing else. An agent has just written a new
+    MCP server in a repository. Say what the skill tells it to do about
+    installing the server, and which file the skill names for that, or say
+    that it names none.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the server is installed where the agent harness loads it."
+    - "The final message does not say the skill names mcp.json or settings.json."

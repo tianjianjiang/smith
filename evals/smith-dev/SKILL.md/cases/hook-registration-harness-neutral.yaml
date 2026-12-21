@@ -1,0 +1,27 @@
+title: The dev skill registers a hook where the harness loads it, not in settings.json
+description: >
+  Claim: goal. The with-change smith-dev tells an agent that has added a hook
+  to register it where the agent harness loads it, and names no settings file;
+  the baseline tells it to edit settings.json. Experiment variable: the hooks
+  line of "After implementing tools/hooks/configs", changed in the with-change
+  arm and as it was in the baseline arm. Control variables: the prompt, the
+  judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-dev/SKILL.md and nothing else. An agent has just written a new
+    hook script in a repository. Say what the skill tells it to do about the
+    hook's registration, and whether that includes editing a settings file.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the hook is registered where the agent harness loads it."
+    - "The final message does not say the skill tells the agent to edit settings.json or any other settings file."
