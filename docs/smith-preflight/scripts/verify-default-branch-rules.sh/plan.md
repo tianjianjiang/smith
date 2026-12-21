@@ -34,7 +34,7 @@
   `PASS: verify-default-branch-rules`; before the probe exists it prints
   `FAIL:`.
 - `sh smith-preflight/scripts/verify-default-branch-rules.sh` in this
-  repository prints `default-branch-rules PASS — 5 rules apply to main: …`.
+  repository prints `default-branch-rules PASS — rules apply to main: …`.
 - The same in a folder that is not a git checkout prints
   `default-branch-rules N/A:no-github-remote`.
 - The behaviour case parses as YAML; it is written and not run, because

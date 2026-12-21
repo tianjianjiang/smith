@@ -88,12 +88,16 @@ calls() { # name, number of gh calls
 
 reset
 probe "$TMPD/smith.rules" "$TMPD/ci.contents"
-expect "smith's rules pass" 0 "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES"
+expect "smith's rules pass" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES"
 calls "a rule set with required_status_checks needs two calls" 2
 
 { cat "$TMPD/smith.rules"; printf 'copilot_code_review\ncopilot_code_review.review_on_push=false\n'; } > "$TMPD/six.rules"
 probe "$TMPD/six.rules" "$TMPD/ci.contents"
-expect "more than the required rules pass" 0 "default-branch-rules PASS — 6 rules apply to main: $SMITH_NAMES, copilot_code_review"
+expect "more than the required rules pass" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES, copilot_code_review"
+
+{ cat "$TMPD/smith.rules"; printf 'deletion\nnon_fast_forward\n'; } > "$TMPD/twice.rules"
+probe "$TMPD/twice.rules" "$TMPD/ci.contents"
+expect "a rule type held by two rulesets is listed once" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES"
 
 probe "$TMPD/nostatus.rules" "$TMPD/ci.contents"
 expect "no required_status_checks with a workflow fails" 1 "default-branch-rules FAIL:missing-rules(required_status_checks)"
@@ -103,7 +107,7 @@ grep -q 'contents/.github/workflows?ref=main' "$LOG" || fail "the workflow listi
 probe "$TMPD/nostatus.rules" "$TMPD/ciyaml.contents"
 expect "a .yaml workflow counts" 1 "default-branch-rules FAIL:missing-rules(required_status_checks)"
 
-NOCI='default-branch-rules PASS — 4 rules apply to main: pull_request, required_signatures, deletion, non_fast_forward; note: no CI, so no required_status_checks'
+NOCI='default-branch-rules PASS — rules apply to main: pull_request, required_signatures, deletion, non_fast_forward; note: no CI, so no required_status_checks'
 probe "$TMPD/nostatus.rules" "$TMPD/readme.contents"
 expect "no workflow file is a note, not a failure" 0 "$NOCI"
 FAIL_CALL=contents FAIL_TEXT='{"message":"Not Found","status":"404"}
@@ -122,22 +126,22 @@ expect "a missing name fails even without CI" 1 "default-branch-rules FAIL:missi
 
 sed 's/^pull_request.allowed_merge_methods=.*/pull_request.allowed_merge_methods=["merge","squash"]/' "$TMPD/smith.rules" > "$TMPD/merge.rules"
 probe "$TMPD/merge.rules" "$TMPD/ci.contents"
-expect "a differing value is a note" 0 "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES; note: pull_request.allowed_merge_methods is [\"merge\",\"squash\"], recommended [\"squash\"]"
+expect "a differing value is a note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES; note: pull_request.allowed_merge_methods is [\"merge\",\"squash\"], recommended [\"squash\"]"
 
 sed -e 's/^required_status_checks.strict_required_status_checks_policy=.*/required_status_checks.strict_required_status_checks_policy=false/' \
   -e 's/^pull_request.required_review_thread_resolution=.*/pull_request.required_review_thread_resolution=false/' \
   -e 's/^pull_request.allowed_merge_methods=.*/pull_request.allowed_merge_methods=["rebase"]/' \
   -e 's/^pull_request.required_approving_review_count=.*/pull_request.required_approving_review_count=1/' "$TMPD/smith.rules" > "$TMPD/all.rules"
 probe "$TMPD/all.rules" "$TMPD/ci.contents"
-expect "four differing values give four notes in a fixed order" 0 "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES; note: required_status_checks.strict_required_status_checks_policy is false, recommended true; note: pull_request.required_review_thread_resolution is false, recommended true; note: pull_request.allowed_merge_methods is [\"rebase\"], recommended [\"squash\"]; note: pull_request.required_approving_review_count is 1, recommended 0"
+expect "four differing values give four notes in a fixed order" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES; note: required_status_checks.strict_required_status_checks_policy is false, recommended true; note: pull_request.required_review_thread_resolution is false, recommended true; note: pull_request.allowed_merge_methods is [\"rebase\"], recommended [\"squash\"]; note: pull_request.required_approving_review_count is 1, recommended 0"
 
 grep -v '^pull_request.required_approving_review_count=' "$TMPD/smith.rules" > "$TMPD/absent.rules"
 probe "$TMPD/absent.rules" "$TMPD/ci.contents"
-expect "a missing parameter is a note" 0 "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES; note: pull_request.required_approving_review_count is absent, recommended 0"
+expect "a missing parameter is a note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES; note: pull_request.required_approving_review_count is absent, recommended 0"
 
 sed -e 's/^pull_request.required_approving_review_count=.*/pull_request.required_approving_review_count=1/' "$TMPD/nostatus.rules" > "$TMPD/both.rules"
 probe "$TMPD/both.rules" "$TMPD/readme.contents"
-expect "value notes come before the no-CI note" 0 "default-branch-rules PASS — 4 rules apply to main: pull_request, required_signatures, deletion, non_fast_forward; note: pull_request.required_approving_review_count is 1, recommended 0; note: no CI, so no required_status_checks"
+expect "value notes come before the no-CI note" 0 "default-branch-rules PASS — rules apply to main: pull_request, required_signatures, deletion, non_fast_forward; note: pull_request.required_approving_review_count is 1, recommended 0; note: no CI, so no required_status_checks"
 
 for text in 'no git remotes found' \
   'none of the git remotes configured for this repository point to a known GitHub host.' \
@@ -223,11 +227,11 @@ reset
 : > "$LOG"
 OUT="$(cd "$TMPD/work" && PATH="$BIN:$PATH" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" \
   HOME="$TMPD/empty-home" CLAUDE_CONFIG_DIR="$TMPD/config" sh -c "$probe_line")"
-[ "$OUT" = "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES" ] \
+[ "$OUT" = "default-branch-rules PASS — rules apply to main: $SMITH_NAMES" ] \
   || fail "the line of the skill with CLAUDE_CONFIG_DIR set printed: $OUT"
 OUT="$(cd "$TMPD/work" && PATH="$BIN:$PATH" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" \
   HOME="$TMPD/home" sh -c "unset CLAUDE_CONFIG_DIR; $probe_line")"
-[ "$OUT" = "default-branch-rules PASS — 5 rules apply to main: $SMITH_NAMES" ] \
+[ "$OUT" = "default-branch-rules PASS — rules apply to main: $SMITH_NAMES" ] \
   || fail "the line of the skill with CLAUDE_CONFIG_DIR unset printed: $OUT"
 
 echo "PASS: verify-default-branch-rules"

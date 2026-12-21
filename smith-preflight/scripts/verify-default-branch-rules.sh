@@ -48,8 +48,7 @@ rules="$(gh api "repos/{owner}/{repo}/rules/branches/$branch" --jq "$FILTER" 2>&
 if [ -n "$rules" ] && printf '%s\n' "$rules" | grep -q -v -E '^[a-z_]+$|^[a-z_]+\.[a-z_]+=.*$'; then
   fail unreadable-output
 fi
-names="$(printf '%s\n' "$rules" | grep -E '^[a-z_]+$')"
-count="$(printf '%s' "$names" | grep -c .)"
+names="$(printf '%s\n' "$rules" | grep -E '^[a-z_]+$' | awk '!seen[$0]++')"
 
 required="$REQUIRED"
 workflow=no
@@ -93,4 +92,4 @@ $RECOMMENDED
 EOF
 
 list="$(printf '%s\n' "$names" | sed 's/$/, /' | tr -d '\n' | sed 's/, $//')"
-verdict "PASS — $count rules apply to $branch: $list$notes$note_no_ci"
+verdict "PASS — rules apply to $branch: $list$notes$note_no_ci"

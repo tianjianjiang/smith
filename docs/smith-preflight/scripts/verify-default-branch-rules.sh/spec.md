@@ -36,15 +36,17 @@ and a paragraph named `default-branch-rules`.
 ## §verdict-pass
 
 **EARS**: While every required rule name applies to the default branch, the
-probe shall print `default-branch-rules PASS — «n» rules apply to «branch»:
-«names»` and exit 0.
+probe shall print `default-branch-rules PASS — rules apply to «branch»:
+«names»` and exit 0. Each name is listed once, in the order of its first
+appearance, even when several rulesets hold it.
 
 **GWT**:
 - Given a stub `gh` that answers with the five rules of a protected branch,
-  and one whose answer holds more than five rules
+  one whose answer holds more than five rules, and one whose answer holds
+  `deletion` and `non_fast_forward` twice
 - When the probe runs
-- Then it prints that line with the five names in the order the answer
-  gave them and exits 0
+- Then each prints that line with every name once, in the order the answer
+  gave them, and exits 0
 
 ## §verdict-missing
 
@@ -71,7 +73,7 @@ notes; a missing name among the other four still fails.
 - Given a stub `gh` whose rules lack `required_status_checks` and whose
   `.github/workflows` listing is a 404, or holds only `README.md`
 - When the probe runs
-- Then the line is `PASS — 4 rules apply to «branch»: «names»; note: no CI, so no required_status_checks` and exits 0
+- Then the line is `PASS — rules apply to «branch»: «names»; note: no CI, so no required_status_checks` and exits 0
 - And with `deletion` also missing it prints `FAIL:missing-rules(deletion)`
 
 ## §ci-lookup

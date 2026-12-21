@@ -265,7 +265,7 @@ verbatim.
 
 Verdicts:
 
-- `PASS — «n» rules apply to «branch»: «names»`, then
+- `PASS — rules apply to «branch»: «names»`, then
   `; note: «rule».«parameter» is «value», recommended «value»` per difference,
   and `; note: no CI, so no required_status_checks` when neither a workflow nor
   that rule exists.
