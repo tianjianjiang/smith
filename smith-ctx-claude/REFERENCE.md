@@ -466,7 +466,7 @@ frontmatter / triggers).
 
 <!-- Communication -->
 <skill name="smith-slack" description="Slack drafting discipline: pre-send gate (draft-not-send, attribution footnote, evidence URLs, no formatting, confirm-before-send)">`@smith-slack/SKILL.md`</skill>
-<skill name="smith-illocution" description="Stating progress and results in message text. Use when a run is asynchronous, in the background or an agent run, whose readers and status trackers see message text only.">`@smith-illocution/SKILL.md`</skill>
+<skill name="smith-illocution" description="Writing messages for a reader. Use when drafting a message for the user to send, reporting to the user, or reporting from an asynchronous, background or agent run whose readers see message text only.">`@smith-illocution/SKILL.md`</skill>
 
 <!-- Other -->
 <skill name="smith-prompts" description="Prompt engineering">`@smith-prompts/SKILL.md`</skill>
@@ -625,7 +625,7 @@ documentation and trigger design.
 
 **smith-slack**: Slack drafting discipline (draft, never send). Use when drafting or replying to a Slack message, calling any slack_* MCP tool, or running a /slack command.
 
-**smith-illocution**: Stating progress and results in message text. Use when a run is asynchronous, in the background or an agent run, whose readers and status trackers see message text only.
+**smith-illocution**: Writing messages for a reader. Use when drafting a message for the user to send, reporting to the user, or reporting from an asynchronous, background or agent run whose readers see message text only.
 
 ### Testing & Quality
 

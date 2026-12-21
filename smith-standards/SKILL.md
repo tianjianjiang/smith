@@ -27,6 +27,10 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Have exactly one newline at the end of every file
 - Use language-appropriate formatters before commits
 
+## Messages
+
+- Messages for a reader follow `@smith-illocution/SKILL.md`.
+
 ## Acronym and Shorthand Expansion
 
 - Each short form is introduced in the same output at its first use: full

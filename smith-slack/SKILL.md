@@ -58,10 +58,8 @@ opens its channel).
 
 ## Voice & Structure
 
-- **Concise & fluent** — read like a colleague's note, not a memo. One short
-  paragraph per ask; bullets only when genuinely enumerating parallel items.
-- **No recap opener** — do not thank or restate what the recipient just did; they
-  know. Do not repeat what the thread already says.
+- **Content** — follow `@smith-illocution/SKILL.md`; no thank-you opener.
+- **Layout** — one short paragraph per ask; bullets only for parallel items.
 - **Quote what you reply to** — lead a reply with the exact passage in a `> `
   blockquote, then respond.
 - **End each quote block with a blank line** — `slack_send_message_draft`
