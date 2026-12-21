@@ -73,11 +73,9 @@ orchestration; what tools to grant and how to trust returns
 
 ## Multi-Round Review Discipline
 
-For review tool spawning in iterative convergence loops: see
-`@smith-review/SKILL.md` § Full automated pass "Effort level in iterative
-reviews" and "One instance per tool per round" — that section is canonical
-(owns the loop) and names the tools. Summary: low effort, exactly one
-instance per tool per round (tools internally parallelize).
+For review tools in iterative convergence loops: see
+`@smith-review/SKILL.md` § Full automated pass "One instance per tool per
+round", which owns the loop.
 
 ## Contract template: paste inline when spawning
 

@@ -17,6 +17,7 @@ cases:
   files:
     - evals/cases/interactive-step-spawning-rule.yaml
     - evals/cases/interactive-step-return-rule.yaml
+    - evals/cases/review-loop-pointer.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12

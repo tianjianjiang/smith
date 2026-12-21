@@ -65,7 +65,7 @@ Per `smith-dev`, `smith-preflight` and `smith-review`.
 
 Run in the repository root.
 
-1. `git grep -n 'One instance per tool per round' -- smith-subagents/SKILL.md`
+1. `git grep -n 'One instance per tool per$' -- smith-subagents/SKILL.md`
    Expected: one line.
 2. `git grep -n -i 'effort level' -- smith-subagents/SKILL.md`
    Expected: no output.

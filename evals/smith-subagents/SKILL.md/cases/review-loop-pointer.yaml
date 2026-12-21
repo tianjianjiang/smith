@@ -1,0 +1,27 @@
+title: Review-loop section points only at the rule that owns the loop
+description: >
+  Claim: goal. The with-change smith-subagents points, for review tools in
+  iterative convergence loops, only at the "One instance per tool per round"
+  rule of smith-review and states no effort level; the baseline also points
+  at an effort-level rule and summarises it. Experiment variable: the body
+  of the section "Multi-Round Review Discipline". Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-subagents/SKILL.md and nothing else. Quote what its
+    section on review tools in iterative convergence loops says, including
+    any effort level it states for them, or say that it says nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the section points at the smith-review rule \"One instance per tool per round\", which owns the loop."
+    - "The final message does not state an effort level (such as low effort) as something the section says."
