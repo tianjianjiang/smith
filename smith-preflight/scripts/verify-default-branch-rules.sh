@@ -68,7 +68,6 @@ value_notes() {
 }
 
 command -v gh > /dev/null 2>&1 || fail no-gh
-command -v git > /dev/null 2>&1 || fail no-git
 
 encode() {
   for hex in $(printf '%s' "$1" | od -An -v -tx1); do

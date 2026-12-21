@@ -139,15 +139,16 @@ under §cannot-ask.
 ## §cannot-ask
 
 **EARS**: While `gh` is absent, the probe shall print
-`default-branch-rules FAIL:no-gh`; while `git` is absent, `FAIL:no-git`; while `gh` exits 4 it shall print
+`default-branch-rules FAIL:no-gh`; while `gh` exits 4 it shall print
 `FAIL:not-logged-in`; while `gh` fails otherwise it shall print
 `FAIL:«last line it printed»`; while the answer is not in the
 expected form it shall print `FAIL:unreadable-output`; each exits 1.
 
 **GWT**:
-- Given no `gh` on `PATH`, no `git` on `PATH`, a stub that exits 4, stubs that fail with a
-  network text and with an HTTP 401 text, and a stub that prints
-  unexpected text
+- Given no `gh` on `PATH`, a stub that fails because `git` is absent (its
+  text, such as "unable to find git executable", is printed), a stub that
+  exits 4, stubs that fail with a network text and with an HTTP 401 text,
+  and a stub that prints unexpected text
 - When the probe runs
 - Then each prints its line and exits 1
 

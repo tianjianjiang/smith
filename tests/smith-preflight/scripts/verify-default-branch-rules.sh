@@ -31,6 +31,10 @@ case "$*" in
   *contents/.github/workflows*) call=contents ;;
   *) call=branch ;;
 esac
+if ! command -v git > /dev/null 2>&1; then
+  echo 'unable to expand placeholder in path: unable to find git executable in PATH; please install git before retrying' >&2
+  exit 1
+fi
 if [ "$STUB_FAIL_CALL" = "$call" ]; then
   printf '%s\n' "$STUB_FAIL_TEXT" >&2
   exit "${STUB_FAIL_STATUS:-1}"
@@ -200,7 +204,7 @@ reset
 
 OUT="$(cd "$TMPD/work" && PATH="$NOGIT" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" /bin/sh "$PROBE" 2>&1)"
 STATUS=$?
-expect "no git on PATH is FAIL" 1 "default-branch-rules FAIL:no-git"
+expect "no git on PATH is FAIL with the text of gh" 1 "default-branch-rules FAIL:unable to expand placeholder in path: unable to find git executable in PATH; please install git before retrying"
 
 reset
 : > "$LOG.env"

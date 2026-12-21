@@ -270,8 +270,7 @@ Verdicts:
   and `; note: no CI, so no required_status_checks` when neither a workflow nor
   that rule exists.
 - `FAIL:missing-rules(«names»)`: a required name is missing.
-- `FAIL:«reason»`: `gh` is absent, not logged in, unreachable, or its output
-  unreadable.
+- `FAIL:«reason»`: the rules could not be read.
 - `N/A:no-github-remote`: the checkout has no GitHub remote.
 - No `default-branch-rules` line: `FAIL:probe-unavailable`.
 
