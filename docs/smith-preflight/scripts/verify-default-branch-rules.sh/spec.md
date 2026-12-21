@@ -94,24 +94,31 @@ a 404 means no workflow, and any other failure of that call prints
 
 **EARS**: While a recommended parameter of an applying rule differs from its
 recommended value, the probe shall append `; note: «rule».«parameter» is
-«value», recommended «value»` to the `PASS` line, one note per difference,
-and still exit 0.
+«value», recommended «value»` to the `PASS` line, one note per differing
+value, and still exit 0. Every rule of a type is compared, and a value that
+appears in two rules gives one note.
 
 **GWT**:
 - Given a stub `gh` whose `pull_request` rule allows `["merge","squash"]`
 - When the probe runs
 - Then the line is `PASS` and ends with `; note: pull_request.allowed_merge_methods is ["merge","squash"], recommended ["squash"]`
+- And when a second `pull_request` rule allows `["merge","squash","rebase"]`
+  the line ends with that value's note too, and the same value in two rules
+  gives one note
 
 ## §note-absent
 
-**EARS**: While a recommended parameter is missing from an applying rule,
-the probe shall print its note with `is absent`.
+**EARS**: While a recommended parameter is missing from an applying rule, the
+probe shall print its note with `is absent`, once however many rules of the
+type lack it.
 
 **GWT**:
 - Given a stub `gh` whose `pull_request` rule has no
   `required_approving_review_count`
 - When the probe runs
 - Then the line ends with `; note: pull_request.required_approving_review_count is absent, recommended 0`
+- And a second `pull_request` rule that lacks a parameter the first has gives
+  that parameter's note too, once when a third rule lacks it as well
 
 ## §no-github-remote
 

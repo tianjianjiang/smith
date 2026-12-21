@@ -99,6 +99,22 @@ expect "more than the required rules pass" 0 "default-branch-rules PASS — rule
 probe "$TMPD/twice.rules" "$TMPD/ci.contents"
 expect "a rule type held by two rulesets is listed once" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES"
 
+sed -n '5,13p' "$TMPD/smith.rules" > "$TMPD/pull-request.block"
+{ cat "$TMPD/smith.rules"; sed 's/^pull_request.allowed_merge_methods=.*/pull_request.allowed_merge_methods=["merge","squash","rebase"]/' "$TMPD/pull-request.block"; } > "$TMPD/second.rules"
+probe "$TMPD/second.rules" "$TMPD/ci.contents"
+expect "a second rule of a type with a differing value gets its note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES; note: pull_request.allowed_merge_methods is [\"merge\",\"squash\",\"rebase\"], recommended [\"squash\"]"
+{ sed 's/^pull_request.allowed_merge_methods=.*/pull_request.allowed_merge_methods=["merge","squash"]/' "$TMPD/smith.rules"; sed 's/^pull_request.allowed_merge_methods=.*/pull_request.allowed_merge_methods=["merge","squash"]/' "$TMPD/pull-request.block"; } > "$TMPD/samedifference.rules"
+probe "$TMPD/samedifference.rules" "$TMPD/ci.contents"
+expect "the same difference in two rules is one note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES; note: pull_request.allowed_merge_methods is [\"merge\",\"squash\"], recommended [\"squash\"]"
+
+{ cat "$TMPD/smith.rules"; printf 'pull_request\npull_request.allowed_merge_methods=["squash"]\n'; } > "$TMPD/sparse.rules"
+probe "$TMPD/sparse.rules" "$TMPD/ci.contents"
+SPARSE_NOTES='; note: pull_request.required_review_thread_resolution is absent, recommended true; note: pull_request.required_approving_review_count is absent, recommended 0'
+expect "a parameter missing from a second rule of a type is a note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES$SPARSE_NOTES"
+{ cat "$TMPD/sparse.rules"; printf 'pull_request\npull_request.allowed_merge_methods=["squash"]\n'; } > "$TMPD/sparser.rules"
+probe "$TMPD/sparser.rules" "$TMPD/ci.contents"
+expect "the same absence in two rules is one note" 0 "default-branch-rules PASS — rules apply to main: $SMITH_NAMES$SPARSE_NOTES"
+
 probe "$TMPD/nostatus.rules" "$TMPD/ci.contents"
 expect "no required_status_checks with a workflow fails" 1 "default-branch-rules FAIL:missing-rules(required_status_checks)"
 calls "an absent required_status_checks needs three calls" 3

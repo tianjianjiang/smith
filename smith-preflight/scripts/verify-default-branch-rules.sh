@@ -33,8 +33,38 @@ refuse() {
   reason="$(last_line "$2")"
   fail "${reason:-gh exited $1 with no output}"
 }
-value_of() {
-  printf '%s\n' "$rules" | awk -v key="$1" 'index($0, key "=") == 1 { print substr($0, length(key) + 2); exit }'
+value_notes() {
+  printf '%s\n' "$rules" | RECOMMENDED="$RECOMMENDED" awk '
+    function remember(i, value) {
+      if ((i SUBSEP value) in seen) return
+      seen[i SUBSEP value] = 1
+      total[i]++
+      found[i SUBSEP total[i]] = value
+    }
+    function finish(   i) {
+      for (i = 1; i <= count; i++)
+        if (rule[i] == current) remember(i, (key[i] in present) ? present[key[i]] : ABSENT)
+    }
+    BEGIN {
+      ABSENT = "\001"
+      count = split(ENVIRON["RECOMMENDED"], lines, "\n")
+      for (i = 1; i <= count; i++) {
+        key[i] = substr(lines[i], 1, index(lines[i], "=") - 1)
+        want[i] = substr(lines[i], index(lines[i], "=") + 1)
+        rule[i] = substr(key[i], 1, index(key[i], ".") - 1)
+      }
+    }
+    /^[a-z_]+$/ { if (current != "") finish(); current = $0; delete present; next }
+    { present[substr($0, 1, index($0, "=") - 1)] = substr($0, index($0, "=") + 1) }
+    END {
+      if (current != "") finish()
+      for (i = 1; i <= count; i++)
+        for (j = 1; j <= total[i]; j++) {
+          value = found[i SUBSEP j]
+          if (value == ABSENT) printf "; note: %s is absent, recommended %s", key[i], want[i]
+          else if (value != want[i]) printf "; note: %s is %s, recommended %s", key[i], value, want[i]
+        }
+    }'
 }
 
 command -v gh > /dev/null 2>&1 || fail no-gh
@@ -78,18 +108,7 @@ for name in $required; do
 done
 [ -z "$missing" ] || fail "missing-rules($missing)"
 
-notes=
-while IFS= read -r pair; do
-  key="${pair%%=*}"
-  want="${pair#*=}"
-  rule="${key%%.*}"
-  printf '%s\n' "$names" | grep -q -x "$rule" || continue
-  have="$(value_of "$key")"
-  have="${have:-absent}"
-  [ "$have" = "$want" ] || notes="$notes; note: $key is $have, recommended $want"
-done <<EOF
-$RECOMMENDED
-EOF
+notes="$(value_notes)"
 
 list="$(printf '%s\n' "$names" | sed 's/$/, /' | tr -d '\n' | sed 's/, $//')"
 verdict "PASS — rules apply to $branch: $list$notes$note_no_ci"
