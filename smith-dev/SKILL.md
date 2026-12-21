@@ -156,8 +156,8 @@ Before handing the user a manual/test command, account for these traps:
 - Run formatters, linters, and tests (see `@smith-python/SKILL.md` or `@smith-typescript/SKILL.md`)
 
 **After implementing tools/hooks/configs (check applicable items):**
-- Hooks: Register PreToolUse/PostToolUse in settings.json (`@smith-settings/SKILL.md`)
-- MCP servers: Install in mcp.json or settings.json
+- Hooks: Register each hook where the agent harness loads it
+- MCP servers: Install each server where the agent harness loads it
 - Services/automation: Enable systemd services, cron jobs, etc.
 - Code in repo ≠ feature active — deployment is a separate required step
 

@@ -48,7 +48,7 @@ command on the two files before the change.
    (at `origin/main`: `1`).
 2. `grep -A3 '^4\. Invoke /smith-checkpoint' smith-ctx-claude/SKILL.md | grep -c '@smith-checkpoint'`
    prints `1` (at `origin/main`: `0`).
-3. `grep -c 'auto-context-reset/spec.md` "Stop hook states"' smith-ctx-claude/SKILL.md`
+3. `grep -c 'enforce-clear.sh/spec.md` "Stop hook states"' smith-ctx-claude/SKILL.md`
    prints `1`, before and after.
 4. `grep -c 'handed me a label' smith-ctx-claude/evals/skill-trigger/smith-checkpoint.json`
    prints `0` (at `origin/main`: `1`).
@@ -439,3 +439,7 @@ each of those waits for the owner's yes.
   with the same command and a `--since` argument.
 - The whole hook suite, `tools/test/run.sh`, passes
   with the new tests listed in it.
+
+## 2026-12-20: correction of a Proof command
+
+Proof command 3 of the first plan above searched `smith-ctx-claude/SKILL.md` for `auto-context-reset/spec.md`, the document's path before it moved to `docs/smith-ctx-claude/scripts/enforce-clear.sh/spec.md`; it now searches for `enforce-clear.sh/spec.md` and prints `1`.

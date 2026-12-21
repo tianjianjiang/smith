@@ -192,16 +192,16 @@ Status: approved. Based on: `smith-review/references/intent.md`
 
 ##### Functional Requirements
 
-**FR1**: `smith-review/SKILL.md` MUST instruct using `/code-review low` in all convergence rounds
-- Location: Procedure § Full automated pass (after existing text)
+**FR1**: `smith-review-claude/SKILL.md` MUST instruct using `/code-review low` in all convergence rounds
+- Location: the paragraph "Effort level in iterative reviews" after Step 2
 - Format: New sub-item "Effort level in iterative reviews"
 
-**FR2**: `smith-review/SKILL.md` MUST instruct including "use low effort level" in pr-review-toolkit spawn prompts
+**FR2**: `smith-review-claude/SKILL.md` MUST instruct including "use low effort level" in pr-review-toolkit spawn prompts
 - Same location as FR1
 - Explicit statement ensures consistent effort level across tools
 
 **FR3**: `smith-review/SKILL.md` MUST instruct running exactly one instance of each review tool per round
-- Same location as FR1
+- Location: Procedure § Full automated pass, after Step 2, in `smith-review/SKILL.md`
 - Format: New sub-item "One instance per tool per round"
 
 **FR4**: `smith-subagents/SKILL.md` MUST add "Multi-Round Review Discipline" section
@@ -302,9 +302,9 @@ When spawning review tools in an iterative convergence loop (e.g.,
 
 #### Acceptance Criteria
 
-**AC1**: `grep -n "effort\|/code-review low" smith-review/SKILL.md` returns new guidance
+**AC1**: `grep -n "effort\|/code-review low" smith-review-claude/SKILL.md` returns new guidance
 **AC2**: `grep -n "Multi-Round Review Discipline" smith-subagents/SKILL.md` returns new section
-**AC3**: New text mentions both `/code-review low` AND pr-review-toolkit in both files
+**AC3**: New text mentions both `/code-review low` AND pr-review-toolkit in `smith-review-claude/SKILL.md`
 **AC4**: Existing convergence criteria in smith-review unchanged
 **AC5**: No reduction in tool coverage (all applicable tools still required)
 
@@ -319,3 +319,9 @@ When spawning review tools in an iterative convergence loop (e.g.,
 **Expected benefit**: Significant cost reduction in multi-round review loops (exact % unmeasured)
 **Risk**: Low (shallow effort still catches high-confidence bugs per official docs)
 **Affected users**: Engineers running `/smith-review` or `/smith-ship`
+
+## 2026-12-20: correction of where the effort requirements are carried
+
+FR1 and FR2 required `smith-review/SKILL.md` to name `/code-review low` and `pr-review-toolkit`, while `§receipt-names-harness-tools` (2026-12-18, above) requires that `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing. The newer requirement holds: FR1, FR2, AC1 and AC3 now name `smith-review-claude/SKILL.md`, where the paragraph "Effort level in iterative reviews" is; FR3 ("One instance per tool per round") names no tool and stays in `smith-review/SKILL.md`. The code block under "File Modifications" shows the text as first written, before the tool names moved.
+
+FR3 names its own location, the paragraph after Step 2 of `smith-review/SKILL.md`, since FR1 no longer names that file.

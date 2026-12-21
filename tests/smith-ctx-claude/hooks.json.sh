@@ -79,6 +79,14 @@ repeated="$(jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher
 [ "$(jq -r '.plugins[] | select(.name == "smith-hooks") | .source' "$MARKETPLACE")" = "./" ] || fail "marketplace.json must list smith-hooks with the source ./"
 [ "$(jq -r '.name' "$PLUGIN")" = "smith-hooks" ] || fail "plugin.json must name the plugin smith-hooks"
 
+# §timeout-seconds: Claude Code counts `timeout` in seconds and runs a command
+# handler for 600 seconds when none is given
+over="$(jq -r '.hooks | to_entries[] | .key as $event | .value[].hooks[] | select(has("timeout")) | select((.timeout | type != "number") or .timeout < 1 or .timeout > 600) | "\($event): \(.timeout) \(.command)"' "$HOOKS")"
+[ -z "$over" ] || fail "a timeout is not between 1 and 600 seconds: $over"
+
+without="$(jq -r '.hooks.SessionStart[] | select(.matcher == "compact") | .hooks[] | select(has("timeout") | not) | .command' "$HOOKS")"
+[ -z "$without" ] || fail "a handler of the compact group has no timeout, as the others of its block have: $without"
+
 # §memories-link
 [ "$(jq '[.hooks.SessionStart[].hooks[].command | select(contains("smith-serena/scripts/link-worktree-memories.sh"))] | length' "$HOOKS")" -ge 1 ] || fail "SessionStart must run link-worktree-memories.sh"
 

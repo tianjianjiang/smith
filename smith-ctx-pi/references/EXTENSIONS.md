@@ -101,8 +101,8 @@ file:
 { "source": "«primary checkout»", "extensions": ["-smith-ctx-pi/scripts/«guard».mjs"] }
 ```
 
-Pi then loaded the other nineteen extensions (checked with pi 1.10.0 in a
-scratch agent folder); `-«path»` excludes one exact path
+Pi then loaded every other extension of the package (checked with pi 1.10.0
+in a scratch agent folder); `-«path»` excludes one exact path
 (https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md,
 "Select package resources"). A guard still named by path in the `extensions`
 setting is removed from that list instead.

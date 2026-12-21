@@ -348,7 +348,8 @@ push and the pull request.
 
 #### Open questions
 
-"Open questions" in `intent.md`.
+"Open questions" under "Intent: One continuation per checkpoint for the automatic
+context reset" in `intent.md`.
 
 #### Progress Log
 
@@ -489,3 +490,7 @@ The checks every change of this repository meets, from `smith-dev`,
 recorded; the secret scan finds nothing; commit subjects fit the limit and
 carry the attribution trailer; the pull request is merged with a squash and
 the worktree is cleaned up.
+
+## 2026-12-20: correction of the pointer under "Open questions"
+
+The section "Open questions" of the moved plan above pointed to "Open questions" in `intent.md`, which has four such headings. It means the one under "Intent: One continuation per checkpoint for the automatic context reset", the moved intent; the text now names it.

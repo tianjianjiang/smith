@@ -235,8 +235,8 @@ and no worktree lines; outside git, neither.
 `.serena/memories/` contains `*.md` files and the primary checkout has
 `.serena/project.yml`, the system shall, before any backend write (creating
 `.serena/memories/` in the primary checkout if absent),
-move each file to the primary checkout (`mv` when absent there; `rm` the
-worktree copy when byte-identical; `mv` as
+move each file to the primary checkout (`mv` when absent there; move the
+worktree copy aside into a new temporary folder when byte-identical; `mv` as
 `<name>__from_worktree_<worktree-basename>.md` when different, choosing the
 first unused `_2`, `_3`, … suffix when that name is taken), printing
 one stderr line per file and a count line in the Reload block; it shall
@@ -246,7 +246,7 @@ non-`.md` files, and shall skip everything with a warning when the primary
 checkout has no `.serena/project.yml`. While the worktree's
 `.serena/memories/` resolves to the same physical directory as the primary
 checkout's (a symlinked `memories/` or a symlinked `.serena/`), the system
-shall move, remove and rename nothing and print no relocation line.
+shall move, set aside and rename nothing and print no relocation line.
 
 The remaining rules apply only while the worktree's `.serena/memories/`
 contains `*.md` files and the primary checkout has `.serena/project.yml`;
@@ -262,7 +262,7 @@ worktree's own. While the worktree's
 `.serena/memories/` resolves to any directory other than
 `<worktree>/.serena/memories` itself and other than the primary checkout's
 (a link leading outside the worktree, or to another directory inside it),
-the system shall move, remove and rename nothing, print one warning naming
+the system shall move, set aside and rename nothing, print one warning naming
 the resolved directory, and still write the checkpoint. If that directory
 cannot be resolved to a physical path the system shall do the same, with a
 warning that says so instead of naming a directory.
@@ -399,3 +399,7 @@ guard (`smith-secret-guard-local`) is the check.
 - Given the staged diff of this change
 - When the pre-commit and commit-msg hooks run
 - Then both pass
+
+## 2026-12-20: correction of the relocation of an identical copy
+
+§S4 said that the worktree copy of a byte-identical memory is removed (`rm`). The script moves it aside into a new temporary folder (`move_to_temp` in `smith-checkpoint/scripts/write-checkpoint.sh`), as `§moved-aside-wording` above requires; §S4 now says so, and its two "remove" clauses say "set aside".
