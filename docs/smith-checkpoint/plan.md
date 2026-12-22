@@ -47,6 +47,54 @@ Checked for every change of this repository:
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
 
+## 2026-12-22: scripts and evidence live in a durable path
+
+### Files that change
+
+- `smith-checkpoint/SKILL.md`: one new section, "Files a later work thread
+  relies on", between "What to capture" and "Compression Requirements".
+- `smith-validation/SKILL.md`: "Checkpoint hygiene" points to that section.
+- `smith-bm/SKILL.md`: one bullet under Tools, the `.txt` suffix fact.
+- `evals/smith-checkpoint/SKILL.md/`: cases `body-sections-kept`
+  (protects), `durable-path-recorded` and `suffix-fact-in-smith-bm` (goals),
+  and their entries in `eval.yaml`; `evals/smith-validation/SKILL.md/`: case
+  `hygiene-points-to-checkpoint` and its entry. Written, not run; see
+  `smith-skills` "Quality Assurance for a Skill Change".
+- `docs/smith-checkpoint/`: these documents and
+  `adr/2026-12-22-durable-evidence-in-checkpoint.md`,
+  `adr/2026-12-22-rule-text-scope.md`.
+
+### Order of work
+
+1. `docs(smith-checkpoint): add docs for durable scripts and evidence`.
+2. `feat(smith-checkpoint): keep a task's scripts and evidence durable`: the
+   eval cases, then the three skill edits.
+
+### Risks
+
+- The Next guidance of `smith-checkpoint/SKILL.md` is edited by another
+  change; the new section sits above "Compression Requirements", so the two
+  hunks do not meet. Rebase if that change lands first.
+- The Basic-Memory locators go stale when the documented release changes;
+  they name a commit, as the others of `smith-bm/SKILL.md`.
+
+### Proof
+
+Let `RANGE` be `sed -n '/^## Files a later work thread relies on/,/^## Compression/p' smith-checkpoint/SKILL.md`.
+
+1. `$RANGE | grep -o -e 'durable path' -e 'in the turn it is written or cited' | wc -l` prints `2` (§durable-path).
+2. `$RANGE | grep -o -e 'Related' -e 'SHA-256' | wc -l` prints `2` (§path-recorded).
+3. `$RANGE | grep -c 'Only a file that no memory needs may stay in a temp folder'` prints `1` (§temp-only-unneeded).
+4. `grep -n -e 'Files a later work thread relies on' -e 'census' -e 'persisted to' -e 'Known gap' smith-validation/SKILL.md` prints the four terms, and `grep -c 'move it somewhere' smith-validation/SKILL.md` prints `0` (§hygiene-points-here).
+5. `grep -n '\.md\.txt' smith-bm/SKILL.md` prints one line holding `.html.txt`, `SHA-256 after the write`, `runtime/storage.py` and `indexing/batch_indexer.py`; `grep -o 'basic-memory/blob/[0-9a-f]*' smith-bm/SKILL.md | sort -u` prints one line (§suffix-in-smith-bm).
+6. `grep -l 'Files a later work thread relies on' */SKILL.md` prints `smith-checkpoint/SKILL.md` and `smith-validation/SKILL.md`, and `$RANGE | grep -c '\.txt'` prints `0` (§stated-once).
+7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` prints no problem.
+8. `sh tools/test/run.sh --all` prints `ALL PASS`.
+
+### Definition of done
+
+The entries are those of the section "Definition of done" above.
+
 ## 2026-12-18: locators of 1.1.0, backend facts in smith-bm
 
 The files that change, the order and the proof are in
