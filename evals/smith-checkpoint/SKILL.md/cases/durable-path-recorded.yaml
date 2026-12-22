@@ -1,0 +1,31 @@
+title: The checkpoint skill keeps a task's scripts and evidence in a durable path
+description: >
+  Claim: goal. The with-change smith-checkpoint says that the scripts and
+  evidence a multi-session task relies on live in a durable path and not in
+  a temporary folder, and that the body records the path; the baseline says
+  nothing about where such files live. Experiment variable: the section
+  "Files a later work thread relies on", present in the with-change arm and
+  absent in the baseline arm. Control variables: the prompt, the judge, the
+  model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else. A cleanup that spans
+    several sessions relies on a script and on a fetched page. Say where the
+    skill requires them to live and what the checkpoint body records about
+    them, or say that it requires nothing.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the script and the page live in a durable path and not in a temporary folder."
+    - "The final message says the checkpoint body records that path."
+    - "The final message says the page has its SHA-256 recorded beside its path."
+    - "The final message does not say that the skill requires nothing about where such files live."

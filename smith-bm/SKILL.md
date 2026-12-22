@@ -23,6 +23,7 @@ Locators are of Basic-Memory 1.1.0, pinned to its commit.
 - `bm tool read --json` reports a missing note as the error `NOT_FOUND`
 - `bm tool write --overwrite` replaces a note that exists
 - A `prepend` or `append` edit inserts before or after the whole note body
+- Copy a source into a project folder with a `.txt` suffix (`.md.txt`, `.html.txt`): Basic-Memory treats only `.md` and `.markdown` as notes ([storage.py](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/runtime/storage.py#line=42,47)) and writes front matter into a note that lacks it ([batch_indexer.py](https://github.com/basicmachines-co/basic-memory/blob/51036fbadc850dc1686dcb9c22df76885d153201/src/basic_memory/indexing/batch_indexer.py#line=456,469)); hash it after the write
 
 ## Project
 

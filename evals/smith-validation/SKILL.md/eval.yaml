@@ -17,6 +17,7 @@ cases:
   files:
     - evals/cases/open-items-listed.yaml
     - evals/cases/script-total-kept.yaml
+    - evals/cases/hygiene-points-to-checkpoint.yaml
   defaults:
     timeout_seconds: 900
     max_turns: 40

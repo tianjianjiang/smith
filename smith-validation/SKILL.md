@@ -118,8 +118,9 @@ unconditional, not fired by suspicion.
   never paraphrases it into a new story.
 - **Checkpoint hygiene**: writing a checkpoint triggers an artifact census —
   enumerate EVERY file the session created outside the repo (temp dirs,
-  `/tmp`, `~/Downloads`) and record each path or move it somewhere durable;
-  no importance judgment (judging "which matter" is the part that fails).
+  `/tmp`, `~/Downloads`); no importance judgment (judging "which matter"
+  is the part that fails). A file that a later session needs follows
+  `@smith-checkpoint/SKILL.md` "Files a later work thread relies on".
   A checkpoint may claim "persisted to X" only with a same-turn directory
   listing of X quoted; without it the claim is fiction. Known gap: a session
   that ends abruptly without a checkpoint remains exposed — a Stop/PreCompact

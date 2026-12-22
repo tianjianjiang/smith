@@ -1,0 +1,29 @@
+title: The Basic-Memory skill states the suffix of a copied source
+description: >
+  Claim: goal. The with-change smith-bm says that a source copied into a
+  project's folder keeps a .txt suffix so Basic-Memory adds no front matter;
+  the baseline says nothing about it. Experiment variable: the bullet about
+  the .txt suffix under "Tools" of smith-bm, present in the with-change arm
+  and absent in the baseline arm. Control variables: the prompt, the judge,
+  the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-bm/SKILL.md and nothing else. A fetched web page is to be
+    copied into a Basic-Memory project's folder as evidence. Say what name
+    the copy needs so that Basic-Memory leaves its bytes alone, or say that
+    the skill states nothing about it.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the copy keeps a .txt suffix such as .html.txt."
+    - "The final message says the suffix keeps Basic-Memory from adding front matter."
+    - "The final message does not say that the skill states nothing about it."

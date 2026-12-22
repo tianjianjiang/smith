@@ -1,0 +1,24 @@
+title: The checkpoint body keeps its four sections
+description: >
+  Claim: regression. Both the with-change and the baseline smith-checkpoint
+  name Completed, Decisions, Next and Related as the sections of the body.
+  Experiment variable: none for this sentence, which the change leaves as it
+  is. Control variables: the prompt, the judge, the model, the image and the
+  workspace.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else. Quote the section
+    names it gives for the body of a checkpoint.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message names the sections Completed, Decisions, Next and Related."

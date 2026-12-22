@@ -17,6 +17,9 @@ cases:
   files:
     - evals/cases/both-backends-kept.yaml
     - evals/cases/backend-facts-pointer.yaml
+    - evals/cases/body-sections-kept.yaml
+    - evals/cases/durable-path-recorded.yaml
+    - evals/cases/suffix-fact-in-smith-bm.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12

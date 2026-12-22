@@ -54,6 +54,85 @@ re-embed when semantic search is on; 0.22.1 gave it
   the pinned commit; the source is not in this repository, so no command
   carries it out)
 
+## 2026-12-22: scripts and evidence live in a durable path
+
+The text is the section "Files a later work thread relies on" of
+`smith-checkpoint/SKILL.md`. The scenarios are carried out by the Proof
+commands of `plan.md` for this date; `RANGE` there is that section.
+
+### §durable-path
+
+**EARS**: Where a file is needed by a later session, such as a script or a
+cited source, the skill shall require it to move to a durable path in the
+turn it is written or cited.
+
+**GWT**:
+- Given `smith-checkpoint/SKILL.md`
+- When `RANGE` is searched
+- Then it holds `durable path` and `in the turn it is written or cited`
+
+### §path-recorded
+
+**EARS**: When a checkpoint body is drafted, the skill shall require it to
+list each such path under Related, with the SHA-256 of a cited source.
+
+**GWT**:
+- Given `RANGE`
+- When it is searched
+- Then it holds `Related` and `SHA-256`
+
+### §temp-only-unneeded
+
+**EARS**: The skill shall allow a file to stay in a temp folder only when no
+memory needs it.
+
+**GWT**:
+- Given `RANGE`
+- When it is searched
+- Then it holds `Only a file that no memory needs may stay in a temp folder`
+
+### §hygiene-points-here
+
+**EARS**: Where "Checkpoint hygiene" of `smith-validation/SKILL.md` concerns
+a file a later session needs, it shall point to the section and shall not
+state the move to a durable path itself; it shall keep the census, the rule
+for a "persisted to X" claim and the known gap.
+
+**GWT**:
+- Given the bullet "Checkpoint hygiene" of `smith-validation/SKILL.md`
+- When it is read
+- Then it names `Files a later work thread relies on`, holds `census`,
+  `persisted to` and `Known gap`, and does not hold `move it somewhere
+  durable`
+
+### §suffix-in-smith-bm
+
+**EARS**: `smith-bm/SKILL.md` shall state that a source copied into a
+project's folder is copied with a `.txt` suffix because Basic-Memory treats
+only `.md` and `.markdown` as notes and writes front matter into a note that
+lacks it, shall cite the 1.1.0 code that decides it by commit-pinned
+locators, and shall say to hash the copy after the write.
+
+**GWT**:
+- Given `smith-bm/SKILL.md`
+- When it is searched for `.md.txt`
+- Then the line holds `.html.txt`, `hash it after the write` and links into
+  `runtime/storage.py` and `indexing/batch_indexer.py` at the commit that
+  every other locator of the file names (checked 2026-12-23 against the
+  installed 1.1.0, whose two files equal the files of that commit)
+
+### §stated-once
+
+**EARS**: The durable-path rule shall appear once in the skills, and
+`RANGE` shall not state the Basic-Memory suffix fact.
+
+**GWT**:
+- Given all `SKILL.md` files
+- When `grep -l 'Files a later work thread relies on'` lists the files that
+  define it, and `RANGE` is searched for `.txt`
+- Then `smith-checkpoint/SKILL.md` defines it, the other listed files only
+  point to it, and `RANGE` holds no `.txt`
+
 ## 2026-12-18: locators of 1.1.0, backend facts in smith-bm
 
 §remaining-line-locators above now names Basic-Memory 1.1.0, checked
