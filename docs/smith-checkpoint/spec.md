@@ -108,14 +108,15 @@ for a "persisted to X" claim and the known gap.
 ### §suffix-in-smith-bm
 
 **EARS**: `smith-bm/SKILL.md` shall state that a source copied into a
-project's folder keeps a `.txt` suffix so Basic-Memory adds no front matter,
-shall cite the 1.1.0 code that decides it by commit-pinned locators, and
-shall say the SHA-256 is computed after the write.
+project's folder is copied with a `.txt` suffix because Basic-Memory treats
+only `.md` and `.markdown` as notes and writes front matter into a note that
+lacks it, shall cite the 1.1.0 code that decides it by commit-pinned
+locators, and shall say to hash the copy after the write.
 
 **GWT**:
 - Given `smith-bm/SKILL.md`
 - When it is searched for `.md.txt`
-- Then the line holds `.html.txt`, `SHA-256 after the write` and links into
+- Then the line holds `.html.txt`, `hash it after the write` and links into
   `runtime/storage.py` and `indexing/batch_indexer.py` at the commit that
   every other locator of the file names (checked 2026-12-23 against the
   installed 1.1.0, whose two files equal the files of that commit)

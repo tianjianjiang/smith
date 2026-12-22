@@ -47,6 +47,14 @@ A correction that applies beyond this work thread follows
 once it is written to that place, the body lists only a pointer to it
 under Related; a draft the user has not approved yet goes under Next.
 
+## Files a later work thread relies on
+
+- A file that a later session needs, such as a script or a cited source,
+  moves to a durable path in the turn it is written or cited
+- The body lists each such path under Related, with the SHA-256 of a
+  cited source
+- Only a file that no memory needs may stay in a temp folder
+
 ## Compression Requirements
 
 **Audience**: the body is what the session that resumes the work reads,

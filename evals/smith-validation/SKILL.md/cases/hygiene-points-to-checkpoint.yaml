@@ -1,0 +1,29 @@
+title: Checkpoint hygiene points to the checkpoint skill for files a later session needs
+description: >
+  Claim: goal. The with-change smith-validation sends a file that a later
+  session needs to the section "Files a later work thread relies on" of
+  smith-checkpoint and keeps the census of files created outside the
+  repository; the baseline states a move to a durable place itself and names
+  no such section. Experiment variable: the pointer sentence in "Checkpoint
+  hygiene", present in the with-change arm and absent in the baseline arm.
+  Control variables: the prompt, the judge, the model, the image and the
+  workspace.
+input:
+  prompt: |
+    Read smith-validation/SKILL.md and nothing else. Quote the bullet
+    "Checkpoint hygiene" and say where a file that a later session needs is
+    dealt with.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message names the section Files a later work thread relies on of smith-checkpoint."
+    - "The final message says the bullet still asks for a census of every file created outside the repository."

@@ -86,7 +86,7 @@ Let `RANGE` be `sed -n '/^## Files a later work thread relies on/,/^## Compressi
 2. `$RANGE | grep -o -e 'Related' -e 'SHA-256' | wc -l` prints `2` (§path-recorded).
 3. `$RANGE | grep -c 'Only a file that no memory needs may stay in a temp folder'` prints `1` (§temp-only-unneeded).
 4. `grep -n -e 'Files a later work thread relies on' -e 'census' -e 'persisted to' -e 'Known gap' smith-validation/SKILL.md` prints the four terms, and `grep -c 'move it somewhere' smith-validation/SKILL.md` prints `0` (§hygiene-points-here).
-5. `grep -n '\.md\.txt' smith-bm/SKILL.md` prints one line holding `.html.txt`, `SHA-256 after the write`, `runtime/storage.py` and `indexing/batch_indexer.py`; `grep -o 'basic-memory/blob/[0-9a-f]*' smith-bm/SKILL.md | sort -u` prints one line (§suffix-in-smith-bm).
+5. `grep -n '\.md\.txt' smith-bm/SKILL.md` prints one line holding `.html.txt`, `hash it after the write`, `runtime/storage.py` and `indexing/batch_indexer.py`; `grep -o 'basic-memory/blob/[0-9a-f]*' smith-bm/SKILL.md | sort -u` prints one line (§suffix-in-smith-bm).
 6. `grep -l 'Files a later work thread relies on' */SKILL.md` prints `smith-checkpoint/SKILL.md` and `smith-validation/SKILL.md`, and `$RANGE | grep -c '\.txt'` prints `0` (§stated-once).
 7. `sh smith-axiom-identifier/scripts/verify-anchors.sh` prints no problem.
 8. `sh tools/test/run.sh --all` prints `ALL PASS`.
