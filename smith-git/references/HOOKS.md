@@ -1,8 +1,8 @@
 # Hooks Reference — smith-git
 
 Detailed behavior for the guard hooks whose scripts live under
-`smith-git/scripts/hooks/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table, how the hooks register, and the manual
+`smith-git/scripts/hooks/`. See `smith-ctx-claude/hooks.json` for the registry,
+and `smith-ctx-claude/references/HOOKS.md` for how the hooks register and the manual
 verification checklist (the verification steps for these hooks are numbered
 there alongside every other hook, since `smith-ctx-claude/hooks.json`
 registers them all).

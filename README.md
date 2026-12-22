@@ -1,167 +1,253 @@
 # Agent Smith
 
-> AI agent skills that follow you everywhere, Mr. Anderson.
+> There's no escaping reason, no denying purpose.
+>
+> — Agent Smith, *The Matrix Reloaded* (2003)
 
-## Overview
+Agent skills for software development: Markdown files that load when a task matches, with guards for Claude Code and pi that block calls which break a rule.
 
-Smith is a collection of skills for AI-assisted development, following the [agentskills.io specification](https://agentskills.io)[[1]](#ref-1) and [AGENTS.md standard](https://agents.md)[[2]](#ref-2).
+```text
+ DEFINE ───▶ PLAN ───▶ BUILD ───▶ VERIFY ───▶ REVIEW ───▶ SHIP
+ sdlc        mode-plan dev        tests       review      ship
+ recon       design    style      validation  preflight   git
+```
 
-**Features**:
-- **Progressive disclosure**: Metadata at startup, full content on activation
-- **Semantic activation**: Skills load based on task context
+The diagram in words: work runs through six stages, define, plan, build, verify, review and ship, and the two lines under the stage names show two skills of each stage, written without the prefix `smith-`. `/smith-preflight` and `/smith-review` gate the review stage, and `/smith-ship` runs the path from review to a merged pull request.
 
-## Quick Start
+## Commands
+
+A command is a skill that a user starts by name. In Claude Code it is `/smith-«name»`; in pi it is `/skill:smith-«name»`.
+
+| What you are doing | Command | Key principle |
+|---|---|---|
+| Turn work into tickets | `/smith-tickets` | A ticket describes a problem and its outcome, not an implementation |
+| Investigate a topic across sources | `/smith-recon` | Guided and bounded: it asks for the scope before it sweeps |
+| Check that the change may ship | `/smith-preflight` | Read-only: it reports GO or NO-GO and changes nothing |
+| Review the change until it converges | `/smith-review` | Review only: no commit, push or merge |
+| Ship a finished change | `/smith-ship` | Review, commit, push, pull request and merge, in that order |
+| Save the session to memory | `/smith-checkpoint` | Persist what would otherwise be lost between sessions |
+
+## Quick start
+
+Both harnesses start from one clone. `AGENTS.md` is the entry point that every harness below reads.
 
 ```shell
 git clone https://github.com/tianjianjiang/smith.git $HOME/.smith
 ```
 
-### Link to your project
-
-Claude Code global config:
+### Claude Code
 
 ```shell
 ln -sf $HOME/.smith/AGENTS.md $HOME/.claude/CLAUDE.md
-```
-
-Or symlink to project root:
-
-```shell
-ln -sf $HOME/.smith/AGENTS.md ./AGENTS.md
-```
-
-### Claude Code Skills Directory
-
-Symlink smith as Claude Code skills for automatic discovery:
-
-```shell
 ln -sf $HOME/.smith $HOME/.claude/skills
 ```
 
-Claude Code discovers skills and offers them based on task context. All skills use "smith-" prefix to avoid conflicts with built-in commands (`/context`, `/ide`, `/skills`, etc.).
+The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The second line links smith as the skills folder of Claude Code, which then offers a skill when a task matches its description. Every skill name starts with `smith-`, so none collides with a built-in command.
 
-### Hooks
+The guards are a plugin that is registered once per profile. The install lines are in `smith-ctx-claude/references/HOOKS.md`, section "Registration".
 
-Some scripts in this repo are hooks, NOT self-activating skills — they only
-take effect once the Claude Code plugin `smith-hooks` of this repository is
-installed in a profile (`smith-ctx-claude/references/HOOKS.md`
-"Registration"). The table lists what it registers. Every hook **fails open** on a parse/tool error unless noted
-otherwise — a guard bug never breaks unrelated work — and each ships a
-self-check under `tests/`, at the path of its script.
+Smoke test, in a new session inside any git repository:
 
-| Hook | Event (matcher) | Script | Blocks / Advisory | Detail |
-|---|---|---|---|---|
-| `branch-guard` | PreToolUse (`Edit\|Write\|NotebookEdit`+) | `smith-git/scripts/hooks/branch-guard.mjs` | Blocks edits on the default branch | git |
-| `worktree-dirty-guard` | PreToolUse (`EnterWorktree`) | `smith-git/scripts/hooks/worktree-dirty-guard.mjs` | Blocks entering a worktree with uncommitted changes | git |
-| `external-write-guard` | PreToolUse (`mcp__.*`, `Bash`) | `smith-ctx-claude/scripts/external-write-guard.mjs` | Puts the external writes it matches (listed in `smith-ctx-claude/references/HOOKS.md`) to the host's confirmation dialog with the payload in it, or denies where the host answers dialogs by itself | ctx-claude |
-| `external-write-approval` | PostToolUse (`AskUserQuestion`) | `smith-ctx-claude/scripts/external-write-approval.mjs` | Records the one-time approval of an external write from the label the user selected | ctx-claude |
-| `askuserquestion-arity` | PreToolUse (`AskUserQuestion`) | `smith-ctx-claude/scripts/askuserquestion-arity.mjs` | Blocks a multi-question call | ctx-claude |
-| `volatile-artifact-guard` | Stop/SubagentStop/SessionEnd | `smith-ctx-claude/scripts/volatile-artifact-guard.mjs` | Advisory: lists files left under volatile paths | ctx-claude |
-| `branch-rename-open-pr` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/branch-rename-open-pr.mjs` | Blocks renaming a branch with an open PR | ctx-claude |
-| `branch-name-guard` | PreToolUse (`Bash`, `EnterWorktree`) | `smith-git/scripts/hooks/branch-name-guard.mjs` | Blocks a non-Conventional-Branch-Names create/rename | git |
-| `inline-comment-lint` | PreToolUse (`Edit\|Write\|NotebookEdit`) | `smith-standards/scripts/inline-comment-lint.mjs` | Advisory: flags inline comments | standards |
-| `coined-shorthand-lint` | PreToolUse (`Edit\|Write\|NotebookEdit`) | `smith-ctx-claude/scripts/coined-shorthand-lint.mjs` | Advisory: flags meaningless coined index codes | ctx-claude |
-| `review-orchestration-guard` | PreToolUse (`Agent\|Task`) | `smith-ctx-claude/scripts/review-orchestration-guard.mjs` | Advisory: prefer the toolkit orchestrator | ctx-claude |
-| `subagent-contract-guard` | PreToolUse (`Agent\|Task`) | `smith-ctx-claude/scripts/subagent-contract-guard.mjs` | Blocks a subagent spawn missing the read-only contract or its personal-data sentence | ctx-claude |
-| `personal-data-guard` | PreToolUse (`*`) | `smith-ctx-claude/scripts/personal-data-guard.mjs` | Blocks any tool call that carries the user's personal data | ctx-claude |
-| `skill-read-substitution-guard` | PreToolUse (`Read`) | `smith-ctx-claude/scripts/skill-read-substitution-guard.mjs` | Advisory: Read a SKILL.md → invoke it via Skill instead | ctx-claude |
-| `skill-claim-lint` | Stop | `smith-ctx-claude/scripts/skill-claim-lint.mjs` | Blocks, once, the end of a turn whose last message claims a skill of this repository that is not loaded in the session | ctx-claude |
-| `skill-load-gate` | PreToolUse (`Bash\|Edit\|Write\|Agent\|Task\|WebFetch\|WebSearch\|ExitPlanMode\|mcp__.*`) | `smith-ctx-claude/scripts/skill-load-gate.mjs` | Blocks a governed action (commit, push, pull-request create — the last two also need `smith-ship`, edit, review or comment, GitHub issue comment, `gh api` call on a comments or reviews path, Slack message, draft or scheduled message, Jira issue create or edit, GitHub issue create or edit, subagent spawn, web fetch or search, `SKILL.md` write, leaving plan mode) while its skill is not loaded | ctx-claude |
-| `gh-stack-guard` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/gh-stack-guard.mjs` | Asks before a hand-rolled stack rebase (`git rebase --onto`, raw-SHA force-push, `.git/gh-stack` edit); advisory on `gh pr create --base` | ctx-claude |
-| `rtk-find-symlink-guard` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/rtk-find-symlink-guard.mjs` | Advisory: `find -L`/`rtk find -L` bug workaround (rtk < 0.46.0) | ctx-claude |
-| `post-merge-pull-reminder` | PostToolUse (`Bash`) | `smith-git/scripts/hooks/post-merge-pull-reminder.mjs` | Advisory: ff-only pull the default branch after merge | git |
-| `coderabbit-status-check` | PostToolUse (`Bash`) | `smith-ctx-claude/scripts/coderabbit-status-check.mjs` | Advisory: validate CodeRabbit `--agent` output | ctx-claude |
-| `skill-lint` | PostToolUse (`Edit\|Write\|mcp__(plugin_serena_)?serena__.*`) | `smith-ctx-claude/scripts/skill-lint.mjs --hook` | After a write to a `SKILL.md`: reports broken frontmatter, a description with no when-to-use clause, an unclosed fence or point-in-time content | ctx-claude |
-| `exit-plan-mode-guard` | PreToolUse (`ExitPlanMode`) | `smith-ctx-claude/scripts/exit-plan-mode-guard.mjs` | Blocks `ExitPlanMode` without a prior elaboration turn | ctx-claude |
-| `stack-merge-guard` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/stack-merge-guard.mjs` | Asks before deleting a branch with an open child PR | ctx-claude |
-| `amend-shared-commit-guard` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/amend-shared-commit-guard.mjs` | Asks before amending a commit shared with another branch | ctx-claude |
-| `erase-guard` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/erase-guard.mjs` | Denies a command that erases files (`rm`, `unlink`, `shred`, `find -delete`, `git clean -f`, `git rm -f`, `claude rm` with a discarding flag); names the move into a `mktemp -d` folder or `/usr/bin/trash` | ctx-claude |
-| `attribution-model-stamp` | PreToolUse (`Bash`) | `smith-ctx-claude/scripts/attribution-model-stamp.sh` | Refreshes the model-id file for `Assisted-by:` trailers | ctx-claude |
-| `attribution-guard` | PreToolUse (`Bash\|mcp__.*`) | `smith-ctx-claude/scripts/attribution-guard.sh` | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a write signature declared in `smith-style/scripts/attribution-signatures.json` and its text passes the attribution rule | ctx-claude |
-| `uv-tool-health-check` | SessionStart (all sources) | `smith-serena/scripts/uv-tool-health-check.sh` | Self-heals a broken `uv tool`-managed venv (e.g. `serena-agent`) | serena |
-| `link-worktree-memories` | SessionStart (all sources) | `smith-serena/scripts/link-worktree-memories.sh` | Links the `.serena/memories` of a worktree a session started in to the primary checkout's, a safety net for that breach of Serena's primary-checkout root | serena |
-| `worktree-path-guard` | PreToolUse (`mcp__(plugin_serena_)?serena__.*`) | `smith-serena/scripts/worktree-path-guard.mjs` | Blocks a Serena call whose path lands in the checkout Serena is rooted in while the session works in another, names the prefixed path | serena |
+1. Ask for a small change. The first reply names the skills it loaded, in lines that start with `using @smith-`.
+2. Ask the agent to run `git checkout -b wip/no-type-prefix`. `branch-name-guard` blocks the call, and no branch is created.
+3. Run `/hooks`. Each handler is listed once, under the plugin `smith-hooks`.
 
-**Full detail, known limitations, the registration, and the manual
-verification checklist** live with each hook's owning
-skill, not here:
-- `smith-ctx-claude/references/HOOKS.md` — most hooks above, the registration,
-  and the verification steps
-- `smith-git/references/HOOKS.md` — `branch-guard`, `worktree-dirty-guard`,
-  `branch-name-guard`, `post-merge-pull-reminder`
-- `smith-standards/references/HOOKS.md` — `inline-comment-lint`
-- `smith-serena/references/HOOKS.md` — `uv-tool-health-check`,
-  `link-worktree-memories`, `worktree-path-guard`
+### pi
 
-`/smith-checkpoint`'s runtime prerequisites (Serena/Basic-Memory availability,
-the reload-flag hook, the session-restart marker hook, cloud/fresh-clone
-reach) are documented in `smith-checkpoint/SKILL.md` "Runtime prerequisites",
-not here.
-
-## Structure
-
-```text
-smith/
-├── AGENTS.md              # Main entry point (agents.md standard)
-├── smith-{skill-name}/
-│   └── SKILL.md           # Skill file (agentskills.io standard)
-├── .deprecated/           # Retired skills (see its README.md)
-└── ...
+```shell
+ln -sf $HOME/.smith/AGENTS.md $HOME/.pi/agent/AGENTS.md
 ```
 
-### Skills
+Add smith to the `skills` setting of the user-level pi settings, which accepts a folder and `~` ([pi settings](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/settings.md)):
 
-| Category | Skills |
-|----------|--------|
-| **Core** (always loaded) | `smith-principles`, `smith-standards`, `smith-guidance`, `smith-ctx`, `smith-axiom-identifier`, `smith-axiom-objective`, `smith-removal` |
-| **Commands** (`/smith-X`) | `smith-ship`, `smith-review`, `smith-review-claude`, `smith-preflight`, `smith-checkpoint`, `smith-recon`, `smith-tickets` |
-| **Context** | `smith-ctx-claude`, `smith-ctx-pi`, `smith-ctx-orca`, `smith-serena`, `smith-bm` |
-| **Reasoning** | `smith-analysis`, `smith-clarity`, `smith-design`, `smith-validation`, `smith-postmortem`, `smith-dialectic` |
-| **Languages** | `smith-python`, `smith-typescript`, `smith-nuxt` |
-| **Testing** | `smith-tests`, `smith-playwright`, `smith-mcp-browser`, `smith-maintainability`, `smith-szz` |
-| **Workflow** | `smith-mode-plan`, `smith-mode-plan-claude`, `smith-sdlc`, `smith-subagents`, `smith-automation` |
-| **Git/GitHub** | `smith-git`, `smith-gh-pr`, `smith-gh-cli`, `smith-style`, `smith-worktree` |
-| **Communication** | `smith-slack`, `smith-illocution` |
-| **Other** | `smith-prompts`, `smith-xml`, `smith-placeholder`, `smith-tools`, `smith-dev`, `smith-ide`, `smith-research`, `smith-skills`, `smith-settings` |
-
-### SKILL.md Format
-
-Each skill follows [agentskills.io specification](https://agentskills.io/specification)[[1]](#ref-1).
-Bodies use plain Markdown (headers, bold labels, bullet lists) — not an XML
-tag skeleton — matching Anthropic's own SKILL.md-authoring examples and
-OpenAI's current model guidance; see `smith-xml/SKILL.md` for the narrower
-case where XML tags still apply (runtime prompts, not SKILL.md bodies):
-
-```yaml
----
-name: skill-name        # Must match directory name
-description: ...        # What the skill is, then "Use when ..."
----
-
-# Skill Title
-
-**Scope:** What the skill covers
-**Prerequisites:** Dependencies
-
-## Section Title
-
-Instructions...
-
-## Related
-
-- `@other/SKILL.md` - Description
+```json
+{ "skills": ["~/.smith"] }
 ```
 
-### Reference Convention
+pi does not load a folder whose name starts with a dot, so the retired skills in `.deprecated/` stay out. The guards are pi extensions, installed once; the install lines are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
 
-- `@path/SKILL.md` (bare) — Always-loaded skills
-- `` `@path/SKILL.md` `` (backticks) — Contextual/on-demand skills
+Smoke test, in a new session inside any git repository:
 
-## References
+1. Ask for a small change. The first reply names the skills it loaded, in lines that start with `using @smith-`.
+2. Ask the agent to run `git checkout -b wip/no-type-prefix`. `branch-name-guard` blocks the call, and no branch is created.
+3. Ask the agent to remove a scratch file with `rm`. `erase-guard` blocks the call, and the reason names `/usr/bin/trash`.
 
-1. <span id="ref-1"></span>[Agent Skills Specification](https://agentskills.io)
-2. <span id="ref-2"></span>[AGENTS.md Standard](https://agents.md)
+## Skills by stage
+
+Each skill is a folder `smith-«name»/` with a `SKILL.md`, following the [Agent Skills specification](https://agentskills.io/specification). A skill activates when a task matches the `description` in its frontmatter; the two text columns paraphrase it. Retired skills are in `.deprecated/` (`.deprecated/README.md`).
+
+### Always loaded
+
+These are named in `AGENTS.md` and are in effect for every task.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-principles`](smith-principles/SKILL.md) | Coding principles: DRY, KISS, YAGNI and SOLID | Starting a development task, weighing candidate approaches, or reviewing code quality |
+| [`smith-standards`](smith-standards/SKILL.md) | Standards for code, logs, documents, and commit and pull request text | Writing code, logs, documents, or commit and pull request text |
+| [`smith-guidance`](smith-guidance/SKILL.md) | Core rules for steering the agent, with the safety rules | Every task, above all before an external write, a disagreement with the user, or a request for a decision |
+| [`smith-ctx`](smith-ctx/SKILL.md) | Foundation for managing context size | Context grows, a file or folder must be read in part, or something must be kept across a reset |
+| [`smith-axiom-identifier`](smith-axiom-identifier/SKILL.md) | How a text names a file, line or section so that a reader can check it | Citing a source, writing a locator or pointer, or following one |
+| [`smith-axiom-objective`](smith-axiom-objective/SKILL.md) | How to state when a process is done and when a loop stops | Stating or checking the criteria that end a piece of work |
+| [`smith-removal`](smith-removal/SKILL.md) | Rules for actions that cannot be undone or that change shared state | Erasing or overwriting anything, changing a remote, merging, deploying, changing permissions, meeting a guard block, or removing existing code or a rule |
+
+### Define
+
+Find out what to build and why.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-sdlc`](smith-sdlc/SKILL.md) | Intent, spec, plan and decision-log documents for a subject | Scoping a feature end to end, or setting up those documents in a repository |
+| [`smith-dialectic`](smith-dialectic/SKILL.md) | A question-by-question interview that stress-tests a plan | The user asks to challenge or grill a plan, or wants shared understanding before work starts |
+| [`smith-tickets`](smith-tickets/SKILL.md) | Jira tickets written to the repository's conventions | Creating, splitting or drafting tickets (`/smith-tickets`) |
+| [`smith-analysis`](smith-analysis/SKILL.md) | Reasoning frameworks for breaking a task down | Planning an implementation, estimating scope or assessing risk |
+| [`smith-research`](smith-research/SKILL.md) | A protocol for checking facts before relying on them | A question about versions, CLI or API behaviour or best practice, and before recommending a dependency |
+| [`smith-clarity`](smith-clarity/SKILL.md) | A check for cognitive traps and faulty arguments | Making or reviewing a decision, or comparing approaches |
+| [`smith-recon`](smith-recon/SKILL.md) | A bounded investigation across chosen sources | Resuming or reconstructing earlier work, or asking what is known about a topic (`/smith-recon`) |
+
+### Plan
+
+Fix the order of work before editing.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-mode-plan`](smith-mode-plan/SKILL.md) | Plan mode, and how a plan file is kept | Writing, resuming or updating a plan file |
+| [`smith-mode-plan-claude`](smith-mode-plan-claude/SKILL.md) | How Claude Code leaves plan mode | About to call ExitPlanMode, or after a rejected plan |
+| [`smith-design`](smith-design/SKILL.md) | Principles for architecture and type design | Designing or reviewing an architecture, refactoring a module or class, or reviewing a type |
+
+### Build
+
+Write the change.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-dev`](smith-dev/SKILL.md) | Workflow standards and quality gates for a change | Starting any task that changes repository files, and running quality checks |
+| [`smith-python`](smith-python/SKILL.md) | Python with uv, pytest and ruff | Writing or running Python, managing packages, or running pytest |
+| [`smith-typescript`](smith-typescript/SKILL.md) | TypeScript standards | Working in TypeScript, with path aliases or a test runner |
+| [`smith-nuxt`](smith-nuxt/SKILL.md) | Nuxt 3 patterns | Working in a Nuxt project, testing its components or configuring its runtime |
+| [`smith-style`](smith-style/SKILL.md) | Naming of files and branches, and the form of a commit message | Naming a file or branch, or writing a commit message |
+| [`smith-subagents`](smith-subagents/SKILL.md) | Rules for starting subagents and using what they return | About to spawn a subagent, delegate an investigation or act on a subagent's report |
+
+### Verify
+
+Show that it works.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-tests`](smith-tests/SKILL.md) | Testing standards and test-driven development | Writing or running tests, fixing a bug test first, or arranging test files |
+| [`smith-validation`](smith-validation/SKILL.md) | Hypothesis testing and root cause analysis | Debugging, a reported bug or failing test, or checking a claim before stating it as fact |
+| [`smith-playwright`](smith-playwright/SKILL.md) | Playwright testing patterns | Running Playwright tests, or analysing their failures, screenshots and reports |
+| [`smith-mcp-browser`](smith-mcp-browser/SKILL.md) | Reliable use of browser MCP servers | Before any browser MCP call, choosing the browser, a failed launch, or a site that needs a login |
+| [`smith-maintainability`](smith-maintainability/SKILL.md) | Shared rules for maintainability signals that a script can compute | Choosing, placing or reading a code-quality signal, or setting a quality bar |
+| [`smith-szz`](smith-szz/SKILL.md) | A census of how often a later fix rewrites an earlier commit | Measuring whether quality measures cut fix-ups, or setting a rework baseline |
+
+### Review
+
+Judge the change before it is pushed.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-review`](smith-review/SKILL.md) | A local review loop that runs until its findings converge | Reviewing local changes before a push (`/smith-review`) |
+| [`smith-review-claude`](smith-review-claude/SKILL.md) | Claude Code review tools and receipt entries | Running the review loop in Claude Code, or writing its receipt there |
+| [`smith-preflight`](smith-preflight/SKILL.md) | A read-only gate with a GO or NO-GO verdict | Before any push or pull request, and as the first step of shipping (`/smith-preflight`) |
+| [`smith-postmortem`](smith-postmortem/SKILL.md) | Method and templates for incident postmortems | Holding a postmortem, writing an incident report or analysing an outage |
+
+### Ship
+
+Push, open the pull request, merge and clean up.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-ship`](smith-ship/SKILL.md) | The pipeline from review to merge | Shipping, landing or merging a finished change (`/smith-ship`) |
+| [`smith-git`](smith-git/SKILL.md) | Git gotchas | Committing, branching, merging, rebasing, pushing, or using git worktree commands |
+| [`smith-gh-pr`](smith-gh-pr/SKILL.md) | Pull request workflows | Creating, updating, reviewing or merging a pull request, answering review comments, or stacking pull requests |
+| [`smith-gh-cli`](smith-gh-cli/SKILL.md) | GitHub CLI gotchas | Running any `gh` command or querying GitHub from a terminal |
+| [`smith-worktree`](smith-worktree/SKILL.md) | Claude Code worktree tools | Entering or leaving a worktree, an isolation guard refusing an edit, or cleaning up after a merge |
+
+### Session and memory
+
+Keep context, memory and messages in order across a session.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-ctx-claude`](smith-ctx-claude/SKILL.md) | Context management in Claude Code | Context passes the warning threshold, a context hook fires, or a choice between `/clear` and `/compact` |
+| [`smith-ctx-pi`](smith-ctx-pi/SKILL.md) | Guards and context management in pi | Running in pi, or installing or changing a pi extension that enforces a rule |
+| [`smith-ctx-orca`](smith-ctx-orca/SKILL.md) | Handing a session to a successor after a context reset in Orca | A context reset in an Orca session, or a fresh session that continues the work of this one |
+| [`smith-checkpoint`](smith-checkpoint/SKILL.md) | Saving session state to Serena and Basic-Memory | Saving or handing off session state, saving a record, and before recommending `/clear` (`/smith-checkpoint`) |
+| [`smith-serena`](smith-serena/SKILL.md) | Use of the Serena MCP server | Before any Serena call or memory write, when a prompt mentions Serena, and at phase and session boundaries |
+| [`smith-bm`](smith-bm/SKILL.md) | Use of Basic-Memory, a local notes store | Before any Basic-Memory call or note write, choosing a project, installing or reindexing it, or a failed command |
+| [`smith-automation`](smith-automation/SKILL.md) | Claude Code scheduling: loops, cron, wakeups and monitors | Setting up a recurring or scheduled task, polling or a reminder |
+| [`smith-slack`](smith-slack/SKILL.md) | Slack messages are drafted and never sent | Drafting or replying to a Slack message, calling a Slack MCP tool, or running a Slack command |
+| [`smith-illocution`](smith-illocution/SKILL.md) | Writing a message for its reader | Drafting a message for the user to send, or reporting from a background run whose readers see only text |
+
+### Authoring and configuration
+
+Write skills, prompts and tool settings.
+
+| Skill | What it is | Activates when |
+|---|---|---|
+| [`smith-skills`](smith-skills/SKILL.md) | Writing agent skills and instruction files | Creating or editing a `SKILL.md`, `AGENTS.md`, `CLAUDE.md` or similar file |
+| [`smith-settings`](smith-settings/SKILL.md) | Claude Code settings files and their scopes | Editing `settings.json` or Claude Code configuration, choosing a scope, or building a hook that enforces a convention |
+| [`smith-tools`](smith-tools/SKILL.md) | Standards for configuring tools | Configuring an IDE, an MCP server, a plugin marketplace or pytest |
+| [`smith-ide`](smith-ide/SKILL.md) | Mapping path variables between IDE configuration formats | Editing IDE configuration files, or translating path variables from one IDE to another |
+| [`smith-prompts`](smith-prompts/SKILL.md) | Prompt engineering standards | Writing or revising a prompt or instruction file, or tuning token and cache use |
+| [`smith-xml`](smith-xml/SKILL.md) | XML tags in runtime prompts | Building a prompt that mixes instructions with embedded data |
+| [`smith-placeholder`](smith-placeholder/SKILL.md) | The `«token»` placeholder syntax | Writing prompts, documents, templates or examples that hold a value for the reader to fill in |
+
+## Guards: what each blocks and what it does not
+
+A guard is a script that the harness runs before or after a tool call. It judges the call, not the intent, so each row states what it misses. Every guard fails open on an internal error unless its reference says otherwise: a bug in a guard does not stop unrelated work.
+
+| Guard | Blocks | Does not block | Detail |
+|---|---|---|---|
+| `erase-guard` | `rm`, `unlink`, `shred`, `find -delete`, `git clean -f`, `git reset --hard` and the other erasing forms; the reason names the move to `/usr/bin/trash` | A command whose name is in a variable, one that a script or `node -e` runs; `rmdir`, `docker rm` and a redirect that empties a file pass | `smith-ctx-claude/references/HOOKS.md` |
+| `external-write-guard` | A write to an outside system, such as a pull request comment or review or an MCP write, until the user confirms it in a dialog that shows the payload | An agent that sets out to forge a yes or to evade the parser, for example through a wrapper script or a `gh` alias | `smith-ctx-claude/references/HOOKS.md` |
+| `branch-guard` | An edit call while the repository is on `main`, `master` or `develop` | A file changed by a shell command, since only the editing tools are matched | `smith-git/references/HOOKS.md` |
+| `branch-name-guard` | Creating or renaming a branch whose name is not `«type»/«description»` | A branch that already exists | `smith-git/references/HOOKS.md` |
+| `personal-data-guard` | A tool call whose input spells out a protected string of the user | The same data encoded, split or read by a program: it guards against carelessness, not intent | `smith-ctx-claude/references/HOOKS.md` |
+| `attribution-guard` | A commit, pull request text or Slack draft that lacks a valid `Assisted-by:` line | A text that a person types, and a write that no declared signature covers | `smith-ctx-claude/references/HOOKS.md` |
+| `skill-load-gate` | A governed action, such as a commit, a push or a pull request, while the skill that governs it is not loaded | A command that its patterns misread: the gate reads a command with patterns, not with a shell parser | `smith-ctx-claude/references/HOOKS.md` |
+
+The other guards, and the lints that only advise and never block, are in the overview table of the `HOOKS.md` in the `references` folder of the skill that owns them: `smith-ctx-claude`, `smith-git`, `smith-standards` and `smith-serena`. `smith-ctx-claude/hooks.json` is the registry of the Claude Code hooks, and the pi extensions are in `smith-ctx-pi/references/EXTENSIONS.md`.
+
+## Harness support
+
+| Harness | Skills | Guards | Limits |
+|---|---|---|---|
+| Claude Code | Skills folder `$HOME/.claude/skills`, offered by description | Plugin `smith-hooks`, from `smith-ctx-claude/hooks.json` | A hook change takes effect in a new session. Where the permission mode answers dialogs by itself (`bypassPermissions`, `dontAsk`), `external-write-guard` denies instead of asking. A hook registered both by plugin and by hand runs twice. |
+| pi | The `skills` setting of the user-level settings | Extensions of `smith-ctx-pi/scripts/`, matched by the `pi.extensions` pattern of `package.json` | A guard sees the `tool_call` event only: a command typed with `!` or `!!`, a command that another extension runs, and a session started with `pi -ne` are not checked. Without a dialog (print or JSON mode) a write is blocked. |
+
+## When something goes wrong
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| A guard never fires | The harness reads the hooks at the start of a session | Start a new session, then run the smoke test above |
+| A guard fires twice (Claude Code) | The hooks are registered by plugin and by hand | Remove the earlier hand entries: `smith-ctx-claude/references/HOOKS.md`, "Remove earlier entries" |
+| A guard blocks a command | The command matches a rule | Read the reason: it names the permitted form, for example `/usr/bin/trash` for an erase. Use that form; the rule itself is in the skill that the reason names. |
+| A skill was not offered | Its `description` does not match the task, or the folder is not linked | Name the skill in the request; check the link of the skills folder (Claude Code) or the `skills` setting (pi) |
+| A new hook is not live | The plugin runs from the checkout it was added from | Fast-forward that checkout to the merge: `smith-ctx-claude/references/HOOKS.md`, "Registration" |
+| A test fails | The change breaks a check | Run `sh tools/test/run.sh`, which runs the tests that the change reaches; `sh tools/test/run.sh --all` runs every test |
+
+## Comparison
+
+| | Loaded | Held to by | Fits |
+|---|---|---|---|
+| `AGENTS.md` | Always | Instruction text | The index and the rules that apply to every task |
+| A skill | When its `description` matches the task | Instruction text | A procedure for one kind of work |
+| A guard | At every matching tool call | A script that the harness runs | A rule that prose alone did not hold |
+| A test or the preflight | Before a push | A script that exits non-zero | A property of the repository that must stay true |
+
+## Principles
+
+- DRY, KISS, YAGNI and SOLID, stated in `smith-principles/SKILL.md`.
+- Progressive disclosure: the name and description at startup, the full text only when a task matches.
+- One owner per rule: each rule lives in one skill, and the others point to its anchor.
+- A rule that matters is enforced by a guard, not only written down.
+- The standards behind the layout are the [Agent Skills specification](https://agentskills.io/specification) and the [AGENTS.md standard](https://agents.md).
+
+## Development
+
+`sh tools/test/run.sh` runs the tests that the change reaches, and `sh tools/test/run.sh --all` runs every test. Tests sit under `tests/`, at the path of the file they check. The design documents of a subject are under `docs/`, at the same path as the subject.
 
 ## License
 
-MIT
+MIT, in `LICENSE`.

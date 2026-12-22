@@ -1,8 +1,8 @@
 # Hooks Reference — smith-serena
 
 Detailed behavior for the hooks whose scripts live under
-`smith-serena/scripts/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table and registration overview.
+`smith-serena/scripts/`. See `smith-ctx-claude/hooks.json` for the registry and
+`smith-ctx-claude/references/HOOKS.md` for the registration overview.
 
 ## Overview
 

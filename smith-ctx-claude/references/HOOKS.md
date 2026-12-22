@@ -1,10 +1,14 @@
 # Hooks Reference — smith-ctx-claude
 
 Detailed behavior for the guard/advisory hooks whose scripts live under
-`smith-ctx-claude/scripts/`. See the repo root `README.md` "Hooks" section for
-the cross-skill summary table, how the hooks register, and the manual
-verification checklist. `smith-git/references/HOOKS.md` and
-`smith-standards/references/HOOKS.md` cover hooks owned by those skills.
+`smith-ctx-claude/scripts/`. `smith-ctx-claude/hooks.json` is the registry of
+every hook the plugin registers; the owner of a hook is the skill that holds its
+script, and each hook has a row in the overview of its owner's reference.
+"Registration" says how the hooks register and "Verification" is the manual
+checklist. `smith-git/references/HOOKS.md`, `smith-standards/references/HOOKS.md`
+and `smith-serena/references/HOOKS.md` cover hooks owned by those skills. Every
+hook fails open on a parse or tool error unless noted otherwise, and each ships a
+self-check under `tests/`, at the path of its script.
 
 ## Overview
 
@@ -33,6 +37,14 @@ verification checklist. `smith-git/references/HOOKS.md` and
 | `heredoc-guard.mjs` | PreToolUse (`Bash`) | Denies a heredoc with an empty body or a terminator that never appears; a complete heredoc passes |
 | `attribution-model-stamp.sh` | PreToolUse (`Bash`) | Refreshes the model-id file the Claude model source reads for `Assisted-by:` trailers |
 | `attribution-guard.sh` | PreToolUse (`Bash\|mcp__.*`) | Blocks a commit, pull-request text or Slack draft the agent writes unless it matches a declared write signature and its text passes the attribution rule |
+| `inject-plan.sh` | UserPromptSubmit | Loads the plan, detects flags, blocks an ambiguous bare resume |
+| `context-warning.sh` | UserPromptSubmit | Advisory: warns above the context threshold |
+| `enforce-clear.sh` | Stop | Allows, blocks or dispatches a continuation as the session's checkpoint state answers; blocks at high context whether or not tasks are pending |
+| `on-plan-exit.sh` | PostToolUse (`ExitPlanMode`) | Creates the reload flag for auto-load after `/clear` |
+| `on-session-clear.sh` | SessionStart (`clear`) | Restores this session's checkpoint flag and reports the rest |
+| `on-session-compact.sh` | SessionStart (`compact`) | Advisory: reminds this session of its own pending checkpoint flag; never consumes it |
+| `mark-session-restart.sh` | SessionStart (`clear`, `compact`) | Records that a restart happened, and which one |
+| `tool-output-hygiene.mjs` | PostToolUse (all tools) | Advisory: reminds to summarize when a tool output passes 5K tokens |
 
 ## external-write-guard
 
