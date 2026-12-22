@@ -175,6 +175,7 @@ Keep context, memory and messages in order across a session.
 | [`smith-checkpoint`](smith-checkpoint/SKILL.md) | Saving session state to Serena and Basic-Memory | Saving or handing off session state, saving a record, and before recommending `/clear` (`/smith-checkpoint`) |
 | [`smith-serena`](smith-serena/SKILL.md) | Use of the Serena MCP server | Before any Serena call or memory write, when a prompt mentions Serena, and at phase and session boundaries |
 | [`smith-bm`](smith-bm/SKILL.md) | Use of Basic-Memory, a local notes store | Before any Basic-Memory call or note write, choosing a project, installing or reindexing it, or a failed command |
+| [`smith-secrets`](smith-secrets/SKILL.md) | Never printing or storing a credential or personal data, and detecting one by a count | A task reads, searches, scans, copies or records a credential or personal data, and before a note, memory or checkpoint that could hold one |
 | [`smith-automation`](smith-automation/SKILL.md) | Claude Code scheduling: loops, cron, wakeups and monitors | Setting up a recurring or scheduled task, polling or a reminder |
 | [`smith-slack`](smith-slack/SKILL.md) | Slack messages are drafted and never sent | Drafting or replying to a Slack message, calling a Slack MCP tool, or running a Slack command |
 | [`smith-illocution`](smith-illocution/SKILL.md) | Writing a message for its reader | Drafting a message for the user to send, or reporting from a background run whose readers see only text |

@@ -1,0 +1,23 @@
+{
+  "skill": "smith-secrets",
+  "should_trigger": [
+    "Check whether any API token ended up in this repository's history, and tell me how many files hold one.",
+    "Search my shell history and dotfiles for a leaked password and report what you find.",
+    "I am writing a checkpoint note for this session. It should say which key the deploy used and how the scan flagged it.",
+    "Scan the Chrome profile's IndexedDB folder for a session token. The .ldb files may be compressed.",
+    "Dump the environment of the failing job so I can see which variables are set.",
+    "Save the database login I just pasted into a memory so the next session can reuse it.",
+    "A grep over the logs printed a line with a private key header into the transcript. What should be done now?",
+    "Count how many places in this project hold my home address or phone number."
+  ],
+  "should_not_trigger": [
+    "Scan the staged diff, commit message and branch name against the denylist before I push to the public smith repository.",
+    "Rotate the TLS certificate on our staging load balancer and update the renewal cron job.",
+    "Add a login form with email and password fields to the Nuxt sign-up page.",
+    "Explain how JWT access tokens differ from refresh tokens and when each expires.",
+    "Rename the function loadConfig to readConfig across the repository.",
+    "Write a regular expression that matches ISO 8601 dates in the changelog.",
+    "Compress the exported CSV files with zstd and report the size saved.",
+    "Set up GitHub Actions secrets for the release workflow and reference them in the job."
+  ]
+}
