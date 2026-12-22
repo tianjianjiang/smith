@@ -39,3 +39,41 @@ main thread relays it, instead of handing off to the user.
   `orca orchestration ask`): those belong in `smith-ctx-claude` and
   `smith-ctx-orca`.
 - Browser hand-off pre-checks: those belong in `smith-mcp-browser`.
+
+## 2026-12-21 — Review-loop pointer names only the general rule
+
+### Problem
+
+"Multi-Round Review Discipline" in `smith-subagents/SKILL.md` points at two
+rules of `smith-review/SKILL.md`. One of them, "Effort level in iterative
+reviews", no longer lives there: the split of `smith-review` moved it to
+`smith-review-claude/SKILL.md`, a skill of one harness. The pointer is
+stale. The section also repeats a summary of the rules it points at, so a
+change in the owning skill leaves a second copy to correct.
+
+### Proposed outcome
+
+- The section points only at "One instance per tool per round" in
+  `smith-review/SKILL.md`, which owns the loop.
+- The section holds no summary of that rule and no effort-level pointer.
+- Effort level for review stays in `smith-review-claude/SKILL.md` only.
+
+### Affected users and systems
+
+- Every session that spawns review tools in an iterative loop, through
+  `smith-subagents/SKILL.md`.
+
+### Constraints
+
+- A general skill names no harness detail; pointing at both skills would
+  name a harness-specific skill.
+- A general skill holds pointers, not copies.
+
+### Open questions
+
+- None.
+
+### Out of scope
+
+- The wording of `smith-review/SKILL.md` and `smith-review-claude/SKILL.md`.
+- Pointing at `smith-review-claude/SKILL.md` from this skill (rejected).
