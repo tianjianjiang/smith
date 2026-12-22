@@ -43,3 +43,45 @@ None.
   lockfile pins it to the full commit hash, and the workflow has no other
   `uses:`. Writing the hash in the file would invalidate the lockfile
   (`gh actions-lock --no-fix` rejects that form).
+
+## 2026-12-22: check the lockfile in CI
+
+### Problem
+
+`.github/workflows/actions.lock` is the repository's pin for the actions CI
+runs, and it is written by a tool on a maintainer's machine. Nothing in CI
+checks it. A pull request can change a `uses:` line without the lockfile, or
+change the lockfile to a commit that is not the action's, and CI stays green
+until the runner rejects the workflow at job start.
+
+### Proposed outcome
+
+Every pull request and every push to `main` fails CI when the lockfile does
+not cover the workflows or a locked commit no longer verifies upstream. The
+check changes nothing in the repository and needs no more access than the
+tests already have. The same method can be copied to other repositories.
+
+### Affected users and systems
+
+`.github/workflows/ci.yml` (job `check`), `.github/workflows/actions.lock`,
+everyone whose pull request runs CI, and the weekly Dependabot pull requests of
+`.github/dependabot.yml`.
+
+### Constraints
+
+The default branch requires the jobs `check` and `action`
+([2026-12-17-required-checks](adr/2026-12-17-required-checks.md)). The check
+adds a third-party action, so that action is itself pinned in the lockfile. The
+Dependabot pull requests that bump an action must keep passing.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- A workflow that pushes a relocked lockfile to a pull request branch. GitHub's
+  documentation says Dependabot regenerates the lockfile entry in its own pull
+  request, so no such push is needed
+  ([2026-12-22-dependabot-relock](adr/2026-12-22-dependabot-relock.md)).
+- Pinning actions in the workflow file by hash. The lockfile is the pin.
