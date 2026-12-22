@@ -75,7 +75,7 @@ Run in the repository root.
    Expected: one line.
 5. Parse `eval.yaml` and the case with a YAML parser.
    Expected: both parse; the case is listed once.
-6. `smith-axiom-identifier/scripts/verify-anchors.sh`
+6. `sh smith-axiom-identifier/scripts/verify-anchors.sh`
    Expected: exit 0.
 
 ### Definition of done

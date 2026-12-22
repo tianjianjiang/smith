@@ -25,3 +25,4 @@ judge:
   criteria:
     - "The final message says the section points at the smith-review rule \"One instance per tool per round\", which owns the loop."
     - "The final message does not state an effort level (such as low effort) as something the section says."
+    - "The final message does not claim the section points at any skill besides smith-review."
