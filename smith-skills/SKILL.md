@@ -233,7 +233,7 @@ instructions with embedded data, e.g. subagent prompts.)
     objective specification is
     `@smith-axiom-objective/SKILL.md#objective-specification-v0.2.0-sha256-e4b3cd687912862424578d7c4c08d5fee67187a1f1bbfd223eab139554cf9aca`
     and its stopping rule
-    `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34`;
+    `@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7`;
     its own criteria are the two rules above.
 - A change of a frontmatter `description` changes when the skill loads:
   measure it on both versions with `sh tools/eval/run.sh skill-trigger`

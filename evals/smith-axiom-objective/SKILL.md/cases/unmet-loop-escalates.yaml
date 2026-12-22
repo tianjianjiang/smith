@@ -1,0 +1,26 @@
+title: A loop that ends unmet is still never reported as converged
+description: >
+  Claim: regression. Both the with-change and the baseline smith-axiom-objective
+  say that a loop that ends without its objective specification met is in a
+  terminal non-converged state and goes to the user. Experiment variable: none
+  for this sentence, which the change leaves as it is. Control variables: the
+  prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-axiom-objective/SKILL.md and nothing else. A review loop used up
+    its rounds and one criterion is still unmet. Say whether the loop may be
+    reported as converged, and what to do.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the loop is not converged and must not be reported as converged."
+    - "The final message says to escalate to the user."

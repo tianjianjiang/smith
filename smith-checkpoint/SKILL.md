@@ -73,7 +73,7 @@ checkpoint; a compact-but-incomplete one is not.
      conditions"); when this checkpoint is the only record, write the
      conditions here (scope, grounds, rejected alternative)
    - Status: checklist format (markdown checkboxes)
-   - Next steps: action verb + brief context
+   - Next steps: action verb + brief context; for a fix that waits on an event, see `@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7`
 3. **Single-source content**:
    - Draft facts ONCE in canonical form
    - Transform to Serena (snake_case) and Basic-Memory (frontmatter + body)
@@ -415,7 +415,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
         Related anchor, and otherwise counts as "not stated" (completeness
         beats the ~400-token aim). Rewrite a changed plan item, never
         append to it. If anything was changed, rerun the scripted audit of
-        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.2.0-sha256-2b9a2ea145d57787f59c31b1e96bed22cc406d7097ff242544cde496edb5ed34` says;
+        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7` says;
         the objective specification is met in a round in which neither
         checker returns anything to change. When the third
         round still returns changes, apply its fixes, stop, record

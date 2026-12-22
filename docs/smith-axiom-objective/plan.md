@@ -130,3 +130,70 @@ Checked for every change of this repository:
   (`smith-review/SKILL.md`).
 - Commit, branch and pull request text follow `smith-style` and
   `smith-git`, and `smith-secret-guard-local` finds nothing.
+
+## 2026-12-23: Plan for a fix that waits on a future event
+
+### Files that change
+
+- `smith-axiom-objective/SKILL.md`: one bullet and the anchor of "Stopping
+  Rule" (OB-14).
+- `smith-checkpoint/SKILL.md`: one pointer in the next-steps format rule
+  (OB-15).
+- The pointers to the anchor, from v0.2.0 to v0.3.0: `smith-review/SKILL.md`,
+  `smith-skills/SKILL.md`, `smith-tests/SKILL.md`,
+  `smith-validation/SKILL.md`, `smith-checkpoint/SKILL.md`, and the
+  searches in `docs/smith-tests/` that name `stopping-rule-v0.2.0`.
+- `evals/smith-axiom-objective/SKILL.md/`: behaviour eval cases for the new
+  bullet, written and not run (`smith-skills/SKILL.md` "Quality Assurance for
+  a Skill Change"); the runs are a later task.
+- `docs/smith-axiom-objective/`: these documents and the ADRs
+  `adr/2026-12-22-future-event-rule-home.md` and
+  `adr/2026-12-23-future-event-wording.md`.
+
+### Order of work
+
+1. `docs(smith-axiom-objective): add intent, spec, plan, ADRs for open item`
+   (Stage 1: the documents and the rule text; the wording is ADR
+   `2026-12-23-future-event-wording`).
+2. Behaviour eval cases, then the skill text, the pointer and the new anchor
+   id with every pointer, in one commit, because the pointers need the new
+   anchor in the same tree.
+
+### Risks
+
+- A pointer left on v0.2.0 fails `verify-anchors.sh`.
+- The behaviour eval cases are not run in this change, so no result claims
+  that the goal rule holds; the runs are a later task.
+- The bullet sits in a section about loops, and a reader may take it for a
+  loop-only rule; the wording says "a fix", not "a round".
+
+### Proof
+
+Run in the repository root.
+
+1. `git grep -n -F "waits on a later event stays open" -- smith-axiom-objective/SKILL.md`
+   prints one line (OB-14).
+2. `git grep -n "stopping-rule-v0.2.0" -- "smith-*/SKILL.md" docs` prints
+   nothing except records that describe the earlier version, and
+   `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0.
+3. `git grep -n -F "for a fix that waits on an event" -- smith-checkpoint/SKILL.md` prints the
+   pointer line only (OB-15).
+4. `git grep -n -i -e "definition of done" -e "acceptance criteri" -e scrum -e "a change" -e "the change" -e "commit type" -e "stated goal" -e finding -- smith-axiom-objective/SKILL.md`
+   prints nothing (OB-5).
+5. `uv run --with tiktoken` counts `smith-axiom-objective/SKILL.md` below
+   2000 `cl100k_base` tokens (OB-10).
+6. `sh tools/eval/run.sh --check` passes for the new eval folder.
+7. `GITHUB_REPOSITORY=tianjianjiang/smith sh smith-preflight/scripts/anchor-signatures.sh`
+   prints `anchor-signatures PASS`, and `sh tools/test/run.sh --all` ends
+   with all tests passing.
+
+### Definition of done
+
+Checked for every change of this repository:
+
+- Quality gates of `smith-dev` "Pre-PR Quality Gates" pass.
+- `/smith-preflight` returns GO (`smith-preflight/SKILL.md`).
+- `/smith-review` converges with no Critical or Required finding
+  (`smith-review/SKILL.md`).
+- Commit, branch and pull request text follow `smith-style` and
+  `smith-git`, and `smith-secret-guard-local` finds nothing.
