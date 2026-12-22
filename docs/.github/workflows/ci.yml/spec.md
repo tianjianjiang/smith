@@ -35,3 +35,75 @@ If the action passes `root: --signatures`, the job `action` shall fail.
 - When CI runs
 - Then the step "Require that the option failed the action" fails and so does
   the job.
+
+## 2026-12-22: the lockfile check
+
+Authoritative code: the first steps of the job `check` of
+`.github/workflows/ci.yml`, `.github/workflows/actions.lock`, and the
+extension `github/gh-actions-lock` (its `verify` action and `--verify` mode).
+The test is `tests/.github/workflows/ci.yml.sh`.
+
+## §lock-check-runs
+
+While CI runs for a pull request or a push to `main`, the job `check` shall run
+the lockfile check, with no condition on the job or on the step.
+
+- Given `ci.yml` with the job `check` and the triggers `pull_request` and push
+  to `main`
+- When the test reads the job
+- Then the job holds exactly one step that runs `github/gh-actions-lock` at a
+  `verify/vX.Y.Z` tag and that step has no `if:`.
+
+## §lock-check-is-frozen
+
+The lockfile check shall run in the extension's frozen mode, `--verify`, which
+reads the lockfile and the action repositories and writes nothing.
+
+- Given the lockfile check step
+- When the test reads its keys
+- Then it has no `args:` key, so the action's default `--verify` applies.
+
+## §lock-check-is-read-only
+
+The workflow shall grant no write permission, and the lockfile check shall run
+with the token CI already has.
+
+- Given `ci.yml`
+- When the test reads its permissions
+- Then `contents: read` is granted at the top and no `: write` permission
+  appears anywhere.
+
+## §lock-check-is-locked
+
+The action that runs the check shall be recorded in `actions.lock`, as a
+workflow entry of `ci.yml` and as a dependency with a full commit hash.
+
+- Given `ci.yml` and `actions.lock`
+- When the test looks up the action's `uses:` value
+- Then the lockfile lists it under `.github/workflows/ci.yml` and holds a
+  dependency entry with a `sha1-` commit, and `gh actions-lock --no-fix` reports
+  every workflow valid.
+
+## §lock-check-fails-out-of-sync
+
+If a `uses:` of a workflow has no lockfile entry, an entry does not match its
+`uses:`, or a locked commit no longer verifies upstream, the lockfile check
+shall fail the job.
+
+- Given a workflow that uses `github/gh-actions-lock@verify/v0.5.1` and a
+  lockfile without that entry
+- When `gh actions-lock --verify` runs, the mode the step runs
+- Then it exits 1 and names the action as "Not pinned" (shown under Proof in
+  `plan.md`).
+
+## §dependabot-pull-request-passes
+
+When Dependabot opens a pull request that changes a `uses:` of `ci.yml`, the
+pull request shall also change `actions.lock`, so that the lockfile check
+passes. If it does not, the check fails the pull request and a maintainer runs
+`gh actions-lock` on the branch.
+
+- Given a Dependabot pull request that bumps an action of `ci.yml`
+- When the job `check` runs on it
+- Then `actions.lock` is among the changed files and the step succeeds (observed
+  on the first such pull request after the merge; `plan.md` Proof 3).

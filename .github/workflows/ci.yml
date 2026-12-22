@@ -17,6 +17,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check the actions lockfile
+        uses: github/gh-actions-lock@verify/v0.5.1
       - name: Run every test
         run: sh tools/test/run.sh --all
       - name: Check anchors offline
