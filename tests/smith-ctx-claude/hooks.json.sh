@@ -29,21 +29,36 @@ missing_scripts() {
   done
 }
 
-# §one-file: every script of the README hooks table is registered
-table_scripts() {
-  grep '^| `' "$ROOT/README.md" | grep -o '`smith-[a-z-]*/scripts/[A-Za-z0-9_./-]*\.\(mjs\|sh\)' | tr -d '`' | sort -u
+# §owner-rows: the registry and the overview of each owner agree both ways
+OWNERS="smith-ctx-claude smith-git smith-standards smith-serena"
+overview_scripts() {
+  awk '/^## Overview$/ { on = 1; next } /^## / { on = 0 } on' "$ROOT/$1/references/HOOKS.md" 2> /dev/null | grep '^| `' | sed 's/^| `\([^` ]*\).*/\1/' | sort -u
 }
-# Prints each script of the table that the hooks file $1 does not register.
-unregistered_table_scripts() {
-  registered="$(scripts_of "$1")"
-  for script in $(table_scripts); do
-    stem="${script%.*}"
-    printf '%s\n' "$registered" | grep -q -F -e "$stem." || echo "$script"
+# Prints each script of the hooks file $1 that has no row in the overview of its owner, the first folder of its path.
+scripts_without_row() {
+  scripts_of "$1" | while IFS= read -r script; do
+    overview_scripts "${script%%/*}" | grep -q -x -F -e "${script##*/}" || echo "$script"
   done
 }
-unregistered="$(unregistered_table_scripts "$HOOKS")"
-[ -z "$unregistered" ] || fail "README lists scripts that hooks.json does not register: $unregistered"
-table_scripts | grep -q 'skill-lint.mjs' || fail "the README table cell with arguments (skill-lint.mjs --hook) was not read"
+# Prints each script named in an overview row of an owner that the hooks file $1 does not register under that owner.
+rows_without_script() {
+  registered="$(scripts_of "$1")"
+  for owner in $OWNERS; do
+    for name in $(overview_scripts "$owner"); do
+      printf '%s\n' "$registered" | grep -q -e "^$owner/.*/$name\$" || echo "$owner/$name"
+    done
+  done
+}
+missing="$(scripts_without_row "$HOOKS")"
+[ -z "$missing" ] || fail "hooks.json registers scripts that have no row in the overview of their owner: $missing"
+missing="$(rows_without_script "$HOOKS")"
+[ -z "$missing" ] || fail "an overview row names a script that hooks.json does not register: $missing"
+overview_scripts smith-ctx-claude | grep -q -x -F 'skill-lint.mjs' || fail "the row with arguments (skill-lint.mjs --hook) was not read"
+SCRATCH="$(scratch_folder)" || fail "mktemp"
+jq '.hooks.Stop[0].hooks += [{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/no-row-script.mjs\""}]' "$HOOKS" > "$SCRATCH/no-row.json"
+[ "$(scripts_without_row "$SCRATCH/no-row.json")" = "smith-ctx-claude/scripts/no-row-script.mjs" ] || fail "a registered script without a row must be named, got: $(scripts_without_row "$SCRATCH/no-row.json")"
+jq 'del(.hooks.PostToolUse[] | select(.hooks[0].command | contains("skill-lint.mjs")))' "$HOOKS" > "$SCRATCH/without-lint.json"
+[ "$(rows_without_script "$SCRATCH/without-lint.json")" = "smith-ctx-claude/skill-lint.mjs" ] || fail "a row whose handler is removed must be named, got: $(rows_without_script "$SCRATCH/without-lint.json")"
 
 # §plugin-root
 bad="$(commands_of "$HOOKS" | grep -v '"\${CLAUDE_PLUGIN_ROOT}/' || true)"
@@ -65,9 +80,6 @@ SCRATCH="$(scratch_folder)" || fail "mktemp"
 jq '.hooks.Stop[0].hooks += [{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/retired-script.mjs\""}]' "$HOOKS" > "$SCRATCH/retired.json"
 missing="$(missing_scripts "$SCRATCH/retired.json")"
 [ "$missing" = "smith-ctx-claude/scripts/retired-script.mjs" ] || fail "an entry for a retired script must be named, got: $missing"
-
-jq 'del(.hooks.PostToolUse[] | select(.hooks[0].command | contains("skill-lint.mjs")))' "$HOOKS" > "$SCRATCH/without-lint.json"
-[ "$(unregistered_table_scripts "$SCRATCH/without-lint.json")" = "smith-ctx-claude/scripts/skill-lint.mjs" ] || fail "a README script whose handler is removed must be named, got: $(unregistered_table_scripts "$SCRATCH/without-lint.json")"
 
 # §no-repeat
 repeated="$(jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher // "") as $matcher | .hooks[] | "\($event)|\($matcher)|\(.command)"' "$HOOKS" | sort | uniq -d)"

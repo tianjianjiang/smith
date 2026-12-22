@@ -105,7 +105,7 @@ body where a body-file flag exists) is not allowed. Covered writes and their all
 shapes are data, `smith-style/scripts/attribution-signatures.json`: git
 commits, merges, pulls and reverts, pull request and issue comment text, and
 Slack drafts. The Claude Code adapter is
-`smith-ctx-claude`'s `attribution-guard`. Registration in README "Hooks".
+`smith-ctx-claude`'s `attribution-guard`. Registration in `smith-ctx-claude/references/HOOKS.md` "Registration".
 
 **Never add a `Signed-off-by:` trailer yourself** — only a human can certify the
 DCO, so the agent must not add one (a human may still add their own), and

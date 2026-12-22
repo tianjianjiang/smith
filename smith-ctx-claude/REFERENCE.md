@@ -363,7 +363,7 @@ edit it, never as a substitute for invoking.
 **Instruction files.** `@smith-skills/SKILL.md` "Skill Loading Mechanics".
 
 **Guard hooks.** `branch-guard` and `worktree-dirty-guard` are PreToolUse
-guards registered by `smith-ctx-claude/hooks.json` (README.md "Hooks"). Rules: `@smith-git/SKILL.md` and `@smith-worktree/SKILL.md`.
+guards registered by `smith-ctx-claude/hooks.json` (`references/HOOKS.md`). Rules: `@smith-git/SKILL.md` and `@smith-worktree/SKILL.md`.
 
 **Checkpoint prerequisites.** MCP servers, the reload-flag hook and cloud
 runs: `@smith-checkpoint/SKILL.md` "Runtime prerequisites".
