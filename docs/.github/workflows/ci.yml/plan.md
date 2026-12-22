@@ -62,10 +62,11 @@
    ```
 
 4. After the merge. The run of `check` on `main` shows the step "Check the
-   actions lockfile" succeeded.
+   actions lockfile" succeeded. Expected: `success`.
 
    ```shell
-   gh run list --branch main --workflow CI --limit 1 --json databaseId,conclusion
+   gh run list --branch main --workflow CI --limit 1 --json databaseId
+   gh run view «databaseId» --json jobs --jq '.jobs[] | select(.name == "check") | .steps[] | select(.name == "Check the actions lockfile") | .conclusion'
    ```
 
 ## Definition of done
