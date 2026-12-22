@@ -126,3 +126,55 @@ same section.
 - Any other bullet of "Close gaps — don't just disclose them" in
   `smith-guidance/SKILL.md`.
 - The overlap note under "Out of scope" above is settled by this change.
+
+## 2026-12-23: a fix that waits on a future event
+
+### Problem
+
+A fix can be applied and still have no effect until something later
+happens. In one session, leftover data was reported as going away when a
+background process runs, at a time nobody knew, and no follow-up check was
+recorded. The user had to ask why nothing would look again. The "Stopping
+Rule" section says when a loop is converged, but no rule says that such a
+fix is not yet done, or what must be left behind so that someone checks
+later.
+
+### Proposed outcome
+
+- The "Stopping Rule" section of `smith-axiom-objective/SKILL.md` gains one
+  bullet: "A fix that waits on a later event stays open: record the check
+  and what triggers it".
+- `smith-checkpoint/SKILL.md` points to that section from its guidance on
+  next steps and does not restate the rule.
+- The rule names no store, tool or product, so it holds for any harness.
+- The anchor of the section takes the MINOR version v0.3.0 and every pointer
+  to it takes the new id. The decisions are in
+  `adr/2026-12-22-future-event-rule-home.md` and
+  `adr/2026-12-23-future-event-wording.md`.
+
+### Affected users and systems
+
+- Agents that report a fix: they record the check and its trigger when the
+  fix waits on a later event.
+- The users who read those reports: the later check no longer depends on
+  their asking.
+- `smith-axiom-identifier/scripts/verify-anchors.sh`, which checks the new
+  anchor and the pointers.
+
+### Constraints
+
+- General wording only (OB-5); the case of the session is an example in the
+  ADR and names no system of the user.
+- The rule has one home; other skills point to it.
+- The member stays under 2000 tokens (OB-10).
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- A mechanism that runs the check (a scheduled task or a hook):
+  `smith-automation/SKILL.md` holds scheduling primitives, and this change
+  only requires that the check and its trigger be recorded.
+- A change to the format of a checkpoint body beyond the pointer.

@@ -178,3 +178,36 @@ sections, and OB-5 still holds for the new bullet.
 - Then the first prints nothing and the second exits 0, and
   `git grep -n -F "does not show a criterion met; flag it" -- smith-axiom-objective/SKILL.md`
   prints one line
+
+## OB-14 A fix that waits on a later event stays open
+
+**EARS**: The "Stopping Rule" section shall end with the bullet "A fix that
+waits on a later event stays open: record the check and what triggers it"; the anchor of the section
+shall be `stopping-rule-v0.3.0-sha256-«hash»` and no pointer shall name the
+earlier id. OB-5 still holds for the new bullet, and the bullet names no
+store, tool or product.
+
+**GWT**:
+- Given the section and the files that point to it
+- When `git grep -n "stopping-rule-v0.2.0" -- "smith-*/SKILL.md"` runs and
+  `smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then the first prints nothing and the second exits 0, and
+  `git grep -n -F "waits on a later event stays open" -- smith-axiom-objective/SKILL.md`
+  prints one line
+
+## OB-15 smith-checkpoint points to the rule
+
+Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
+
+**EARS**: Where `smith-checkpoint/SKILL.md` gives the format of next steps,
+the line shall read "Next steps: action verb + brief context; for a fix that
+waits on an event, see
+`@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7`", and
+`smith-checkpoint/SKILL.md` shall not restate the rule.
+
+**GWT**:
+- Given the next-steps format rule of `smith-checkpoint/SKILL.md`
+- When `git grep -n -F "for a fix that waits on an event" -- smith-checkpoint/SKILL.md` runs and
+  `smith-axiom-identifier/scripts/verify-anchors.sh` runs
+- Then the first prints one line that carries the pointer and not the words
+  "stays open", and the second exits 0
