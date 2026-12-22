@@ -64,7 +64,7 @@ Add smith to the `skills` setting of the user-level pi settings, which accepts a
 { "skills": ["~/.smith"] }
 ```
 
-pi does not load a folder whose name starts with a dot, so the retired skills in `.deprecated/` stay out. The guards are pi extensions, installed once; the install lines are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
+pi does not load a folder whose name starts with a dot, so retired skills stay out. The guards are pi extensions, installed once; the install lines are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
 
 Smoke test, in a new session inside any git repository:
 
@@ -234,7 +234,7 @@ The other guards, and the lints that only advise and never block, are in the ove
 | `AGENTS.md` | Always | Instruction text | The index and the rules that apply to every task |
 | A skill | When its `description` matches the task | Instruction text | A procedure for one kind of work |
 | A guard | At every matching tool call | A script that the harness runs | A rule that prose alone did not hold |
-| A test or the preflight | Before a push | A script that exits non-zero | A property of the repository that must stay true |
+| A test or the preflight | Before a push | A test exits non-zero; the preflight reports GO or NO-GO | A property of the repository that must stay true |
 
 ## Principles
 

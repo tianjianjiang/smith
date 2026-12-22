@@ -8,7 +8,9 @@ script, and each hook has a row in the overview of its owner's reference.
 checklist. `smith-git/references/HOOKS.md`, `smith-standards/references/HOOKS.md`
 and `smith-serena/references/HOOKS.md` cover hooks owned by those skills. Every
 hook fails open on a parse or tool error unless noted otherwise, and each ships a
-self-check under `tests/`, at the path of its script.
+self-check under `tests/`, at the path of its script; the exception is
+`on-plan-exit.sh`, whose checks are in
+`tests/smith-ctx-claude/scripts/inject-plan.sh`.
 
 ## Overview
 

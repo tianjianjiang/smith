@@ -39,10 +39,11 @@ need("§opening-quote",
   "lines 3 to 5 are not the quotation and its attribution");
 
 // §description-opening
-const description = lines[6] ?? "";
+const paragraphEnd = lines.indexOf("", 6);
+const description = lines.slice(6, paragraphEnd < 0 ? lines.length : paragraphEnd).join(" ");
 need("§description-opening", description.length > 0 && description.length <= 160 &&
   (description.match(/[.!?](\s|$)/g) ?? []).length <= 2 && !/^[#>`|]/.test(description),
-  `line 7 must be one or two plain sentences of at most 160 characters, got ${description.length}`);
+  `the paragraph from line 7 must be one or two plain sentences of at most 160 characters, got ${description.length}`);
 
 // §commands-first
 const firstHeading = lines.find((l) => l.startsWith("## "));
@@ -138,9 +139,9 @@ need("§no-skill-count", !/[0-9]+\+? +([a-z]+ +){0,2}(skills|total|tools)/i.test
 need("§no-platform-list", !/Platform Compatibility|Kiro|Cursor|Antigravity/i.test(text), "a tool list or an unsupported tool is named");
 
 // §retired-apart
-need("§retired-apart", lines.filter((l) => l.includes(".deprecated/")).length >= 1 &&
+need("§retired-apart", lines.filter((l) => l.includes(".deprecated/")).length === 1 &&
   readdirSync(`${root}/.deprecated`).filter((d) => d.startsWith("smith-")).every((d) => !text.includes(`${d}/`) && !text.includes(`\`${d}\``)),
-  "retired skills are in the tables or the README does not say where they are");
+  "retired skills are in the tables, or the README does not name .deprecated/ on exactly one line");
 
 // §no-reader-kind
 need("§no-reader-kind", !/\b(humans?|machines?)\b/i.test(text), "the README says whether the reader is a person or a program");
@@ -166,6 +167,8 @@ bites "an emoji heading" "§headings-plain" 's/^## Principles$/## Principles �
 bites "an image without alt" "§images-alt" 's/^## License$/## License\n\n![](x.png)/'
 bites "a skill listed twice" "§skill-tables" 's/^| \[`smith-xml`\].*$/&\n&/'
 
+bites "a long paragraph" "§description-opening" 's/^Agent skills for software development.*$/&\nExtra sentence here./'
+bites "a second deprecated line" "§retired-apart" 's/^## License$/## License\n\nSee .deprecated\/ again./'
 bites "a count of skills" "§no-skill-count" 's/^## License$/## License\n\nThere are 12 skills./'
 bites "a hook table" "§no-hook-table" 's/^## License$/## License\n\n| Hook | Event |\n|---|---|/'
 bites "a wrong link" "§skill-tables" 's#(smith-xml/SKILL.md)#(smith-xml/README.md)#'

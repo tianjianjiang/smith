@@ -116,8 +116,8 @@ Run in the repository root.
    a registered script.
 3. `sh smith-axiom-identifier/scripts/verify-anchors.sh` exits 0 (the pointer
    in `smith-style/SKILL.md` changed).
-4. `tools/test/run.sh` ends with no failure, and `tools/test/run.sh --all`
-   ends with no failure.
+4. `sh tools/test/run.sh` ends with no failure, and
+   `sh tools/test/run.sh --all` ends with no failure.
 5. `git grep -n 'README.md" "Hooks"\|README hooks\|README "Hooks"\|Registered hooks' -- ':!docs'`
    prints nothing.
 
