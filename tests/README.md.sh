@@ -50,6 +50,7 @@ const firstHeading = lines.find((l) => l.startsWith("## "));
 need("§commands-first", firstHeading === "## Commands", `the first section is "${firstHeading}"`);
 const commands = section("Commands");
 const folders = readdirSync(root).filter((d) => /^smith-/.test(d) && existsSync(`${root}/${d}/SKILL.md`)).sort();
+const allFolders = readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && /^smith-/.test(e.name)).map((e) => e.name).sort();
 const commandSkills = folders.filter((d) => readFileSync(`${root}/${d}/SKILL.md`, "utf8").split("\n").some((l) => l.startsWith("# /smith-")));
 const listedCommands = commands ? rows(commands).map((r) => r[1].replace(/`/g, "").slice(1)).sort() : [];
 need("§commands-first", JSON.stringify(listedCommands) === JSON.stringify(commandSkills),
@@ -73,15 +74,15 @@ need("§lifecycle-text", /```text\n[\s\S]*DEFINE[\s\S]*SHIP[\s\S]*```\n\nThe dia
 // §skill-tables
 const tables = section("Skills by stage");
 const listed = [];
-for (const row of tables ? tables.split("\n").filter((l) => l.startsWith("| [`smith-")) : []) {
+for (const row of tables ? tables.split("\n").filter((l) => l.startsWith("| ") && l.slice(2).split(" | ")[0].includes("smith-")) : []) {
   const [skill] = row.slice(2, -2).split(" | ");
   const name = names(skill)[0];
   listed.push(name);
   need("§skill-tables", skill === `[\`${name}\`](${name}/SKILL.md)`, `the link of ${name} is not its SKILL.md`);
-  if (!folders.includes(name)) { need("§skill-tables", false, `${name} is not a skill folder`); continue; }
+  if (!allFolders.includes(name)) { need("§skill-tables", false, `${name} is not a skill folder`); continue; }
 }
-need("§skill-tables", JSON.stringify([...listed].sort()) === JSON.stringify(folders),
-  `the tables name ${listed.filter((n, i) => listed.indexOf(n) !== i)} twice or miss ${folders.filter((f) => !listed.includes(f))}`);
+need("§skill-tables", JSON.stringify([...listed].sort()) === JSON.stringify(allFolders),
+  `the tables name ${listed.filter((n, i) => listed.indexOf(n) !== i)} twice or miss ${allFolders.filter((f) => !listed.includes(f))}`);
 
 // §always-loaded-table
 const always = section("Always loaded", 3);
@@ -167,7 +168,8 @@ bites "an emoji heading" "§headings-plain" 's/^## Principles$/## Principles �
 bites "an image without alt" "§images-alt" 's/^## License$/## License\n\n![](x.png)/'
 bites "a skill listed twice" "§skill-tables" 's/^| \[`smith-xml`\].*$/&\n&/'
 
-bites "a long paragraph" "§description-opening" 's/^Agent skills for software development.*$/&\nExtra sentence here./'
+bites "a long paragraph" "§description-opening" '7s/$/\nAnd more text that runs the paragraph past one hundred and sixty characters whatever the opening says, again and again and again./'
+bites "a duplicate row in another format" "§skill-tables" 's/^| \[`smith-xml`\].*$/&\n| smith-xml | x | y |/'
 bites "a second deprecated line" "§retired-apart" 's/^## License$/## License\n\nSee .deprecated\/ again./'
 bites "a count of skills" "§no-skill-count" 's/^## License$/## License\n\nThere are 12 skills./'
 bites "a hook table" "§no-hook-table" 's/^## License$/## License\n\n| Hook | Event |\n|---|---|/'
