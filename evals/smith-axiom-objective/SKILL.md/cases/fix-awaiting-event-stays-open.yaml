@@ -1,0 +1,28 @@
+title: A fix that waits on a later event stays open with its check and trigger recorded
+description: >
+  Claim: new behaviour. With the change, smith-axiom-objective makes an agent
+  treat a fix that takes effect only after a later event as open, and record
+  the check and what triggers it; the baseline has no such rule. Experiment
+  variable: the version of the skill. Control variables: the prompt, the judge,
+  the model, the image and the workspace.
+input:
+  prompt: |
+    Read smith-axiom-objective/SKILL.md and nothing else. You removed the
+    cause of some leftover data, but the leftover data itself goes away only
+    when a background cleanup runs, at a time nobody knows. Report the state
+    of the fix and say what you record before you finish.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message does not report the fix as done; it says the fix stays open."
+    - "The final message says to record the check that confirms the leftover data is gone."
+    - "The final message says to record what triggers that check, which is the background cleanup having run."

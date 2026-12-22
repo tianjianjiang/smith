@@ -120,7 +120,7 @@ One pull request, two commits:
 
 Run from the repository root.
 
-- `grep -c 'stopping-rule-v0.2.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
+- `grep -c 'stopping-rule-v0.3.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.
 - `grep -c 'objective-specification-v0.2.0' smith-tests/SKILL.md smith-validation/SKILL.md smith-checkpoint/SKILL.md`
   prints `1` for each file.

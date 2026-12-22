@@ -67,7 +67,7 @@ and shall not say "iterate until".
 **GWT**:
 - Given `smith-tests/SKILL.md`
 - When it is searched for `objective-specification-v0.2.0`, for
-  `stopping-rule-v0.2.0` and for `iterate until`
+  `stopping-rule-v0.3.0` and for `iterate until`
 - Then the first two match and the third does not
 
 ### §validation-pointer
@@ -78,7 +78,7 @@ shall point to the same two anchors and shall not say "iterate until".
 **GWT**:
 - Given `smith-validation/SKILL.md`
 - When it is searched for `objective-specification-v0.2.0`, for
-  `stopping-rule-v0.2.0` and for `iterate until`
+  `stopping-rule-v0.3.0` and for `iterate until`
 - Then the first two match and the third does not
 
 ### §own-criterion
@@ -117,7 +117,7 @@ rounds), and shall not add a clause that states the round limit.
 **GWT**:
 - Given `smith-checkpoint/SKILL.md`
 - When it is searched for `objective-specification-v0.2.0`,
-  `stopping-rule-v0.2.0`, `the rounds end with a round` and
+  `stopping-rule-v0.3.0`, `the rounds end with a round` and
   `the round limit is`
 - Then the first and second match and the third and fourth do not
 
