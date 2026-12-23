@@ -56,15 +56,10 @@ Smoke test, in a new session inside any git repository:
 
 ```shell
 ln -sf $HOME/.smith/AGENTS.md $HOME/.pi/agent/AGENTS.md
+pi install $HOME/.smith
 ```
 
-Add smith to the `skills` setting of the user-level pi settings, which accepts a folder and `~` ([pi settings](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/settings.md)):
-
-```json
-{ "skills": ["~/.smith"] }
-```
-
-pi does not load a folder whose name starts with a dot, so retired skills stay out. The guards are pi extensions, installed once; the install lines are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
+The second line installs the repository as a pi package: the skills (the folders `smith-*/`, so the retired ones stay out) and the guards (the extensions of `smith-ctx-pi/scripts/`) come in one step ([pi packages](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md)). `pi install git:github.com/tianjianjiang/smith` installs from GitHub instead. To switch from a local install, first remove it with `pi remove` and the full path that `pi list` shows; otherwise both load and every guard runs twice. A package cannot carry `AGENTS.md`, so the first line stays. A `skills` entry for smith left in the user-level pi settings by an earlier install names the same folder and loads each skill once; remove it. The install lines of the guards are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
 
 Smoke test, in a new session inside any git repository:
 
@@ -215,7 +210,7 @@ The other guards, and the lints that only advise and never block, are in the ove
 | Harness | Skills | Guards | Limits |
 |---|---|---|---|
 | Claude Code | Skills folder `$HOME/.claude/skills`, offered by description | Plugin `smith-hooks`, from `smith-ctx-claude/hooks.json` | A hook change takes effect in a new session. Where the permission mode answers dialogs by itself (`bypassPermissions`, `dontAsk`), `external-write-guard` denies instead of asking. A hook registered both by plugin and by hand runs twice. |
-| pi | The `skills` setting of the user-level settings | Extensions of `smith-ctx-pi/scripts/`, matched by the `pi.extensions` pattern of `package.json` | A guard sees the `tool_call` event only: a command typed with `!` or `!!`, a command that another extension runs, and a session started with `pi -ne` are not checked. Without a dialog (print or JSON mode) a write is blocked. |
+| pi | The folders `smith-*/`, matched by the `pi.skills` pattern of `package.json` | Extensions of `smith-ctx-pi/scripts/`, matched by the `pi.extensions` pattern of `package.json` | A guard sees the `tool_call` event only: a command typed with `!` or `!!`, a command that another extension runs, and a session started with `pi -ne` are not checked. Without a dialog (print or JSON mode) a write is blocked. |
 
 ## When something goes wrong
 
@@ -224,7 +219,7 @@ The other guards, and the lints that only advise and never block, are in the ove
 | A guard never fires | The harness reads the hooks at the start of a session | Start a new session, then run the smoke test above |
 | A guard fires twice (Claude Code) | The hooks are registered by plugin and by hand | Remove the earlier hand entries: `smith-ctx-claude/references/HOOKS.md`, "Remove earlier entries" |
 | A guard blocks a command | The command matches a rule | Read the reason: it names the permitted form, for example `/usr/bin/trash` for an erase. Use that form; the rule itself is in the skill that the reason names. |
-| A skill was not offered | Its `description` does not match the task, or the folder is not linked | Name the skill in the request; check the link of the skills folder (Claude Code) or the `skills` setting (pi) |
+| A skill was not offered | Its `description` does not match the task, or the folder is not linked | Name the skill in the request; check the link of the skills folder (Claude Code) or `pi list` (pi) |
 | A new hook is not live | The plugin runs from the checkout it was added from | Fast-forward that checkout to the merge: `smith-ctx-claude/references/HOOKS.md`, "Registration" |
 | A test fails | The change breaks a check | Run `sh tools/test/run.sh`, which runs the tests that the change reaches; `sh tools/test/run.sh --all` runs every test |
 
