@@ -59,7 +59,7 @@ ln -sf $HOME/.smith/AGENTS.md $HOME/.pi/agent/AGENTS.md
 pi install $HOME/.smith
 ```
 
-The second line installs the repository as a pi package: the skills (the folders `smith-*/`, so the retired ones stay out) and the guards (the extensions of `smith-ctx-pi/scripts/`) come in one step ([pi packages](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md)). `pi install git:github.com/tianjianjiang/smith` installs from GitHub instead. A package cannot carry `AGENTS.md`, so the first line stays. A `skills` entry for smith left in the user-level pi settings by an earlier install names the same folder and loads each skill once; remove it. The install lines of the guards are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
+The second line installs the repository as a pi package: the skills (the folders `smith-*/`, so the retired ones stay out) and the guards (the extensions of `smith-ctx-pi/scripts/`) come in one step ([pi packages](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md)). `pi install git:github.com/tianjianjiang/smith` installs from GitHub instead. To switch from a local install, first remove it with `pi remove` and the full path that `pi list` shows; otherwise both load and every guard runs twice. A package cannot carry `AGENTS.md`, so the first line stays. A `skills` entry for smith left in the user-level pi settings by an earlier install names the same folder and loads each skill once; remove it. The install lines of the guards are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
 
 Smoke test, in a new session inside any git repository:
 
