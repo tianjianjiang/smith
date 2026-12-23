@@ -313,6 +313,10 @@ FAKE_THREAD_AUTHORS=Bot
 export FAKE_THREAD_AUTHORS
 silent "fixed in a real SHA in a bot-only thread during ship" "$(bot_reply "fixed in $SHA")"
 asks   "fixed in outside a ship or review"      "$(bot_reply "fixed in $SHA" "$NO_SHIP")"
+PLUGIN_SHIP=$(transcript pluginship "$(human '<command-name>/smith:ship</command-name>')")
+silent "fixed in during a ship typed as /smith:ship" "$(bot_reply "fixed in $SHA" "$PLUGIN_SHIP")"
+OTHER_SHIP=$(transcript othership "$(human '<command-name>/other:ship</command-name>')")
+asks   "a ship command of another plugin does not exempt fixed-in" "$(bot_reply "fixed in $SHA" "$OTHER_SHIP")"
 asks   "a ship the assistant started itself does not count" "$(bot_reply "fixed in $SHA" "$SELF_SHIP")"
 OTHER_HOST=$(repo_call "$IN_SHIP" "gh pr-review comments reply --pr 7 --hostname other.example --thread-id PRRT_x --body 'fixed in $SHA'")
 asks   "fixed in to another host is not"        "$OTHER_HOST"
@@ -443,7 +447,7 @@ silent "gh api pull files GET with a jq filter" "$(bash_cmd 'gh api repos/o/r/pu
 NO_TOKENIZER="$WORK/no-tokenizer"
 mkdir -p "$NO_TOKENIZER/smith-ctx-claude/scripts/lib" "$NO_TOKENIZER/smith-guidance/scripts/lib" "$NO_TOKENIZER/smith-git/scripts/lib"
 cp "$HOOK" "$NO_TOKENIZER/smith-ctx-claude/scripts/"
-cp "$HERE/../../../smith-ctx-claude/scripts/lib/typed-ship-or-review.mjs" "$NO_TOKENIZER/smith-ctx-claude/scripts/lib/"
+cp "$HERE/../../../smith-ctx-claude/scripts/lib/typed-ship-or-review.mjs" "$HERE/../../../smith-ctx-claude/scripts/lib/skill-name.mjs" "$NO_TOKENIZER/smith-ctx-claude/scripts/lib/"
 cp "$HERE/../../../smith-guidance/scripts/lib"/*.mjs "$NO_TOKENIZER/smith-guidance/scripts/lib/"
 cp "$HERE/../../../smith-git/scripts/lib/hook-utils.mjs" "$HERE/../../../smith-git/scripts/lib/git-run.mjs" "$NO_TOKENIZER/smith-git/scripts/lib/"
 HOOK="$NO_TOKENIZER/smith-ctx-claude/scripts/external-write-guard.mjs"

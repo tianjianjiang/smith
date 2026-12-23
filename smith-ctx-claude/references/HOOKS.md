@@ -500,8 +500,8 @@ the refusal so pasting it is the cheapest way forward. The text it prints is
 read from that section at run time; the text it enforces is the constant
 `REQUIRED_CONTRACT` in `smith-ctx-claude/scripts/lib/contract-template.mjs`.
 What it reads is the INSTALLED copy — the path resolves next to the running
-script, so under the usual `~/.claude/skills` symlink that is the primary
-checkout, not the worktree you are sitting in. Editing the block on a branch
+script, so under the plugin loaded in place that is the primary checkout, not
+the worktree you are sitting in. Editing the block on a branch
 changes nothing until it is merged and installed.
 
 Why it blocks rather than advises: the rule was documented-only, and that
@@ -1543,17 +1543,17 @@ checks both.
 
 ## Registration
 
-The hooks register through the Claude Code plugin `smith-hooks` of this
+The skills and the hooks reach Claude Code through the plugin `smith` of this
 repository. `.claude-plugin/plugin.json` names `smith-ctx-claude/hooks.json`,
-whose commands start at `${CLAUDE_PLUGIN_ROOT}`; the plugin runs from the
-checkout it was added from, normally the primary checkout that `~/.smith`
-points to.
+whose commands start at `${CLAUDE_PLUGIN_ROOT}`, and the skills come from the
+links in `skills/`, one per skill folder (a skill kept only on one machine needs
+its own link there, excluded from git). The plugin runs from the checkout it
+was added from, normally the primary checkout that `~/.smith` points to.
 
 **Order.** `hooks.json` and the scripts it names are one commit, so an entry
 never names a script that is absent from the checkout it resolves to. A new
 hook is live once the primary checkout is fast-forwarded to the merge:
-confirm the script resolves through the live symlink (`test -x
-~/.smith/<path>`). A hook change needs no update command: the hooks run from
+confirm the script exists in that checkout (`test -x ~/.smith/<path>`). A hook change needs no update command: the hooks run from
 the checkout and the next session reads its `hooks.json`, committed or not
 (checked with Claude Code 2.1.347). Claude Code also keeps a copy of the
 plugin in its plugin cache at the commit of the install; `claude plugin update`
@@ -1565,14 +1565,44 @@ missing.
 ### Install once per profile
 
 Type these in a terminal of that profile; for a profile other than the
-default, set `CLAUDE_CONFIG_DIR` to its config folder first. Install first and
-then remove the earlier entries, so a failed install leaves the hand entries
-working; start one new session after both.
+default, set `CLAUDE_CONFIG_DIR` to its config folder first, then start one new
+session.
 
 ```shell
 claude plugin marketplace add «primary checkout»
-claude plugin install smith-hooks@smith
+claude plugin install smith@smith
 ```
+
+### Switch a profile that has the earlier plugin or the skills link
+
+The plugin was called `smith-hooks`, and the marketplace carries
+`"renames": {"smith-hooks": "smith"}`, so a profile needs no command, no install
+and no uninstall: the first session after the checkout moves runs the same hooks
+under `smith@smith` and rewrites the profile's settings by itself. In a terminal
+of that profile (`CLAUDE_CONFIG_DIR` set first for a profile other than the
+default):
+
+1. Bring the primary checkout to the merge commit: `git pull --ff-only`.
+2. Start a new session. Then `claude plugin list` shows `smith@smith` enabled
+   and no `smith-hooks`, `claude plugin details smith@smith` lists the skills
+   and the hook events, and `/hooks` lists each handler once. While the skills
+   link of the profile exists, `/skills` lists the bare names, such as
+   `smith-ship`, and not `smith:ship`: both paths reach the same file and only
+   the linked one is listed.
+3. If the skills folder of the profile is a link (`test -L «config folder»/skills`),
+   look at it with `ls -ld` and move the link, never its target, to the
+   Trash: `/usr/bin/trash «config folder»/skills`. A link that points at the
+   skills link of another profile is moved before the link it points at, so
+   that none is left dangling. A skills folder that is a real folder is left
+   alone and reported.
+4. Start a new session: `/skills` lists each skill as `smith:«name»`. Run the
+   smoke test of the README.
+
+To undo step 3, put the link back with `ln -s «checkout» «config folder»/skills`.
+To undo the whole change, a plain revert leaves `smith@smith` "not found in
+marketplace smith" and no hook runs, and a marketplace update does not help: the
+reverted marketplace must carry `"renames": {"smith": "smith-hooks"}`, and a
+profile whose skills link was removed needs the link back.
 
 ### Remove earlier entries
 

@@ -63,8 +63,15 @@ for (const harness of ["Claude Code", "pi"]) {
   need("§quick-start", part && /Smoke test/.test(part), `the quick start of ${harness} has no smoke test`);
   need("§quick-start", part && /```shell/.test(part), `the quick start of ${harness} has no install line`);
 }
-need("§quick-start", quick && /ln -sf \$HOME\/\.smith \$HOME\/\.claude\/skills/.test(quick),
-  "the quick start does not say that smith can be linked as the skills folder of Claude Code");
+const claudePart = quick ? section("Claude Code", 3) : "";
+need("§quick-start-plugin", /claude plugin marketplace add/.test(claudePart) && /claude plugin install smith@smith/.test(claudePart),
+  "the quick start of Claude Code does not install the plugin smith");
+need("§quick-start-plugin", /ln -sf \$HOME\/\.smith\/AGENTS\.md \$HOME\/\.claude\/CLAUDE\.md/.test(claudePart),
+  "the quick start of Claude Code does not link AGENTS.md as the CLAUDE.md of the profile");
+need("§quick-start-plugin", /\/smith:ship/.test(claudePart) && /`\/smith-ship` also/.test(claudePart),
+  "the quick start of Claude Code does not show /smith:ship and say that /smith-ship also works");
+need("§quick-start-plugin", !/\.claude\/skills/.test(quick),
+  "the quick start links the checkout as the skills folder of Claude Code");
 
 // §lifecycle-text
 const beforeFirst = lines.slice(0, lines.indexOf("## Commands")).join("\n");

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { commandNamesOfFolder } from "./skill-name.mjs";
 
 const SHIP_OR_REVIEW_SKILLS = ["smith-ship", "smith-review"];
 
@@ -17,7 +18,16 @@ function userText(content) {
 }
 
 function invokesSkillCommand(text, skill) {
-  return text.includes(`<command-name>/${skill}</command-name>`) || text.startsWith(`/${skill}`);
+  return commandNamesOfFolder(skill).some(
+    (name) => text.includes(`<command-name>/${name}</command-name>`) || typesCommand(text, name),
+  );
+}
+
+// The whole name was typed: the text starts with it and the name ends the text
+// or is followed by white space.
+function typesCommand(text, name) {
+  const typed = `/${name}`;
+  return text.startsWith(typed) && (text.length === typed.length || /\s/.test(text.charAt(typed.length)));
 }
 
 function startsShipOrReview(event) {

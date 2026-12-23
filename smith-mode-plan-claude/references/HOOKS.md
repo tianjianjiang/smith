@@ -28,9 +28,9 @@ holds only the `list-plans.sh`/`load-plan.sh`/`plan-status.sh` CLI
 utilities) — both skills must be installed:
 
 ```bash
-# Symlink (recommended)
-ln -sf ~/.smith/smith-mode-plan-claude "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-mode-plan-claude"
-ln -sf ~/.smith/smith-ctx-claude "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude"
+# Both skills come with the plugin smith: smith-ctx-claude/references/HOOKS.md, "Registration"
+claude plugin marketplace add ~/.smith
+claude plugin install smith@smith
 
 # Make scripts executable
 chmod +x ~/.smith/smith-mode-plan-claude/scripts/*.sh

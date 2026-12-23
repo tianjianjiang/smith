@@ -137,7 +137,7 @@ How Claude Code actually loads skills (non-obvious; governs why smith works):
 - Claude Code does not execute skill-loading instructions written in
   CLAUDE.md / AGENTS.md; skills load when invoked through the Skill tool.
   Reading the `SKILL.md` does not load it.
-  Discovery works because `~/.smith` is symlinked to `~/.claude/skills`.
+  Discovery works because the plugin `smith` carries the skills.
 - A subagent that is not a fork (a copy of the main session) starts without
   the skills the main thread invoked — name them for it to invoke, or inline
   their rules (`@smith-subagents/SKILL.md`).
@@ -269,3 +269,5 @@ instructions with embedded data, e.g. subagent prompts.)
 4. Add a Related section with cross-references
 5. Use bullet lists, not tables, for instructions and reference data; keep
    nested lists to 2 levels or fewer
+6. Add the link `skills/«name»` to `../smith-«name»`; the Claude Code plugin
+   lists the skill through it

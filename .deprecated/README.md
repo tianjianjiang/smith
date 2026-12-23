@@ -1,6 +1,6 @@
 # Retired skills
 
-Skills moved here whole by `git mv`. Neither Claude Code nor pi loads a folder
+Skills moved here whole by `git mv`, and their link in `skills/` is removed. Neither Claude Code nor pi loads a folder
 whose name starts with a dot. The decision is in
 [`docs/.deprecated/adr/2026-11-29-retired-skills-folder.md`](../docs/.deprecated/adr/2026-11-29-retired-skills-folder.md).
 

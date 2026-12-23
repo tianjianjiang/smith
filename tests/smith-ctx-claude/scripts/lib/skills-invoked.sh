@@ -78,6 +78,25 @@ plugin_skill="$TMPD/plugin-skill.jsonl"
 } > "$plugin_skill"
 assert_loaded "plugin prefix kept" "$plugin_skill" "pr-review-toolkit:review-pr"
 
+# the plugin smith names a skill by the short name of its link: smith:ship is the folder smith-ship
+for call in smith:ship smith:smith-ship Smith:Ship; do
+  qualified="$TMPD/qualified.jsonl"
+  { skill_call call-1 "$call"; skill_result call-1 ""; } > "$qualified"
+  assert_loaded "the call $call is the folder smith-ship" "$qualified" "smith-ship"
+done
+foreign="$TMPD/foreign.jsonl"
+{ skill_call call-1 other:ship; skill_result call-1 ""; } > "$foreign"
+assert_loaded "a skill of another plugin is never smith-ship" "$foreign" "other:ship"
+
+mkdir -p "$TMPD/tree/smith-ship" "$TMPD/tree/skills" "$TMPD/other/skills/ship" || fail "could not build the scratch trees"
+ln -s ../smith-ship "$TMPD/tree/skills/ship" || fail "could not link the scratch skill"
+via_link="$TMPD/via-link.jsonl"
+printf '%s\n' "{\"type\":\"user\",\"isMeta\":true,\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"Base directory for this skill: $TMPD/tree/skills/ship\\n\\n# ship\"}]}}" > "$via_link"
+assert_loaded "a base directory that links to smith-ship is smith-ship" "$via_link" "smith-ship"
+real_folder="$TMPD/real-folder.jsonl"
+printf '%s\n' "{\"type\":\"user\",\"isMeta\":true,\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"Base directory for this skill: $TMPD/other/skills/ship\\n\\n# ship\"}]}}" > "$real_folder"
+assert_loaded "a real folder skills/ship of another plugin is not smith-ship" "$real_folder" "ship"
+
 subagent_call="$TMPD/subagent-call.jsonl"
 printf '%s\n' \
   '{"type":"assistant","isSidechain":true,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Skill","input":{"skill":"smith-git"}}]}}' \
