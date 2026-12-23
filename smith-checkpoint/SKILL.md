@@ -243,13 +243,15 @@ step 3 below:
 
 When invoked via `/smith-checkpoint` (no arguments required):
 
+`${CLAUDE_SKILL_DIR}` in a command below is the folder that holds this SKILL.md. Where a harness does not substitute it, use that folder.
+
 1. **Extract deterministic facts** (if transcript available). Claude Code
    hands `transcript_path` only to hooks, so without an argument the
    script finds this session's transcript from `CLAUDE_CODE_SESSION_ID`
    under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects`; none found means
    no transcript:
    ```bash
-   "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-checkpoint/scripts/extract-session-facts.sh"
+   "${CLAUDE_SKILL_DIR}/scripts/extract-session-facts.sh"
    ```
    Provides: completed tasks, file edits, PRs, commits, git state
 
@@ -263,7 +265,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
 3. **Look up existing checkpoint identity before naming** (see Naming
    strategy above): with a plan file, run
    ```bash
-   "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-checkpoint/scripts/plan-label.sh" "«plan path»"
+   "${CLAUDE_SKILL_DIR}/scripts/plan-label.sh" "«plan path»"
    ```
    - Exit 0: its output is the label; skip step 4.
    - Exit 3, or no plan file: check `serena memories list` / Basic-Memory
@@ -337,8 +339,8 @@ When invoked via `/smith-checkpoint` (no arguments required):
    4. Record that the audit started, then run the scripted audit and fix
       every `FAIL`, judge every `WARN`:
       ```bash
-      [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/ctx-reset-state.sh" "$CLAUDE_CODE_SESSION_ID" checkpoint-started
-      "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-checkpoint/scripts/audit-checkpoint.sh" "«body-file»" "plan=«path»"
+      [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || "${CLAUDE_SKILL_DIR}/../smith-ctx-claude/scripts/ctx-reset-state.sh" "$CLAUDE_CODE_SESSION_ID" checkpoint-started
+      "${CLAUDE_SKILL_DIR}/scripts/audit-checkpoint.sh" "«body-file»" "plan=«path»"
       ```
       An anchor that fails to resolve is wrong for the next reader too:
       write its path from the repository root, absolute, or add `roots=`;
@@ -447,14 +449,14 @@ When invoked via `/smith-checkpoint` (no arguments required):
       an answer; then the start is recorded again before the rounds, with
       the same command as in item 4:
       ```bash
-      [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/ctx-reset-state.sh" "$CLAUDE_CODE_SESSION_ID" checkpoint-started
+      [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || "${CLAUDE_SKILL_DIR}/../smith-ctx-claude/scripts/ctx-reset-state.sh" "$CLAUDE_CODE_SESSION_ID" checkpoint-started
       ```
       Item 5 then runs again with a new count of at most three rounds, and
       the checkpoint is written again
 
 7. **Call write-checkpoint.sh**:
    ```bash
-   "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-checkpoint/scripts/write-checkpoint.sh" "«label»" "plan=«path»" "body=«body-file»"
+   "${CLAUDE_SKILL_DIR}/scripts/write-checkpoint.sh" "«label»" "plan=«path»" "body=«body-file»"
    ```
 
 8. The script (exit 0 on success):

@@ -1,21 +1,23 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../../tools/test/helpers/scratch.sh"
+. "$HERE/../../../tools/test/helpers/skill-line.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-test-run.sh'
+LINE_MARK="\${CLAUDE_SKILL_DIR}/${PROBE_MARK#smith-preflight/}"
 RUNNER="$ROOT/tools/test/run.sh"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 fail() { echo "FAIL: verify-test-run: $1"; exit 1; }
 
 [ -r "$PREFLIGHT" ] || fail "cannot read smith-preflight/SKILL.md"
-case "$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" in
+case "$(grep -F -- "$LINE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" in
   0) fail "smith-preflight/SKILL.md no longer runs $PROBE_MARK" ;;
   1) ;;
   *) fail "smith-preflight/SKILL.md runs $PROBE_MARK on more than one line" ;;
 esac
-probe="$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -F -- '!`' | sed -n 's/^.*!`\(.*\)`$/\1/p')"
+probe="$(grep -F -- "$LINE_MARK" "$PREFLIGHT" | grep -F -- '!`' | sed -n 's/^.*!`\(.*\)`$/\1/p')"
 [ -n "$probe" ] || fail "the $PROBE_MARK line is not a !\`command\` live-state probe"
 GRANT="Bash(sh *$PROBE_MARK*)"
 grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
@@ -41,9 +43,8 @@ case "$ship_text" in
 esac
 
 TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
-mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills" "$TMPD/nogit"
-cp -R "$ROOT/smith-preflight" "$TMPD/config/skills/" || fail "could not copy smith-preflight into the CLAUDE_CONFIG_DIR fixture"
-cp -R "$ROOT/smith-preflight" "$TMPD/home/.claude/skills/" || fail "could not copy smith-preflight into the HOME fixture"
+mkdir -p "$TMPD/skills" "$TMPD/nogit"
+cp -R "$ROOT/smith-preflight" "$TMPD/skills/" || fail "could not copy smith-preflight into the fixture"
 REPO="$TMPD/repo"
 git init -q -b main "$REPO" || fail "could not create the fixture repository"
 repo_git() { git -C "$REPO" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
@@ -59,12 +60,9 @@ expect() {
   out="$(cd "$REPO" && sh "$ROOT/$PROBE_MARK" 2>&1)"
   printf '%s\n' "$out" | grep -q -E "^tests-run-locally $want" \
     || fail "with $*, $PROBE_MARK printed no 'tests-run-locally $want' line, got: $out"
-  out="$(cd "$REPO" && HOME="$TMPD/empty-home" CLAUDE_CONFIG_DIR="$TMPD/config" sh -c "$probe")"
+  out="$(cd "$REPO" && run_skill_line "$probe" "$TMPD/skills/smith-preflight")"
   printf '%s\n' "$out" | grep -q -E "^tests-run-locally $want" \
-    || fail "with $* and CLAUDE_CONFIG_DIR set, the line of the skill printed no 'tests-run-locally $want' line, got: $out"
-  out="$(cd "$REPO" && unset CLAUDE_CONFIG_DIR && HOME="$TMPD/home" sh -c "$probe")"
-  printf '%s\n' "$out" | grep -q -E "^tests-run-locally $want" \
-    || fail "with $* and CLAUDE_CONFIG_DIR unset, the line of the skill printed no 'tests-run-locally $want' line, got: $out"
+    || fail "with $*, the line of the skill printed no 'tests-run-locally $want' line, got: $out"
 }
 
 expect 'FAIL:no record' "no record"

@@ -31,16 +31,18 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 - Authenticated login: !`gh api user --jq .login 2>/dev/null | head -1`
 - Subagent spawn ledger (written by `subagent-contract-guard`; see
   subagent-contract below):
-  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-spawn-ledger.sh" 2>&1 || true`
+  !`sh "${CLAUDE_SKILL_DIR}/scripts/verify-spawn-ledger.sh" 2>&1 || true`
 - Review receipt (written by `/smith-review` "Record the receipt"; see review-converged
   below):
-  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-review-receipt.sh" 2>&1 || true`
+  !`sh "${CLAUDE_SKILL_DIR}/scripts/verify-review-receipt.sh" 2>&1 || true`
 - Local test run (written by `tools/test/run.sh --all`; see tests-run-locally below):
-  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-test-run.sh" 2>&1 || true`
+  !`sh "${CLAUDE_SKILL_DIR}/scripts/verify-test-run.sh" 2>&1 || true`
 - Anchor signatures (see anchor-signatures below):
-  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/anchor-signatures.sh" 2>&1 || true`
+  !`sh "${CLAUDE_SKILL_DIR}/scripts/anchor-signatures.sh" 2>&1 || true`
 - Default branch rules (see default-branch-rules below):
-  !`sh "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-preflight/scripts/verify-default-branch-rules.sh" 2>&1 || true`
+  !`sh "${CLAUDE_SKILL_DIR}/scripts/verify-default-branch-rules.sh" 2>&1 || true`
+
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. Where a harness does not substitute it, run the same script from `scripts/` of that folder.
 
 ## Checks
 

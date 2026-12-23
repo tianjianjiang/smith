@@ -1701,7 +1701,7 @@ then:
     is blocked and that the refusal contains the block to paste. Paste that
     block verbatim above your instructions and re-issue; confirm it proceeds.
     Then run
-    `node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/smith-ctx-claude/scripts/spawn-ledger-report.mjs"`
+    `node "$HOME/.smith/smith-ctx-claude/scripts/spawn-ledger-report.mjs"`
     in the same checkout and confirm it reports `subagent-contract PASS` naming
     the current branch and the spawn counts — the refused attempt counts as
     accounted for. Confirm a spawn whose prompt OPENS A LINE with `EDITOR ROLE`

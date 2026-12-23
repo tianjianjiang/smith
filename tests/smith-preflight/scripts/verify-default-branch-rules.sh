@@ -1,9 +1,11 @@
 #!/bin/sh
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../../tools/test/helpers/scratch.sh"
+. "$HERE/../../../tools/test/helpers/skill-line.sh"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 PREFLIGHT="$ROOT/smith-preflight/SKILL.md"
 PROBE_MARK='smith-preflight/scripts/verify-default-branch-rules.sh'
+LINE_MARK="\${CLAUDE_SKILL_DIR}/${PROBE_MARK#smith-preflight/}"
 PROBE="$ROOT/$PROBE_MARK"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
@@ -257,12 +259,12 @@ else
   echo "SKIP: verify-default-branch-rules: jq is not installed, the FILTER case did not run"
 fi
 
-case "$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" in
+case "$(grep -F -- "$LINE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" in
   0) fail "smith-preflight/SKILL.md does not run $PROBE_MARK" ;;
   1) ;;
   *) fail "smith-preflight/SKILL.md runs $PROBE_MARK on more than one line" ;;
 esac
-probe_line="$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -F -- '!`' | sed -n 's/^.*!`\(.*\)`$/\1/p')"
+probe_line="$(grep -F -- "$LINE_MARK" "$PREFLIGHT" | grep -F -- '!`' | sed -n 's/^.*!`\(.*\)`$/\1/p')"
 [ -n "$probe_line" ] || fail "the $PROBE_MARK line is not a !\`command\` live-state probe"
 GRANT="Bash(sh *$PROBE_MARK*)"
 grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \
@@ -274,18 +276,13 @@ grep -q '^\*\*default-branch-rules\.\*\*' "$PREFLIGHT" \
 grep -q 'default-branch-rules PASS' "$PREFLIGHT" \
   || fail "the verdict example of smith-preflight/SKILL.md does not show default-branch-rules"
 
-mkdir -p "$TMPD/config/skills" "$TMPD/empty-home" "$TMPD/home/.claude/skills"
-cp -R "$ROOT/smith-preflight" "$TMPD/config/skills/" || fail "could not copy smith-preflight into the config fixture"
-cp -R "$ROOT/smith-preflight" "$TMPD/home/.claude/skills/" || fail "could not copy smith-preflight into the HOME fixture"
+mkdir -p "$TMPD/skills" || fail "could not create the skills fixture folder"
+cp -R "$ROOT/smith-preflight" "$TMPD/skills/" || fail "could not copy smith-preflight into the fixture"
 reset
 : > "$LOG"
-OUT="$(cd "$TMPD/work" && PATH="$BIN:$PATH" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" \
-  HOME="$TMPD/empty-home" CLAUDE_CONFIG_DIR="$TMPD/config" sh -c "$probe_line")"
+OUT="$(cd "$TMPD/work" && export PATH="$BIN:$PATH" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" \
+  && run_skill_line "$probe_line" "$TMPD/skills/smith-preflight")"
 [ "$OUT" = "default-branch-rules PASS — rules apply to main: $SMITH_NAMES" ] \
-  || fail "the line of the skill with CLAUDE_CONFIG_DIR set printed: $OUT"
-OUT="$(cd "$TMPD/work" && PATH="$BIN:$PATH" STUB_LOG="$LOG" STUB_BRANCH=main STUB_RULES="$TMPD/smith.rules" STUB_CONTENTS="$TMPD/ci.contents" \
-  HOME="$TMPD/home" sh -c "unset CLAUDE_CONFIG_DIR; $probe_line")"
-[ "$OUT" = "default-branch-rules PASS — rules apply to main: $SMITH_NAMES" ] \
-  || fail "the line of the skill with CLAUDE_CONFIG_DIR unset printed: $OUT"
+  || fail "the line of the skill printed: $OUT"
 
 echo "PASS: verify-default-branch-rules"
