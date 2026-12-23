@@ -48,10 +48,11 @@ rewrites (SZZ, Śliwerski et al. 2005), not DORA's deployment rework rate.
 Run it from any repository; the script ships with the skill:
 
 ```shell
-SKILLS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
-node "$SKILLS/smith-szz/scripts/rework-census.mjs" \
+node "${CLAUDE_SKILL_DIR}/scripts/rework-census.mjs" \
   --ext .py
 ```
+
+`${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. Where a harness does not substitute it, use that folder.
 
 - `--repo`: the repository to read, or any directory inside it (default
   `.`); only read-only git commands run, with git configuration that

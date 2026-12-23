@@ -84,7 +84,7 @@ GRANT="Bash(sh *$PROBE_MARK*)"
 if [ ! -r "$PREFLIGHT" ]; then
   fail "cannot read smith-preflight/SKILL.md"
 else
-  [ "$(grep -F -- "$PROBE_MARK" "$PREFLIGHT" | grep -c -F -- '!`')" = 1 ] \
+  [ "$(grep -F -- "\${CLAUDE_SKILL_DIR}/${PROBE_MARK#smith-preflight/}" "$PREFLIGHT" | grep -c -F -- '!`')" = 1 ] \
     && pass "SKILL.md runs the probe from exactly one live-state line" \
     || fail "SKILL.md does not run $PROBE_MARK from exactly one live-state line"
   grep -m 1 '^allowed-tools:' "$PREFLIGHT" | grep -q -F -- "$GRANT" \

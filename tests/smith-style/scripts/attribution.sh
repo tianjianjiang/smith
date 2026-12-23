@@ -5,6 +5,7 @@
 (
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../../tools/test/helpers/scratch.sh"
+. "$HERE/../../../tools/test/helpers/skill-links.sh"
 CMD="$HERE/../../../smith-style/scripts/attribution.sh"
 STAMP="$HERE/../../../smith-ctx-claude/scripts/attribution-model-stamp.sh"
 
@@ -37,6 +38,11 @@ out=$(PI_MODEL=model-x run value); rc=$?
 [ "$rc" = 0 ] && [ "$out" = "Pi:model-x" ] || fail "pi model source: expected Pi:model-x, got exit $rc and: $out"
 out=$(PI_MODEL="not a model" run value 2>/dev/null); rc=$?
 [ "$rc" = 1 ] || fail "a pi model id that breaks the value format must give no value, got exit $rc and: $out"
+
+# a skill folder may be reached through a link: the sources are found from the script's physical folder
+make_skill_links "$TMP/linked" "$HERE/../../.." smith-style smith-ctx-claude smith-ctx-pi || fail "could not link the skill folders"
+out=$(cd "$WORK" && PI_MODEL=model-x "$TMP/linked/skills/style/scripts/attribution.sh" value); rc=$?
+[ "$rc" = 0 ] && [ "$out" = "Pi:model-x" ] || fail "through a link: expected Pi:model-x, got exit $rc and: $out"
 
 stamp "$TR" || fail "stamper crashed"
 

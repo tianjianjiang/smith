@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 SMITH_ROOT="$(dirname "$(dirname "$SCRIPTS_DIR")")"
 MODEL_SOURCES="$SCRIPTS_DIR/attribution-model-sources.txt"
 ATTRIBUTION_VALUE_FORMAT='^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9]([A-Za-z0-9._@:/-]*[A-Za-z0-9])?$'

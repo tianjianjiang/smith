@@ -53,7 +53,7 @@ management; read the section you need and unload it.
       {
         "hooks": [{
           "type": "command",
-          "command": "node \"$HOME/.claude/skills/smith-ctx-claude/scripts/tool-output-hygiene.mjs\""
+          "command": "node \"$HOME/.smith/smith-ctx-claude/scripts/tool-output-hygiene.mjs\""
         }]
       }
     ]
