@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: superseded
 date: 2026-12-18
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Pi:claude-sonnet-5-5"]
 reviewers: []
 supersedes: []
-superseded-by: []
+superseded-by: ["2026-12-22-skills-in-package"]
 ---
 
 # 2026-12-18-package-manifest — The pi extensions register through the repository as a pi package with one pattern
