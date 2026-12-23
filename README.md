@@ -38,12 +38,12 @@ git clone https://github.com/tianjianjiang/smith.git $HOME/.smith
 ### Claude Code
 
 ```shell
-ln -sf $HOME/.smith/AGENTS.md $HOME/.claude/CLAUDE.md
+ln -sf $HOME/.smith/AGENTS.md ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md
 claude plugin marketplace add $HOME/.smith
 claude plugin install smith@smith
 ```
 
-The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The other two install the plugin `smith`, which carries the skills and the guards. Claude Code offers a skill when a task matches its description, and a command reads `/smith:ship`; `/smith-ship` also works. For another profile, set `CLAUDE_CONFIG_DIR` to its config folder before those two lines. To update, run `git -C $HOME/.smith pull --ff-only` and start a new session. To switch from an earlier install, follow `smith-ctx-claude/references/HOOKS.md`, section "Registration".
+The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The other two install the plugin `smith`, which carries the skills and the guards. Claude Code offers a skill when a task matches its description, and a command reads `/smith:ship`; `/smith-ship` also works. For another profile, set `CLAUDE_CONFIG_DIR` to its config folder before the three lines. To update, run `git -C $HOME/.smith pull --ff-only` and start a new session. To switch from an earlier install, follow `smith-ctx-claude/references/HOOKS.md`, section "Registration".
 
 Smoke test, in a new session inside any git repository:
 

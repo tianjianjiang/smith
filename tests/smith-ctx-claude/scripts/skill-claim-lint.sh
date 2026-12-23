@@ -67,10 +67,24 @@ printf '%s\n' \
   '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","content":"Launching skill"}]}}' \
   > "$plugin_skill_call"
 
+plugin_name_call="$TMPD/plugin-name-call.jsonl"
+printf '%s\n' \
+  '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Skill","input":{"skill":"smith:ship"}}]}}' \
+  '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","content":"Launching skill"}]}}' \
+  > "$plugin_name_call"
+
 silent  "claimed and loaded" \
   '"using @smith-review (marshalling reviewers)"' "$with_skill_call" ""
 silent  "namespaced plugin skill claimed and loaded" \
   '"using @pr-review-toolkit:review-pr (multi-agent pass)"' "$plugin_skill_call" ""
+silent  "plugin name loaded, claimed by the plugin name" \
+  '"using @smith:ship (ship it)"' "$plugin_name_call" ""
+silent  "plugin name loaded, claimed by the folder name" \
+  '"using @smith-ship (ship it)"' "$plugin_name_call" ""
+refuses "plugin name claimed and not loaded" \
+  '"using @smith:ship (ship it)"' "$without_skill_call" smith-ship
+refuses "plugin name claimed, another skill loaded" \
+  '"using @smith:ship"' "$with_skill_call" smith-ship
 refuses "claim followed by a colon and a space" \
   '"using @smith-validation: round 9"' "$without_skill_call" smith-validation
 refuses "claimed but not loaded" \
@@ -102,6 +116,8 @@ advises() {
 }
 advises "claim of a name that is no skill of this repository" \
   '"using @review-pr for the multi-agent pass"' "$without_skill_call"
+advises "claim of another plugin with the same skill name" \
+  '"using @other:ship for the push"' "$plugin_name_call"
 advises "placeholder of the notification format" \
   '"emit one line: using @skill-name (reason)"' "$without_skill_call"
 silent  "scoped package name is not a claim" \

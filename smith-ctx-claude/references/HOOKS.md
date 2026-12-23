@@ -1565,8 +1565,10 @@ missing.
 ### Install once per profile
 
 Type these in a terminal of that profile; for a profile other than the
-default, set `CLAUDE_CONFIG_DIR` to its config folder first, then start one new
-session.
+default, set `CLAUDE_CONFIG_DIR` to its config folder first. A profile that
+registered the hooks by hand removes those entries ("Remove earlier entries",
+below) after the install and before its new session; any other profile starts
+one new session at once.
 
 ```shell
 claude plugin marketplace add «primary checkout»
@@ -1574,6 +1576,9 @@ claude plugin install smith@smith
 ```
 
 ### Switch a profile that has the earlier plugin or the skills link
+
+A profile that has only the skills link has no `smith-hooks` to rename: it
+takes "Install once per profile" first, then continues here at step 2.
 
 The plugin was called `smith-hooks`, and the marketplace carries
 `"renames": {"smith-hooks": "smith"}`, so a profile needs no command, no install

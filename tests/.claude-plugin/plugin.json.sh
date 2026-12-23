@@ -38,7 +38,10 @@ done || exit 1
 if command -v claude > /dev/null 2>&1; then
   TMPD="$(scratch_folder)" && [ -d "$TMPD" ] || fail "mktemp could not create a fixture folder"
   mkdir "$TMPD/copy" "$TMPD/config" || fail "could not create the fixture folders"
-  git -C "$ROOT" archive --format=tar "$(git -C "$ROOT" write-tree)" | tar -x -C "$TMPD/copy" || fail "could not copy the tracked files"
+  # the tracked files as the worktree holds them: a copy of the index, refreshed from the worktree, leaves the real index alone
+  cp "$(git -C "$ROOT" rev-parse --path-format=absolute --git-path index)" "$TMPD/index" || fail "could not copy the index"
+  GIT_INDEX_FILE="$TMPD/index" git -C "$ROOT" add -u || fail "could not refresh the copied index"
+  git -C "$ROOT" archive --format=tar "$(GIT_INDEX_FILE="$TMPD/index" git -C "$ROOT" write-tree)" | tar -x -C "$TMPD/copy" || fail "could not copy the tracked files"
   count="$(printf '%s\n' "$tracked_skills" | wc -l | tr -d ' ')"
   details="$(CLAUDE_CONFIG_DIR="$TMPD/config" claude plugin marketplace add "$TMPD/copy" > /dev/null 2>&1 \
     && CLAUDE_CONFIG_DIR="$TMPD/config" claude plugin install smith@smith > /dev/null 2>&1 \

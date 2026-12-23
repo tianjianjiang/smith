@@ -66,7 +66,7 @@ for (const harness of ["Claude Code", "pi"]) {
 const claudePart = quick ? section("Claude Code", 3) : "";
 need("§quick-start-plugin", /claude plugin marketplace add/.test(claudePart) && /claude plugin install smith@smith/.test(claudePart),
   "the quick start of Claude Code does not install the plugin smith");
-need("§quick-start-plugin", /ln -sf \$HOME\/\.smith\/AGENTS\.md \$HOME\/\.claude\/CLAUDE\.md/.test(claudePart),
+need("§quick-start-plugin", /ln -sf \$HOME\/\.smith\/AGENTS\.md \$\{CLAUDE_CONFIG_DIR:-\$HOME\/\.claude\}\/CLAUDE\.md/.test(claudePart),
   "the quick start of Claude Code does not link AGENTS.md as the CLAUDE.md of the profile");
 need("§quick-start-plugin", /\/smith:ship/.test(claudePart) && /`\/smith-ship` also/.test(claudePart),
   "the quick start of Claude Code does not show /smith:ship and say that /smith-ship also works");
