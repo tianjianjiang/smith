@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: superseded
 date: 2026-12-18
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Pi:claude-sonnet-5-5"]
 reviewers: []
 supersedes: []
-superseded-by: []
+superseded-by: ["2026-12-23-plugin-name-smith"]
 ---
 
 # 2026-12-18-plugin-registration — The Claude Code hooks register through one plugin loaded from the primary checkout
