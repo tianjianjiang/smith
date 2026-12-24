@@ -7,14 +7,16 @@
 > `docs/smith-ctx-claude/hooks.json/spec.md`; its section `§manifest` is
 > replaced by `§plugin-manifest` below. The tests are
 > `tests/.claude-plugin/plugin.json.sh` (`§plugin-manifest`, `§skill-links`,
-> `§plugin-skill-count`, `§instructions-link`),
+> `§plugin-skill-count`, `§instructions-from-install`),
+> `tests/smith-ctx-claude/scripts/always-loaded.sh` and
+> `tests/smith-ctx-pi/scripts/always-loaded.sh` (`§instructions-from-install`),
 > `tests/smith-ctx-claude/scripts/lib/skills-invoked.sh`
 > (`§qualified-skill-call`), `tests/smith-ctx-claude/scripts/correction-census.sh`,
 > `tests/smith-ctx-claude/scripts/lib/typed-ship-or-review.sh` and
 > `tests/smith-ctx-claude/scripts/external-write-guard.sh` (`§session-names`),
 > `tests/README.md.sh` (`§quick-start-plugin`),
 > `tests/smith-ctx-claude/hooks.json.sh` (`§registration-steps`) and
-> `tests/smith-skills/SKILL.md.sh` (`§no-skills-link`, `§skill-authoring`).
+> `tests/smith-skills/SKILL.md.sh` (`§no-skills-link`, `§no-home-link`, `§skill-authoring`).
 
 ## §plugin-manifest
 
@@ -65,7 +67,7 @@ events of `hooks.json`.
 - When the copy is added as a marketplace, `smith@smith` is installed, and
   `claude plugin details smith` is read
 - Then it lists 55 skills (the tracked folders at the time of writing) and the
-  7 hook events; without `claude` the check is skipped and says so. No real
+  8 hook events; without `claude` the check is skipped and says so. No real
   profile is read or written.
 
 ## §qualified-skill-call
@@ -114,8 +116,9 @@ and `/smith:ship-x` count for neither.
 ## §quick-start-plugin
 
 **EARS**: The Claude Code part of the README Quick start shall give the two
-commands that add the checkout as a marketplace and install `smith@smith`, shall
-keep the line that links `AGENTS.md` as the profile's `CLAUDE.md`, shall show
+commands that add `tianjianjiang/smith` as a marketplace and install
+`smith@smith`, the part for pi shall install the package from GitHub, neither
+shall clone the repository or link a file, and the Claude Code part shall show
 commands as `/smith:ship`, and shall not give a line that links the checkout as
 the skills folder.
 
@@ -123,8 +126,7 @@ the skills folder.
 - Given the section "Claude Code" of "Quick start" in `README.md`
 - When its shell block and text are read
 - Then it holds `claude plugin marketplace add` and
-  `claude plugin install smith@smith`, a line that links `AGENTS.md` to
-  `CLAUDE.md`, the text `/smith:ship` and one sentence that `/smith-ship` also
+  `claude plugin install smith@smith`, no `ln -s` and no `git clone`, the text `/smith:ship` and one sentence that `/smith-ship` also
   works, and no `.claude/skills` link.
 
 ## §registration-steps
@@ -161,18 +163,35 @@ that removing the link breaks nothing
 - Then nothing is found; a line in `README.md` that links the checkout as the
   skills folder makes the test fail naming the file.
 
-## §instructions-link
+## §instructions-from-install
 
-**EARS**: The README Quick start shall keep the install of the always-loaded
-instructions as a link, and no manifest key shall try to carry them
-([2026-12-23-instructions-link](adr/2026-12-23-instructions-link.md)).
+**EARS**: The plugin shall add `AGENTS.md` and each skill that its "Always
+loaded" line names, whole, to the context of a session that starts, is cleared
+or is compacted, and to that of every subagent except `Explore`, `Plan`,
+`web-fetch` and `fork`; the pi package shall put the same files in the system prompt; each text
+shall stay within the 10,000 characters that Claude Code passes on from one hook
+output; and `plugin.json` shall carry no key for them
+([2026-12-24-instructions-from-install](adr/2026-12-24-instructions-from-install.md)).
 
 **GWT**:
-- Given `README.md` and `plugin.json`
-- When the Quick start line for `CLAUDE.md` and the keys of `plugin.json` are
-  read
-- Then the line is there, and `plugin.json` has no key outside `name`,
-  `description`, `repository` and `hooks`.
+- Given `AGENTS.md`, `hooks.json` and the two scripts `always-loaded.mjs`
+- When the registered handlers and the extension run
+- Then the handlers of `SessionStart` and of `SubagentStart` deliver exactly the
+  files of that line and `AGENTS.md`, each ending with the text of its file and
+  within the cap and naming the full path of its file; the section `smith_always_loaded` holds each file whole and
+  leaves other sections as they are; a file outside the list is refused by name;
+  and `plugin.json` has no key outside `name`, `description`, `repository` and
+  `hooks`.
+
+## §no-home-link
+
+**EARS**: No tracked file outside `docs/`, `tests/`, `tools/`, `evals/` and
+`.deprecated/` shall name a path below `~/.smith`.
+
+**GWT**:
+- Given the tracked files outside those folders
+- When they are searched for `~/.smith` and `$HOME/.smith`
+- Then nothing is found.
 
 ## §skill-authoring
 

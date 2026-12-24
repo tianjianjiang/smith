@@ -10,7 +10,7 @@ stays named without any message, because pi skips a missing path in silence.
 ## Proposed outcome
 
 - Adding an extension to `smith-ctx-pi/scripts/` makes it load in pi once
-  the primary checkout holds the merge, with no edit of the pi settings.
+  the installed copy holds the merge, with no edit of the pi settings.
 - Retiring an extension leaves nothing to clean up.
 - The user does one step once: install the repository as a pi package, with a
   command typed in a terminal.
@@ -35,7 +35,7 @@ stays named without any message, because pi skips a missing path in silence.
 - The `package.json` holds the pi manifest and the fields npm or pi
   require, and nothing else: no dependencies, scripts or module type.
 - The registration order of the repository is kept: an extension is loaded from
-  the primary checkout only after the merge reaches it.
+  the installed copy only after the merge reaches it.
 
 ## Open questions
 
@@ -87,8 +87,9 @@ resource root must be listed directly.
   another change and shares no file with this one.
 - The manifest holds the pi resource lists and the fields npm or pi require,
   and nothing else.
-- `AGENTS.md` is not a pi package resource, so the always-loaded instructions
-  stay a separate step.
+- `AGENTS.md` is not a pi package resource, so an extension delivers the
+  always-loaded instructions
+  ([2026-12-24-instructions-from-install](../.claude-plugin/adr/2026-12-24-instructions-from-install.md)).
 
 ### Open questions
 

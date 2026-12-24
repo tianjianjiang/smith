@@ -19,6 +19,13 @@ done
 [ -z "$hits" ] || fail "these lines run or read a skill through a profile's skills folder:
 $hits"
 
+# §no-home-link: no skill, script or guide needs a ~/.smith link
+HOME_LINK='(~|\$HOME|\$\{HOME\})/\.smith'
+hits="$(git -C "$ROOT" grep -n -E "$HOME_LINK" -- . ':!docs' ':!tests' ':!tools' ':!evals' ':!.deprecated')"
+[ -z "$hits" ] || fail "these lines need a ~/.smith link:
+$hits"
+printf 'run ~/.smith/x\nrun $HOME/.smith/x\n' | grep -c -E "$HOME_LINK" | grep -q '^2$' || fail "the search for ~/.smith finds nothing"
+
 # §skill-authoring: the author of a new skill is told to add its link in skills/
 grep -q 'Add the link `skills/«name»`' "$ROOT/smith-skills/SKILL.md" \
   || fail "smith-skills/SKILL.md does not tell the author of a new skill to add its link in skills/"

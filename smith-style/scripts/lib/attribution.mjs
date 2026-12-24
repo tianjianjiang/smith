@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ATTRIBUTION_PROGRAM = join(dirname(fileURLToPath(import.meta.url)), "..", "attribution.sh");
-const ATTRIBUTION_SCRIPT = "~/.smith/smith-style/scripts/attribution.sh";
 const ATTRIBUTION_PREFIX = "Assisted-by: ";
 const ATTRIBUTION_LINE = /^\s*assisted\p{Pd}by\s*[:\uFF1A]/iu;
 const INVISIBLE_CHARACTERS = /[\u200B-\u200D\u2060\uFEFF]/gu;
@@ -86,19 +85,19 @@ export function attributionProblems(text, { allowed }) {
 function recipeText(subject) {
   if (subject.startsWith("slack_")) {
     return [
-      `Run '${ATTRIBUTION_SCRIPT}' in a Bash call first, then end the message field with the line it printed,`,
+      `Run '"${ATTRIBUTION_PROGRAM}"' in a Bash call first, then end the message field with the line it printed,`,
       "unchanged, and pass only the declared fields (channel_id, message, thread_ts).",
     ];
   }
   if (subject.startsWith("gh pr-review")) {
     return [
-      `gh pr-review has no --body-file: run '${ATTRIBUTION_SCRIPT}' in a Bash call first, then end a`,
+      `gh pr-review has no --body-file: run '"${ATTRIBUTION_PROGRAM}"' in a Bash call first, then end a`,
       "single-quoted --body '...' with the line it printed, unchanged.",
     ];
   }
   return [
     "Write the text to a draft file, append the line in a separate Bash call with",
-    `'${ATTRIBUTION_SCRIPT} >> FILE', show the file, then pass it with 'git commit -F FILE'`,
+    `'"${ATTRIBUTION_PROGRAM}" >> FILE', show the file, then pass it with 'git commit -F FILE'`,
     "or 'gh … --body-file FILE'. Never hand-type the line.",
   ];
 }
@@ -108,7 +107,7 @@ export function rejectionText(subject, problems, expected) {
     `${subject} blocked: ${problems.join("; ")}.`,
     expected
       ? `Every Assisted-by line must read '${expected}', optionally followed by ' [tool]'.`
-      : `Run '${ATTRIBUTION_SCRIPT}' in a Bash call first; if it prints nothing, no model source knows this session's model yet.`,
+      : `Run '"${ATTRIBUTION_PROGRAM}"' in a Bash call first; if it prints nothing, no model source knows this session's model yet.`,
     ...recipeText(subject),
   ].join(" ");
 }

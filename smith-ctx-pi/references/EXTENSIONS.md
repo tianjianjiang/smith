@@ -6,14 +6,15 @@ Scope: the pi extensions whose scripts live under `smith-ctx-pi/scripts/`.
 
 The repository is a pi package: the `pi.extensions` pattern of `package.json`
 matches every `smith-ctx-pi/scripts/*.mjs`, so each extension loads without an
-entry of its own, and a new one loads once the primary checkout holds its
+entry of its own, and a new one loads once the installed copy holds its
 merge. Once, in a terminal:
 
 ```shell
-pi install «primary checkout»
+pi install git:github.com/tianjianjiang/smith
 ```
 
-pi stores the path and loads the package in place. Each extension imports
+`pi update --extension git:github.com/tianjianjiang/smith` fetches a merged
+change. For work on smith itself, give the path of a checkout: pi stores the path and loads the package in place. Each extension imports
 sibling skill folders by relative path, so it must load from a checkout of the
 whole repository. A path left in the user-level `extensions` setting loads
 once, not twice (checked with pi 1.10.0); remove it, since a retired file
@@ -24,6 +25,16 @@ loads whatever its suffix (checked with pi's own loader in a scratch folder:
 the file loaded, registered `tool_call`, and blocked a declined `gh pr comment`).
 The package form is
 https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md.
+
+## always-loaded
+
+**always-loaded** (`smith-ctx-pi/scripts/always-loaded.mjs`): on
+`before_agent_start`, puts `AGENTS.md` and each skill that its "Always loaded"
+line names into the system prompt section `smith_always_loaded`. pi does not
+expand an `@` line, so a link or an import in `~/.pi/agent/AGENTS.md` would
+bring the index alone. When a file cannot be read, the
+handler throws: pi shows the error, on stderr in print mode, and the run goes
+on without the section.
 
 ## external-write-guard
 
@@ -95,10 +106,10 @@ Decision per `bash` call:
 (pi's default for `tool_call`), so a bug in a guard can block every call it
 matches. Exclude the one guard in the package entry of the user-level settings
 and run `/reload`, or start pi with `pi -ne` (no extensions), then repair the
-file:
+file. The source is the one `pi list` shows for smith:
 
 ```json
-{ "source": "«primary checkout»", "extensions": ["-smith-ctx-pi/scripts/«guard».mjs"] }
+{ "source": "«source»", "extensions": ["-smith-ctx-pi/scripts/«guard».mjs"] }
 ```
 
 Pi then loaded every other extension of the package (checked with pi 1.10.0
@@ -117,7 +128,8 @@ around line 736), so a broken file leaves its guard off without stopping
 pi. The test of each extension of this skill (`tests/smith-ctx-pi/scripts/`)
 loads it with pi's own loader (`discoverAndLoadExtensions`, with a scratch
 folder as the agent folder, through `tools/test/helpers/pi-loader.sh`) and
-fails when pi does not load it or it registers no `tool_call` handler; the
+fails when pi does not load it or it registers no handler of
+its event; the
 check is skipped only when no `pi` is on `PATH`. It resolves the package of
 pi's managed install layout (`install/current-version` next to the launcher);
 when pi is on `PATH` and that package is not found, the test fails with

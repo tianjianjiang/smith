@@ -35,7 +35,8 @@ user defined, `gh api` calls that write commits directly (contents `PUT`,
 program other than gh that holds the GitHub token.
 
 Write the body to a draft file at an absolute path, append the trailer with
-`~/.smith/smith-style/scripts/attribution.sh >> «file»` in a separate Bash
+`«smith folder»/smith-style/scripts/attribution.sh >> «file»` (a refusal
+prints the full path) in a separate Bash
 call, show the file, and pass `--body-file «file»`; never hand-type the
 trailer. `gh pr-review` has no `--body-file`: run `attribution.sh` first and
 end a single-quoted `--body '…'` with the line it printed, unchanged.
