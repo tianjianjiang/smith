@@ -40,7 +40,7 @@ operation is made undoable.
   guard.
 - Installation and registration are not part of this change; no file under
   the user's pi folder is edited.
-- Pi skips an extension that fails to load and only warns; a test loads each
+- Pi does not start when an extension fails to load; a test loads each
   extension with pi's own loader so that a failure shows before a merge.
 
 ## Open questions
