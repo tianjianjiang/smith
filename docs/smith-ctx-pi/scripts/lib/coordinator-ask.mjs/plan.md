@@ -20,6 +20,9 @@
   the ADR), and a section in the documents of `guard.mjs` and
   `external-write-guard.mjs`.
 
+For the fence (`adr/2026-12-23-fenced-payload.md`): `coordinator-ask.mjs`,
+its test, `EXTENSIONS.md` and these documents, test first.
+
 ## Order of work
 
 1. Commit these documents.
