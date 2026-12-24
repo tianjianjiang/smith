@@ -171,10 +171,13 @@ exactly the options `Approve once` and `Do not run`.
 **EARS**: When `AskUserQuestion` completes with the label `Approve once`
 selected for a question that holds one `Call:` line and one `Payload:` line,
 the PostToolUse hook shall record one approval keyed by the hash of that call
-and payload and of the session.
+and payload and of the session. The selected label is read from an answer
+that is exactly `Approve once`, or exactly `Approve once — «description»`
+with the whole description of that question's `Approve once` option.
 
 **GWT**:
-- Given the dictated question answered with `Approve once`
+- Given the dictated question answered with `Approve once`, or with
+  `Approve once — «description»`
 - When the PostToolUse hook reads the result
 - Then an approval for that call exists, and the same call in
   `bypassPermissions` now proceeds.
@@ -182,12 +185,14 @@ and payload and of the session.
 ## §approval-label-only
 
 **EARS**: The hook shall record nothing when the selected label is not
-`Approve once`, when the question holds no `Call:` line or `Payload:` line or
-more than one of either, or when the call is malformed.
+`Approve once`, when any other text follows the label, when the question holds
+no `Call:` line or `Payload:` line or more than one of either, or when the call
+is malformed.
 
 **GWT**:
 - Given an answer `Yes`, an answer `Do not run`, an answer in the agent's own
-  labels, and a question with no `Call:` line
+  labels, an answer `Approve once — 但先改標題`, and a question with no `Call:`
+  line
 - When the PostToolUse hook reads each
 - Then no approval exists and the retried call is denied again.
 

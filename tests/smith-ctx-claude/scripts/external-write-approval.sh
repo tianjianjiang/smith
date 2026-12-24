@@ -36,20 +36,20 @@ dictated_question() {
       process.stdout.write(lines.slice(from + 1, to).join("\n"));
     });'
 }
-post_input() { # question answer session
+post_input() { # question answer session approve-description
   node -e '
-    const [question, answer, session] = process.argv.slice(1);
+    const [question, answer, session, description] = process.argv.slice(1);
     let given = answer;
     if (answer.startsWith("[")) given = JSON.parse(answer);
     process.stdout.write(JSON.stringify({
       hook_event_name: "PostToolUse",
       tool_name: "AskUserQuestion",
       session_id: session,
-      tool_input: { questions: [{ question, header: "Write", multiSelect: false, options: [{ label: "Approve once" }, { label: "Do not run" }] }] },
+      tool_input: { questions: [{ question, header: "Write", multiSelect: false, options: [{ label: "Approve once", description }, { label: "Do not run", description: "Leave it unwritten" }] }] },
       tool_response: { questions: [], answers: { [question]: given } },
-    }));' "$1" "$2" "${3:-s1}"
+    }));' "$1" "$2" "${3:-s1}" ${4+"$4"}
 }
-answer() { post_input "$1" "$2" "${3:-s1}" | node "$RECORD" || fail "the PostToolUse hook crashed"; }
+answer() { post_input "$1" "$2" "${3:-s1}" ${4+"$4"} | node "$RECORD" || fail "the PostToolUse hook crashed"; }
 
 QUESTION=$(dictated_question "$CALL_TEXT")
 case "$QUESTION" in *"Call: "*) ;; *) fail "the dictated question holds no Call line: $QUESTION" ;; esac
@@ -106,6 +106,19 @@ answer "$QUESTION" "Approve once"
 is_decision "first of two approvals"   "$CALL_TEXT" allow
 is_decision "second of two approvals"  "$CALL_TEXT" allow
 is_decision "no third call"            "$CALL_TEXT" deny
+
+# the host may return the selected label followed by that option's description
+DESCRIPTION="Run this exact call once"
+answer "$QUESTION" "Approve once — 但先改標題" s1 "$DESCRIPTION"
+is_decision "other text after the label is not an approval" "$CALL_TEXT" deny
+answer "$QUESTION" "Approve once — $DESCRIPTION, after a new title" s1 "$DESCRIPTION"
+is_decision "text after the description is not an approval" "$CALL_TEXT" deny
+answer "$QUESTION" "Approve once — Leave it unwritten" s1 "$DESCRIPTION"
+is_decision "another option's description is not an approval" "$CALL_TEXT" deny
+answer "$QUESTION" "Approve once — "
+is_decision "a separator with no description is not an approval" "$CALL_TEXT" deny
+answer "$QUESTION" "Approve once — $DESCRIPTION" s1 "$DESCRIPTION"
+is_decision "the label with its own description approves" "$CALL_TEXT" allow
 
 # one approval is one approval: an approved call is not asked again in a mode that asks
 answer "$QUESTION" "Approve once"

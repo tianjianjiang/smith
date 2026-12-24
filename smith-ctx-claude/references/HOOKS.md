@@ -111,7 +111,11 @@ approval is the selected label, never a word. The PostToolUse hook
 `smith-ctx-claude/scripts/external-write-approval.mjs` reads `tool_input`
 and `tool_response.answers` of that call and records an approval only for a
 question that holds exactly one valid `Call:` line and one valid `Payload:`
-line and whose single selected label is `Approve once`. The approval is keyed
+line and whose single selected label is `Approve once`. The host may return
+that label followed by ` — ` and the option's description: the answer also
+counts when it is exactly that, with the whole description of the same
+question's `Approve once` option, and any other text after the label does not.
+The approval is keyed
 by the hash of the call and of the payload in those two lines (`cwd`,
 `tool_name`, `tool_input`, keys sorted, and every resolved text part,
 including the content of a body file) and bound to the session id; the next
