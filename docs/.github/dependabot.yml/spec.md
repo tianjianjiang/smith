@@ -10,7 +10,7 @@ update block for the ecosystem `github-actions` with the directory `/`.
 
 - Given the file `.github/dependabot.yml` of the commit under test
 - When the parse command of `plan.md` "Proof" 1 runs
-- Then it prints `[2, "github-actions", "/", "weekly", "ci"]`, and its first
+- Then it prints `[2, "github-actions", "/", "weekly", "build"]`, and its first
   three values are 2, `github-actions` and `/`.
 
 ## §weekly-schedule
@@ -26,15 +26,15 @@ actions once a week
 ## §conventional-title
 
 When Dependabot opens a pull request, its commit message and title shall start
-with `ci:`
-([2026-12-17-commit-prefix](adr/2026-12-17-commit-prefix.md)).
+with `build:`
+([2026-12-23-build-commit-prefix](adr/2026-12-23-build-commit-prefix.md)).
 
 - Given the same file
 - When the parse command of `plan.md` "Proof" 1 runs
-- Then its fifth value is `ci`.
+- Then its fifth value is `build`.
 - Given the merge of the file to `main`
 - When the check of `plan.md` "Proof" 2 reads Dependabot's first pull request
-- Then the title starts with `ci: `.
+- Then the title starts with `build: `.
 
 ## §lockfile-follows-workflow
 

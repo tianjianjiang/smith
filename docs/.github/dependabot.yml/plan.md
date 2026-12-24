@@ -26,14 +26,14 @@
 ## Proof
 
 1. Before the merge. The file parses and has the keys the spec names.
-   Expected output: `[2, "github-actions", "/", "weekly", "ci"]`.
+   Expected output: `[2, "github-actions", "/", "weekly", "build"]`.
 
    ```shell
    ruby -ryaml -e 'c = YAML.load_file(".github/dependabot.yml"); u = c["updates"][0]; p [c["version"], u["package-ecosystem"], u["directory"], u["schedule"]["interval"], u["commit-message"]["prefix"]]'
    ```
 
 2. After the merge. Dependabot's first run, read with `gh`. Expected: a pull
-   request titled `ci: ...` from `dependabot[bot]` that lists both
+   request titled `build: ...` from `dependabot[bot]` that lists both
    `.github/workflows/ci.yml` and `.github/workflows/actions.lock`, with the
    checks `check` and `action` succeeded, and a verified squash commit after
    its merge.

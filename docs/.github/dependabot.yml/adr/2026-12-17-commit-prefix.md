@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: superseded
 date: 2026-12-17
 authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-sonnet-5-5"]
 reviewers: []
 supersedes: []
-superseded-by: []
+superseded-by: ["2026-12-23-build-commit-prefix"]
 ---
 
 # 2026-12-17-commit-prefix — Dependabot commits and titles start with ci
