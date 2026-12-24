@@ -88,8 +88,19 @@ repeated="$(jq -r '.hooks | to_entries[] | .key as $event | .value[] | (.matcher
 # §manifest
 [ "$(jq -r '.hooks' "$PLUGIN")" = "./smith-ctx-claude/hooks.json" ] || fail "plugin.json must name ./smith-ctx-claude/hooks.json as hooks"
 [ "$(jq 'has("version")' "$PLUGIN")" = false ] || fail "plugin.json must carry no version"
-[ "$(jq -r '.plugins[] | select(.name == "smith-hooks") | .source' "$MARKETPLACE")" = "./" ] || fail "marketplace.json must list smith-hooks with the source ./"
-[ "$(jq -r '.name' "$PLUGIN")" = "smith-hooks" ] || fail "plugin.json must name the plugin smith-hooks"
+# the plugin's name, its marketplace entry and its skills are checked in tests/.claude-plugin/plugin.json.sh
+
+# §registration-steps: the switch of a profile, in order, with no install of the earlier name
+section_lines="$(awk '/^## Registration$/ { on = 1; next } /^## / { on = 0 } on { print NR ": " $0 }' "$REFERENCE")"
+line_of() { printf '%s\n' "$section_lines" | grep -F -- "$1" | head -1 | cut -d: -f1; }
+check="$(line_of 'claude plugin details smith@smith')"
+trash="$(line_of '/usr/bin/trash')"
+[ -n "$check" ] && [ -n "$trash" ] || fail "Registration must give the check of the plugin's skills and the move of the skills link to the Trash"
+[ "$check" -lt "$trash" ] || fail "Registration must give the check of the plugin's skills before the removal of the skills link"
+printf '%s\n' "$section_lines" | grep -q 'claude plugin install smith-hooks' && fail "Registration must not install smith-hooks"
+printf '%s\n' "$section_lines" | grep -q -F 'renames' || fail "Registration must say that the map renames makes an install unnecessary"
+printf '%s\n' "$section_lines" | grep -q -F 'excluded from git' || fail "Registration must say that a skill kept on one machine needs its own link, excluded from git"
+grep -q 'ln -sf \$HOME/\.smith \$HOME/\.claude/skills' "$ROOT/smith-ctx-claude/REFERENCE.md" && fail "REFERENCE.md must give no line that links the checkout as the skills folder"
 
 # §timeout-seconds: Claude Code counts `timeout` in seconds and runs a command
 # handler for 600 seconds when none is given

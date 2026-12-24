@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readHookInput } from "../../smith-git/scripts/lib/hook-utils.mjs";
 import { judgeSkillClaims, listed } from "../../smith-skills/scripts/lib/skill-claims.mjs";
+import { folderOfCall } from "./lib/skill-name.mjs";
 import { READING_IS_NOT_LOADING, skillsAvailableInSession } from "./lib/skills-invoked.mjs";
 
 function refusal(unloaded) {
@@ -29,7 +30,7 @@ async function main() {
   if (typeof input.transcript_path !== "string") return;
 
   const available = await skillsAvailableInSession(input.transcript_path);
-  const claims = judgeSkillClaims(input.last_assistant_message, available);
+  const claims = judgeSkillClaims(input.last_assistant_message, available, folderOfCall);
   if (!claims) return;
 
   const decision =

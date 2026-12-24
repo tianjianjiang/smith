@@ -38,19 +38,19 @@ git clone https://github.com/tianjianjiang/smith.git $HOME/.smith
 ### Claude Code
 
 ```shell
-ln -sf $HOME/.smith/AGENTS.md $HOME/.claude/CLAUDE.md
-ln -sf $HOME/.smith $HOME/.claude/skills
+ln -sf $HOME/.smith/AGENTS.md ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md
+claude plugin marketplace add $HOME/.smith
+claude plugin install smith@smith
 ```
 
-The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The second line links smith as the skills folder of Claude Code, which then offers a skill when a task matches its description. Every skill name starts with `smith-`, so none collides with a built-in command.
-
-The guards are a plugin that is registered once per profile. The install lines are in `smith-ctx-claude/references/HOOKS.md`, section "Registration".
+The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The other two install the plugin `smith`, which carries the skills and the guards. Claude Code offers a skill when a task matches its description, and a command reads `/smith:ship`; `/smith-ship` also works. For another profile, set `CLAUDE_CONFIG_DIR` to its config folder before the three lines. To update, run `git -C $HOME/.smith pull --ff-only` and start a new session. To switch from an earlier install, follow `smith-ctx-claude/references/HOOKS.md`, section "Registration".
 
 Smoke test, in a new session inside any git repository:
 
 1. Ask for a small change. The first reply names the skills it loaded, in lines that start with `using @smith-`.
 2. Ask the agent to run `git checkout -b wip/no-type-prefix`. `branch-name-guard` blocks the call, and no branch is created.
-3. Run `/hooks`. Each handler is listed once, under the plugin `smith-hooks`.
+3. Run `/hooks`. Each handler is listed once, under the plugin `smith`.
+4. Run `/skills`. Each skill is listed once, as `smith:«name»`, for example `smith:ship`.
 
 ### pi
 
@@ -209,7 +209,7 @@ The other guards, and the lints that only advise and never block, are in the ove
 
 | Harness | Skills | Guards | Limits |
 |---|---|---|---|
-| Claude Code | Skills folder `$HOME/.claude/skills`, offered by description | Plugin `smith-hooks`, from `smith-ctx-claude/hooks.json` | A hook change takes effect in a new session. Where the permission mode answers dialogs by itself (`bypassPermissions`, `dontAsk`), `external-write-guard` denies instead of asking. A hook registered both by plugin and by hand runs twice. |
+| Claude Code | Plugin `smith`, through the links of `skills/`, offered by description | Plugin `smith`, from `smith-ctx-claude/hooks.json` | A hook change takes effect in a new session. Where the permission mode answers dialogs by itself (`bypassPermissions`, `dontAsk`), `external-write-guard` denies instead of asking. A hook registered both by plugin and by hand runs twice. |
 | pi | The folders `smith-*/`, matched by the `pi.skills` pattern of `package.json` | Extensions of `smith-ctx-pi/scripts/`, matched by the `pi.extensions` pattern of `package.json` | A guard sees the `tool_call` event only: a command typed with `!` or `!!`, a command that another extension runs, and a session started with `pi -ne` are not checked. Without a dialog (print or JSON mode) a write is blocked. |
 
 ## When something goes wrong

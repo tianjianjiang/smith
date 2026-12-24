@@ -1,8 +1,9 @@
 {
   "name": "smith",
-  "description": "Claude Code hooks of smith",
+  "description": "Skills and Claude Code hooks of smith",
   "owner": { "name": "tianjianjiang" },
   "plugins": [
-    { "name": "smith-hooks", "source": "./", "description": "Claude Code hooks of smith" }
-  ]
+    { "name": "smith", "source": "./", "description": "Skills and Claude Code hooks of smith" }
+  ],
+  "renames": { "smith-hooks": "smith" }
 }

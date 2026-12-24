@@ -1,7 +1,7 @@
 ---
 name: smith-preflight
 description: Pre-ship gate with a GO or NO-GO verdict. Use when the user runs /smith-preflight, before any push or pull request, and as the first step of /smith-ship.
-allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Bash(sh *smith-preflight/scripts/verify-test-run.sh*), Bash(sh *smith-preflight/scripts/verify-default-branch-rules.sh*), Read, Grep
+allowed-tools: Bash(git *), Bash(gh *), Bash(command -v *), Bash(node *), Bash(sh *smith-preflight/scripts/anchor-signatures.sh*), Bash(sh *skills/preflight/scripts/anchor-signatures.sh*), Bash(sh *smith-preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *skills/preflight/scripts/verify-spawn-ledger.sh*), Bash(sh *smith-preflight/scripts/verify-review-receipt.sh*), Bash(sh *skills/preflight/scripts/verify-review-receipt.sh*), Bash(sh *smith-preflight/scripts/verify-test-run.sh*), Bash(sh *skills/preflight/scripts/verify-test-run.sh*), Bash(sh *smith-preflight/scripts/verify-default-branch-rules.sh*), Bash(sh *skills/preflight/scripts/verify-default-branch-rules.sh*), Read, Grep
 ---
 
 # /smith-preflight — gate the current change against the invariants

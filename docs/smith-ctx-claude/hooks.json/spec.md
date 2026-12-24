@@ -63,6 +63,9 @@ event and matcher.
 
 ## §manifest
 
+> Replaced by `§plugin-manifest` of `docs/.claude-plugin/spec.md`: the plugin is
+> named `smith` and the marketplace carries the map `renames`.
+
 **EARS**: `.claude-plugin/plugin.json` shall name `smith-ctx-claude/hooks.json`
 as its hooks file and shall carry no `version`; `.claude-plugin/marketplace.json`
 shall list the plugin `smith-hooks` with the source `./`.

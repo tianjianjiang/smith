@@ -19,4 +19,10 @@ done
 [ -z "$hits" ] || fail "these lines run or read a skill through a profile's skills folder:
 $hits"
 
+# §skill-authoring: the author of a new skill is told to add its link in skills/
+grep -q 'Add the link `skills/«name»`' "$ROOT/smith-skills/SKILL.md" \
+  || fail "smith-skills/SKILL.md does not tell the author of a new skill to add its link in skills/"
+grep -q 'link in `skills/` is removed' "$ROOT/.deprecated/README.md" \
+  || fail ".deprecated/README.md does not say that the link in skills/ goes when a skill is retired"
+
 echo "PASS: skill-script-paths"

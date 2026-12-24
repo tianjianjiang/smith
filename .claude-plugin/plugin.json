@@ -1,6 +1,6 @@
 {
-  "name": "smith-hooks",
-  "description": "Claude Code hooks of smith",
+  "name": "smith",
+  "description": "Skills and Claude Code hooks of smith",
   "repository": "https://github.com/tianjianjiang/smith",
   "hooks": "./smith-ctx-claude/hooks.json"
 }

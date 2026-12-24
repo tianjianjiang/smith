@@ -45,7 +45,7 @@ printf '%s\n' \
   > "$TMPD/projects/project-two/session-b.jsonl"
 
 printf '%s\n' \
-  '{"type":"assistant","timestamp":"2026-03-01T00:00:01Z","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"smith-tests"}}]}}' \
+  '{"type":"assistant","timestamp":"2026-03-01T00:00:01Z","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"smith:tests"}}]}}' \
   '{"type":"user","timestamp":"2026-03-02T00:00:01Z","origin":{"kind":"human"},"message":{"content":"keep following smith-tests here"}}' \
   '{"type":"user","origin":{"kind":"human"},"message":{"content":"continue"}}' \
   '{"type":"assistant","timestamp":"2026-03-02T00:00:02Z","message":{"content":[{"type":"text","text":"Here is the chart."}]}}' \

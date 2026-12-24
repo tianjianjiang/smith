@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { folderOfCall } from "./lib/skill-name.mjs";
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -162,7 +163,7 @@ function loadedSkills(event) {
     .filter((block) => block && block.type === "tool_use" && block.name === "Skill")
     .map((block) => block.input && block.input.skill)
     .filter((skill) => typeof skill === "string")
-    .map((skill) => skill.toLowerCase().split(":").pop());
+    .map((skill) => folderOfCall(skill));
 }
 
 function routerSuggestions(event) {

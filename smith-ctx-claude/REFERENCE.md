@@ -344,14 +344,18 @@ Substantial token reduction (vendor-cited ~85%) — tools loaded on-demand, not 
 
 ## Skills Directory Integration
 
-**Primary method (symlink, recommended for smith):**
+**Primary method (plugin):**
 
 ```bash
-ln -sf $HOME/.smith $HOME/.claude/skills
+claude plugin marketplace add $HOME/.smith
+claude plugin install smith@smith
 ```
 
-Claude Code discovers skills at `~/.claude/skills/smith-*/SKILL.md`.
-All skills prefixed with "smith-" to avoid conflicts.
+Claude Code offers the skills of the plugin `smith` as `smith:«name»`, for
+example `smith:ship`, through the links in `skills/`; `smith:smith-ship` and
+`/smith-ship` also run a skill while no other command has that name. The steps
+for a profile that installed an earlier way are in `references/HOOKS.md`,
+"Registration".
 
 **Alternative**: `claude --add-dir /path/to/skills-repo` for
 cross-repo sharing (see `@smith-tools/SKILL.md` for details).

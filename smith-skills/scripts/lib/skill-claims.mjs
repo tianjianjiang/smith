@@ -40,8 +40,9 @@ export function listed(names) {
 // Splits the skills a message claims with "using @name" into those of this
 // repository that are not in `available` (a Set of lower-case names) and the
 // other claimed names that are not in it. Returns null when nothing is unloaded.
-export function judgeSkillClaims(message, available) {
-  const claimed = claimedSkills(message);
+// `nameOf` maps a claimed name to the name `available` holds (default: as is).
+export function judgeSkillClaims(message, available, nameOf = (name) => name) {
+  const claimed = new Set([...claimedSkills(message)].map(nameOf));
   if (claimed.size === 0) return null;
   const unloaded = [...claimed].filter((name) => !available.has(name));
   if (unloaded.length === 0) return null;
