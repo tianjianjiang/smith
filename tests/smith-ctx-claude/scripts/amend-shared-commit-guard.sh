@@ -63,6 +63,10 @@ GIT_STUB_BRANCH=feat/child GIT_STUB_POINTS_AT="feat/child feat/parent" assert_re
   '{"tool_name":"Bash","tool_input":{"command":"git commit --amend"}}' \
   "'feat/parent' also points at"
 
+out=$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git commit --amend"}}' | GIT_STUB_POINTS_AT="feat/child feat/parent" node "$HOOK") || fail "shared reason: hook crashed"
+echo "$out" | grep -q 'git log --oneline -2' || fail "shared reason: expected the git log advice, got: $out"
+if echo "$out" | grep -q '[a-z]_[a-z]*_[a-z]'; then fail "shared reason names a memory: $out"; fi
+
 GIT_STUB_BRANCH=feat/child GIT_STUB_POINTS_AT="feat/child" assert_silent \
   "amend on branch with its own commit (HEAD unique) allowed" \
   '{"tool_name":"Bash","tool_input":{"command":"git commit --amend"}}'

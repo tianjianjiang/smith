@@ -111,9 +111,8 @@ function sharedCommitReason(others) {
   return (
     `git commit --amend would rewrite HEAD, but ${branches} ${verb} at the same ` +
     "commit -- this branch has no commit of its own yet, so the commit being " +
-    "amended most likely belongs to a parent/base branch, not this one. Per " +
-    "reference_amend_on_fresh_stacked_branch_rewrites_parent: check `git log " +
-    "--oneline -2` first. Approve only if you specifically intend to rewrite " +
+    "amended most likely belongs to a parent/base branch, not this one. Check " +
+    "`git log --oneline -2` first. Approve only if you specifically intend to rewrite " +
     "that shared commit; otherwise use a new `git commit` instead of `--amend`."
   );
 }
