@@ -6,7 +6,7 @@ ROOT="$(cd "$HERE/../../../.." && pwd)"
 EXTENSION="$ROOT/smith-ctx-pi/scripts/erase-guard.mjs"
 fail() { echo "FAIL: $1"; exit 1; }
 
-# an installed pi that resolves (the managed layout): loads, or the whole test skips when there is none
+# an installed pi that resolves loads the extension, and this case is passed over when there is none
 if command -v pi > /dev/null 2>&1; then
   out=$(pi_loads "$EXTENSION"); status=$?
   [ "$status" = 0 ] || fail "pi on PATH must load the extension, got status $status: $out"
@@ -20,6 +20,17 @@ chmod +x "$SCRATCH/bin/pi"
 out=$(PATH="$SCRATCH/bin:$PATH"; pi_loads "$EXTENSION"); status=$?
 [ "$status" = 1 ] || fail "an unresolvable pi must fail with status 1, got $status: $out"
 printf '%s' "$out" | grep -qF "pi is installed at $SCRATCH/bin/pi but its package was not found: layout not supported" || fail "the failure must name the launcher and say the layout is not supported: $out"
+
+NPM="$SCRATCH/npm/node_modules"
+PACKAGE="$NPM/@earendil-works/pi-coding-agent"
+mkdir -p "$PACKAGE/dist/bundle" "$NPM/.bin"
+: > "$PACKAGE/dist/index.js"
+printf '#!/bin/sh\nexit 0\n' > "$PACKAGE/dist/bundle/cli.js"
+chmod +x "$PACKAGE/dist/bundle/cli.js"
+ln -s ../@earendil-works/pi-coding-agent/dist/bundle/cli.js "$NPM/.bin/pi"
+out=$(PATH="$NPM/.bin:$PATH"; pi_find_package); status=$?
+[ "$status" = 0 ] || fail "a plain npm install must be found, got status $status: $out"
+[ "$out" -ef "$PACKAGE/dist/index.js" ] || fail "a plain npm install resolves to its dist/index.js, got: $out"
 
 # no pi on PATH skips: a PATH holding node and the basic tools but no pi
 NODE_DIR="$(dirname "$(command -v node)")"

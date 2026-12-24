@@ -1,17 +1,23 @@
-# Spec: Dependabot version updates for GitHub Actions
+# Spec: Dependabot version updates
 
 Authoritative code: `.github/dependabot.yml`. The scenarios are carried out
 with the commands under "Proof" in `plan.md`.
 
 ## §config-covers-workflows
 
-The file `.github/dependabot.yml` shall use configuration version 2 and one
-update block for the ecosystem `github-actions` with the directory `/`.
+The file `.github/dependabot.yml` shall use configuration version 2, with a
+first update block for the ecosystem `github-actions` with the directory `/`
+and a second for the ecosystem `npm` with the directory `/.github/pi`
+([2026-12-24-pi-install](../workflows/ci.yml/adr/2026-12-24-pi-install.md)).
+Both are weekly and use the prefix `build`.
 
 - Given the file `.github/dependabot.yml` of the commit under test
 - When the parse command of `plan.md` "Proof" 1 runs
 - Then it prints `[2, "github-actions", "/", "weekly", "build"]`, and its first
   three values are 2, `github-actions` and `/`.
+- Given the same file
+- When the second command of `plan.md` "Proof" 1 runs
+- Then it prints `["npm", "/.github/pi", "weekly", "build"]`.
 
 ## §weekly-schedule
 

@@ -5,7 +5,8 @@
 
 ## Files that change
 
-- `.github/dependabot.yml`: new, one update block for `github-actions`.
+- `.github/dependabot.yml`: new, one update block for `github-actions`; since
+  2026-12-24 a second one for `npm` in `/.github/pi`.
 - `docs/.github/dependabot.yml/`: these documents.
 
 ## Order of work
@@ -30,6 +31,13 @@
 
    ```shell
    ruby -ryaml -e 'c = YAML.load_file(".github/dependabot.yml"); u = c["updates"][0]; p [c["version"], u["package-ecosystem"], u["directory"], u["schedule"]["interval"], u["commit-message"]["prefix"]]'
+   ```
+
+   For the `npm` block the expected output is
+   `["npm", "/.github/pi", "weekly", "build"]`.
+
+   ```shell
+   ruby -ryaml -e 'u = YAML.load_file(".github/dependabot.yml")["updates"][1]; p [u["package-ecosystem"], u["directory"], u["schedule"]["interval"], u["commit-message"]["prefix"]]'
    ```
 
 2. After the merge. Dependabot's first run, read with `gh`. Expected: a pull

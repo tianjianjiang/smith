@@ -67,7 +67,8 @@ Dependabot opens.
   rule for an `action.yml` in a subfolder, so a `directories` value for one is
   decided if that file ever gains a `uses`.
 - Changing `ci.yml` or `actions.lock`.
-- Other ecosystems. The repository has no other dependency manifest that
-  Dependabot supports.
+- Other ecosystems. The root `package.json` declares no dependencies, and
+  `.github/pi/` has its own update block
+  ([2026-12-24-pi-install](../workflows/ci.yml/adr/2026-12-24-pi-install.md)).
 - Grouping, the open pull request limit and the cooldown. Dependabot's
   defaults hold: five open pull requests and a cooldown of 3 days.

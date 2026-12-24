@@ -73,3 +73,59 @@
 
 Everything the repository requires of every change: `smith-dev` quality
 gates, `smith-preflight` GO, and the `smith-review` receipt.
+
+## 2026-12-24: pi for the loader checks
+
+### Files that change
+
+- `.github/pi/package.json` and `package-lock.json`: new, the locked pi.
+- `.github/workflows/ci.yml`: in the job `check`, a step that installs pi and a
+  step that requires it, both before the tests.
+- `.github/dependabot.yml`: an `npm` block for `/.github/pi`.
+- `.gitignore`: `node_modules/`.
+- `tools/test/helpers/pi-loader.sh`: finds pi in a plain npm layout.
+- `smith-ctx-pi/references/EXTENSIONS.md`: says that CI installs pi.
+- `tests/.github/workflows/ci.yml.sh` and
+  `tests/tools/test/helpers/pi-loader.sh`: the scenarios of `spec.md`
+  §pi-installed and §plain-npm-layout.
+
+### Risks
+
+- The npm registry being unreachable fails `check`, which blocks merges until it
+  passes again.
+
+### Proof
+
+1. Before the merge, with the locked pi first on `PATH`, every test passes and
+   no loader check is skipped.
+
+   ```shell
+   sh tools/test/run.sh --all
+   ```
+
+2. On the pull request, the steps "Install pi for the loader checks" and
+   "Require pi for the loader checks" of `check` succeed.
+
+## 2026-12-24: the anchor checks apart from pi
+
+### Files that change
+
+- `.github/workflows/ci.yml`: the job `anchors` takes the two anchor steps from
+  `check`; `action` needs it and fails unless it succeeded.
+- `tests/.github/workflows/ci.yml.sh`: the scenarios of `spec.md`
+  §anchors-apart-from-pi and §anchor-failure-blocks.
+
+### Risks
+
+- A later edit of the `if:` or `needs` of `action` could let a failed `anchors`
+  pass. The test rejects those edits.
+
+### Proof
+
+1. The test passes and rejects each broken copy.
+
+   ```shell
+   sh tests/.github/workflows/ci.yml.sh
+   ```
+
+2. On the pull request, the jobs `anchors`, `check` and `action` succeed.
