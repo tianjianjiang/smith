@@ -1591,17 +1591,19 @@ default):
 2. Start a new session. Then `claude plugin list` shows `smith@smith` enabled
    and no `smith-hooks`, `claude plugin details smith@smith` lists the skills
    and the hook events, and `/hooks` lists each handler once. While the skills
-   link of the profile exists, `/skills` lists the bare names, such as
-   `smith-ship`, and not `smith:ship`: both paths reach the same file and only
-   the linked one is listed.
+   link of the profile exists, `/smith-ship` runs but `/smith:ship` is neither
+   listed nor runnable, because both paths reach the same file (checked with
+   Claude Code 2.1.357).
 3. If the skills folder of the profile is a link (`test -L «config folder»/skills`),
    look at it with `ls -ld` and move the link, never its target, to the
    Trash: `/usr/bin/trash «config folder»/skills`. A link that points at the
    skills link of another profile is moved before the link it points at, so
    that none is left dangling. A skills folder that is a real folder is left
    alone and reported.
-4. Start a new session: `/skills` lists each skill as `smith:«name»`. Run the
-   smoke test of the README.
+4. Start a new session, or run `/reload-plugins` in an open one with Claude
+   Code 2.1.336 or later, since earlier versions can drop the hooks on a
+   reload: `/skills` lists each skill as `smith:«name»`. Run the smoke test
+   of the README.
 
 To undo step 3, put the link back with `ln -s «checkout» «config folder»/skills`.
 To undo the whole change, a plain revert leaves `smith@smith` "not found in
