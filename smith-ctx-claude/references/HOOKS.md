@@ -115,6 +115,7 @@ line and whose single selected label is `Approve once`. The host may return
 that label followed by ` — ` and the option's description: the answer also
 counts when it is exactly that, with the whole description of the same
 question's `Approve once` option, and any other text after the label does not.
+A question without exactly one option labelled `Approve once` records nothing.
 The approval is keyed
 by the hash of the call and of the payload in those two lines (`cwd`,
 `tool_name`, `tool_input`, keys sorted, and every resolved text part,

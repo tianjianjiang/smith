@@ -24,4 +24,4 @@ In the context of recording a one-time approval from an `AskUserQuestion` answer
 
 **Decision outcome.** Chosen option: the third.
 
-**Consequences.** A host that joins label and description in another form is refused, and the call is denied again.
+**Consequences.** A host that joins label and description in another form is refused, and the call is denied again. So is a description with outer spaces, or one long enough for the host to cut: the comparison stays exact. A question that does not have exactly one option labelled `Approve once` records nothing.

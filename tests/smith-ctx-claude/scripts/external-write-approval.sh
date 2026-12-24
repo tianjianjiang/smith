@@ -115,8 +115,17 @@ answer "$QUESTION" "Approve once — $DESCRIPTION, after a new title" s1 "$DESCR
 is_decision "text after the description is not an approval" "$CALL_TEXT" deny
 answer "$QUESTION" "Approve once — Leave it unwritten" s1 "$DESCRIPTION"
 is_decision "another option's description is not an approval" "$CALL_TEXT" deny
-answer "$QUESTION" "Approve once — "
-is_decision "a separator with no description is not an approval" "$CALL_TEXT" deny
+answer "$QUESTION" "Approve once — " s1 ""
+is_decision "a separator with an empty description is not an approval" "$CALL_TEXT" deny
+two_approve_options() {
+  post_input "$QUESTION" "$1" s1 "$DESCRIPTION" |
+    sed 's/{"label":"Do not run"/{"label":"Approve once"/' |
+    node "$RECORD" || fail "the PostToolUse hook crashed"
+}
+two_approve_options "Approve once"
+is_decision "two options with the approving label approve nothing" "$CALL_TEXT" deny
+two_approve_options "Approve once — $DESCRIPTION"
+is_decision "nor with one of their descriptions" "$CALL_TEXT" deny
 answer "$QUESTION" "Approve once — $DESCRIPTION" s1 "$DESCRIPTION"
 is_decision "the label with its own description approves" "$CALL_TEXT" allow
 

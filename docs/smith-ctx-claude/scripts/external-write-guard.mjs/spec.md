@@ -173,7 +173,9 @@ selected for a question that holds one `Call:` line and one `Payload:` line,
 the PostToolUse hook shall record one approval keyed by the hash of that call
 and payload and of the session. The selected label is read from an answer
 that is exactly `Approve once`, or exactly `Approve once — «description»`
-with the whole description of that question's `Approve once` option.
+with the whole description of that question's `Approve once` option. A
+question that does not have exactly one option labelled `Approve once` records
+nothing.
 
 **GWT**:
 - Given the dictated question answered with `Approve once`, or with

@@ -91,8 +91,10 @@ function answerFor(response, question) {
 
 function approveAnswers(item) {
   const options = Array.isArray(item.options) ? item.options : [];
-  const described = options.filter((option) => option && option.label === APPROVE_LABEL && option.description);
-  return [APPROVE_LABEL, ...described.map((option) => `${APPROVE_LABEL} — ${option.description}`)];
+  const approving = options.filter((option) => option && option.label === APPROVE_LABEL);
+  if (approving.length !== 1) return [];
+  const [{ description }] = approving;
+  return description ? [APPROVE_LABEL, `${APPROVE_LABEL} — ${description}`] : [APPROVE_LABEL];
 }
 
 export function approvedCalls(toolInput, toolResponse) {
