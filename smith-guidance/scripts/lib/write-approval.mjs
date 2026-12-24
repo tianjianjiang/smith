@@ -89,6 +89,14 @@ function answerFor(response, question) {
   return undefined;
 }
 
+function approveAnswers(item) {
+  const options = Array.isArray(item.options) ? item.options : [];
+  const approving = options.filter((option) => option && option.label === APPROVE_LABEL);
+  if (approving.length !== 1) return [];
+  const [{ description }] = approving;
+  return description ? [APPROVE_LABEL, `${APPROVE_LABEL} — ${description}`] : [APPROVE_LABEL];
+}
+
 export function approvedCalls(toolInput, toolResponse) {
   const questions = toolInput && Array.isArray(toolInput.questions) ? toolInput.questions : [];
   const approved = [];
@@ -97,7 +105,7 @@ export function approvedCalls(toolInput, toolResponse) {
     const call = bindingFromQuestion(text);
     if (!call) continue;
     const labels = labelsOf(answerFor(toolResponse, text));
-    if (labels.length === 1 && labels[0] === APPROVE_LABEL) approved.push(call);
+    if (labels.length === 1 && approveAnswers(item).includes(labels[0])) approved.push(call);
   }
   return approved;
 }
