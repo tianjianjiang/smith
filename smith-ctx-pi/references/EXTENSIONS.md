@@ -105,8 +105,8 @@ Decision per `bash` call:
 **Recovery when a guard misfires.** A handler that throws blocks the call
 (pi's default for `tool_call`), so a bug in a guard can block every call it
 matches. Exclude the one guard in the package entry of the user-level settings
-and run `/reload`, or start pi with `pi -ne` (no extensions), then repair the
-file. The source is the one `pi list` shows for smith:
+and run `/reload`, or start pi with `pi -ne` (no installed extensions), then
+repair the file. The source is the one `pi list` shows for smith:
 
 ```json
 { "source": "«source»", "extensions": ["-smith-ctx-pi/scripts/«guard».mjs"] }
@@ -121,16 +121,20 @@ setting is removed from that list instead.
 **Install**: see "Install". Each guard of this skill is its own file, loaded by
 the one pattern.
 
-**A guard that fails to load is skipped.** Pi collects a load error as a
-warning and continues with the other extensions
-(https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/extensions/loader.ts,
-around line 736), so a broken file leaves its guard off without stopping
-pi. The test of each extension of this skill (`tests/smith-ctx-pi/scripts/`)
-loads it with pi's own loader (`discoverAndLoadExtensions`, with a scratch
-folder as the agent folder, through `tools/test/helpers/pi-loader.sh`) and
-fails when pi does not load it or it registers no handler of
-its event; the
-check is skipped only when no `pi` is on `PATH`. It resolves the package of
+**An extension that fails to load stops pi from starting.** Pi prints
+`Failed to load extension "«path»"`, suggests `pi -ne`, and exits with code 1,
+in interactive and in print mode
+(https://github.com/earendil-works/pi/blob/968e93846beaa5c881d32ed95dd8b7be072e323f/packages/coding-agent/src/main.ts#L989-L1019;
+checked with pi 1.11.0 in a scratch agent folder). So a broken file does
+not silently leave its guard off at startup, but it blocks every start until
+that file is excluded as in "Recovery when a guard misfires" or repaired.
+`pi -ne` starts without the installed guards, but still loads a file given with
+`-e`, so leave out that argument when its file is the broken one. The test of
+each extension of this skill (`tests/smith-ctx-pi/scripts/`) loads it with pi's
+own loader (`discoverAndLoadExtensions`, with a scratch folder as the agent
+folder, through `tools/test/helpers/pi-loader.sh`) and fails when pi does not
+load it or it registers no handler of its event; the check is skipped only when no
+`pi` is on `PATH`, as in the CI of this repository. It resolves the package of
 pi's managed install layout (`install/current-version` next to the launcher);
 when pi is on `PATH` and that package is not found, the test fails with
 "layout not supported" instead of skipping. After a pi upgrade, run the tests
@@ -356,7 +360,7 @@ shows one notice listing the files the session wrote under `/tmp`, `/private/tmp
 and the Downloads folder; the same list is not shown twice, and nothing continues.
 
 Install, load failures and recovery are as for the guards above; an advisory that
-is not loaded leaves its note unsaid and nothing else.
+is excluded leaves its note unsaid and nothing else.
 
 ## What this does not cover
 
@@ -366,7 +370,7 @@ built-in tools and the tools registered in pi. It does not see:
 - a command the user types with `!` or `!!` (the `user_bash` event is a
   different event that these guards do not handle)
 - a command that another extension runs with `pi.exec`
-- a session started with `pi -ne` (no extensions), where no guard is loaded
+- a session started with `pi -ne`, where no installed guard is loaded
 - a tool of another name than the one the guard matches (the built-in shell
   tool is `bash`); a renamed tool leaves its calls unmatched
 
