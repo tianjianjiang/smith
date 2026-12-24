@@ -163,6 +163,16 @@ of its branch rules and, under §ci-lookup, of its workflow folder.
 - Then every call is `api repos/{owner}/{repo}...` with no method flag and
   no `--input` or `--field`
 
+## §api-version
+
+**EARS**: The probe shall send `X-GitHub-Api-Version: 2026-03-10` with every
+`gh api` call.
+
+**GWT**:
+- Given a stub `gh` that logs its arguments
+- When the probe runs and makes its three calls
+- Then every logged call holds `-H X-GitHub-Api-Version: 2026-03-10`
+
 ## §checkout-only
 
 **EARS**: The probe shall make every `gh` call without `GH_REPO` and

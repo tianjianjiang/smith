@@ -1,8 +1,8 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-20
 authors: []
-assisted-by: ["Pi:claude-sonnet-5-5"]
+assisted-by: ["Pi:claude-sonnet-5-5", "Claude:claude-sonnet-5-6"]
 reviewers: []
 supersedes: []
 superseded-by: []
@@ -21,6 +21,6 @@ In the context of reading rule names and parameter values for the default branch
 - Parse the prose of `gh ruleset check --default`. Con: wording and map rendering are not a contract.
 - Read the JSON with `gh api`. Con: one more call to learn the default branch.
 
-**Decision outcome.** Chosen option: the JSON, whose keys `type` and `parameters` are documented, because both the names and the values come out of it without parsing prose.
+**Decision outcome.** Chosen option: the JSON, whose keys `type` and `parameters` are documented ([Get rules for a branch](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch), retrieved 2026-12-24) and whose breaking changes GitHub releases in a new API version, outside the exceptions it names ([API versions](https://docs.github.com/en/rest/about-the-rest-api/api-versions), retrieved 2026-12-24), because both the names and the values come out of it without parsing prose.
 
-**Consequences.** The probe makes two `gh api` calls with GET, a third when `required_status_checks` is absent, and reduces the answer with the `--jq` of `gh`, so it needs no `jq` binary.
+**Consequences.** The probe makes two `gh api` calls with GET, a third when `required_status_checks` is absent, and reduces the answer with the `--jq` of `gh`, so it needs no `jq` binary. Every call pins `X-GitHub-Api-Version: 2026-03-10`, so moving to a newer API version is an edit of the probe.
