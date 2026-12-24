@@ -45,6 +45,7 @@ self-check under `tests/`, at the path of its script; the exception is
 | `on-plan-exit.sh` | PostToolUse (`ExitPlanMode`) | Creates the reload flag for auto-load after `/clear` |
 | `on-session-clear.sh` | SessionStart (`clear`) | Restores this session's checkpoint flag and reports the rest |
 | `on-session-compact.sh` | SessionStart (`compact`) | Advisory: reminds this session of its own pending checkpoint flag; never consumes it |
+| `always-loaded.mjs «file»` | SessionStart (`startup`, `clear`, `compact`), SubagentStart (all but `Explore`, `Plan`, `web-fetch` and `fork`) | Adds `AGENTS.md` and each skill its "Always loaded" line names to the context, one handler per file because one hook output is capped at 10,000 characters (https://code.claude.com/docs/en/hooks) |
 | `mark-session-restart.sh` | SessionStart (`clear`, `compact`) | Records that a restart happened, and which one |
 | `tool-output-hygiene.mjs` | PostToolUse (all tools) | Advisory: reminds to summarize when a tool output passes 5K tokens |
 
@@ -500,8 +501,8 @@ the refusal so pasting it is the cheapest way forward. The text it prints is
 read from that section at run time; the text it enforces is the constant
 `REQUIRED_CONTRACT` in `smith-ctx-claude/scripts/lib/contract-template.mjs`.
 What it reads is the INSTALLED copy — the path resolves next to the running
-script, so under the plugin loaded in place that is the primary checkout, not
-the worktree you are sitting in. Editing the block on a branch
+script: the plugin cache with a GitHub install, the checkout with a checkout
+install, never the worktree you are sitting in. Editing the block on a branch
 changes nothing until it is merged and installed.
 
 Why it blocks rather than advises: the rule was documented-only, and that
@@ -1543,21 +1544,25 @@ checks both.
 
 ## Registration
 
-The skills and the hooks reach Claude Code through the plugin `smith` of this
-repository. `.claude-plugin/plugin.json` names `smith-ctx-claude/hooks.json`,
+The skills, the hooks and the always-loaded instructions reach Claude Code
+through the plugin `smith` of this repository. `.claude-plugin/plugin.json` names `smith-ctx-claude/hooks.json`,
 whose commands start at `${CLAUDE_PLUGIN_ROOT}`, and the skills come from the
 links in `skills/`, one per skill folder (a skill kept only on one machine needs
-its own link there, excluded from git). The plugin runs from the checkout it
-was added from, normally the primary checkout that `~/.smith` points to.
+its own link there, excluded from git). Installed from GitHub, the plugin runs
+from its copy in the plugin cache and needs no checkout. Installed from a local
+checkout, for work on smith itself, it runs from that checkout.
 
 **Order.** `hooks.json` and the scripts it names are one commit, so an entry
-never names a script that is absent from the checkout it resolves to. A new
-hook is live once the primary checkout is fast-forwarded to the merge:
-confirm the script exists in that checkout (`test -x ~/.smith/<path>`). A hook change needs no update command: the hooks run from
+never names a script that is absent from the copy it resolves to. With a
+GitHub install, a merged change is live in the next session after
+`claude plugin marketplace update smith` and `claude plugin update smith@smith`.
+With a checkout install, a new hook is live once the checkout is
+fast-forwarded to the merge: the hooks run from
 the checkout and the next session reads its `hooks.json`, committed or not
-(checked with Claude Code 2.1.347). Claude Code also keeps a copy of the
-plugin in its plugin cache at the commit of the install; `claude plugin update`
-replaces that copy and marks the old one for removal, and no hook reads it.
+(checked with Claude Code 2.1.347). For a checkout install Claude Code
+also keeps a copy of the plugin in its plugin cache at the commit of the
+install; `claude plugin update` replaces that copy and marks the old one for
+removal, and no hook reads it.
 Retire a hook by deleting its entry in the commit that deletes its script;
 `tests/smith-ctx-claude/hooks.json.sh` fails on an entry whose script is
 missing.
@@ -1571,9 +1576,32 @@ below) after the install and before its new session; any other profile starts
 one new session at once.
 
 ```shell
-claude plugin marketplace add «primary checkout»
+claude plugin marketplace add tianjianjiang/smith
 claude plugin install smith@smith
 ```
+
+For work on smith itself, give the path of the checkout instead of
+`tianjianjiang/smith`. A command in the guides of smith writes `«smith folder»` for
+the folder the plugin runs from: `readFromFolder`, else `installPath`, of
+`claude plugin list --json`. With a GitHub install that folder changes with
+every update.
+
+### Switch a profile from a checkout install to the GitHub install
+
+In a terminal of that profile:
+
+```shell
+claude plugin uninstall smith@smith
+claude plugin marketplace remove smith
+claude plugin marketplace add tianjianjiang/smith
+claude plugin install smith@smith
+```
+
+Then remove the line that imports smith's `AGENTS.md` from the profile's
+`CLAUDE.md`, or the link of that file to `AGENTS.md`: the plugin delivers those
+instructions, and with both they load twice. Start a new session: a resumed one
+gets the instructions only after `/clear` or a compaction. `/hooks` lists the
+`always-loaded.mjs` handlers under `SessionStart` and `SubagentStart`.
 
 ### Switch a profile that has the earlier plugin or the skills link
 
@@ -1587,7 +1615,10 @@ under `smith@smith` and rewrites the profile's settings by itself. In a terminal
 of that profile (`CLAUDE_CONFIG_DIR` set first for a profile other than the
 default):
 
-1. Bring the primary checkout to the merge commit: `git pull --ff-only`.
+1. Bring the primary checkout to the merge commit: `git pull --ff-only`. Then
+   remove the line that imports smith's `AGENTS.md` from the profile's
+   `CLAUDE.md`, or the link of that file to `AGENTS.md`: the plugin delivers
+   those instructions, and with both they load twice.
 2. Start a new session. Then `claude plugin list` shows `smith@smith` enabled
    and no `smith-hooks`, `claude plugin details smith@smith` lists the skills
    and the hook events, and `/hooks` lists each handler once. While the skills
@@ -1738,7 +1769,7 @@ then:
     is blocked and that the refusal contains the block to paste. Paste that
     block verbatim above your instructions and re-issue; confirm it proceeds.
     Then run
-    `node "$HOME/.smith/smith-ctx-claude/scripts/spawn-ledger-report.mjs"`
+    `node "«smith folder»/smith-ctx-claude/scripts/spawn-ledger-report.mjs"`
     in the same checkout and confirm it reports `subagent-contract PASS` naming
     the current branch and the spawn counts — the refused attempt counts as
     accounted for. Confirm a spawn whose prompt OPENS A LINE with `EDITOR ROLE`

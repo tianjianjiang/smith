@@ -18,7 +18,8 @@ and a profile without it has the guards but not the skills.
 - A person installs it once per profile with two commands typed in that
   profile's terminal.
 - A change to a skill or to a hook reaches a profile through the commit that
-  makes it, as the hooks already do.
+  makes it: with the update commands of a GitHub install, or a pull of the
+  checkout.
 - No profile keeps the link from its skills folder to the checkout once the
   plugin is installed there; no document tells a reader to create it.
 - Each skill is offered once in a profile, and its command reads
@@ -49,8 +50,9 @@ and a profile without it has the guards but not the skills.
 - A profile is changed only by its person's own commands.
 - The plugin keeps the registration of
   [2026-12-18-plugin-registration](../smith-ctx-claude/hooks.json/adr/2026-12-18-plugin-registration.md):
-  loaded from the primary checkout, no `version`.
-- The change covers Claude Code only. The part for pi is another change.
+  no `version`. The install is from GitHub, or from a checkout for work on smith
+  ([2026-12-24-instructions-from-install](adr/2026-12-24-instructions-from-install.md)).
+- The part for pi is in [the intent of its package](../package.json/intent.md).
 
 ### What Claude Code does (research, Claude Code 2.1.355, 2026-12-23)
 
@@ -129,15 +131,18 @@ profile.
    version when no `version` is set, and auto-update is "off for most other
    marketplaces" ("Which marketplaces and plugins auto-update"), so a profile
    runs `claude plugin marketplace update smith` and
-   `claude plugin update smith@smith` to receive a commit. The local checkout
-   stays the way, as today.
+   `claude plugin update smith@smith` to receive a commit. This is the
+   install since
+   [2026-12-24-instructions-from-install](adr/2026-12-24-instructions-from-install.md);
+   a local checkout is for work on smith.
 6. **What a plugin cannot carry.**
    https://code.claude.com/docs/en/plugins/components, "Skills": "Claude Code
    doesn't load a `CLAUDE.md` at the plugin root". The manifest fields
    (plugins-reference, "Fields") have no key for instructions, permissions,
-   attribution or `enabledPlugins`. So three things stay outside: the
-   always-loaded instructions (the link of the profile's `CLAUDE.md` to
-   `AGENTS.md`, kept in the README Quick start), the `settings.json` keys of a
+   attribution or `enabledPlugins`. The always-loaded
+   instructions therefore arrive through hooks
+   ([2026-12-24-instructions-from-install](adr/2026-12-24-instructions-from-install.md)),
+   and two things stay outside: the `settings.json` keys of a
    profile (for example the attribution keys that `smith-style` names), and
    the marketplace registration and install (two commands per profile).
 7. **Commands and agents.** The repository holds no `commands/` or `agents/`
@@ -172,9 +177,9 @@ profile.
   no file of `smith-ctx-claude/scripts/` is named that. The check that reads
   skill names is `skill-load-gate` through `lib/skills-invoked.mjs`.
 - `skill-read-substitution-guard` marks a read of a `SKILL.md` by a path
-  marker (`/.claude/skills/`, `/.smith/`, `/skills/`). A plugin loaded from the
-  primary checkout at `$HOME/.smith` still matches `/.smith/`; a checkout at
-  another path does not. Left unchanged.
+  marker (`/skills/`, `/.smith/`, `/plugins/cache/smith/`). A GitHub install matches
+  the last one and a checkout at `$HOME/.smith` the second; a checkout at
+  another path matches none.
 - The `smith-serena` paragraph on writes through a directory link: it describes
   Claude Code's behaviour in general and stays true.
 - The change of any profile: the person runs the steps.

@@ -22,6 +22,8 @@ advises "reading a skills-root SKILL.md" \
   '{"tool_name":"Read","tool_input":{"file_path":"/Users/x/.claude/skills/smith-review/SKILL.md"}}'
 advises "reading a .smith SKILL.md" \
   '{"tool_name":"Read","tool_input":{"file_path":"/Users/x/.smith/smith-ship/SKILL.md"}}'
+advises "reading a SKILL.md of the GitHub install" \
+  '{"tool_name":"Read","tool_input":{"file_path":"/Users/x/.claude/plugins/cache/smith/smith/abc/smith-ship/SKILL.md"}}'
 
 silent "reading a non-skill markdown file" \
   '{"tool_name":"Read","tool_input":{"file_path":"/Users/x/project/README.md"}}'

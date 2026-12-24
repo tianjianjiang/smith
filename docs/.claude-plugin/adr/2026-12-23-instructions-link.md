@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: superseded
 date: 2026-12-23
 authors: []
 assisted-by: ["Pi:claude-sonnet-5-5"]
 reviewers: []
 supersedes: []
-superseded-by: []
+superseded-by: ["2026-12-24-instructions-from-install"]
 ---
 
 # 2026-12-23-instructions-link — The always-loaded instructions stay a link from the profile to AGENTS.md

@@ -29,12 +29,12 @@ utilities) — both skills must be installed:
 
 ```bash
 # Both skills come with the plugin smith: smith-ctx-claude/references/HOOKS.md, "Registration"
-claude plugin marketplace add ~/.smith
+claude plugin marketplace add tianjianjiang/smith
 claude plugin install smith@smith
 
 # Make scripts executable
-chmod +x ~/.smith/smith-mode-plan-claude/scripts/*.sh
-chmod +x ~/.smith/smith-ctx-claude/scripts/*.sh
+chmod +x «smith folder»/smith-mode-plan-claude/scripts/*.sh
+chmod +x «smith folder»/smith-ctx-claude/scripts/*.sh
 ```
 
 ### 2. Register the Hooks
@@ -732,11 +732,11 @@ Build a REST API for user management
 ### Test flag consumption (auto-reload)
 
 ```bash
-source ~/.smith/smith-ctx-claude/scripts/lib-plan.sh
+source «smith folder»/smith-ctx-claude/scripts/lib-plan.sh
 CWD_KEY=$(session_key)   # first 16 chars of md5(PPID:CWD); matches the hook in this same shell
 
 echo '{"prompt":"go","session_id":"test1","cwd":"'$PWD'"}' | \
-  ~/.smith/smith-ctx-claude/scripts/inject-plan.sh
+  «smith folder»/smith-ctx-claude/scripts/inject-plan.sh
 ls "$PLANS_DIR/.pending-reload-${CWD_KEY}" 2>&1  # Should show "No such file"
 ```
 
@@ -745,39 +745,39 @@ ls "$PLANS_DIR/.pending-reload-${CWD_KEY}" 2>&1  # Should show "No such file"
 ```bash
 dd if=/dev/zero bs=1024 count=900 of=/tmp/test-transcript.jsonl 2>/dev/null
 echo '{"prompt":"hello","session_id":"test2","transcript_path":"/tmp/test-transcript.jsonl","cwd":"'$PWD'"}' | \
-  ~/.smith/smith-ctx-claude/scripts/inject-plan.sh
+  «smith folder»/smith-ctx-claude/scripts/inject-plan.sh
 ```
 
 ### Test Stop hook blocking
 
 ```bash
-source ~/.smith/smith-ctx-claude/scripts/lib-plan.sh
+source «smith folder»/smith-ctx-claude/scripts/lib-plan.sh
 CWD_KEY=$(session_key)   # first 16 chars of md5(PPID:CWD); matches the hook in this same shell
 [ ! -d "$PLANS_DIR" ] || find "$PLANS_DIR" -maxdepth 1 -name ".pending-reload-${CWD_KEY}" -exec /usr/bin/trash {} +
 echo '{"transcript_path":"/tmp/test-transcript.jsonl","cwd":"'$PWD'"}' | \
-  ~/.smith/smith-ctx-claude/scripts/enforce-clear.sh
+  «smith folder»/smith-ctx-claude/scripts/enforce-clear.sh
 ```
 
 ### Test Stop hook allow (flag exists)
 
 ```bash
-source ~/.smith/smith-ctx-claude/scripts/lib-plan.sh
+source «smith folder»/smith-ctx-claude/scripts/lib-plan.sh
 CWD_KEY=$(session_key)   # first 16 chars of md5(PPID:CWD); matches the hook in this same shell
 printf '/tmp/plan.md\ntest\n'"$(date +%Y-%m-%d)"'\n/tmp\n' > "$PLANS_DIR/.pending-reload-${CWD_KEY}"
 echo '{"transcript_path":"/tmp/test-transcript.jsonl","cwd":"'$PWD'"}' | \
-  ~/.smith/smith-ctx-claude/scripts/enforce-clear.sh
+  «smith folder»/smith-ctx-claude/scripts/enforce-clear.sh
 ```
 
 ### Test stale flag cleanup
 
 ```bash
-source ~/.smith/smith-ctx-claude/scripts/lib-plan.sh
+source «smith folder»/smith-ctx-claude/scripts/lib-plan.sh
 CWD_KEY=$(session_key)   # first 16 chars of md5(PPID:CWD); matches the hook in this same shell
 printf '/path/plan.md\nold_session\n'"$(date +%Y-%m-%dT%H:%M:%S%z)"'\n/old/path\n' > "$PLANS_DIR/.pending-reload-${CWD_KEY}"
 # Set file mtime to 2 hours ago to trigger cleanup
 touch -t $(date -v-2H +%Y%m%d%H%M 2>/dev/null || date -d '2 hours ago' +%Y%m%d%H%M) "$PLANS_DIR/.pending-reload-${CWD_KEY}"
 echo '{"prompt":"go","session_id":"different_session","cwd":"'$PWD'"}' | \
-  ~/.smith/smith-ctx-claude/scripts/inject-plan.sh
+  «smith folder»/smith-ctx-claude/scripts/inject-plan.sh
 ls "$PLANS_DIR/.pending-reload-${CWD_KEY}" 2>&1  # Should show "No such file"
 ```
 
@@ -792,12 +792,12 @@ ls "$PLANS_DIR/.pending-reload-${CWD_KEY}" 2>&1  # Should show "No such file"
 
 2. Verify scripts are executable:
    ```bash
-   ls -la ~/.smith/smith-mode-plan-claude/scripts/*.sh ~/.smith/smith-ctx-claude/scripts/*.sh
+   ls -la «smith folder»/smith-mode-plan-claude/scripts/*.sh «smith folder»/smith-ctx-claude/scripts/*.sh
    ```
 
 3. Test hook manually:
    ```bash
-   echo '{"prompt":"execute the plan"}' | ~/.smith/smith-ctx-claude/scripts/inject-plan.sh
+   echo '{"prompt":"execute the plan"}' | «smith folder»/smith-ctx-claude/scripts/inject-plan.sh
    ```
 
 ### Plan Not Updating Between Iterations

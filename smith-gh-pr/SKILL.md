@@ -166,8 +166,9 @@ Before drafting any PR review comment:
 
 1. Get attribution from script:
    ```bash
-   ~/.smith/smith-style/scripts/attribution.sh
+   "${CLAUDE_SKILL_DIR}/../smith-style/scripts/attribution.sh"
    ```
+   `${CLAUDE_SKILL_DIR}` is the folder that holds this SKILL.md. Where a harness does not substitute it, use that folder.
 
 2. Validate format:
    - PASS: The line is exactly what `attribution.sh` printed: `Assisted-by: Claude:«session-model-id»`, the id as the session reports it, provider prefix included (e.g. `claude-opus-4-8`, `us.anthropic.claude-opus-4-8`)

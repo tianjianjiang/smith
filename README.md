@@ -29,21 +29,16 @@ A command is a skill that a user starts by name. In Claude Code it is `/smith-«
 
 ## Quick start
 
-Both harnesses start from one clone. `AGENTS.md` is the entry point that every harness below reads.
-
-```shell
-git clone https://github.com/tianjianjiang/smith.git $HOME/.smith
-```
+Both harnesses install smith from GitHub and need no clone. The always-loaded instructions (`AGENTS.md` and the skills it names) come with the install.
 
 ### Claude Code
 
 ```shell
-ln -sf $HOME/.smith/AGENTS.md ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md
-claude plugin marketplace add $HOME/.smith
+claude plugin marketplace add tianjianjiang/smith
 claude plugin install smith@smith
 ```
 
-The first line makes `AGENTS.md` the global instructions; to use it in one project, link it to `./AGENTS.md` instead. The other two install the plugin `smith`, which carries the skills and the guards. Claude Code offers a skill when a task matches its description, and a command reads `/smith:ship`; `/smith-ship` also works. For another profile, set `CLAUDE_CONFIG_DIR` to its config folder before the three lines. To update, run `git -C $HOME/.smith pull --ff-only` and start a new session. To switch from an earlier install, follow `smith-ctx-claude/references/HOOKS.md`, section "Registration".
+The plugin `smith` carries the skills, the guards and the always-loaded instructions. Claude Code offers a skill when a task matches its description, and a command reads `/smith:ship`; `/smith-ship` also works. For another profile, set `CLAUDE_CONFIG_DIR` to its config folder before the two lines. To update, run `claude plugin marketplace update smith` and `claude plugin update smith@smith`, then start a new session. To switch from an earlier install, or to run from a checkout while working on smith, follow `smith-ctx-claude/references/HOOKS.md`, section "Registration".
 
 Smoke test, in a new session inside any git repository:
 
@@ -55,11 +50,10 @@ Smoke test, in a new session inside any git repository:
 ### pi
 
 ```shell
-ln -sf $HOME/.smith/AGENTS.md $HOME/.pi/agent/AGENTS.md
-pi install $HOME/.smith
+pi install git:github.com/tianjianjiang/smith
 ```
 
-The second line installs the repository as a pi package: the skills (the folders `smith-*/`, so the retired ones stay out) and the guards (the extensions of `smith-ctx-pi/scripts/`) come in one step ([pi packages](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md)). `pi install git:github.com/tianjianjiang/smith` installs from GitHub instead. To switch from a local install, first remove it with `pi remove` and the full path that `pi list` shows; otherwise both load and every guard runs twice. A package cannot carry `AGENTS.md`, so the first line stays. A `skills` entry for smith left in the user-level pi settings by an earlier install names the same folder and loads each skill once; remove it. The install lines of the guards are in `smith-ctx-pi/references/EXTENSIONS.md`, section "Install".
+The line installs the repository as a pi package: the skills (the folders `smith-*/`, so the retired ones stay out), the guards and the always-loaded instructions (the extensions of `smith-ctx-pi/scripts/`) come in one step ([pi packages](https://github.com/earendil-works/pi/blob/v1.10.0/packages/coding-agent/docs/packages.md)). To update, run `pi update --extension git:github.com/tianjianjiang/smith`. To run from a checkout while working on smith, give its path instead. To switch from an earlier install, first remove it with `pi remove` and the full path that `pi list` shows; otherwise both load and every guard runs twice. Remove also a link or an import of smith's `AGENTS.md` in `~/.pi/agent/AGENTS.md`, and a `skills` entry for smith in the user-level pi settings. The guards are described in `smith-ctx-pi/references/EXTENSIONS.md`.
 
 Smoke test, in a new session inside any git repository:
 
@@ -220,7 +214,7 @@ The other guards, and the lints that only advise and never block, are in the ove
 | A guard fires twice (Claude Code) | The hooks are registered by plugin and by hand | Remove the earlier hand entries: `smith-ctx-claude/references/HOOKS.md`, "Remove earlier entries" |
 | A guard blocks a command | The command matches a rule | Read the reason: it names the permitted form, for example `/usr/bin/trash` for an erase. Use that form; the rule itself is in the skill that the reason names. |
 | A skill was not offered | Its `description` does not match the task, or the folder is not linked | Name the skill in the request; check the link of the skills folder (Claude Code) or `pi list` (pi) |
-| A new hook is not live | The plugin runs from the checkout it was added from | Fast-forward that checkout to the merge: `smith-ctx-claude/references/HOOKS.md`, "Registration" |
+| A new hook is not live | The installed copy is older than the merge | Update the plugin or, for a checkout install, fast-forward the checkout: `smith-ctx-claude/references/HOOKS.md`, "Registration" |
 | A test fails | The change breaks a check | Run `sh tools/test/run.sh`, which runs the tests that the change reaches; `sh tools/test/run.sh --all` runs every test |
 
 ## Comparison

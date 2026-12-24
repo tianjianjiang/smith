@@ -273,6 +273,51 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" AGENTS.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-principles/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-standards/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-guidance/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-ctx/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-axiom-identifier/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-axiom-objective/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-removal/SKILL.md",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
@@ -314,6 +359,53 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/volatile-artifact-guard.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(?!(Explore|Plan|web-fetch|fork)$)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" AGENTS.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-principles/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-standards/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-guidance/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-ctx/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-axiom-identifier/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-axiom-objective/SKILL.md",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/smith-ctx-claude/scripts/always-loaded.mjs\" smith-removal/SKILL.md",
+            "timeout": 10
           }
         ]
       }

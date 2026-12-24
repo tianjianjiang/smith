@@ -150,7 +150,7 @@ exit 0
 
 ALWAYS use the script - NEVER hand-type:
 ```bash
-~/.smith/smith-style/scripts/attribution.sh
+"${CLAUDE_SKILL_DIR}/../smith-style/scripts/attribution.sh"
 ```
 
 Format: `Assisted-by: Claude:claude-sonnet-4-5` (or actual session model)
@@ -171,7 +171,7 @@ Before drafting any PR review comment:
 
 1. **Get attribution from script**:
    ```bash
-   ~/.smith/smith-style/scripts/attribution.sh
+   "${CLAUDE_SKILL_DIR}/../smith-style/scripts/attribution.sh"
    ```
 
 2. **Validate format**:

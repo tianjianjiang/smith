@@ -186,7 +186,7 @@ Before enabling anything you did not author, read the plugin's `hooks/`, `comman
 
 ## Configuration Hierarchy
 
-- `$HOME/.smith/` - Global personal standards (symlinked to projects)
+- The plugin `smith` (Claude Code) and the pi package - Global standards
 - `AGENTS.md` - Project-level agent instructions
 - `.vscode/`, `.cursor/`, `.kiro/settings/` - IDE-specific configs
 - MCP tool configs - Serena, Context7, etc.

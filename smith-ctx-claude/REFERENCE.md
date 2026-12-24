@@ -53,7 +53,7 @@ management; read the section you need and unload it.
       {
         "hooks": [{
           "type": "command",
-          "command": "node \"$HOME/.smith/smith-ctx-claude/scripts/tool-output-hygiene.mjs\""
+          "command": "node \"«smith folder»/smith-ctx-claude/scripts/tool-output-hygiene.mjs\""
         }]
       }
     ]
@@ -347,7 +347,7 @@ Substantial token reduction (vendor-cited ~85%) — tools loaded on-demand, not 
 **Primary method (plugin):**
 
 ```bash
-claude plugin marketplace add $HOME/.smith
+claude plugin marketplace add tianjianjiang/smith
 claude plugin install smith@smith
 ```
 

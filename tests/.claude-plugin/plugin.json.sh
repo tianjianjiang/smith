@@ -16,7 +16,7 @@ command -v jq > /dev/null 2>&1 || fail "jq is not on PATH"
 [ "$(jq -r '.plugins[] | select(.name == "smith") | .source' "$MARKETPLACE")" = "./" ] || fail "marketplace.json must list smith with the source ./"
 [ "$(jq -c '.renames' "$MARKETPLACE")" = '{"smith-hooks":"smith"}' ] || fail "marketplace.json must carry the map renames from smith-hooks to smith"
 
-# §instructions-link
+# §instructions-from-install
 [ "$(jq -c 'keys | sort' "$PLUGIN")" = '["description","hooks","name","repository"]' ] || fail "plugin.json has a key besides name, description, repository and hooks"
 
 # §skill-links

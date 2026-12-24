@@ -7,6 +7,12 @@ description: Pi coding agent guards and context management. Use when running in 
 
 **Prerequisites:** @smith-ctx/SKILL.md
 
+## Always-loaded instructions
+
+- `scripts/always-loaded.mjs` puts `AGENTS.md` and the skills its "Always
+  loaded" line names into the system prompt; the details are in
+  `references/EXTENSIONS.md`, "always-loaded"
+
 ## External writes
 
 - `scripts/external-write-guard.mjs` is a pi extension: its `tool_call`
