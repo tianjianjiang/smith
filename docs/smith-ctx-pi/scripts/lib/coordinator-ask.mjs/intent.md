@@ -12,6 +12,9 @@ coordinator is the party that answers its questions.
 - When a pi guard asks and the session is an Orca worker with a
   coordinator, the guard sends the question, with the payload of the call,
   to the coordinator and holds the call until the answer.
+- The question marks the payload as data, not instructions, and a closing tag
+  in the payload, also one spaced out or holding format characters around its
+  `/`, is escaped so that it does not end that mark.
 - An approval lets that one call run. Any other answer, no answer and a
   failure to ask block the call, and the reason says which.
 - A pi session that is not an Orca worker keeps the dialog; with no dialog
