@@ -46,6 +46,17 @@ drop_history() {
   fi
 }
 
+meet_other_write() {
+  [ -n "${RENDEZVOUS:-}" ] || return 0
+  : > "$RENDEZVOUS/$1"
+  tries=0
+  while [ ! -e "$RENDEZVOUS/$2" ]; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 100 ] || { echo "the other backend was not writing at the same time" >&2; exit 1; }
+    sleep 0.1
+  done
+}
+
 case "$argv" in
   *"serena memories read"*)
     label=$(value_after read "$@")
@@ -70,6 +81,8 @@ case "$argv" in
     store="$UVX_LOG_DIR/store_serena_$(store_key "$label")"
     printf '%s\n' "$argv" > "$UVX_LOG_DIR/serena.argv"
     printf '%s' "$content" > "$UVX_LOG_DIR/serena.content"
+    meet_other_write serena basic-memory
+    [ "${SERENA_KILLS_WRITER:-0}" = "1" ] && { kill -9 "$PPID"; exit 1; }
     [ "${SERENA_FAIL:-0}" = "1" ] && { echo "serena write failed" >&2; exit 1; }
     drop_history "$content" "${SERENA_WRITE_DROPS_HISTORY:-0}" > "$store"
     exit 0
@@ -138,6 +151,22 @@ case "$argv" in
     folder_store="$UVX_LOG_DIR/store_bm_folder_$(store_key "$title")"
     printf '%s\n' "$argv" > "$UVX_LOG_DIR/bm.argv"
     printf '%s' "$content" > "$UVX_LOG_DIR/bm.content"
+    meet_other_write basic-memory serena
+    if [ -n "${BM_SPOILS_BACKUP:-}" ]; then
+      for backup in "$CLAUDE_CONFIG_DIR/checkpoint-backups/$BM_SPOILS_LABEL"/*-serena.md; do
+        if [ "$BM_SPOILS_BACKUP" = unreadable ]; then
+          chmod 000 "$backup"
+        else
+          mv "$backup" "$(mktemp -d "${TMPDIR:-/tmp}/smith.XXXXXX")/" && : > "$backup"
+        fi
+      done
+      echo "write failed" >&2
+      exit 1
+    fi
+    if [ -n "${BM_ONE_WRITE:-}" ]; then
+      [ ! -e "$BM_ONE_WRITE" ] || { echo "write failed" >&2; exit 1; }
+      : > "$BM_ONE_WRITE"
+    fi
     [ "${BM_FAIL:-0}" = "1" ] && { echo "write failed" >&2; exit 1; }
     drop_history "$content" "${BM_WRITE_DROPS_HISTORY:-0}" > "$store"
     printf '%s' "$folder" > "$folder_store"
@@ -180,7 +209,7 @@ run_script() {
 }
 
 reset_logs() {
-  for log in "$SHIM/serena.argv" "$SHIM/serena.content" "$SHIM/bm.argv" "$SHIM/bm.content" "$SHIM/serena_read.argv" "$SHIM/bm_read.argv"; do
+  for log in "$SHIM/serena.argv" "$SHIM/serena.content" "$SHIM/bm.argv" "$SHIM/bm.content" "$SHIM/serena_read.argv" "$SHIM/bm_read.argv" "$SHIM/serena_delete.argv" "$SHIM/bm_delete.argv"; do
     [ ! -e "$log" ] || mv "$log" "$(scratch_folder)" || fail "could not move away: $log"
   done
 }
@@ -228,7 +257,12 @@ grep -qF 'Error: Serena held no prior document, so the one this checkpoint creat
 reset_logs
 ( export SERENA_FAIL=1; run_script test_label_serenafailure >/dev/null 2>"$SHIM/stderr" ) && fail "Serena failure path: script exited zero when serena write failed"
 grep -q 'Serena write failed' "$SHIM/stderr" || fail "Serena failure path: missing error message: $(cat "$SHIM/stderr")"
-[ -e "$SHIM/bm.content" ] && fail "a Serena write failure must not proceed to write Basic-Memory, leaving the two backends inconsistent"
+grep -qF 'Error: Serena write failed; rolling Basic-Memory back' "$SHIM/stderr" || fail "Serena failure path: Basic-Memory must be rolled back: $(cat "$SHIM/stderr")"
+[ ! -e "$SHIM/store_bm_Test_Label_Serenafailure" ] || fail "Serena failure path: Basic-Memory must not keep an entry Serena lacks"
+
+reset_logs
+RENDEZVOUS="$(scratch_folder)"
+(export RENDEZVOUS; run_script test_label_parallel >/dev/null 2>"$SHIM/stderr") || fail "parallel: both writes must run at the same time: $(cat "$SHIM/stderr")"
 
 reset_logs
 printf '## Completed\n- [x] first session thing\n' > "$SHIM/body1.md"
@@ -1017,7 +1051,7 @@ reset_logs
 grep -qF 'Error: Serena readback: 1 entries stored, expected 3 (prior entries lost or duplicated)' "$SHIM/stderr" || fail "readback: Serena loss must be named: $(cat "$SHIM/stderr")"
 grep -qF "Error: Serena restored from $BACKUPS/" "$SHIM/stderr" || fail "restore: a Serena loss must be restored from the backup: $(cat "$SHIM/stderr")"
 [ "$(grep -c '^## [0-9]' "$SHIM/store_serena_test_label_readback")" = 2 ] || fail "restore: Serena must hold its two prior entries again: $(cat "$SHIM/store_serena_test_label_readback")"
-[ -e "$SHIM/bm.argv" ] && fail "readback: a Serena readback failure must not proceed to Basic-Memory"
+[ "$(grep -c '^## [0-9]' "$SHIM/store_bm_Test_Label_Readback")" = 2 ] || fail "readback: a Serena failure must roll Basic-Memory back to its two prior entries: $(cat "$SHIM/store_bm_Test_Label_Readback")"
 reset_logs
 (SERENA_WRITE_DROPS_HISTORY=always run_script test_label_readback "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "restore: a write that keeps losing entries must fail"
 grep -qF "Error: Serena restore failed; its prior document is preserved at $BACKUPS/" "$SHIM/stderr" || fail "restore: an unrestorable loss must name the preserved backup: $(cat "$SHIM/stderr")"
@@ -1192,6 +1226,53 @@ run_script test_label_r9 "body=$AUDIT_OK_BODY" >/dev/null 2>&1 || fail "R9: seed
 run_script test_label_r9 "body=$AUDIT_OK_BODY" >/dev/null 2>&1 || fail "R9: seed 2"
 (SERENA_WRITE_DROPS_HISTORY=always run_script test_label_r9 "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "R9: an unrestorable write must fail"
 grep -qF "rerun with at=$RT" "$SHIM/stderr" || fail "R9: a failed restore must name the value to rerun with: $(cat "$SHIM/stderr")"
+
+reset_logs
+run_script test_label_cross "body=$AUDIT_OK_BODY" >/dev/null 2>"$SHIM/stderr" || fail "cross: seed failed: $(cat "$SHIM/stderr")"
+bm_before=$(cat "$SHIM/store_bm_Test_Label_Cross")
+(SERENA_FAIL=1 run_script test_label_cross "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "cross: a Serena failure must fail"
+grep -qF "Error: Basic-Memory restored from $CLAUDE_CONFIG_DIR/checkpoint-backups/test_label_cross/" "$SHIM/stderr" || fail "cross: Basic-Memory must report its rollback: $(cat "$SHIM/stderr")"
+[ "$(cat "$SHIM/store_bm_Test_Label_Cross")" = "$bm_before" ] || fail "cross: Basic-Memory must hold its prior document again"
+
+reset_logs
+(SERENA_FAIL=1 BM_FAIL=1 run_script test_label_cross "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "both: must fail"
+grep -qF 'Error: Serena write failed' "$SHIM/stderr" || fail "both: the Serena failure must be reported: $(cat "$SHIM/stderr")"
+grep -qF 'Error: Basic-Memory write failed' "$SHIM/stderr" || fail "both: the Basic-Memory failure must be reported: $(cat "$SHIM/stderr")"
+grep -qF 'rolling' "$SHIM/stderr" && fail "both: there is nothing to roll back: $(cat "$SHIM/stderr")"
+
+reset_logs
+(SERENA_FAIL=1 BM_ONE_WRITE="$SHIM/bm-one-write" run_script test_label_cross "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "cross-restore: must fail"
+grep -qF 'Error: Basic-Memory restore failed; its prior document is preserved at' "$SHIM/stderr" || fail "cross-restore: a rollback that fails must be reported: $(cat "$SHIM/stderr")"
+grep -qF "rerun with at=$RT" "$SHIM/stderr" || fail "cross-restore: the rerun value must be named: $(cat "$SHIM/stderr")"
+
+reset_logs
+printf '# test_label_crossskip\n\n## %s\n\nold\n' "$RT" > "$SHIM/store_bm_Test_Label_Crossskip"
+(SERENA_FAIL=1 run_script test_label_crossskip "body=$AUDIT_OK_BODY" "at=$RT") >/dev/null 2>"$SHIM/stderr" && fail "cross-skip: must fail"
+[ -e "$SHIM/bm.argv" ] && fail "cross-skip: a skipped Basic-Memory is never rolled back: $(cat "$SHIM/bm.argv")"
+grep -qF 'Basic-Memory was not written by this run' "$SHIM/stderr" || fail "cross-skip: the skip must be reported: $(cat "$SHIM/stderr")"
+
+for spoiled in empty unreadable; do
+  reset_logs
+  run_script "test_label_spoil_$spoiled" "body=$AUDIT_OK_BODY" >/dev/null 2>"$SHIM/stderr" || fail "spoiled backup: seed failed: $(cat "$SHIM/stderr")"
+  serena_before=$(cat "$SHIM/store_serena_test_label_spoil_$spoiled")
+  RENDEZVOUS="$(scratch_folder)"
+  (export RENDEZVOUS; BM_SPOILS_BACKUP="$spoiled" BM_SPOILS_LABEL="test_label_spoil_$spoiled" run_script "test_label_spoil_$spoiled" "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "spoiled backup ($spoiled): must fail"
+  [ "$(cat "$SHIM/store_serena_test_label_spoil_$spoiled")" = "$serena_before" ] || fail "spoiled backup ($spoiled): Serena must hold its prior document again: $(cat "$SHIM/stderr")"
+done
+
+reset_logs
+run_script test_label_died "body=$AUDIT_OK_BODY" >/dev/null 2>"$SHIM/stderr" || fail "died: seed failed: $(cat "$SHIM/stderr")"
+bm_before=$(cat "$SHIM/store_bm_Test_Label_Died")
+(SERENA_KILLS_WRITER=1 run_script test_label_died "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "died: a Serena write that dies must fail"
+grep -qF "check Serena for this entry; its prior document, if it had one, is backed up under $CLAUDE_CONFIG_DIR/checkpoint-backups/test_label_died" "$SHIM/stderr" || fail "died: the message must name the backup folder: $(cat "$SHIM/stderr")"
+grep -qF "Serena may hold this checkpoint's entry; rerun with at=" "$SHIM/stderr" || fail "died: the rerun value must be named: $(cat "$SHIM/stderr")"
+[ "$(cat "$SHIM/store_bm_Test_Label_Died")" = "$bm_before" ] || fail "died: Basic-Memory must be rolled back"
+
+reset_logs
+{ printf '# test_label_partial\n\n## 2026-12-01T10:00:00+09:00\n\n'; head -c 30000 /dev/zero | tr '\0' '\001'; } > "$SHIM/store_serena_test_label_partial"
+(trap '' XFSZ; ulimit -f 80; run_script test_label_partial "body=$AUDIT_OK_BODY") >/dev/null 2>"$SHIM/stderr" && fail "partial state: a state file cut short must fail"
+grep -qF "check Serena for this entry" "$SHIM/stderr" || fail "partial state: it must be reported: $(cat "$SHIM/stderr")"
+[ ! -e "$SHIM/store_bm_Test_Label_Partial" ] || fail "partial state: Basic-Memory must be rolled back"
 
 LEAKED_FLAGS=$(leaked_real_flags)
 [ -z "$LEAKED_FLAGS" ] || fail "T10: test run leaked reload flags recorded under $SHIM into $HOME/.claude/plans: $LEAKED_FLAGS"

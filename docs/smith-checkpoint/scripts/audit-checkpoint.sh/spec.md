@@ -83,10 +83,11 @@ directory, the current directory.
   removes it; a failed rename prints a warning to copy it), "the one this
   checkpoint created was removed", "removal … could not be confirmed",
   or, for Basic-Memory, "no permalink … nothing was deleted".
-- **Both backends or neither.** A Serena failure never proceeds to
-  Basic-Memory. Any Basic-Memory failure after Serena was written restores
-  or removes Serena's document the same way, so a rerun does not leave a
-  duplicate entry in Serena.
+- **Both backends or neither.** The two backends are written in parallel.
+  When one fails, the document this run wrote to the other is restored or
+  removed the same way, so a rerun does not leave a duplicate entry. See
+  `docs/smith-checkpoint/scripts/write-checkpoint.sh/spec.md`,
+  "2026-12-24: parallel writes".
 - The Reload block gains `- Audit: passed | skipped by audit=skip |
   not run (no body)`, `- Verified: serena N entries, basic-memory N
   entries`, and, when a backup was made, `- Prior documents backed up:

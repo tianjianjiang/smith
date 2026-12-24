@@ -22,9 +22,9 @@ Capture what would otherwise be lost across sessions. Arguments:
   with the `serena=` value that would target it
 - `roots=dir[:dir…]`: extra directories (another repository, for example)
   where the audit resolves `file:line` anchors and commit SHAs
-- `at=«timestamp»`: rerun of a checkpoint whose first run died between the
-  two writes; the entry heading that run printed, `YYYY-MM-DDThh:mm:ss±hh:mm`
-  (optional)
+- `at=«timestamp»`: rerun of a checkpoint whose first run did not finish
+  both writes; the entry heading that run printed, `YYYY-MM-DDThh:mm:ss±hh:mm`
+  (optional); a backend whose newest entry carries it is skipped
 - `audit=skip`: bypass the pre-write audit; only on the user's explicit
   say-so, and the Reload block reports it (the audit runs only with
   `body=`)
@@ -189,9 +189,7 @@ one agent session's own tool, invoked sequentially rather than concurrently:
   label (concurrent sessions, or a retry issued while the first attempt is
   still writing) can both read the same prior state and each write back
   `entry + prior`; whichever write lands second wins, silently dropping the
-  other's entry. A run killed between the two writes leaves Serena one
-  entry ahead; rerun with `at=«timestamp»`, the heading the first run
-  printed, and a backend whose newest entry carries it is skipped.
+  other's entry.
 - **The document has no size bound or rotation.** Every write sends the full
   accumulated history as one CLI argument; nothing truncates or archives old
   entries, so a long-lived label eventually risks hitting the `ARG_MAX`
@@ -491,7 +489,8 @@ When invoked via `/smith-checkpoint` (no arguments required):
      (last 5 per backend kept) before overwriting it, and aborts that
      backend's write when the backup cannot be made or is gone after
      pruning
-   - Writes to both backends (Serena + Basic-Memory) and reads each one
+   - Writes to both backends (Serena + Basic-Memory) in parallel, reports
+     after both have finished, and reads each one
      back: the new entry must be on top and the entry count must be the
      prior count plus one, and each backend must read back exactly what
      was written (leading and trailing newlines aside). On a mismatch or
@@ -500,9 +499,10 @@ When invoked via `/smith-checkpoint` (no arguments required):
      backup; on a label's first checkpoint it deletes the document it
      created instead (Basic-Memory only by the permalink its write
      returned, never by title). It fails naming the backend and the
-     outcome (see `docs/smith-checkpoint/scripts/audit-checkpoint.sh/spec.md`). A Basic-Memory
-     failure also rolls Serena back, so both backends keep the same
-     entries. These verified writes are the only required success criteria
+     outcome (see `docs/smith-checkpoint/scripts/audit-checkpoint.sh/spec.md`). When one backend
+     fails, the other is rolled back the same way, unless `at=` skipped
+     it, so both backends keep the same entries; when both fail, both are
+     named. These verified writes are the only required success criteria
    - On Claude Code, also writes the post-`/clear` memory-restore flag via
      `write-reload-flag.sh` (see Runtime prerequisites below). This write is
      always optional: on another platform, or if that sibling script is
