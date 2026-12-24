@@ -246,6 +246,9 @@ while IFS= read -r line; do
       fail "a gh call that is not a plain GET: $line" ;;
   esac
 done < "$LOG"
+calls "the probe with a workflow listing" 3
+unpinned="$(grep -v -F -- '-H X-GitHub-Api-Version: 2026-03-10' "$LOG")"
+[ -z "$unpinned" ] || fail "a gh call without the pinned API version: $unpinned"
 
 FILTER="$(sed -n "s/^FILTER='\(.*\)'\$/\1/p" "$PROBE")"
 [ -n "$FILTER" ] || fail "the probe has no FILTER='...' line"

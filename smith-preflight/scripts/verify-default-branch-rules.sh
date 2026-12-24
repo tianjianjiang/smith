@@ -4,6 +4,7 @@
 # when required_status_checks is absent, whether that branch holds a workflow file.
 # Changes nothing.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GH_REPO GH_HOST
+API_VERSION='X-GitHub-Api-Version: 2026-03-10'
 FILTER='.[] | .type as $t | $t, ($t + "." + ((.parameters // {}) | to_entries[] | "\(.key)=\(.value|tojson)"))'
 WORKFLOWS='.[] | select(.type == "file") | .name'
 REQUIRED='deletion non_fast_forward pull_request required_signatures'
@@ -80,13 +81,13 @@ encode() {
   done
 }
 
-branch="$(gh api 'repos/{owner}/{repo}' --jq .default_branch 2>&1)" || refuse "$?" "$branch"
+branch="$(gh api 'repos/{owner}/{repo}' -H "$API_VERSION" --jq .default_branch 2>&1)" || refuse "$?" "$branch"
 case "$branch" in
   '' | *[[:space:][:cntrl:]~^:?*\[\\]*) fail unreadable-output ;;
 esac
 encoded="$(encode "$branch")"
 
-rules="$(gh api "repos/{owner}/{repo}/rules/branches/$encoded" --jq "$FILTER" 2>&1)" || refuse "$?" "$rules"
+rules="$(gh api "repos/{owner}/{repo}/rules/branches/$encoded" -H "$API_VERSION" --jq "$FILTER" 2>&1)" || refuse "$?" "$rules"
 if [ -n "$rules" ] && printf '%s\n' "$rules" | grep -q -v -E '^[a-z_]+$|^[a-z_]+\.[a-z_]+=.*$'; then
   fail unreadable-output
 fi
@@ -96,7 +97,7 @@ required="$REQUIRED"
 workflow=no
 note_no_ci=
 if ! printf '%s\n' "$names" | grep -q -x required_status_checks; then
-  listing="$(gh api "repos/{owner}/{repo}/contents/.github/workflows?ref=$encoded" --jq "$WORKFLOWS" 2>&1)"
+  listing="$(gh api "repos/{owner}/{repo}/contents/.github/workflows?ref=$encoded" -H "$API_VERSION" --jq "$WORKFLOWS" 2>&1)"
   status=$?
   if [ "$status" != 0 ]; then
     printf '%s\n' "$listing" | grep -q 'HTTP 404' || refuse "$status" "$listing"

@@ -25,6 +25,14 @@
 - `gh` words for "no GitHub repository" are prose; a new wording would read
   as a `FAIL` with its last line, never as a pass.
 - A workflow file approximates CI (see `intent.md`).
+- The pinned API version is supported for at least 24 months after a newer
+  one is released; after its support ends the API answers `410 Gone`
+  ([API versions](https://docs.github.com/en/rest/about-the-rest-api/api-versions),
+  retrieved 2026-12-24), which reads as a `FAIL`, never as a pass.
+- GitHub Enterprise Server 3.19 and 3.20 list only `2022-11-28` as supported
+  ([3.19](https://docs.github.com/en/enterprise-server@3.19/rest/about-the-rest-api/api-versions),
+  [3.20](https://docs.github.com/en/enterprise-server@3.20/rest/about-the-rest-api/api-versions),
+  retrieved 2026-12-24), so the probe would presumably `FAIL` there; not tried.
 - The test stubs `gh`, so the `--jq` filter runs only in one case that uses
   `jq`, skipped when `jq` is absent.
 
