@@ -97,8 +97,7 @@ function blockedReason(branch, prNumbers) {
     "on GitHub once the rename is pushed, and that close is UNRECOVERABLE -",
     "the PR cannot be reopened. Do NOT rename a branch that has an open PR.",
     "If the name is wrong, open a fresh correctly-named branch/PR and close",
-    "this one deliberately, or keep the name. Per the",
-    "branch_rename_closes_open_pr rule.",
+    "this one deliberately, or keep the name.",
   ].join(" ");
 }
 
@@ -107,7 +106,7 @@ function unverifiableReason(branch) {
     `Could not verify open-PR state for branch '${branch}' (gh failed or timed ` +
     `out). Renaming a branch that has an open PR CLOSES it UNRECOVERABLY once ` +
     `pushed. Approve only if you are certain no open PR has '${branch}' as its ` +
-    `head. Per the branch_rename_closes_open_pr rule.`
+    `head.`
   );
 }
 

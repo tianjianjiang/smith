@@ -1201,8 +1201,7 @@ the pi adapter is `smith-ctx-pi/scripts/amend-shared-commit-guard.mjs`)
 --amend` when HEAD is also the tip of another local branch (`git branch
 --points-at HEAD`) — meaning the current branch has no commit of its own yet,
 so the commit being amended most likely belongs to a parent/base branch, not
-this one. This is the general, git-native form of the stacked-branch near-miss
-in `reference_amend_on_fresh_stacked_branch_rewrites_parent` (2026-08-17): a
+this one. This is the general, git-native form of a stacked-branch near-miss: a
 fresh child branch created off a parent's tip shares that tip until its first
 commit, so an early `--amend` silently rewrites the parent's history instead
 of creating the child's own commit. The same check also catches amending the

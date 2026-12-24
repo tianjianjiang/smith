@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // branch-guard.mjs - PreToolUse hook (branch-first edit guard)
 //
-// Why: the branch_worktree_before_edit rule ("dedicated branch + worktree
-// BEFORE the first edit of any repo-modifying task") lived only in memory and
-// kept being violated (PR #122: files edited on the default branch before
+// Why: the branch-first rule ("dedicated branch + worktree BEFORE the first
+// edit of any repo-modifying task") lived only in memory and kept being
+// violated (PR #122: files edited on the default branch before
 // branching). The native bgIsolation guard fires only in background sessions
 // and misses MCP writes. This hook enforces the rule mechanically: it blocks
 // Edit/Write/NotebookEdit and Serena write tools targeting a non-gitignored

@@ -118,6 +118,15 @@ GH_STUB_OPEN=1 EXPECT_HEAD=feature GIT_TOPLEVEL_FAIL=1 assert_asks "a -C folder 
   '{"tool_name":"Bash","tool_input":{"command":"git -C /repo branch -m newname"}}'
 unset GIT_TOPLEVEL_FAIL
 
+assert_no_memory_name() {
+  out=$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git branch -m newname"}}' | node "$HOOK" 2>&1)
+  echo "$out" | grep -q "CLOSE" || fail "$1: expected a reason, got: $out"
+  if echo "$out" | grep -q '[a-z]_[a-z]*_[a-z]'; then fail "$1: the reason names a memory: $out"; fi
+}
+GH_STUB_OPEN=1 assert_no_memory_name "blocked reason"
+GH_STUB_FAIL=1 assert_no_memory_name "unverifiable reason"
+unset GH_STUB_OPEN GH_STUB_FAIL
+
 # Real repositories: git itself resolves the repository the command names, and
 # gh runs in that repository's top level.
 REAL="$(scratch_folder)" || fail "mktemp"
