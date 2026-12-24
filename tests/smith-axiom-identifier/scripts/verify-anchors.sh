@@ -4,6 +4,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECK="$HERE/../../../smith-axiom-identifier/scripts/verify-anchors.sh"
 WORK="$(scratch_folder)"
 FAILURES=0
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 fail() {
   echo "FAIL: $1"

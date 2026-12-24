@@ -117,7 +117,7 @@ supersede_earlier_reload_flags() {
 }
 
 physical_path() {
-    (cd "$1" 2>/dev/null && pwd -P)
+    [[ -n "$1" ]] && (cd "$1" 2>/dev/null && pwd -P)
 }
 
 inside_git_work_tree() {
