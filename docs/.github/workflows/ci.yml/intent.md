@@ -85,3 +85,63 @@ None.
   request, so no such push is needed
   ([2026-12-22-dependabot-relock](adr/2026-12-22-dependabot-relock.md)).
 - Pinning actions in the workflow file by hash. The lockfile is the pin.
+
+## 2026-12-24: pi for the loader checks
+
+### Problem
+
+The runner had no pi, so CI skipped the checks that load each pi extension with
+pi's loader. An extension that fails to load stops every normal start of pi.
+
+### Proposed outcome
+
+The job `check` runs those checks with a locked version of pi, and fails when
+pi is missing.
+
+### Affected users and systems
+
+`.github/workflows/ci.yml` (job `check`), `.github/pi/`,
+`.github/dependabot.yml`, `tools/test/helpers/pi-loader.sh`, and everyone whose
+pull request runs CI.
+
+### Constraints
+
+The install runs no dependency lifecycle script
+([2026-12-24-pi-install](adr/2026-12-24-pi-install.md)).
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- How a person installs pi on their own machine.
+
+## 2026-12-24: the anchor checks apart from pi
+
+### Problem
+
+With pi installed in the job `check`, the anchor checks of that job would run
+after the tests, which load pi from npm, so that code could change what the
+checks ran or read.
+
+### Proposed outcome
+
+The anchor checks run in a job that installs no npm package, and their failure
+still blocks a merge.
+
+### Affected users and systems
+
+The jobs `anchors`, `check` and `action` of `.github/workflows/ci.yml`.
+
+### Constraints
+
+The ruleset and the job names `check` and `action` stay as they are.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The check of this repository that the job `action` already runs.

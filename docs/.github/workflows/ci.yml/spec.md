@@ -107,3 +107,58 @@ passes. If it does not, the check fails the pull request and a maintainer runs
 - When the job `check` runs on it
 - Then `actions.lock` is among the changed files and the step succeeds (observed
   on the first such pull request after the merge; `plan.md` Proof 3).
+
+## 2026-12-24: pi for the loader checks
+
+Authoritative code: the steps "Install pi for the loader checks" and "Require
+pi for the loader checks" of the job `check`, `.github/pi/` and `tools/test/helpers/pi-loader.sh`
+([2026-12-24-pi-install](adr/2026-12-24-pi-install.md)). The tests are
+`tests/.github/workflows/ci.yml.sh` and `tests/tools/test/helpers/pi-loader.sh`.
+
+## §pi-installed
+
+Before the job `check` runs the tests, it shall install the pi of
+`.github/pi/package-lock.json` with `npm ci --ignore-scripts` and put it on
+`PATH`. A later step shall fail the job when no `pi` is on `PATH`. Neither
+step shall have an `if:` or a `continue-on-error:`.
+
+- Given `ci.yml`
+- When the test reads the job `check`
+- Then the install step runs in `.github/pi` and adds its `node_modules/.bin`
+  to `GITHUB_PATH`, the step that runs `command -v pi` follows it, and
+  `sh tools/test/run.sh --all` follows both.
+
+## §plain-npm-layout
+
+Where the `pi` on `PATH` is the launcher of a plain npm install, the loader
+helper shall load extensions with the package that holds the launcher.
+
+- Given a `node_modules/.bin/pi` that links into the package
+- When `pi_find_package` runs
+- Then it prints the `dist/index.js` of that package.
+
+## 2026-12-24: the job anchors
+
+Authoritative code: the jobs `anchors` and `action` of `ci.yml`
+([2026-12-24-anchor-job](adr/2026-12-24-anchor-job.md)). The test is
+`tests/.github/workflows/ci.yml.sh`.
+
+## §anchors-apart-from-pi
+
+While CI runs for a pull request or a push to `main`, the job `anchors` shall
+check the anchors, offline for a pull request and with signatures for a push,
+and the job `check` shall check none.
+
+- Given `ci.yml`
+- When the test reads the jobs
+- Then `anchors` holds both checks, a checkout with full history, and no job
+  condition, no `needs`, no `continue-on-error:` and no npm command.
+
+## §anchor-failure-blocks
+
+If the job `anchors` does not succeed, the job `action` shall run and fail.
+
+- Given `ci.yml`
+- When the test reads the job `action`
+- Then it needs `anchors`, has `if: always()`, and has a step that exits 1 when
+  `needs.anchors.result` is not `success`.

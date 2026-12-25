@@ -10,6 +10,21 @@ permissions:
   pull-requests: read
 
 jobs:
+  anchors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check anchors offline
+        if: github.event_name == 'pull_request'
+        run: sh smith-axiom-identifier/scripts/verify-anchors.sh
+      - name: Check anchors and their signatures
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh smith-axiom-identifier/scripts/verify-anchors.sh --signatures
   check:
     runs-on: ubuntu-latest
     steps:
@@ -19,17 +34,18 @@ jobs:
           persist-credentials: false
       - name: Check the actions lockfile
         uses: github/gh-actions-lock@verify/v0.5.1
+      - name: Install pi for the loader checks
+        working-directory: .github/pi
+        run: |
+          npm ci --ignore-scripts
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Require pi for the loader checks
+        run: command -v pi
       - name: Run every test
         run: sh tools/test/run.sh --all
-      - name: Check anchors offline
-        if: github.event_name == 'pull_request'
-        run: sh smith-axiom-identifier/scripts/verify-anchors.sh
-      - name: Check anchors and their signatures
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: sh smith-axiom-identifier/scripts/verify-anchors.sh --signatures
   action:
+    needs: anchors
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -67,3 +83,8 @@ jobs:
           exit 1
       - name: The action checks this repository by default
         uses: $/smith-axiom-identifier
+      - name: Require that the anchor job succeeded
+        if: always() && needs.anchors.result != 'success'
+        run: |
+          echo "expected the job anchors to succeed, got ${{ needs.anchors.result }}"
+          exit 1
