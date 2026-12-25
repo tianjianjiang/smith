@@ -88,6 +88,14 @@ limitation in its "Other known limitations".
 - Comparing the text of a skipped entry with the retry's text.
 - Reading a label across Basic-Memory projects; the title lookup limit stays.
 
+## 2026-12-24: a Serena failure and Basic-Memory
+
+The two backends are now written in parallel, so the constraint "a Serena
+failure never proceeds to Basic-Memory" of 2026-09-17 no longer holds. In its
+place: when one backend fails, the other is rolled back, unless `at=` skipped
+it, and a restore that fails is reported. See `spec.md`,
+"2026-12-24: parallel writes".
+
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/intent.md`
 
 ### Intent: Never lose or misplace checkpoint state
@@ -172,7 +180,8 @@ the author's machine):
 - Worktree Serena memories are moved, never merged: a same-named,
   different-content file in the primary checkout is never overwritten.
 - A failure before the first backend write leaves every backend untouched;
-  a Serena failure never proceeds to Basic-Memory (existing invariant).
+  when the write of one backend fails, the other is rolled back (see
+  2026-12-24).
 - Fewest external dependencies: the Basic-Memory Claude Code plugin is not
   required; only the `basic-memory` CLI (via `uvx`) and `jq`.
 - Deleting the 864 stale test flags, the three retired config directories,

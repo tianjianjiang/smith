@@ -116,6 +116,78 @@ restore fails, the error shall also print `rerun with at=«timestamp»`.
 R10: when `at=«T»` is given and this run wrote Serena, a Basic-Memory failure
 still rolls Serena back to its prior document.
 
+## 2026-12-24: parallel writes
+
+> The code is `write_both_backends` in
+> `smith-checkpoint/scripts/write-checkpoint.sh`; the tests are in
+> `tests/smith-checkpoint/scripts/write-checkpoint.sh`. This section replaces
+> the order "Serena, then Basic-Memory" of the other sections, and R6 and R10
+> above now hold in both directions.
+
+## §parallel-write
+
+**EARS**: When the script writes a checkpoint, it shall write Serena and
+Basic-Memory in parallel, and shall report the result after both have
+finished.
+
+**GWT**:
+- Given two writes that each wait for the other to have started
+- When the script runs
+- Then both succeed and it exits 0
+
+## §parallel-rollback
+
+**EARS**: If one backend fails, then the script shall restore the document
+this run wrote to the other backend, shall name the failed backend and the
+outcome of each restore, and shall exit 1. A backend skipped by `at=` shall
+not be rolled back.
+
+**GWT**:
+- Given a Serena write that fails and a Basic-Memory write that succeeds
+- When the script runs
+- Then Basic-Memory holds its prior document, or no note on a first
+  checkpoint, and the exit status is 1
+- Given a rollback that fails
+- When the script exits 1
+- Then stderr names the preserved backup and `rerun with at=«timestamp»`
+- Given `at=«T»` with Basic-Memory already holding `## «T»`, and a Serena
+  write that fails
+- When the script runs
+- Then Basic-Memory is not written
+
+## §parallel-both-fail
+
+**EARS**: If both backends fail, then the script shall name both and exit 1.
+
+**GWT**:
+- Given both writes fail
+- When the script runs
+- Then stderr holds `Serena write failed` and `Basic-Memory write failed`
+
+## §parallel-kept-prior
+
+**EARS**: The script shall restore Serena from the prior document it holds in
+memory, not from the backup file.
+
+**GWT**:
+- Given a Serena backup that is emptied or made unreadable during the run, and
+  a Basic-Memory write that fails
+- When the script runs
+- Then Serena holds its prior document
+
+## §parallel-writer-died
+
+**EARS**: If the Serena write ends without a complete result, then the script shall name
+the backup folder, shall roll Basic-Memory back and shall exit 1.
+
+**GWT**:
+- Given a Serena writer that is killed during its write, or whose result file
+  is cut short
+- When the script runs
+- Then stderr says to check Serena, names the backup folder and says
+  `rerun with at=«timestamp»`, Basic-Memory holds its prior document, and the
+  exit status is 1
+
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/spec.md`
 
 ### Checkpoint state integrity — Spec (the contract)
@@ -363,8 +435,8 @@ project.
 
 **EARS**: The system shall perform argument validation, project
 resolution, and worktree-memory relocation before the first backend
-call; a failure before that call shall leave both backends untouched, and
-a Serena write failure shall never proceed to Basic-Memory.
+call; a failure before that call shall leave both backends untouched. A
+failed write of one backend is covered by §parallel-rollback.
 
 **GWT**:
 - Given any exit-1 condition in §S2, §S4, §S5

@@ -18,6 +18,7 @@ BM_ENTRIES=""
 SERENA_BACKUP=""
 SERENA_PRIOR=""
 BM_BACKUP=""
+BM_PRIOR=""
 BM_WRITE_RESULT=""
 ENTRY_TIMESTAMP=""
 RETRY_AT=""
@@ -847,14 +848,64 @@ Checkpoint written to both backends
 EOF
 }
 
-fail_basic_memory_write() {
-    local serena_project="$1"
-    if (( SERENA_SKIPPED )); then
-        echo "Error: Basic-Memory write failed; Serena was not written by this run and is left as it is" >&2
-        exit 1
+write_to_basic_memory() {
+    local entry="$1" title="$2" bm_project="$3" timestamp="$4" project="$5"
+    local read_result existing
+    echo "Writing to Basic-Memory: ${title}" >&2
+    read_result=$(read_basic_memory_note_json "$title" "$bm_project") || return 1
+    existing=$(extract_basic_memory_content "$read_result" "$title") || return 1
+    BM_FOLDER=$(resolve_basic_memory_folder "$read_result" "$project")
+    if holds_heading "$existing"; then
+        echo "Basic-Memory already holds ## ${timestamp}; not written again" >&2
+        BM_SKIPPED=1
+        BM_ENTRIES=$(count_entries "$existing")
+        BM_WRITE_RESULT="$read_result"
+        return 0
     fi
-    echo "Error: Basic-Memory write failed; rolling Serena back so both backends hold the same entries" >&2
-    restore_serena "$serena_project" "$SERENA_BACKUP" "$SERENA_PRIOR"
+    BM_PRIOR="$existing"
+    write_and_verify_basic_memory "$entry" "$title" "$existing" "$BM_FOLDER" "$bm_project" "$timestamp"
+}
+
+report_one_sided_failure() {
+    local failed="$1" other="$2" other_skipped="$3"
+    if (( other_skipped )); then
+        echo "Error: ${failed} write failed; ${other} was not written by this run and is left as it is" >&2
+        return 1
+    fi
+    echo "Error: ${failed} write failed; rolling ${other} back so both backends hold the same entries" >&2
+}
+
+write_both_backends() {
+    local entry="$1" serena_project="$2" title="$3" bm_project="$4" timestamp="$5" project="$6"
+    local serena_state serena_pid serena_failed=0 bm_failed=0
+    serena_state=$(temp_parent="${TMPDIR:-/tmp}"; mktemp "${temp_parent%/}/tmp.XXXXXXXX")
+    (
+        status=0
+        write_to_serena "$entry" "$serena_project" "$timestamp" || status=1
+        printf 'SERENA_ENTRIES=%q\nSERENA_BACKUP=%q\nSERENA_PRIOR=%q\nSERENA_SKIPPED=%q\n' "$SERENA_ENTRIES" "$SERENA_BACKUP" "$SERENA_PRIOR" "$SERENA_SKIPPED" > "$serena_state" || exit 1
+        exit "$status"
+    ) &
+    serena_pid=$!
+    write_to_basic_memory "$entry" "$title" "$bm_project" "$timestamp" "$project" || bm_failed=1
+    wait "$serena_pid" || serena_failed=1
+    if [[ "$(tail -n 1 "$serena_state")" =~ ^SERENA_SKIPPED=[01]$ ]]; then
+        source "$serena_state"
+    else
+        serena_failed=1
+        echo "Error: the Serena write ended without a result; check Serena for this entry; its prior document, if it had one, is backed up under $(backup_directory)" >&2
+        rerun_hint "Serena may hold this checkpoint's entry"
+    fi
+    (( serena_failed || bm_failed )) || return 0
+    if (( serena_failed && bm_failed )); then
+        echo "Error: Serena write failed" >&2
+        echo "Error: Basic-Memory write failed" >&2
+    elif (( serena_failed )); then
+        if report_one_sided_failure Serena Basic-Memory "$BM_SKIPPED"; then
+            restore_basic_memory "$title" "$BM_FOLDER" "$bm_project" "$BM_BACKUP" "$BM_PRIOR" "$(permalink_of "$BM_WRITE_RESULT")"
+        fi
+    elif report_one_sided_failure Basic-Memory Serena "$SERENA_SKIPPED"; then
+        restore_serena "$serena_project" "$SERENA_BACKUP" "$SERENA_PRIOR"
+    fi
     exit 1
 }
 
@@ -913,25 +964,9 @@ main() {
     }
     local bm_title=$(transform_label_to_basic_memory_title)
 
-    if ! write_to_serena "$entry" "$serena_project" "$timestamp"; then
-        echo "Error: Serena write failed" >&2
-        exit 1
-    fi
+    write_both_backends "$entry" "$serena_project" "$bm_title" "$bm_project" "$timestamp" "$project"
 
-    echo "Writing to Basic-Memory: ${bm_title}" >&2
-    local bm_read_result bm_existing bm_result
-    bm_read_result=$(read_basic_memory_note_json "$bm_title" "$bm_project") || fail_basic_memory_write "$serena_project"
-    bm_existing=$(extract_basic_memory_content "$bm_read_result" "$bm_title") || fail_basic_memory_write "$serena_project"
-    BM_FOLDER=$(resolve_basic_memory_folder "$bm_read_result" "$project")
-    if holds_heading "$bm_existing"; then
-        echo "Basic-Memory already holds ## ${timestamp}; not written again" >&2
-        BM_SKIPPED=1
-        BM_ENTRIES=$(count_entries "$bm_existing")
-        BM_WRITE_RESULT="$bm_read_result"
-    else
-        write_and_verify_basic_memory "$entry" "$bm_title" "$bm_existing" "$BM_FOLDER" "$bm_project" "$timestamp" || fail_basic_memory_write "$serena_project"
-    fi
-    bm_result="$BM_WRITE_RESULT"
+    local bm_result="$BM_WRITE_RESULT"
 
     local permalink
     if (( BM_SKIPPED )); then

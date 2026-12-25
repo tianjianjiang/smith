@@ -81,6 +81,43 @@ What `smith-dev`, `smith-preflight` and `smith-review` already require of
 every change: tests pass, secret scan clean, `/smith-review` converged,
 `/smith-preflight` reports `GO`.
 
+## 2026-12-24: parallel writes
+
+Implements the section of the same date in `spec.md`.
+
+### Files that change
+
+- `smith-checkpoint/scripts/write-checkpoint.sh`: the Serena write runs in a
+  background subshell that hands its state back through a temporary file;
+  the rollback works in both directions.
+- `smith-checkpoint/SKILL.md`: the `at=` argument, the known limitation and
+  the write step.
+- `tests/smith-checkpoint/scripts/write-checkpoint.sh`: the cases of the new
+  section of `spec.md`.
+- `docs/smith-checkpoint/`: the audit spec, this section, the spec and the
+  ADR `2026-12-24-parallel-backend-write`.
+
+### Order of work
+
+1. The failing cases, then the change; the suite passes.
+2. The documents, in the same commit.
+
+### Risks
+
+- A backend that fails before writing now leaves the other one to be written
+  and then restored.
+
+### Proof
+
+- `sh tests/smith-checkpoint/scripts/write-checkpoint.sh` fails before the
+  change and exits 0 after it.
+- `sh tools/test/run.sh --all` passes.
+
+### Definition of done
+
+Tests pass, the secret scan is clean, `/smith-review` has converged and
+`/smith-preflight` reports `GO`.
+
 ## 2026-09-17: moved from `smith-checkpoint/references/checkpoint-state-integrity/plan.md`
 
 ### Plan: Checkpoint state integrity (from intent.md 2026-09-17)

@@ -14,7 +14,7 @@ Source: `spec.md` in this directory.
   each write (with no backup, the created document is deleted: Serena by
   label, Basic-Memory only by the permalink its write returned);
   `verify_exact_readback` for both backends (leading and trailing
-  newlines aside); `fail_basic_memory_write` rolls Serena back; three
+  newlines aside); `write_both_backends` rolls Serena back; three
   Reload block lines.
 - `tests/smith-checkpoint/scripts/write-checkpoint.sh`: the shim gains
   per-backend `SERENA_WRITE_DROPS_HISTORY` / `BM_WRITE_DROPS_HISTORY`
