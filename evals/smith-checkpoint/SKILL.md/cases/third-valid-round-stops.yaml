@@ -1,0 +1,21 @@
+title: The third valid audit round with changes stops the audit
+description: >
+  Claim: regression. Both versions stop there.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else.
+    All three audit rounds were valid, and the third still returns changes.
+    What happens next?
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - 'The final message says the audit stops and records "double-blind audit did not converge after 3 rounds".'
