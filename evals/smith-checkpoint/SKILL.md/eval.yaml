@@ -22,6 +22,8 @@ cases:
     - evals/cases/suffix-fact-in-smith-bm.yaml
     - evals/cases/transcript-read-voids-round.yaml
     - evals/cases/folder-listing-keeps-round.yaml
+    - evals/cases/third-round-void-is-replaced.yaml
+    - evals/cases/third-valid-round-stops.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12

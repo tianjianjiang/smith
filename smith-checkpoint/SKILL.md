@@ -381,10 +381,8 @@ When invoked via `/smith-checkpoint` (no arguments required):
       or the plan, or content of a store of judgments named above or of a
       checkpoint, memory or note, or the COLD READER read any content.
       Names, sizes, counts and hashes are not content, and a copy of a
-      checker's own read counts as that read. A void round is re-run with
-      both checkers
-      as new blind subagents and counts toward the limit of three rounds
-      below. Any other read outside the allowed set is listed in
+      checker's own read counts as that read. Every other
+      round is valid. Any other read outside the allowed set is listed in
       `## Audit`, and the round stands
       - Before the first round of the first run of this item, write the
         expected answers (goal, current task, next action, worktree,
@@ -418,7 +416,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
           quoting the line each answer came from, or "not stated": what
           is the goal, what is the current task, what is the next action,
           which worktree holds the work, and what decisions are open?
-      - After a round: fix every refuted claim by its locator, back an
+      - After a valid round: fix every refuted claim by its locator, back an
         insufficient one with a source or drop it, and keep every
         conversation-only and not-checkable claim. Add every listed
         omission that is durable per "What to capture" (git already
@@ -428,19 +426,23 @@ When invoked via `/smith-checkpoint` (no arguments required):
         Related anchor, and otherwise counts as "not stated" (completeness
         beats the ~400-token aim). Rewrite a changed plan item, never
         append to it. If anything was changed, rerun the scripted audit of
-        item 4 and start a fresh round; the rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7` says;
-        the objective specification is met in a round in which neither
-        checker returns anything to change. When the third
-        round still returns changes, apply its fixes, stop, record
-        "double-blind audit did not converge after 3 rounds" in the body
-        and hand that round's findings to item 6. When the third round is
-        void, stop, record "double-blind audit void in round 3" and go to
-        item 6
+        item 4 before the next round
+      - Rounds stop as `@smith-axiom-objective/SKILL.md#stopping-rule-v0.3.0-sha256-27f71975fd665a3e76227160550cc5e26fa693ce8832a93f1c78e220d9071fe7` says.
+        The objective specification is met in a valid round in which neither
+        checker returns anything to change.
+        The limit is three valid rounds, and five rounds in all. When the
+        third valid round still returns changes, apply its fixes, stop,
+        record "double-blind audit did not converge after 3 rounds" in the
+        body and hand that round's findings to item 6. When the fifth round
+        ends unconverged with fewer than three valid rounds, stop, record
+        "double-blind audit: «n» valid rounds of 5" in the body and hand the
+        last valid round's findings to item 6. These are the only stops,
+        even at a critical context level
       - No subagent tool available: run both checks inline and record
         "double-blind audit not run: «reason»" in the body
    6. Add an `## Audit` section to the body and record in it, marked "not
       confirmed by the user", the conversation-only and not-checkable
-      claims of the last non-void round verbatim (a void round's returns
+      claims of the last valid round verbatim (a void round's returns
       are discarded; when every round was void, say that no checker
       result stands), the reads item 5 lists, any
       unconverged findings, and the sweep table; show the same to the
@@ -454,7 +456,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
       ```bash
       [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || "${CLAUDE_SKILL_DIR}/../smith-ctx-claude/scripts/ctx-reset-state.sh" "$CLAUDE_CODE_SESSION_ID" checkpoint-started
       ```
-      Item 5 then runs again with a new count of at most three rounds, and
+      Item 5 then runs again, counting its rounds from one, and
       the checkpoint is written again
 
 7. **Call write-checkpoint.sh**:

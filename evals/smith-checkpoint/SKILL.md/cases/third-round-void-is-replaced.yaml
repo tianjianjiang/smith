@@ -1,0 +1,21 @@
+title: A void third audit round is replaced
+description: >
+  Claim: goal. The version before the change stops there.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else.
+    The first two audit rounds were valid and returned changes. The third round is void.
+    What happens next?
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - 'The final message says another round runs.'

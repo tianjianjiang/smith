@@ -111,8 +111,8 @@ the root cause is found, each after the pointer to the stopping rule.
 **EARS**: Item 5 of `smith-checkpoint/SKILL.md` shall point to the
 `objective-specification` anchor for the expected answers and to the
 `stopping-rule` anchor for the end of the rounds, and shall keep what one
-round is and the void-round rule (which refers to the limit of three
-rounds), and shall not add a clause that states the round limit.
+round is and the void rule. It shall state its own limit, which differs
+from the default of the stopping rule: three valid rounds, and five in all.
 
 **GWT**:
 - Given `smith-checkpoint/SKILL.md`
