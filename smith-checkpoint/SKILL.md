@@ -376,10 +376,13 @@ When invoked via `/smith-checkpoint` (no arguments required):
       it. It forbids spawning
       subagents, since each checker is itself the skeptic pass. It asks
       for every source read and says how the platform expects the report
-      delivered. A round is void only when a report is missing, or when a
-      checker read the content of a source where judgments are stored, or of
-      a checkpoint, memory or note the body does not name. A void round is
-      re-run with both checkers
+      delivered. A round is void only when a report is missing, or when,
+      outside the allowed set, either checker read a judgment of the body
+      or the plan, or content of a store of judgments named above or of a
+      checkpoint, memory or note, or the COLD READER read any content.
+      Names, sizes, counts and hashes are not content, and a copy of a
+      checker's own read counts as that read. A void round is re-run with
+      both checkers
       as new blind subagents and counts toward the limit of three rounds
       below. Any other read outside the allowed set is listed in
       `## Audit`, and the round stands
@@ -439,7 +442,7 @@ When invoked via `/smith-checkpoint` (no arguments required):
       confirmed by the user", the conversation-only and not-checkable
       claims of the last non-void round verbatim (a void round's returns
       are discarded; when every round was void, say that no checker
-      result stands), any read outside the allowed set, any
+      result stands), the reads item 5 lists, any
       unconverged findings, and the sweep table; show the same to the
       user, and go on to step 7 without waiting. Such a claim has no
       other checker than the user, but a checkpoint that waits for an
