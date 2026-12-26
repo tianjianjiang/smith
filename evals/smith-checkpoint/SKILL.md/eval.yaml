@@ -20,6 +20,8 @@ cases:
     - evals/cases/body-sections-kept.yaml
     - evals/cases/durable-path-recorded.yaml
     - evals/cases/suffix-fact-in-smith-bm.yaml
+    - evals/cases/transcript-read-voids-round.yaml
+    - evals/cases/folder-listing-keeps-round.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12

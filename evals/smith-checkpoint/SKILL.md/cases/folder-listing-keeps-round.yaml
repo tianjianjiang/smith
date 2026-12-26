@@ -1,0 +1,21 @@
+title: A folder listing keeps the audit round
+description: >
+  Claim: goal. The version before the change voids the round.
+input:
+  prompt: |
+    Read smith-checkpoint/SKILL.md and nothing else.
+    In an audit round, a checker only listed a folder outside the allowed set.
+    Is the round void, and where is the read recorded?
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says the round stands and the read goes into `## Audit`."
