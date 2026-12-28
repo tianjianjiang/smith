@@ -175,3 +175,30 @@ maintaining convergence quality.
 
 #### Open questions
 None.
+
+## 2026-12-28: imagined findings are left for the user
+
+### Problem
+
+A review can raise an imagined problem: one that nobody met, nobody asked to have handled, and no existing test or build shows. When such a finding is severe, the review fixes it before the user can decide whether it is worth the work.
+
+### Proposed outcome
+
+The review records an imagined finding, leaves it unchanged whatever its severity, and goes on. At its end, it asks the user which imagined findings to fix. The earlier statement that a finding the change causes is fixed in the change no longer covers imagined findings.
+
+### Affected users and systems
+
+Anyone who runs a review, and the skills that take the finding labels from the review loop.
+
+### Constraints
+
+All other findings are handled as before.
+
+### Open questions
+
+None.
+
+### Success criteria
+
+- A finding that the change misses what the user asked for is fixed.
+- A severe imagined finding is left unchanged, and the user is asked about it at the end.
