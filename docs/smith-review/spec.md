@@ -328,11 +328,11 @@ FR3 names its own location, the paragraph after Step 2 of `smith-review/SKILL.md
 
 ## 2026-12-28: imagined findings are left for the user
 
-An imagined finding is one that nobody met, nobody asked to have handled, and no existing test or build shows. `§caused-finding` and `§review-parts-kept` now cover only findings that are not imagined. The comparisons with `origin/main` in `§unchanged-steps` and `§review-parts-kept` checked earlier changes only.
+An imagined finding is one that nobody met, nobody asked to have handled, and no existing test or build shows. The shared definition of done and the change's own criteria count as asked for. `§caused-finding` and `§review-parts-kept` now cover only findings that are not imagined. The comparisons with `origin/main` in `§unchanged-steps` and `§review-parts-kept` checked earlier changes only.
 
 ### §imagined-left
 
-**EARS**: When a finding is imagined, `smith-review/SKILL.md` shall have it labelled Imagined before any other label, recorded and left unchanged whatever its severity, and counted as closed, and the review shall go on.
+**EARS**: When a finding is imagined, `smith-review/SKILL.md` shall have it labelled only Imagined, recorded and left unchanged whatever its severity, and counted as closed, and the review shall go on.
 
 **GWT**:
 - Given a severe imagined finding and a finding that the change misses what the user asked for
