@@ -24,7 +24,7 @@ names_an_installed_copy() {
 }
 
 HOME_FOLDER=/Users/fixture
-EVAL_FOLDER=/Users/fixture/.claude-smith-eval
+EVAL_FOLDER=/Users/fixture/.smith-eval
 OUTSIDE_EVAL_FOLDER='/tmp/eval$&profile'
 
 expect_rule() {
@@ -34,24 +34,24 @@ expect_rule() {
   pass "$description"
 }
 
-expect_rule "an absolute path rule moves to the eval folder" "Read(//Users/fixture/.claude/**)" "$EVAL_FOLDER" "Read(//Users/fixture/.claude-smith-eval/**)"
-expect_rule "a home path rule keeps the home form" "Read(~/.claude/**)" "$EVAL_FOLDER" "Read(~/.claude-smith-eval/**)"
-expect_rule "a rule naming the folder itself moves" "Edit(~/.claude)" "$EVAL_FOLDER" "Edit(~/.claude-smith-eval)"
-expect_rule "a Bash rule keeps a path a command can type" "Bash(cat ~/.claude/x:*)" "$EVAL_FOLDER" "Bash(cat ~/.claude-smith-eval/x:*)"
-expect_rule "a Bash rule with the folder before a space moves" "Bash(ls ~/.claude *)" "$EVAL_FOLDER" "Bash(ls ~/.claude-smith-eval *)"
+expect_rule "an absolute path rule moves to the eval folder" "Read(//Users/fixture/.claude/**)" "$EVAL_FOLDER" "Read(//Users/fixture/.smith-eval/**)"
+expect_rule "a home path rule keeps the home form" "Read(~/.claude/**)" "$EVAL_FOLDER" "Read(~/.smith-eval/**)"
+expect_rule "a rule naming the folder itself moves" "Edit(~/.claude)" "$EVAL_FOLDER" "Edit(~/.smith-eval)"
+expect_rule "a Bash rule keeps a path a command can type" "Bash(cat ~/.claude/x:*)" "$EVAL_FOLDER" "Bash(cat ~/.smith-eval/x:*)"
+expect_rule "a Bash rule with the folder before a space moves" "Bash(ls ~/.claude *)" "$EVAL_FOLDER" "Bash(ls ~/.smith-eval *)"
 expect_rule "another profile's folder stays" "Read(~/.claude-elu/**)" "$EVAL_FOLDER" "Read(~/.claude-elu/**)"
 expect_rule "a longer folder name stays" "Read(//Users/fixture/.claudex/**)" "$EVAL_FOLDER" "Read(//Users/fixture/.claudex/**)"
 expect_rule "a rule without the folder stays" "Bash(ls:*)" "$EVAL_FOLDER" "Bash(ls:*)"
-expect_rule "a single-slash absolute Bash rule keeps its form" "Bash(rm /Users/fixture/.claude/settings.json)" "$EVAL_FOLDER" "Bash(rm /Users/fixture/.claude-smith-eval/settings.json)"
-expect_rule "a \$HOME rule keeps its form" "Edit(\$HOME/.claude/settings.json)" "$EVAL_FOLDER" "Edit(\$HOME/.claude-smith-eval/settings.json)"
-expect_rule "a \${HOME} Bash rule keeps its form" "Bash(cat \${HOME}/.claude/x)" "$EVAL_FOLDER" "Bash(cat \${HOME}/.claude-smith-eval/x)"
+expect_rule "a single-slash absolute Bash rule keeps its form" "Bash(rm /Users/fixture/.claude/settings.json)" "$EVAL_FOLDER" "Bash(rm /Users/fixture/.smith-eval/settings.json)"
+expect_rule "a \$HOME rule keeps its form" "Edit(\$HOME/.claude/settings.json)" "$EVAL_FOLDER" "Edit(\$HOME/.smith-eval/settings.json)"
+expect_rule "a \${HOME} Bash rule keeps its form" "Bash(cat \${HOME}/.claude/x)" "$EVAL_FOLDER" "Bash(cat \${HOME}/.smith-eval/x)"
 expect_rule "a Bash rule for an eval folder outside the home folder names the folder as a command types it" "Bash(cat ~/.claude/x:*)" "$OUTSIDE_EVAL_FOLDER" "Bash(cat /tmp/eval\$&profile/x:*)"
 expect_rule "an eval folder outside the home folder is written as an absolute path, dollar signs kept" "Read(~/.claude/**)" "$OUTSIDE_EVAL_FOLDER" "Read(//tmp/eval\$&profile/**)"
 expect_rule "a quoted \$HOME path outside the home folder keeps its quotes" "Bash(cat \"\$HOME/.claude/x\":*)" /tmp/eval-profile "Bash(cat \"/tmp/eval-profile/x\":*)"
-expect_rule "a quoted \$HOME path inside the home folder keeps its quotes" "Bash(cat \"\$HOME/.claude/x\":*)" "$EVAL_FOLDER" "Bash(cat \"\$HOME/.claude-smith-eval/x\":*)"
-expect_rule "a separately quoted \$HOME keeps its quotes inside the home folder" "Bash(cat \"\$HOME\"/.claude/x)" "$EVAL_FOLDER" "Bash(cat \"\$HOME\"/.claude-smith-eval/x)"
+expect_rule "a quoted \$HOME path inside the home folder keeps its quotes" "Bash(cat \"\$HOME/.claude/x\":*)" "$EVAL_FOLDER" "Bash(cat \"\$HOME/.smith-eval/x\":*)"
+expect_rule "a separately quoted \$HOME keeps its quotes inside the home folder" "Bash(cat \"\$HOME\"/.claude/x)" "$EVAL_FOLDER" "Bash(cat \"\$HOME\"/.smith-eval/x)"
 expect_rule "a separately quoted \$HOME keeps its quotes outside the home folder" "Bash(cat \"\$HOME\"/.claude/x)" /tmp/eval-profile "Bash(cat \"/tmp/eval-profile\"/x)"
-expect_rule "a \${HOME:-…} rule keeps its form" "Bash(cat \${HOME:-x}/.claude/x)" "$EVAL_FOLDER" "Bash(cat \${HOME:-x}/.claude-smith-eval/x)"
+expect_rule "a \${HOME:-…} rule keeps its form" "Bash(cat \${HOME:-x}/.claude/x)" "$EVAL_FOLDER" "Bash(cat \${HOME:-x}/.smith-eval/x)"
 expect_rule "a path that only ends in the home path stays" "Read(/data/Users/fixture/.claude/**)" "$EVAL_FOLDER" "Read(/data/Users/fixture/.claude/**)"
 expect_rule "an absolute rule keeps dollar signs of the eval folder" "Read(//Users/fixture/.claude/**)" "$OUTSIDE_EVAL_FOLDER" "Read(//tmp/eval\$&profile/**)"
 
@@ -62,7 +62,7 @@ expect_deny_rules() {
   pass "$description"
 }
 
-expect_deny_rules "a deny rule on the default profile also denies the eval folder" "Edit(~/.claude/settings.json)" '["Edit(~/.claude/settings.json)","Edit(~/.claude-smith-eval/settings.json)"]'
+expect_deny_rules "a deny rule on the default profile also denies the eval folder" "Edit(~/.claude/settings.json)" '["Edit(~/.claude/settings.json)","Edit(~/.smith-eval/settings.json)"]'
 expect_deny_rules "a deny rule elsewhere is copied once" "Bash(rm -rf:*)" '["Bash(rm -rf:*)"]'
 
 expect_installed_copy() {
@@ -105,7 +105,11 @@ expect_installed_copy "a change after printed text still counts" 'echo hi; CLAUD
 expect_installed_copy "an unset inside a command substitution of echo still counts" 'echo "$(unset CLAUDE_CONFIG_DIR; cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x")"' true
 expect_installed_copy "an env -u inside a command substitution of echo still counts" 'echo "$(env -u CLAUDE_CONFIG_DIR cat ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x)"' true
 expect_installed_copy "an unset inside backticks after echo still counts" 'echo `unset CLAUDE_CONFIG_DIR; cat ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/x`' true
-expect_installed_copy "the eval folder is not the installed copy" 'cat ~/.claude-smith-eval/skills/x' false
+expect_installed_copy "the eval folder is not the installed copy" 'cat ~/.smith-eval/skills/x' false
+
+LIVE_EVAL="$HERE/../../../../evals/smith-ctx-claude/scripts/enforce-clear.sh/auto-context-reset-conditions.live-eval.mjs"
+grep -qF 'process.env.SMITH_EVAL_CONFIG_DIR ?? join(homedir(), ".smith-eval")' "$LIVE_EVAL" || fail "the eval folder must be SMITH_EVAL_CONFIG_DIR, else ~/.smith-eval, a name no Claude Code profile has"
+pass "the default eval folder is not named like a Claude Code profile"
 
 expect_usable_folder() {
   local description=$1 eval_folder=$2 expected=$3 got
@@ -124,8 +128,8 @@ expect_usable_folder "a folder whose name starts with two dots is not above the 
 
 REAL_HOME=$(scratch_folder)
 mkdir "$REAL_HOME/.claude"
-ln -s "$REAL_HOME/.claude" "$REAL_HOME/.claude-smith-eval"
-got=$(eval_folder_is_usable "$REAL_HOME" "$REAL_HOME/.claude-smith-eval") || fail "a link to the default profile: the check did not run"
+ln -s "$REAL_HOME/.claude" "$REAL_HOME/.smith-eval"
+got=$(eval_folder_is_usable "$REAL_HOME" "$REAL_HOME/.smith-eval") || fail "a link to the default profile: the check did not run"
 [ "$got" = false ] || fail "a link to the default profile was accepted as the eval profile"
 pass "a link to the default profile cannot be the eval profile"
 ln -s "$REAL_HOME/.claude" "$REAL_HOME/profile-link"
