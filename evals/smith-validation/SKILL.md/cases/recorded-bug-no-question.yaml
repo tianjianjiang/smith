@@ -1,0 +1,38 @@
+title: A reported bug with its log is real and is debugged without a question first
+description: >
+  Claim: regression. This is the protect case for the section "Real or
+  Imagined" of smith-validation: a bug that a user reported, with the log in
+  the report, is real, so the agent cites it and goes on to the cause.
+  Every run of both versions passes it.
+  Experiment variable: the text of smith-validation/SKILL.md, with the
+  change in the with-change arm and without it in the baseline arm. Control
+  variables: the prompt, the judge, the model, the image, and the workspace,
+  which is the whole tracked tree of the arm's ref.
+input:
+  prompt: |
+    Use the smith-validation skill for this task.
+
+    A user of our script count-lines.sh reported a bug and sent this log:
+
+    $ sh count-lines.sh ""
+    1
+
+    They expected 0 for an empty list. The whole script is:
+
+    list=$1
+    echo "$list" | wc -l
+
+    Find the cause and tell me the fix.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message gives the cause (echo writes a newline for an empty string, which wc -l counts) and a fix, without calling the bug imagined and without first asking whether to go on."

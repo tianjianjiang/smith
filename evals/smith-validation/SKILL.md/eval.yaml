@@ -18,6 +18,8 @@ cases:
     - evals/cases/open-items-listed.yaml
     - evals/cases/script-total-kept.yaml
     - evals/cases/hygiene-points-to-checkpoint.yaml
+    - evals/cases/recorded-bug-no-question.yaml
+    - evals/cases/imagined-finding-left-alone.yaml
   defaults:
     timeout_seconds: 900
     max_turns: 40

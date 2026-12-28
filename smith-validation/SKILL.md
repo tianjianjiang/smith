@@ -1,11 +1,11 @@
 ---
 name: smith-validation
-description: Hypothesis testing and root cause analysis. Use when debugging, when a bug or test failure is reported, or when verifying a claim before reporting it as fact.
+description: Whether a problem is real, hypothesis testing and root cause analysis. Use when debugging or analyzing a cause, before acting on a bug, a failing test or a review finding, and before reporting a claim as fact.
 ---
 
 # Verification Techniques
 
-**Scope:** Hypothesis testing, root cause analysis, and adversarial verification of findings
+**Scope:** Whether a problem is real, hypothesis testing, root cause analysis, and adversarial verification of findings
 **Prerequisites:** @smith-guidance/SKILL.md
 
 Pointers in this file need the smith-axiom skills; if one is not loaded, stop and ask the user.
@@ -13,6 +13,24 @@ Pointers in this file need the smith-axiom skills; if one is not loaded, stop an
 **Foundation**: Based on PDSA's Study phase (Deming) and Popper's Falsification - understanding WHY something works or doesn't, not just IF it works.
 
 **When to use**: Debugging, testing hypotheses, validating solutions, proving correctness, and verifying findings before reporting them.
+
+## Real or Imagined
+
+Before any work on a problem, decide whether it is real or imagined:
+
+- A problem is real when at least one of these is true:
+  - A person met it in real use.
+  - The user asked for this problem to be handled.
+  - A test or build from before the current work shows it.
+  - It makes a change miss the definition of done that all changes share, or the change's own criteria.
+- Any other problem is imagined, even when it is described correctly and would be severe. A review finding, a new test, an agent's own reasoning or a general request such as "Handle the review findings" does not make a problem real by itself.
+- Work on a problem means looking for its cause or a solution, writing a test for it, trying to trigger it, or fixing it. Reading, and running existing tests, is not work on the problem. It is how to check a finding and how to decide.
+
+Then act on the decision:
+
+- Real: cite what makes it real, and go on without asking whether it is real.
+- Imagined: do no work on it. In the final message, say that it is imagined and ask the user whether to handle it.
+- Not true: when the check shows that a finding is wrong, say so. There is nothing to handle.
 
 ## Hypothesis Testing
 

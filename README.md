@@ -123,7 +123,7 @@ Show that it works.
 | Skill | What it is | Activates when |
 |---|---|---|
 | [`smith-tests`](smith-tests/SKILL.md) | Testing standards and test-driven development | Writing or running tests, fixing a bug test first, or arranging test files |
-| [`smith-validation`](smith-validation/SKILL.md) | Hypothesis testing and root cause analysis | Debugging, a reported bug or failing test, or checking a claim before stating it as fact |
+| [`smith-validation`](smith-validation/SKILL.md) | Whether a problem is real, hypothesis testing and root cause analysis | Debugging or analyzing a cause, before acting on a bug, a failing test or a review finding, or before stating a claim as fact |
 | [`smith-playwright`](smith-playwright/SKILL.md) | Playwright testing patterns | Running Playwright tests, or analysing their failures, screenshots and reports |
 | [`smith-mcp-browser`](smith-mcp-browser/SKILL.md) | Reliable use of browser MCP servers | Before any browser MCP call, choosing the browser, a failed launch, or a site that needs a login |
 | [`smith-maintainability`](smith-maintainability/SKILL.md) | Shared rules for maintainability signals that a script can compute | Choosing, placing or reading a code-quality signal, or setting a quality bar |

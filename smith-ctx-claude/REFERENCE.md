@@ -438,7 +438,7 @@ frontmatter / triggers).
 <skill name="smith-analysis" description="Problem decomposition, Polya method">`@smith-analysis/SKILL.md`</skill>
 <skill name="smith-clarity" description="Cognitive traps, logic fallacies">`@smith-clarity/SKILL.md`</skill>
 <skill name="smith-design" description="SOLID principles, architecture">`@smith-design/SKILL.md`</skill>
-<skill name="smith-validation" description="Hypothesis testing, adversarial verification of findings, debugging">`@smith-validation/SKILL.md`</skill>
+<skill name="smith-validation" description="Whether a problem is real, hypothesis testing, adversarial verification of findings, debugging">`@smith-validation/SKILL.md`</skill>
 <skill name="smith-postmortem" description="Incident postmortem methodology">`@smith-postmortem/SKILL.md`</skill>
 <skill name="smith-dialectic" description="Socratic plan interview against project docs and code">`@smith-dialectic/SKILL.md`</skill>
 
@@ -599,7 +599,7 @@ documentation and trigger design.
 
 **smith-subagents**: Subagent spawning and return discipline. Use when about to spawn a subagent, delegate an investigation, or act on a subagent's report.
 
-**smith-validation**: Hypothesis testing and root cause analysis. Use when debugging, when a bug or test failure is reported, or when verifying a claim before reporting it as fact.
+**smith-validation**: Whether a problem is real, hypothesis testing and root cause analysis. Use when debugging or analyzing a cause, before acting on a bug, a failing test or a review finding, and before reporting a claim as fact.
 
 **smith-automation**: Claude Code scheduling primitives (/loop, cron, ScheduleWakeup, Monitor, /schedule). Use when setting up a recurring or scheduled task, polling, or a reminder.
 
