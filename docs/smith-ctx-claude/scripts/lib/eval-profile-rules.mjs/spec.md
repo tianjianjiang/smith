@@ -73,7 +73,7 @@ folder it shall answer `true`.
 **GWT**:
 - Given the home folder `/Users/fixture` and the folder `/Users/fixture/.claude`
 - When `evalConfigFolderIsUsable` runs on them
-- Then it answers `false`, and it answers `true` for `/Users/fixture/.claude-smith-eval`
+- Then it answers `false`, and it answers `true` for `/Users/fixture/.smith-eval`
 
 The cases of `tests/smith-ctx-claude/scripts/lib/eval-profile-rules.sh` that
 carry it: "the home folder cannot be the eval profile", "a folder above the home
