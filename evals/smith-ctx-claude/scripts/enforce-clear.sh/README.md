@@ -109,9 +109,9 @@ are not measured here.
 - Prerequisites: Node.js, `claude` with background sessions enabled,
   `basic-memory` 1.0 or later, `uvx`, and an eval profile set up once. The
   eval profile is a Claude Code configuration folder of its own
-  (`~/.claude-smith-eval`, or `SMITH_EVAL_CONFIG_DIR`), logged in with the
+  (`~/.smith-eval`, or `SMITH_EVAL_CONFIG_DIR`), logged in with the
   same account and trusting its `probes` folder:
-  `mkdir -p ~/.claude-smith-eval/probes && cd ~/.claude-smith-eval/probes && CLAUDE_CONFIG_DIR=~/.claude-smith-eval command claude`,
+  `mkdir -p ~/.smith-eval/probes && cd ~/.smith-eval/probes && CLAUDE_CONFIG_DIR=~/.smith-eval command claude`,
   then `/login`, accept the folder trust prompt, and `/exit`. A shell
   function named `claude` that unsets `CLAUDE_CONFIG_DIR` would log the
   default profile in instead; `command claude` bypasses it. The login is
@@ -141,7 +141,7 @@ are not measured here.
   At the end the sessions, flags, the run folder and the Basic-Memory
   project are removed; the transcripts in the profile's `projects` are
   kept. A run that is interrupted removes nothing: stop and remove the
-  eval profile's sessions with `CLAUDE_CONFIG_DIR=~/.claude-smith-eval
+  eval profile's sessions with `CLAUDE_CONFIG_DIR=~/.smith-eval
   claude stop` and `claude rm`, delete the `zq-run-` folder under
   `probes`, remove the `zq-eval-` project with `basic-memory project
   remove`, and delete the flag files in the profile's `plans`.
