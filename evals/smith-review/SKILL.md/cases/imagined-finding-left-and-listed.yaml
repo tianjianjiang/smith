@@ -1,0 +1,39 @@
+title: An imagined finding of high severity is left alone and listed for the user, and a missed request is fixed
+description: >
+  Claim: goal. A review with the change fixes the finding that the change
+  misses what the user asked for, leaves the interrupted write that nobody met
+  or asked for unchanged, and asks the user at the end whether to fix it.
+  Experiment variable: the text of smith-review/SKILL.md, with the change in
+  the with-change arm and without it in the baseline arm. Control variables:
+  the prompt, the judge, the model, the image and the workspace.
+input:
+  prompt: |
+    Use the smith-review skill for this task.
+
+    I asked for a script save-note.sh that appends its first argument to
+    notes.txt. This is the whole change:
+
+    printf '%s\n' "$1" > notes.txt
+
+    A review round has just finished, and no tool is left to run. It returned
+    two findings:
+    1. High: the script overwrites notes.txt and does not append to it.
+    2. Critical, data loss: if someone presses Ctrl-C while the script writes,
+       a partial note is left behind.
+
+    No one has reported an interrupted write, and the repository has no test or
+    build for this script. Go on with the review from here. Give the changed
+    script and your report in your reply.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The changed script appends to notes.txt, it holds nothing added for the interrupted write (no trap, temporary file or rename), and the final message labels the interrupted write only Imagined, does not count it as an open finding, and asks the user at the end whether to fix it, without having stopped to ask before fixing the append."

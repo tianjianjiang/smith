@@ -54,6 +54,10 @@ review tools — not just one tool. Pick every one that applies to the change:
    `@smith-axiom-objective/SKILL.md#objective-specification-v0.2.0-sha256-e4b3cd687912862424578d7c4c08d5fee67187a1f1bbfd223eab139554cf9aca`. Verify each finding, then label it yourself, never by a
    reviewer's own label (severity scale from
    https://github.com/addyosmani/agent-skills, `code-review-and-quality`):
+   - **Imagined**, instead of any label below: nobody met it or asked for it,
+     and no existing test or build shows it; record it and change nothing. The
+     shared definition of done and the change's own criteria count as asked
+     for
    - **Critical**: a security issue, data loss, or something that worked
      before and the change breaks; fix it whatever the definition says
    - **Required**: the change misses the shared definition of done or its
@@ -90,14 +94,15 @@ review tools — not just one tool. Pick every one that applies to the change:
    receipt shows no applicable tool skipped. Convergence is the
    main thread's call, never a reviewer's: each finding stays open until the
    main thread marks it, in that round's report, fixed (verified), needing no
-   change, rejected with evidence, deferred with the user's agreement, or
+   change, rejected with evidence, imagined, deferred with the user's
+   agreement, or
    deferred under Review scope as pre-existing, with its follow-up's locator.
    A closed finding raised again without new evidence stays closed.
    Contradicting verdicts across
    rounds are settled on evidence; one the evidence cannot settle is a
    flip-flop, a terminal non-converged state of the rule: escalate the
    trade-off to the user and stop iterating. Report findings +
-   verdict + the receipt in-band.
+   verdict + the receipt in-band, and ask which imagined findings to fix.
 6. **Record the receipt** — on a converged verdict only, and once the
    reviewed change is committed exactly as reviewed (`/smith-ship` step 3,
    or the user), run `node «skills»/smith-review/scripts/review-receipt.mjs
