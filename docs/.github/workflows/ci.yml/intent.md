@@ -85,3 +85,35 @@ None.
   request, so no such push is needed
   ([2026-12-22-dependabot-relock](adr/2026-12-22-dependabot-relock.md)).
 - Pinning actions in the workflow file by hash. The lockfile is the pin.
+
+## 2026-12-24: pi for the loader checks
+
+### Problem
+
+The runner had no pi, so CI skipped the loader checks
+([2026-12-24-pi-install](adr/2026-12-24-pi-install.md)). An extension that fails
+to load stops every normal start of pi.
+
+### Proposed outcome
+
+The job `check` loads each pi extension with the loader of a locked version of
+pi, and fails when pi is missing.
+
+### Affected users and systems
+
+`.github/workflows/ci.yml` (job `check`), `.github/pi/`,
+`.github/dependabot.yml`, `tools/test/helpers/pi-loader.sh`, and everyone whose
+pull request runs CI.
+
+### Constraints
+
+The install runs no dependency lifecycle script
+([2026-12-24-pi-install](adr/2026-12-24-pi-install.md)).
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- How a person installs pi on their own machine.
