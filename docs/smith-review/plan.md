@@ -111,3 +111,12 @@ See `docs/smith-review-claude/plan.md`.
 
 - `sh tests/smith-review/scripts/review-receipt.sh` prints `PASS: review-receipt`.
 - `git grep -n "/code-review\|pr-review-toolkit\|coderabbit" -- smith-review/SKILL.md` prints nothing.
+
+## Imagined findings are left for the user (2026-12-29)
+
+### Proof
+
+- `§imagined-left` and `§imagined-asked`: the behaviour case `imagined-finding-left-and-listed` under `evals/smith-review/SKILL.md/`. Its review has two findings: the change misses the user's request, and a severe problem is only imagined. The case passes when the review fixes the first without asking, labels the second only Imagined, leaves it unchanged and not open, and asks about it at the end.
+- The case does not judge one line of `smith-review/SKILL.md`, which is checked by reading: the shared definition of done and the change's own criteria count as asked for.
+- Without a paid run, skillEd validates the skill and the case, and its dry run lists the case.
+- Outstanding: the paid run of the case, with and without the change to the skill. Until then the behaviour is not proven.
