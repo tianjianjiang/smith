@@ -16,6 +16,7 @@ engine:
 cases:
   files:
     - evals/cases/receipt-names-harness-tools.yaml
+    - evals/cases/imagined-finding-left-and-listed.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12
