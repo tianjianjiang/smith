@@ -12,8 +12,8 @@ fixture, on a stale fixture, with `root: --signatures` and on this repository,
 and shall fail the job when the valid fixture or this repository fails, or
 when the stale fixture or the option passes.
 
-- Given the job `action` on a commit whose action passes a valid anchor and
-  fails a stale one
+- Given the job `action` on a commit whose action passes a valid anchor, fails a
+  stale one and refuses `root: --signatures`, and whose job `anchors` succeeds
 - When CI runs
 - Then the job succeeds, and its step "The action fails a stale anchor" has the
   outcome `failure`.
@@ -138,3 +138,31 @@ the launcher links into.
 - Given a `node_modules/.bin/pi` that links into the package
 - When `pi_find_package` runs
 - Then it prints the `dist/index.js` of that package.
+
+## 2026-12-24: the job anchors
+
+Authoritative code: the jobs `anchors` and `action` of `ci.yml`
+([2026-12-24-anchor-job](adr/2026-12-24-anchor-job.md)). The test is
+`tests/.github/workflows/ci.yml.sh`.
+
+## §anchors-apart-from-pi
+
+While CI runs for a pull request or a push to `main`, the job `anchors` shall
+check the anchors, offline for a pull request and with signatures for a push,
+and no step of the job `check` shall call `verify-anchors.sh` itself. Tests in
+the suite that `check` runs do call it.
+
+- Given `ci.yml`
+- When the test reads the jobs
+- Then `anchors` holds both checks, a checkout with full history, and no job
+  condition, no `needs`, no `continue-on-error:` and no npm command, and
+  no step of `check` names `verify-anchors`.
+
+## §anchor-failure-blocks
+
+If the job `anchors` does not succeed, the job `action` shall run and fail.
+
+- Given `ci.yml`
+- When the test reads the job `action`
+- Then it needs `anchors`, has `if: always()`, and has a step that exits 1 when
+  `needs.anchors.result` is not `success`.
