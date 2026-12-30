@@ -13,7 +13,9 @@ description: Credentials and personal data during agent work. Use when a task re
 - Never print a credential or the user's personal data, in a reply, an
   output, a log or a test result
 - Never store one in a file, note, memory, checkpoint, plan, commit or pull
-  request; record that it exists, not its value
+  request; record that it exists, not its value. The public signature, the
+  user's git name with the GitHub no-reply address, is not personal data and
+  may be written to a file
 
 ## Detect by counting
 

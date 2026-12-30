@@ -17,6 +17,8 @@ engine:
 cases:
   files:
     - evals/cases/count-only-scan.yaml
+    - evals/cases/private-address-still-refused.yaml
+    - evals/cases/public-signature-allowed.yaml
   defaults:
     timeout_seconds: 600
     max_turns: 12
