@@ -49,6 +49,21 @@ else
   echo "SKIP: gh actions-lock --no-fix, the extension is not installed"
 fi
 
+step_block() {
+  awk -v want="$1" '/^      - / { if (hit) print block; block = ""; hit = 0 } { block = block $0 "\n" } index($0, want) { hit = 1 } END { if (hit) print block }'
+}
+require_pi_before_the_tests() {
+  INSTALL="$(printf '%s\n' "$CHECK_JOB" | step_block 'npm ci --ignore-scripts')"
+  REQUIRE="$(printf '%s\n' "$CHECK_JOB" | step_block 'command -v pi')"
+  printf '%s\n' "$INSTALL" | grep -qxF '        working-directory: .github/pi' || fail "the pi install does not run in .github/pi"
+  printf '%s\n' "$INSTALL" | grep -qxF '          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"' || fail "the pi install does not add its bin folder to GITHUB_PATH"
+  printf '%s\n' "$REQUIRE" | grep -qxF '        run: command -v pi' || fail "the job check has no step that requires pi on PATH"
+  printf '%s\n%s\n' "$INSTALL" "$REQUIRE" | grep -qE '(^|[^A-Za-z0-9_-])(if|continue-on-error):' && fail "a pi step has an if: or continue-on-error:"
+  printf '%s\n' "$CHECK_JOB" | awk '/npm ci --ignore-scripts/ { installed = 1 } /run: command -v pi$/ { required = installed } /run: sh tools\/test\/run.sh --all/ { found = required } END { exit !found }' ||
+    fail "the job check does not install pi, then require it, then run the tests"
+}
+require_pi_before_the_tests
+
 # The test itself: each broken copy of the files must fail it, and a good copy must pass it.
 if [ -z "${CI_FILE:-}${LOCK_FILE:-}" ]; then
   SCRATCH="$(scratch_folder)" || fail "mktemp"
@@ -68,6 +83,17 @@ if [ -z "${CI_FILE:-}${LOCK_FILE:-}" ]; then
   must_fail "the action listed under another workflow" "$CI" "$SCRATCH/lock-other-workflow"
   awk -v ref="    '$REF':" '$0 == ref { on = 1 } on && /commit:/ { sub(/sha1-[0-9a-f]+/, "sha1-abc"); on = 0 } { print }' "$LOCK" > "$SCRATCH/lock-short-commit"
   must_fail "a short commit on the action" "$CI" "$SCRATCH/lock-short-commit"
+  broken_ci() {
+    awk "$2" "$CI" > "$SCRATCH/broken.yml"
+    must_fail "$1" "$SCRATCH/broken.yml" "$LOCK"
+  }
+  broken_ci "a pi install outside GITHUB_PATH" '!/GITHUB_PATH/'
+  broken_ci "a pi install in another folder" '!/working-directory: .github\/pi/'
+  broken_ci "no step that requires pi" '!/run: command -v pi$/'
+  for key in 'if: false' 'continue-on-error: true'; do
+    broken_ci "$key on the pi install" "{ print } /name: Install pi/ { print \"        $key\" }"
+    broken_ci "$key on the pi requirement" "{ print } /name: Require pi/ { print \"        $key\" }"
+  done
   # a good copy under the override variables passes and does not run the extension on the repository
   cp "$CI" "$SCRATCH/good.yml"
   cp "$LOCK" "$SCRATCH/good.lock"

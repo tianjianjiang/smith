@@ -134,7 +134,8 @@ each extension of this skill (`tests/smith-ctx-pi/scripts/`) loads it with pi's
 own loader (`discoverAndLoadExtensions`, with a scratch folder as the agent
 folder, through `tools/test/helpers/pi-loader.sh`) and fails when pi does not
 load it or it registers no handler of its event; the check is skipped only when no
-`pi` is on `PATH`, as in the CI of this repository. It resolves the package of
+`pi` is on `PATH`, and the CI of this repository installs pi from `.github/pi/`
+and requires it. The helper resolves the package of a plain npm install or of
 pi's managed install layout (`install/current-version` next to the launcher);
 when pi is on `PATH` and that package is not found, the test fails with
 "layout not supported" instead of skipping. After a pi upgrade, run the tests

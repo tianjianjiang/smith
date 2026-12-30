@@ -19,6 +19,13 @@ jobs:
           persist-credentials: false
       - name: Check the actions lockfile
         uses: github/gh-actions-lock@verify/v0.5.1
+      - name: Install pi for the loader checks
+        working-directory: .github/pi
+        run: |
+          npm ci --ignore-scripts
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Require pi for the loader checks
+        run: command -v pi
       - name: Run every test
         run: sh tools/test/run.sh --all
       - name: Check anchors offline
