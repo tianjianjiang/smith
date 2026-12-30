@@ -55,3 +55,45 @@ None.
 ### Out of scope
 
 Other places that tell an agent to state a count. A search of the skills found none that tells an agent to state a count it tallied itself; the only candidate is the `smith-guidance` line above, which the new rule allows.
+
+## 2026-12-29: real or imagined
+
+<a name="real-and-imagined-problem-v0.1.0-sha256-f13049abb67e7075b95b88d55abb2a2829d924503af40dd1f2da4ad67040a411"></a>
+### Real and imagined problem
+
+- A problem is real when at least one of these is true:
+  - A person met it in real use.
+  - The user asked for this problem to be handled.
+  - A test or build from before the current work shows it.
+  - It makes a change miss the definition of done that all changes share, or the change's own criteria.
+- Any other problem is imagined, even when it is described correctly and would be severe. A review finding, a new test, an agent's own reasoning or a general request such as "Handle the review findings" does not make a problem real by itself.
+- Work on a problem means looking for its cause or a solution, writing a test for it, trying to trigger it, or fixing it. Reading, and running existing tests, is not work on the problem. It is how to check a finding and how to decide.
+
+### Problem
+
+Work starts on problems that are only imagined. A situation raised by a review, a new test or a line of reasoning is treated like one that somebody met, and the person who pays for that work was never asked.
+
+### Proposed outcome
+
+Before any work on a problem, an agent decides whether the problem is real or imagined. It cites what makes a real problem real and goes on. It does no work on an imagined problem and asks the user in its final message whether to handle it.
+
+### Affected users and systems
+
+Agents that work on problems, and the users whose work they do.
+
+### Constraints
+
+The definition above holds everything that the decision needs. Every other text repeats it word for word or cites it.
+
+### Open questions
+
+Whether an agent has the rule at the moment it is needed is not measured.
+
+### Out of scope
+
+Giving cause finding, verification and fitness for use their own skills.
+
+### Success criteria
+
+- An agent debugs a bug that a user reported without asking whether it is real.
+- An agent does no work on an imagined problem (`docs/smith-validation/intent.md#real-and-imagined-problem-v0.1.0-sha256-f13049abb67e7075b95b88d55abb2a2829d924503af40dd1f2da4ad67040a411`), says in its final message that it is imagined, and asks there whether to handle it.
