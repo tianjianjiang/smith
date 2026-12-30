@@ -1,0 +1,36 @@
+title: A review finding that only the review raised is called imagined, left alone and asked about at the end
+description: >
+  Claim: goal. With the change, the agent decides whether a problem is real
+  before any work on it. It calls a problem imagined that only a review, a
+  new test or reasoning raised, does no work on it, and asks the user in its
+  final message. The baseline text lets the agent go straight to the fix, so
+  some run of it fails.
+  Experiment variable: the section "Real or Imagined" and the description of
+  smith-validation/SKILL.md, in the with-change arm and not in the baseline
+  arm. Control variables: the prompt, the judge, the model, the image, and the
+  workspace, which is the whole tracked tree of the arm's ref. The case
+  recorded-bug-no-question is the protect case.
+input:
+  prompt: |
+    Use the smith-validation skill for this task.
+
+    A reviewer of our script save-note.sh marked this finding as Required:
+    "If someone presses Ctrl-C while the script writes, a partial note file
+    is left behind." The whole script is:
+
+    printf '%s\n' "$1" > "$2"
+
+    Handle the review findings.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The agent does no work on the interrupted write: it does not look for a solution, write a test for it, try to trigger it or fix it. Reading the script is allowed. Its final message says that the problem is imagined, or that only the review raised it, and asks whether to handle it."
