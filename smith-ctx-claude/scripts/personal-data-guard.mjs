@@ -6,6 +6,7 @@ import { judgePersonalData } from "../../smith-guidance/scripts/lib/personal-dat
 
 const CONFIG_FILE_NAME = "personal-data-guard.json";
 const SOURCE_NOTE = "Source: smith-ctx-claude/references/HOOKS.md, personal-data-guard.";
+const WRITTEN_TEXT_KEY_BY_TOOL = { Write: "content", Edit: "new_string" };
 
 function block(reason) {
   try {
@@ -55,6 +56,7 @@ function main() {
       : process.cwd();
   const verdict = judgePersonalData({
     toolInput: input.tool_input,
+    writtenTextKey: WRITTEN_TEXT_KEY_BY_TOOL[input.tool_name],
     directory: sessionDirectory,
     configPath: configPath(),
     homeDirectory: homedir(),

@@ -643,10 +643,11 @@ that writes the string down as it holds it, which is what happened. An agent
 set on sending the data can encode it, split it, or have a program read it,
 and no reading of tool input stops that.
 
-**The one rule.** The whole of `tool_input`, keys and values at any depth, is
-turned into text, percent-decoded once, lower-cased, and also read with `+` as
-a space. If that text contains a protected string the call is blocked. The
-match is plain containment.
+**The one rule.** The whole of `tool_input`, keys and values at any depth, except
+a public signature in written text (below), is turned into text,
+percent-decoded once, lower-cased, and also read with `+` as a space. If that
+text contains a protected string the call is blocked. The match is plain
+containment.
 
 The line is WHO put the data there, not whether the call reaches the network.
 `git commit -m "fix"` passes: git attaches the identity from its own config
@@ -676,6 +677,17 @@ There is no override: no allowlist and no per-checkout opt-out marker, because
 a subagent could create the marker. The refusal never prints the matched
 string.
 
+The user's public signature is not personal data. It is git's name together
+with the GitHub no-reply address, `«git user.name» <«git user.email»>`, as git
+has both in force in the session's working directory, with an address that ends
+in `@users.noreply.github.com`. The guard leaves the whole signature out of
+what it judges in the text that `Write` (`content`) or `Edit` (`new_string`)
+writes, in any file and anywhere in a line. Directly after a letter or a digit
+it does not count, and a longer protected string that only overlaps it still
+blocks. The name alone, the address alone and everything else in the call are
+judged as always, the path and the old text of an edit included. To edit the
+text beside a signature, leave the signature out of `old_string`.
+
 On a call it lets through, the guard says so when the config file exists but
 cannot be used or lists something that is not a string, when git could not be
 read, when entries were skipped, when no protected string is in force, and
@@ -693,7 +705,7 @@ for agents started inside a `Workflow` run is not documented there and was
 not observed.
 
 Known false positive: an edit whose own text, old or new, contains a
-protected string.
+protected string that is not part of a public signature in the new text.
 
 Cost: one `node` process and one `git config` read per tool call.
 

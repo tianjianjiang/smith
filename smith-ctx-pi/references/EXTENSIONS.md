@@ -299,7 +299,12 @@ input spells out a protected string. In pi it protects git's `user.email` and
 variable `SMITH_PERSONAL_DATA_GUARD_CONFIG` names when it is set; it reads no
 other file. One notice at the start of a session says so when the variable is
 unset and a UI exists. A notice for a protection that is not in force (an
-unreadable file) shows once while a UI exists, and the call runs. The guard
+unreadable file) shows once while a UI exists, and the call runs. The user's
+public signature, `«git user.name» <«git user.email»>` with an address that
+ends in `@users.noreply.github.com`, is not personal data: the guard leaves it
+out of its judgment in the text that `write` or `edit` writes to a file.
+Directly after a letter or a digit it does not count. The rest of the call, an
+edit's `oldText` included, is judged as always. The guard
 runs for every tool, so a bug in it blocks every call: recover as under
 "Recovery when a guard misfires".
 

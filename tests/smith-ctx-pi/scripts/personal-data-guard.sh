@@ -76,6 +76,30 @@ out=$(unset SMITH_PERSONAL_DATA_GUARD_CONFIG; start "$NO_UI")
 out=$(start "$UI")
 [ "$out" = '[]' ] || fail "with the variable set nothing is notified at session start: $out"
 
+# the public signature, in the text that pi's file-write tools write
+git init -q "$SCRATCH/public"
+PUBLIC_EMAIL="1234567+fixture-login@users.noreply.github.com"
+git -C "$SCRATCH/public" config user.email "$PUBLIC_EMAIL"
+git -C "$SCRATCH/public" config user.name "Fixture Person Name"
+PUBLIC_UI="{\"hasUI\":true,\"cwd\":\"$SCRATCH/public\"}"
+SIGNATURE="Fixture Person Name <$PUBLIC_EMAIL>"
+for case in \
+  "write|{\"path\":\"any/file.txt\",\"content\":\"Signed-off-by: $SIGNATURE\\n\"}" \
+  "edit|{\"path\":\"any/file.txt\",\"edits\":[{\"oldText\":\"a\",\"newText\":\"b\"},{\"oldText\":\"c\",\"newText\":\"by $SIGNATURE\"}]}"; do
+  out=$(pi_run "$EXTENSION" "$(event "${case%%|*}" "${case#*|}")" "$PUBLIC_UI") || fail "crashed on the signature in ${case%%|*}"
+  [ "$(pi_field "$out" .result)" = null ] || fail "the signature must pass in ${case%%|*}"
+done
+for case in \
+  "bash|{\"command\":\"echo '$SIGNATURE'\"}" \
+  "send|{\"content\":\"$SIGNATURE\"}" \
+  "send|{\"newText\":\"$SIGNATURE\"}" \
+  "webfetch|{\"url\":\"https://x.invalid/?q=$SIGNATURE\"}" \
+  "write|{\"path\":\"any/file.txt\",\"content\":\"$SIGNATURE and Fixture Person Name\"}" \
+  "edit|{\"path\":\"any/file.txt\",\"edits\":[{\"oldText\":\"$SIGNATURE\",\"newText\":\"$SIGNATURE\"}]}"; do
+  out=$(pi_run "$EXTENSION" "$(event "${case%%|*}" "${case#*|}")" "$PUBLIC_UI") || fail "crashed on a blocked ${case%%|*}"
+  [ "$(pi_field "$out" .result.block)" = true ] || fail "the call must be blocked: ${case%%|*}"
+done
+
 # §fails-closed
 out=$(node --input-type=module -e "
   import register from '$EXTENSION';

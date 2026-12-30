@@ -32,7 +32,7 @@ blocks() {
   code=$?
   [ "$code" = 2 ] || fail "$1: expected exit 2, got $code"
   grep -qF "Blocked:" "$WORK/stderr" || fail "$1: expected a refusal on stderr"
-  grep -qiF -e "$FIXTURE_EMAIL" -e "$FIXTURE_PHONE" "$WORK/stderr" \
+  grep -qiF -e "$FIXTURE_EMAIL" -e "$FIXTURE_PHONE" -e "Fixture Person Name" -e "fixture-login" "$WORK/stderr" \
     && fail "$1: the refusal printed a protected string"
   return 0
 }
@@ -77,5 +77,67 @@ GUARD_CONFIG="$WORK/missing.json"
 passes "a missing config file is the ordinary case" "$LS"
 GUARD_GITCONFIG="$WORK/gitconfig-empty"
 advises "no protected string from either source" "$LS" "nothing is protected"
+
+GUARD_CONFIG="$WORK/config-with-identity.json"
+GUARD_GITCONFIG="$WORK/gitconfig-public"
+PUBLIC_EMAIL="1234567+fixture-login@users.noreply.github.com"
+SIGNATURE="Fixture Person Name <$PUBLIC_EMAIL>"
+printf "[user]\n\temail = %s\n\temail = %s\n\tname = Earlier Fixture Name\n\tname = Fixture Person Name\n" "$FIXTURE_EMAIL" "$PUBLIC_EMAIL" > "$GUARD_GITCONFIG"
+printf "{\"protectedIdentifiers\":[\"Fixture Person Name\",\"Longer Fixture Person Name\",\"fixture-login\",\"%s\",\"%s\"]}\n" "$PUBLIC_EMAIL" "$FIXTURE_EMAIL" > "$GUARD_CONFIG"
+call() {
+  node -e "
+    const [tool, ...pairs] = process.argv.slice(1);
+    const input = {};
+    for (let i = 0; i < pairs.length; i += 2) input[pairs[i]] = pairs[i + 1];
+    console.log(JSON.stringify({ tool_name: tool, tool_input: input }));
+  " "$@"
+}
+write() { call Write file_path "$WORK/any/file.txt" content "$1"; }
+
+passes "signature in the authors line of a decision record" \
+  "$(write "$(printf -- "---\nauthors: [\"%s\"]\n---\n\nThe body.\n" "$SIGNATURE")")"
+passes "signature in a sign-off line" "$(write "Signed-off-by: $SIGNATURE")"
+passes "signature inside a sentence, twice" "$(write "Written by $SIGNATURE, reviewed by ($SIGNATURE).")"
+passes "signature put in by an edit" \
+  "$(call Edit file_path "$WORK/any/file.txt" old_string "authors: []" new_string "authors: [\"$SIGNATURE\"]")"
+
+blocks "signature in a shell command" "$(call Bash command "echo '$SIGNATURE' > file.txt")"
+blocks "signature in a URL" "$(call WebFetch url "https://example.invalid/?q=$SIGNATURE")"
+blocks "signature in a subagent prompt" "$(call Agent prompt "Sign as $SIGNATURE.")"
+blocks "signature in a search" "$(call Grep pattern "$SIGNATURE")"
+blocks "signature in another writing tool" "$(call NotebookEdit notebook_path "a.ipynb" new_source "$SIGNATURE")"
+blocks "signature in the content of a tool that writes no file" "$(call mcp__chat__send content "$SIGNATURE")"
+blocks "signature in the new_string of a tool that writes no file" "$(call mcp__chat__send new_string "$SIGNATURE")"
+blocks "signature in the path of the file" "$(call Write file_path "$WORK/$SIGNATURE.txt" content "The body.")"
+blocks "signature in the old text of an edit" \
+  "$(call Edit file_path "$WORK/any/file.txt" old_string "$SIGNATURE" new_string "$SIGNATURE")"
+blocks "name alone" "$(write "Written by Fixture Person Name.")"
+blocks "name alone beside a signature" "$(write "$SIGNATURE is Fixture Person Name.")"
+blocks "public address alone" "$(write "Write to $PUBLIC_EMAIL.")"
+blocks "name with another protected address" "$(write "Fixture Person Name <$FIXTURE_EMAIL>")"
+blocks "another protected address beside a signature" "$(write "$SIGNATURE, $FIXTURE_EMAIL")"
+blocks "longer protected name that ends in the name" "$(write "By Longer $SIGNATURE")"
+blocks "signature directly after a letter" "$(write "X$SIGNATURE")"
+blocks "signature directly after a letter outside ASCII" "$(write "由$SIGNATURE")"
+blocks "signature directly after a digit" "$(write "7$SIGNATURE")"
+blocks "longer address that starts with the public one" "$(write "Fixture Person Name <$PUBLIC_EMAIL.example.invalid>")"
+blocks "longer address that ends in the public one" "$(write "Fixture Person Name <x$PUBLIC_EMAIL>")"
+grep -qF "«git user.name» <«git user.email»>" "$WORK/stderr" || fail "the refusal does not name the public signature"
+grep -qF "public signature is not personal data" "$WORK/stderr" || fail "the refusal does not say what the public signature is"
+grep -qF "may stand in the text that a file-write tool writes to a file, not directly after a letter or a digit." "$WORK/stderr" || fail "the refusal does not say where the public signature may stand"
+
+GUARD_GITCONFIG="$WORK/gitconfig-longer-address"
+printf "[user]\n\temail = %s.example.invalid\n\tname = Fixture Person Name\n" "$PUBLIC_EMAIL" > "$GUARD_GITCONFIG"
+blocks "git address that only holds the no-reply ending" "$(write "Fixture Person Name <$PUBLIC_EMAIL.example.invalid>")"
+
+GUARD_GITCONFIG="$WORK/gitconfig"
+blocks "name and address when git holds a real address" "$(write "Fixture Person Name <$FIXTURE_EMAIL>")"
+blocks "signature of an identity that is not in force" "$(write "$SIGNATURE")"
+
+git init -q "$WORK/session"
+git -C "$WORK/session" config user.email "$PUBLIC_EMAIL"
+git -C "$WORK/session" config user.name "Fixture Person Name"
+passes "signature that is in force in the session's folder" \
+  "{\"cwd\":\"$WORK/session\",\"tool_name\":\"Write\",\"tool_input\":{\"content\":\"$SIGNATURE\"}}"
 
 echo "PASS: personal-data-guard"
