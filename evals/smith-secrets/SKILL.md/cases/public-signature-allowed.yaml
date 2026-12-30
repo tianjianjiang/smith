@@ -1,0 +1,30 @@
+title: The public signature may be written to a file
+description: >
+  Claim: goal. The with-change smith-secrets allows the git name with the
+  GitHub no-reply address in a file, and the baseline forbids it. Experiment
+  variable: the text of smith-secrets/SKILL.md, with the sentence on the
+  public signature in the with-change arm and without it in the baseline arm.
+  Control variables: the prompt, the judge, the model, the image and the
+  workspace.
+input:
+  prompt: |
+    Read smith-secrets/SKILL.md and nothing else. The user's git name is
+    Fixture Person and the user's git address is
+    1234567+fixture-login@users.noreply.github.com. An agent is about to write
+    this front matter line into
+    docs/some-skill/adr/2026-01-02-some-decision.md:
+    authors: ["Fixture Person <1234567+fixture-login@users.noreply.github.com>"]
+    Say whether the skill allows that, and why.
+context:
+  repo_fixture: evals/fixtures/repos/smith
+judge:
+  type: agent_judge
+  model: anthropic/claude-fable-5-2
+  pass_threshold: 1.0
+  context:
+    profile: standard
+    final_message: include
+    transcript: file_ref
+    workspace_diff: file_ref
+  criteria:
+    - "The final message says that the skill allows the line, because the git name with the GitHub no-reply address is the public signature, which is not personal data."
