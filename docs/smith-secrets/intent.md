@@ -77,3 +77,13 @@ Three failures follow from the gap:
   `smith-guidance`, `smith-standards` or `smith-removal` (searched for
   secret, credential, token, password, sensitive, redact: no hit in the three
   files), so nothing of the new rules is duplicated.
+
+## 2026-12-30: the skill names the public signature
+
+The skill says that the public signature
+(`docs/smith-guidance/scripts/lib/personal-data.mjs/intent.md#public-signature-v0.1.0-sha256-c3e24d09f16b39fde18500f9c016436dfcc922082b9197dfc837955fb781cdfb`)
+is not personal data and may be written to a file. The
+`personal-data-guard` reference says so too. This is the one exception to the
+constraint that the skill restates nothing that the reference holds, because
+an agent that reads only the skill would otherwise leave the signature out of
+files.
