@@ -41,7 +41,9 @@ Run in the repository root.
 1. `git grep -c -e 'Never print' -e 'never print' -- smith-secrets/SKILL.md`
    prints a count of at least 1, and
    `git grep -c -i -e 'commit message' -e 'memory' -e checkpoint -- smith-secrets/SKILL.md`
-   prints a count of at least 1 (SEC-1, SEC-2).
+   prints a count of at least 1 (SEC-1, SEC-2), and
+   `git grep -c 'public signature' -- smith-secrets/SKILL.md` prints a count
+   of at least 1 (SEC-2).
 2. `git grep -c -e '--count-matches' -- smith-secrets/SKILL.md`
    prints a count of at least 1 (SEC-3).
 3. `git grep -c -i -e 'filter' -e 'whole line' -- smith-secrets/SKILL.md`

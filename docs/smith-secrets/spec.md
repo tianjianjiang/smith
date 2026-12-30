@@ -2,7 +2,8 @@
 
 Decisions: [2026-12-22-secrets-skill](adr/2026-12-22-secrets-skill.md),
 [2026-12-23-secrets-skill-name](adr/2026-12-23-secrets-skill-name.md),
-[2026-12-23-secrets-rule-scope](adr/2026-12-23-secrets-rule-scope.md).
+[2026-12-23-secrets-rule-scope](adr/2026-12-23-secrets-rule-scope.md),
+[2026-12-30-public-signature](../smith-guidance/scripts/lib/personal-data.mjs/adr/2026-12-30-public-signature.md).
 EARS is Easy Approach to Requirements Syntax. Each scenario is carried out
 by the Proof commands of `plan.md`.
 
@@ -20,12 +21,16 @@ personal data.
 
 ### SEC-2
 
-The skill shall forbid storing a credential or the user's personal data.
+The skill shall forbid storing a credential or the user's personal data, and
+shall say that the public signature, as defined in
+`docs/smith-guidance/scripts/lib/personal-data.mjs/intent.md#public-signature-v0.1.0-sha256-c3e24d09f16b39fde18500f9c016436dfcc922082b9197dfc837955fb781cdfb`,
+is not personal data and may be written to a file.
 
 - Given `smith-secrets/SKILL.md`
 - When its section "Hard Limits" is read
 - Then a bullet forbids writing one into a file, note, memory, checkpoint,
-  plan, commit or pull request.
+  plan, commit or pull request, and says that the public signature is not
+  personal data and may be written to a file.
 
 ### SEC-3
 
@@ -65,7 +70,8 @@ LevelDB and Snappy case as an example and not as a rule.
 
 The skill and its reference shall name no agent harness and shall restate
 no text of `smith-guidance`, `smith-standards`, `smith-removal` or the
-`personal-data-guard` reference.
+`personal-data-guard` reference, except what SEC-2 requires on the public
+signature.
 
 - Given `smith-secrets/SKILL.md` and `smith-secrets/references/`
 - When searched for the names of the agent harnesses of this repository and
