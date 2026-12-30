@@ -107,3 +107,27 @@ gates, `smith-preflight` GO, and the `smith-review` receipt.
 
 2. On the pull request, the steps "Install pi for the loader checks" and
    "Require pi for the loader checks" of `check` succeed.
+
+## 2026-12-24: the anchor checks apart from pi
+
+### Files that change
+
+- `.github/workflows/ci.yml`: the job `anchors` takes the two anchor steps from
+  `check`; `action` needs it and fails unless it succeeded.
+- `tests/.github/workflows/ci.yml.sh`: the scenarios of `spec.md`
+  §anchors-apart-from-pi and §anchor-failure-blocks.
+
+### Risks
+
+- A later edit of the `if:` or `needs` of `action` could let a failed `anchors`
+  pass. The test rejects those edits.
+
+### Proof
+
+1. The test passes and rejects each broken copy.
+
+   ```shell
+   sh tests/.github/workflows/ci.yml.sh
+   ```
+
+2. On the pull request, the jobs `anchors`, `check` and `action` succeed.
