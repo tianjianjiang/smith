@@ -1,21 +1,25 @@
-# Intent: update the pinned actions with Dependabot
+# Intent: update the pinned actions and pi with Dependabot
 
 ## Problem
 
 `.github/workflows/ci.yml` runs `actions/checkout@v7.0.1`, pinned to a commit
 by `.github/workflows/actions.lock`. A pin never moves, so a new release of
 the action, including a security fix, reaches the repository only when a person
-notices it and runs `gh actions-lock` by hand.
+notices it and runs `gh actions-lock` by hand. The lock file in `.github/pi/`
+pins pi, and that pin does not move by itself either.
 
 ## Proposed outcome
 
 When an action the workflow uses has a new release, a pull request appears that
-changes the workflow and its lockfile entry together. The pull request runs the
-same CI as any other and can be merged under the same rules.
+changes the workflow and its lockfile entry together. When pi has a new version,
+a pull request appears that updates it in `.github/pi/`
+([2026-12-24-pi-install](../workflows/ci.yml/adr/2026-12-24-pi-install.md)).
+Each pull request runs the same CI as any other and can be merged under the same
+rules.
 
 ## Affected users and systems
 
-`.github/workflows/ci.yml`, `.github/workflows/actions.lock`, the new
+`.github/workflows/ci.yml`, `.github/workflows/actions.lock`, `.github/pi/`,
 `.github/dependabot.yml`, and whoever reviews and merges the pull requests
 Dependabot opens.
 
@@ -27,7 +31,8 @@ Dependabot opens.
   you've onboarded, it also regenerates the matching lockfile entry in the same
   pull request." A Dependabot pull request therefore does not fail for a
   lockfile that disagrees with the workflow. The lockfile format is new
-  (`version: 'v0.0.3'`), so the first real pull request is the proof.
+  (`version: 'v0.0.3'`), so the first real pull request for an
+  action is the proof.
 - The actions are pinned by the lockfile, not by a hash in `ci.yml`, which
   holds the tag. GitHub's page
   https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
@@ -67,7 +72,7 @@ Dependabot opens.
   rule for an `action.yml` in a subfolder, so a `directories` value for one is
   decided if that file ever gains a `uses`.
 - Changing `ci.yml` or `actions.lock`.
-- Other ecosystems. The repository has no other dependency manifest that
-  Dependabot supports.
+- Ecosystems other than `github-actions` and `npm`, and the root `package.json`,
+  which declares no dependencies.
 - Grouping, the open pull request limit and the cooldown. Dependabot's
   defaults hold: five open pull requests and a cooldown of 3 days.
