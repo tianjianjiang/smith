@@ -117,3 +117,35 @@ None.
 ### Out of scope
 
 - How a person installs pi on their own machine.
+
+## 2026-12-24: the anchor checks apart from pi
+
+### Problem
+
+With pi installed in the job `check`, the anchor checks of that job would run
+after the tests, which load pi from npm, so that code could change what the
+checks ran or read.
+
+### Proposed outcome
+
+The anchor checks that are steps of `ci.yml` run in a job that installs no npm
+package, and on a pull request a failed one still blocks the merge.
+
+### Affected users and systems
+
+The jobs `anchors`, `check` and `action` of `.github/workflows/ci.yml`.
+
+### Constraints
+
+The ruleset that requires the jobs `check` and `action`
+([2026-12-17-required-checks](adr/2026-12-17-required-checks.md)) and these job
+names stay as they are.
+
+### Open questions
+
+None.
+
+### Out of scope
+
+- The check of this repository that the job `action` already runs, and the one
+  that the test suite runs in the job `check`.
