@@ -68,3 +68,27 @@ to the objective anchors. The plan is in
 - `node smith-ctx-claude/scripts/skill-lint.mjs smith-validation/SKILL.md` reports `0 findings`.
 - `sh smith-axiom-identifier/scripts/verify-anchors.sh` reports 0 problems.
 - `sh tools/test/run-affected.sh origin/main` prints `ALL PASS`.
+
+## 2026-12-29: real or imagined
+
+### Files that change
+
+- `smith-validation/SKILL.md`: the section "Real or Imagined", the Scope line and the description.
+- `README.md` and `smith-ctx-claude/REFERENCE.md`: the catalog entries of the skill.
+- `evals/smith-validation/SKILL.md/`: the cases `recorded-bug-no-question` and `imagined-finding-left-alone`, listed in `eval.yaml`.
+
+### Order of work
+
+1. The intent, the spec and the ADR, as one stack.
+2. This plan, then the skill with its cases, `feat(smith-validation): decide whether a problem is real first`, as a second stack.
+
+### Risks
+
+- The skill may not be loaded when a finding arrives.
+- `smith-validation/SKILL.md` stays over the 2000-token budget until cause finding and verification move to other skills.
+
+### Proof
+
+- `sh tools/test/run.sh` prints `ALL PASS`.
+- Without a paid run, skillEd validates the skill and the cases, and its dry run lists both.
+- Outstanding: the paid run of both cases, with and without the change to the skill. Also outstanding: the skill-trigger measurement of the new description, on both versions. Until then the behaviour is not proven. No case checks that the evidence is cited.
