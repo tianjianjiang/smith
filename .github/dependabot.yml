@@ -6,3 +6,9 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "build"
+  - package-ecosystem: "npm"
+    directory: "/.github/pi"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build"
