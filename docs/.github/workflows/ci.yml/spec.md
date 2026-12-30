@@ -107,3 +107,34 @@ passes. If it does not, the check fails the pull request and a maintainer runs
 - When the job `check` runs on it
 - Then `actions.lock` is among the changed files and the step succeeds (observed
   on the first such pull request after the merge; `plan.md` Proof 3).
+
+## 2026-12-24: pi for the loader checks
+
+Authoritative code: the steps "Install pi for the loader checks" and "Require
+pi for the loader checks" of the job `check`, `.github/pi/` and `tools/test/helpers/pi-loader.sh`
+([2026-12-24-pi-install](adr/2026-12-24-pi-install.md)). The tests are
+`tests/.github/workflows/ci.yml.sh` and `tests/tools/test/helpers/pi-loader.sh`.
+
+## §pi-installed
+
+Before the job `check` runs the tests, it shall install the pi of
+`.github/pi/package-lock.json` with `npm ci --ignore-scripts` and put it on
+`PATH`. A later step shall fail the job when no `pi` is on `PATH`. Neither
+step shall have an `if:` or a `continue-on-error:`.
+
+- Given `ci.yml`
+- When the test reads the job `check`
+- Then the install step runs in `.github/pi` and adds its `node_modules/.bin`
+  to `GITHUB_PATH`, the step that runs `command -v pi` follows it, and
+  `sh tools/test/run.sh --all` follows both. Neither pi step has an `if:` or a
+  `continue-on-error:`.
+
+## §plain-npm-layout
+
+Where the `pi` on `PATH` is the launcher of a plain npm install,
+`tools/test/helpers/pi-loader.sh` shall load extensions with the package that
+the launcher links into.
+
+- Given a `node_modules/.bin/pi` that links into the package
+- When `pi_find_package` runs
+- Then it prints the `dist/index.js` of that package.
