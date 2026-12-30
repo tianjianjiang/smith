@@ -64,3 +64,12 @@ handler.
 - Given the extension named by its absolute path and a scratch agent folder
 - When `tools/test/helpers/pi-loader.sh` runs
 - Then it reports no error; it skips when no pi is on `PATH`.
+
+## 2026-12-30: the public signature may be written to a file
+
+`§block` does not cover the public signature (`docs/smith-guidance/scripts/lib/personal-data.mjs/intent.md#public-signature-v0.1.0-sha256-c3e24d09f16b39fde18500f9c016436dfcc922082b9197dfc837955fb781cdfb`) in the text that pi's `write` or `edit` writes to a file: the core judges the call as `§public-signature` in `docs/smith-guidance/scripts/lib/personal-data.mjs/spec.md` says. For these two tools the extension gives the core the key of the written text, `content` for `write` and `newText` for `edit`. Every other call is judged as before.
+
+**GWT**:
+- Given a `ctx.cwd` whose git identity is a public signature
+- When `write` or `edit` writes text that holds the signature, or the signature stands in a `bash` command, a URL or the old text of an edit
+- Then the first call is not blocked, and the others are.
