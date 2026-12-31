@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-20
-authors: []
+authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Pi:claude-sonnet-5-5", "Claude:claude-sonnet-5-6"]
 reviewers: []
 supersedes: []

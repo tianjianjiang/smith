@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-24
-authors: []
+authors: ["Mike Tian-Jian Jiang a.k.a. Chiang, Tien Chien <4812544+tianjianjiang@users.noreply.github.com>"]
 assisted-by: ["Claude:claude-opus-5-6"]
 reviewers: []
 supersedes: ["2026-12-23-instructions-link"]
